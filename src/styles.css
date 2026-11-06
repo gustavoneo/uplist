@@ -156,6 +156,8 @@
 }
 
 @utility bg-brand { background: var(--gradient-brand); }
+@utility bg-logo { background: linear-gradient(135deg, oklch(0.82 0.15 220), oklch(0.6 0.22 258) 55%, oklch(0.42 0.22 264)); }
+@utility shadow-logo { box-shadow: 0 8px 24px -8px oklch(0.7 0.18 235 / 0.7); }
 @utility bg-sidebar-grad { background: var(--gradient-sidebar); }
 @utility bg-hero { background: var(--gradient-hero); }
 @utility shadow-glow { box-shadow: var(--shadow-glow); }
