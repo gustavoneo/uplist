@@ -309,6 +309,11 @@ function PlaylistsPage() {
           <Button onClick={connect} disabled={loading} className="bg-cta h-12 w-full rounded-xl text-base font-bold text-primary-foreground shadow-lg hover:opacity-95">
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Conectar & Carregar Playlists
           </Button>
+          <Button type="button" variant="outline" className="h-11 w-full rounded-xl font-bold" onClick={() => {
+            setMac(""); setKey(""); setName(""); setWhatsapp(""); setNotes(""); setShowKey(false); setAppId(DEFAULT_APP.id);
+            setClientQuery(""); setSelectedClient(""); setSelectedPerson(""); setSession(null); setRemote(null); setCaptcha(null); setCaptchaText("");
+            pendingSave.current = null;
+          }}>Limpar formulário</Button>
         </section>
 
         {/* Connected panel */}
