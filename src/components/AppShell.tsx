@@ -1,6 +1,8 @@
 import { Link } from "@tanstack/react-router";
-import { ListVideo, Radar, Menu, X, Users, Sparkles } from "lucide-react";
-import { useState, type ReactNode } from "react";
+import { ListVideo, Radar, Menu, X, Users, Sparkles, Moon, Sun, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { useEffect, useState, type ReactNode } from "react";
+import logoAsset from "@/assets/uplist_logo.png.asset.json";
+import iconAsset from "@/assets/uplist_icon.png.asset.json";
 
 const NAV = [
   { to: "/", label: "Carregar Playlists", hint: "Gerencie listas no app", icon: ListVideo },
@@ -8,71 +10,110 @@ const NAV = [
   { to: "/m3u", label: "Testes de M3U", hint: "Diagnóstico completo", icon: Radar },
 ] as const;
 
-function Logo() {
-  return (
-    <div className="flex items-center gap-3 px-2">
-      <div className="relative grid h-11 w-11 place-items-center rounded-2xl bg-brand shadow-glow">
-        <svg viewBox="0 0 24 24" className="h-6 w-6 text-primary-foreground" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden>
-          <path d="M12 19V6" /><path d="m6 11 6-6 6 6" /><path d="M5 21h14" />
-        </svg>
-      </div>
-      <div>
-        <div className="text-xl font-black leading-none tracking-tight text-sidebar-foreground">Up<span className="text-brand">LIST</span></div>
-        <div className="mt-1 text-[10px] font-bold uppercase tracking-[0.2em] text-sidebar-foreground/50">IPTV Manager</div>
-      </div>
-    </div>
+function Logo({ collapsed }: { collapsed?: boolean }) {
+  return collapsed ? (
+    <img src={iconAsset.url} alt="UpLIST" className="mx-auto h-10 w-auto object-contain" />
+  ) : (
+    <img src={logoAsset.url} alt="UpLIST" className="mx-auto h-24 w-auto object-contain drop-shadow-[0_8px_20px_var(--color-primary)]" />
   );
+}
+
+function useTheme() {
+  const [dark, setDark] = useState(false);
+  useEffect(() => setDark(document.documentElement.classList.contains("dark")), []);
+  const toggle = () => {
+    const next = !dark;
+    setDark(next);
+    document.documentElement.classList.toggle("dark", next);
+    try { localStorage.setItem("uplist-theme", next ? "dark" : "light"); } catch { /* ignore */ }
+  };
+  return { dark, toggle };
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
   const [open, setOpen] = useState(false);
-  const nav = (
+  const [collapsed, setCollapsed] = useState(false);
+  const { dark, toggle } = useTheme();
+  useEffect(() => { try { setCollapsed(localStorage.getItem("uplist-menu") === "mini"); } catch { /* ignore */ } }, []);
+  const toggleCollapse = () => {
+    const next = !collapsed;
+    setCollapsed(next);
+    try { localStorage.setItem("uplist-menu", next ? "mini" : "full"); } catch { /* ignore */ }
+  };
+
+  const nav = (mini: boolean) => (
     <nav className="flex flex-col gap-1.5">
-      <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-sidebar-foreground/40">Menu</div>
+      {!mini && <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-sidebar-foreground/40">Menu</div>}
       {NAV.map((n) => (
         <Link
           key={n.to}
           to={n.to}
+          title={mini ? n.label : undefined}
           onClick={() => setOpen(false)}
           activeOptions={{ exact: true }}
-          className="group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-sidebar-foreground/70 transition-all hover:bg-sidebar-accent hover:text-sidebar-foreground data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground data-[status=active]:[&_.ico]:bg-brand data-[status=active]:[&_.ico]:shadow-glow data-[status=active]:[&_.bar]:opacity-100"
+          className={`group relative flex items-center gap-3 rounded-xl py-2.5 text-sidebar-foreground/70 transition-all hover:bg-sidebar-accent hover:text-sidebar-foreground data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground data-[status=active]:[&_.ico]:bg-brand data-[status=active]:[&_.ico]:shadow-glow data-[status=active]:[&_.bar]:opacity-100 ${mini ? "justify-center px-0" : "px-3"}`}
         >
           <span className="bar absolute -left-4 top-1/2 h-7 w-1 -translate-y-1/2 rounded-r-full bg-brand opacity-0 transition-opacity" />
-          <span className="ico grid h-9 w-9 place-items-center rounded-lg bg-sidebar-foreground/5 transition-all group-hover:bg-sidebar-foreground/10">
+          <span className="ico grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sidebar-foreground/5 transition-all group-hover:bg-sidebar-foreground/10">
             <n.icon className="h-4 w-4" />
           </span>
-          <span className="flex flex-col">
-            <span className="text-sm font-bold">{n.label}</span>
-            <span className="text-[11px] text-sidebar-foreground/45">{n.hint}</span>
-          </span>
+          {!mini && (
+            <span className="flex min-w-0 flex-col">
+              <span className="text-sm font-bold">{n.label}</span>
+              <span className="text-[11px] text-sidebar-foreground/45">{n.hint}</span>
+            </span>
+          )}
         </Link>
       ))}
     </nav>
   );
+
+  const ThemeBtn = ({ mini }: { mini: boolean }) => (
+    <button onClick={toggle} title={dark ? "Modo claro" : "Modo escuro"}
+      className={`flex w-full items-center gap-3 rounded-xl py-2.5 text-sm font-bold text-sidebar-foreground/70 transition-all hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "justify-center" : "px-3"}`}>
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sidebar-foreground/5">
+        {dark ? <Sun className="h-4 w-4 text-highlight" /> : <Moon className="h-4 w-4" />}
+      </span>
+      {!mini && (dark ? "Modo claro" : "Modo escuro")}
+    </button>
+  );
+
   return (
-    <div className="min-h-screen md:grid md:grid-cols-[272px_1fr]">
-      <aside className="hidden bg-sidebar-grad p-4 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:gap-8 md:py-6">
-        <Logo />
-        {nav}
+    <div className={`min-h-screen md:grid md:transition-[grid-template-columns] md:duration-300 ${collapsed ? "md:grid-cols-[84px_1fr]" : "md:grid-cols-[272px_1fr]"}`}>
+      <aside className="relative hidden bg-sidebar-grad p-4 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:gap-6 md:py-6">
+        <button onClick={toggleCollapse} aria-label={collapsed ? "Expandir menu" : "Recolher menu"} title={collapsed ? "Expandir menu" : "Recolher menu"}
+          className="absolute -right-3 top-8 z-10 grid h-7 w-7 place-items-center rounded-full border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-glow hover:bg-sidebar-accent">
+          {collapsed ? <PanelLeftOpen className="h-3.5 w-3.5" /> : <PanelLeftClose className="h-3.5 w-3.5" />}
+        </button>
+        <Logo collapsed={collapsed} />
+        {nav(collapsed)}
         <div className="mt-auto space-y-3">
-          <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/60 p-4">
-            <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 text-highlight" /> Plano Premium</div>
-            <p className="mt-1 text-xs text-sidebar-foreground/55">Integração direta com mais de 130 aplicativos.</p>
-          </div>
-          <div className="flex items-center gap-2 px-2 text-xs text-sidebar-foreground/55">
+          <ThemeBtn mini={collapsed} />
+          {!collapsed && (
+            <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/60 p-4">
+              <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 text-highlight" /> Plano Premium</div>
+              <p className="mt-1 text-xs text-sidebar-foreground/55">Integração direta com mais de 130 aplicativos.</p>
+            </div>
+          )}
+          <div className={`flex items-center gap-2 text-xs text-sidebar-foreground/55 ${collapsed ? "justify-center" : "px-2"}`} title="Servidor online">
             <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-success" /></span>
-            Servidor online
+            {!collapsed && "Servidor online"}
           </div>
         </div>
       </aside>
       <header className="sticky top-0 z-30 flex items-center justify-between bg-sidebar-grad p-3 md:hidden">
-        <Logo />
-        <button aria-label="Menu" onClick={() => setOpen(!open)} className="rounded-lg p-2 text-sidebar-foreground hover:bg-sidebar-accent">
-          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-        </button>
+        <img src={logoAsset.url} alt="UpLIST" className="h-12 w-auto object-contain" />
+        <div className="flex items-center gap-1">
+          <button aria-label="Alternar tema" onClick={toggle} className="rounded-lg p-2 text-sidebar-foreground hover:bg-sidebar-accent">
+            {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
+          </button>
+          <button aria-label="Menu" onClick={() => setOpen(!open)} className="rounded-lg p-2 text-sidebar-foreground hover:bg-sidebar-accent">
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
       </header>
-      {open && <div className="sticky top-[68px] z-20 bg-sidebar p-4 shadow-lg md:hidden">{nav}</div>}
-      <main className="mx-auto w-full max-w-[1500px] p-4 md:p-8">{children}</main>
+      {open && <div className="sticky top-[72px] z-20 bg-sidebar p-4 shadow-lg md:hidden">{nav(false)}</div>}
+      <main className="mx-auto w-full min-w-0 max-w-[1500px] p-4 md:p-8">{children}</main>
     </div>
   );
 }
