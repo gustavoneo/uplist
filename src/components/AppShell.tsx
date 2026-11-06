@@ -82,7 +82,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className={`min-h-screen md:grid md:transition-[grid-template-columns] md:duration-300 ${collapsed ? "md:grid-cols-[84px_1fr]" : "md:grid-cols-[272px_1fr]"}`}>
       <aside className="relative hidden bg-sidebar-grad p-4 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:gap-6 md:py-6">
         <button onClick={toggleCollapse} aria-label={collapsed ? "Expandir menu" : "Recolher menu"} title={collapsed ? "Expandir menu" : "Recolher menu"}
-          className="absolute -right-3 top-8 z-10 grid h-7 w-7 place-items-center rounded-full border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-glow hover:bg-sidebar-accent">
+          className="absolute -right-3 top-1/2 z-10 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-full border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-glow hover:bg-sidebar-accent">
           {collapsed ? <PanelLeftOpen className="h-3.5 w-3.5" /> : <PanelLeftClose className="h-3.5 w-3.5" />}
         </button>
         <Logo collapsed={collapsed} />
