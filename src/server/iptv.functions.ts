@@ -107,7 +107,7 @@ export const playlistProxy = createServerFn({ method: "POST" })
     if (!isAllowedProxyHost(target.hostname)) return { ok: false as const, status: 403, error: "Domínio não permitido pelo proxy." };
     const headers: Record<string, string> = { ...(data.headers ?? {}) };
     if (data.cookie) headers.cookie = data.cookie;
-    let body: string | undefined;
+    let body: string | null = null;
     if (data.form) {
       body = new URLSearchParams(data.form).toString();
       headers["content-type"] = "application/x-www-form-urlencoded";
