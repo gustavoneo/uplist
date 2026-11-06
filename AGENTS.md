@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Server functions live in `src/lib/*.functions.ts`, never under `src/server/` — the client import guard blocks that folder.
+- Saved devices and test history use localStorage via `useLocalStore`; there is no backend database yet.
