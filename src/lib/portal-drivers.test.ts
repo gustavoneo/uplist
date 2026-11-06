@@ -1,3 +1,4 @@
+import { describe, expect, it } from "vitest";
 
 import { friendlyPortalError as fpe, externalPortal as ext } from "./portal-drivers";
 describe("portal error and external portals", () => {
