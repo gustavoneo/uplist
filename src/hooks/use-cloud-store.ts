@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 
@@ -7,6 +8,7 @@ export function useCloudStore<T>(key: string, initial: T) {
   const [value, setValue] = useState<T>(initial);
   const [ready, setReady] = useState(false);
   const userRef = useRef<string | null>(null);
+  const dirty = useRef(false);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(() => {
@@ -17,7 +19,7 @@ export function useCloudStore<T>(key: string, initial: T) {
       userRef.current = uid;
       if (uid) {
         const { data } = await supabase.from("user_store").select("value").eq("user_id", uid).eq("key", key).maybeSingle();
-        if (alive && data && data.value !== null) setValue(data.value as T);
+        if (alive && !dirty.current && data && data.value !== null) setValue(data.value as T);
       }
       if (alive) setReady(true);
     })();
@@ -29,11 +31,13 @@ export function useCloudStore<T>(key: string, initial: T) {
     if (!uid) return;
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
-      void supabase.from("user_store").upsert({ user_id: uid, key, value: v as unknown as Json, updated_at: new Date().toISOString() });
+      void supabase.from("user_store").upsert({ user_id: uid, key, value: v as unknown as Json, updated_at: new Date().toISOString() })
+        .then(({ error }) => { if (error) toast.error("Não foi possível salvar na sua conta", { description: error.message }); });
     }, 400);
   }, [key]);
 
   const update = useCallback((next: T | ((prev: T) => T)) => {
+    dirty.current = true;
     setValue((prev) => {
       const v = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
       save(v);

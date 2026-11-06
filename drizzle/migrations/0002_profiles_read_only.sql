@@ -1,0 +1,1 @@
+REVOKE INSERT, UPDATE ON public.profiles FROM authenticated;

@@ -8,6 +8,20 @@
       "when": 1794000419004,
       "tag": "0000_profile_signup_trigger",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1794002353899,
+      "tag": "0001_grant_user_store",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1794002368947,
+      "tag": "0002_profiles_read_only",
+      "breakpoints": true
     }
   ]
 }
