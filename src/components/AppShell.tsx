@@ -49,7 +49,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </button>
       </header>
       {open && <div className="border-b bg-sidebar p-3 md:hidden">{nav}</div>}
-      <main className="mx-auto w-full max-w-6xl p-4 md:p-8">{children}</main>
+      <main className="mx-auto w-full max-w-[1500px] p-4 md:p-8">{children}</main>
     </div>
   );
 }
