@@ -15,7 +15,7 @@ import { APP_CATALOG, findApp } from "@/lib/app-catalog";
 import { AppLogo } from "@/components/AppLogo";
 import { CLIENTS_KEY, type Client, type Playlist } from "@/lib/clients";
 import { formatMac, isValidMac, relativeTime } from "@/lib/iptv";
-import { useLocalStore } from "@/hooks/use-local-store";
+import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { externalPortal, friendlyPortalError, getDriver, needsCaptcha } from "@/lib/portal-drivers";
 import { portalAction, type PortalInput as FullPortalInput } from "@/lib/portal.functions";
 
@@ -23,7 +23,7 @@ interface Remote { token: string; expires: string | null }
 interface PendingCaptcha { client: Client; svg: string; captchaToken: string; cookie: string }
 type PortalInput = Omit<FullPortalInput, "appId" | "mac">;
 
-export const Route = createFileRoute("/")({
+export const Route = createFileRoute("/_authenticated/")({
   validateSearch: (s: Record<string, unknown>): { client?: string } => (typeof s["client"] === "string" ? { client: s["client"] } : {}),
   head: () => ({
     meta: [

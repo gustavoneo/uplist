@@ -1,0 +1,45 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+import { supabase } from "@/integrations/supabase/client";
+import type { Json } from "@/integrations/supabase/types";
+
+/** Per-account saved state (same API as useLocalStore). Each user only sees their own data. */
+export function useCloudStore<T>(key: string, initial: T) {
+  const [value, setValue] = useState<T>(initial);
+  const [ready, setReady] = useState(false);
+  const userRef = useRef<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    let alive = true;
+    (async () => {
+      const { data: u } = await supabase.auth.getUser();
+      const uid = u.user?.id ?? null;
+      userRef.current = uid;
+      if (uid) {
+        const { data } = await supabase.from("user_store").select("value").eq("user_id", uid).eq("key", key).maybeSingle();
+        if (alive && data && data.value !== null) setValue(data.value as T);
+      }
+      if (alive) setReady(true);
+    })();
+    return () => { alive = false; };
+  }, [key]);
+
+  const save = useCallback((v: T) => {
+    const uid = userRef.current;
+    if (!uid) return;
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => {
+      void supabase.from("user_store").upsert({ user_id: uid, key, value: v as unknown as Json, updated_at: new Date().toISOString() });
+    }, 400);
+  }, [key]);
+
+  const update = useCallback((next: T | ((prev: T) => T)) => {
+    setValue((prev) => {
+      const v = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
+      save(v);
+      return v;
+    });
+  }, [save]);
+
+  return [value, update, ready] as const;
+}

@@ -8,11 +8,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { useLocalStore } from "@/hooks/use-local-store";
+import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { daysUntil, parseM3uUrl, relativeTime } from "@/lib/iptv";
 import { testM3u } from "@/lib/iptv.functions";
 
-export const Route = createFileRoute("/m3u")({
+export const Route = createFileRoute("/_authenticated/m3u")({
   head: () => ({
     meta: [
       { title: "Testador M3U / Xtream — UpLIST" },
