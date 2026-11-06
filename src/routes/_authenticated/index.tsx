@@ -13,7 +13,7 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { APP_CATALOG, findApp } from "@/lib/app-catalog";
 import { AppLogo } from "@/components/AppLogo";
-import { CLIENTS_KEY, type Client, type Playlist } from "@/lib/clients";
+import { CLIENTS_KEY, groupClients, personKey, type Client, type Playlist } from "@/lib/clients";
 import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { useIsTrial } from "@/hooks/use-trial";
@@ -76,6 +76,16 @@ function PlaylistsPage() {
     const digits = q.replace(/\D/g, "");
     return clients.filter((c) => !q || c.name.toLowerCase().includes(q) || (digits && c.whatsapp?.replace(/\D/g, "").includes(digits)));
   }, [clients, clientQuery]);
+  const clientGroups = useMemo(() => groupClients(filteredClients), [filteredClients]);
+  const [selectedPerson, setSelectedPerson] = useState("");
+  const personApps = useMemo(() => clients.filter((c) => personKey(c) === selectedPerson), [clients, selectedPerson]);
+  /** Picking a person shows their apps; a person with a single app loads it right away. */
+  function pickPerson(k: string) {
+    setSelectedPerson(k);
+    setSelectedClient("");
+    const list = clients.filter((c) => personKey(c) === k);
+    if (list.length === 1 && list[0]) loadClient(list[0].id);
+  }
 
   /** A new client is only saved after the portal accepts its MAC/key. */
   const pendingSave = useRef<string | null>(null);
@@ -179,6 +189,7 @@ function PlaylistsPage() {
     setSelectedClient(id);
     const c = clients.find((x) => x.id === id);
     if (!c) return;
+    setSelectedPerson(personKey(c));
     setHiddenHistory((h) => (h.includes(id) ? h.filter((x) => x !== id) : h));
     setAppId(c.appId); setMac(c.mac); setKey(c.key); setName(c.name); setWhatsapp(c.whatsapp ?? ""); setNotes(c.notes ?? "");
     openSession(c);
@@ -260,11 +271,18 @@ function PlaylistsPage() {
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
               <Input className="rounded-xl bg-card pl-9" placeholder="Buscar cliente por nome ou WhatsApp..." value={clientQuery} onChange={(e) => setClientQuery(e.target.value)} />
             </div>
-            <select value={selectedClient} onChange={(e) => loadClient(e.target.value)}
+            <select aria-label="Cliente" value={selectedPerson} onChange={(e) => pickPerson(e.target.value)}
               className="h-10 w-full rounded-xl border bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-ring">
-              <option value="">-- Selecionar Cliente ({filteredClients.length}) --</option>
-              {filteredClients.map((c) => <option key={c.id} value={c.id}>{c.name} · {findApp(c.appId)?.name ?? c.appId}{c.whatsapp ? ` · ${c.whatsapp}` : ""}</option>)}
+              <option value="">-- Selecionar Cliente ({clientGroups.length}) --</option>
+              {clientGroups.map((g) => <option key={g.key} value={g.key}>{g.name || "Sem nome"}{g.whatsapp ? ` · ${g.whatsapp}` : ""}{g.apps.length > 1 ? ` (${g.apps.length} apps)` : ""}</option>)}
             </select>
+            {personApps.length > 0 && (
+              <select aria-label="Aplicativo do cliente" value={selectedClient} onChange={(e) => e.target.value && loadClient(e.target.value)}
+                className="h-10 w-full rounded-xl border bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-ring">
+                <option value="">-- Escolher aplicativo ({personApps.length}) --</option>
+                {personApps.map((c) => <option key={c.id} value={c.id}>{findApp(c.appId)?.name ?? c.appId} · {c.mac}{c.notes ? ` · ${c.notes}` : ""}</option>)}
+              </select>
+            )}
             <div className="flex items-center justify-between gap-3 border-t border-highlight/20 pt-3">
               <span className="flex shrink-0 items-center gap-2 text-sm text-accent-foreground"><Monitor className="h-4 w-4" /> Aplicativo Ativado:</span>
               <span className="flex min-w-0 items-center gap-2 rounded-xl border border-highlight/40 bg-card px-3 py-1.5 text-sm font-extrabold uppercase text-accent-foreground">
@@ -298,7 +316,7 @@ function PlaylistsPage() {
           <AnimatePresence mode="wait">
             {session ? (
               <motion.div key={session.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <DevicePanel client={session} remote={remoteOps} onChange={updateSession} onDisconnect={() => { setSession(null); setRemote(null); setSelectedClient(""); }} />
+                <DevicePanel client={session} remote={remoteOps} onChange={updateSession} onDisconnect={() => { setSession(null); setRemote(null); setSelectedClient(""); setSelectedPerson(""); }} />
               </motion.div>
             ) : (
               <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex h-full flex-col items-center justify-center py-8 text-center">
