@@ -37,7 +37,7 @@ export const checkLicense = createServerFn({ method: "POST" })
         if (res["success"] && typeof res["token"] === "string") {
           token = res["token"];
           if (typeof res["trial_ends_at"] === "string") trialEnds = res["trial_ends_at"];
-          await supabaseAdmin.from("profiles").update({ license_token: token, trial_ends_at: trialEnds ?? undefined }).eq("id", userId);
+          await supabaseAdmin.from("profiles").update(trialEnds ? { license_token: token, trial_ends_at: trialEnds } : { license_token: token }).eq("id", userId);
         }
       } catch (e) { console.error("provision failed", e); }
     }
