@@ -43,6 +43,8 @@ const DEFAULT_APP = APP_CATALOG.find((a) => a.id === "9xtream-4k-player") ?? APP
 function PlaylistsPage() {
   const { client: clientParam } = Route.useSearch();
   const [clients, setClients, clientsReady] = useLocalStore<Client[]>(CLIENTS_KEY, []);
+  const [hiddenHistory, setHiddenHistory] = useLocalStore<string[]>("uplist.history.hidden", []);
+  const history = [...clients].filter((c) => !hiddenHistory.includes(c.id)).sort((a, b) => b.lastAccess - a.lastAccess).slice(0, 12);
   const [appId, setAppId] = useState(DEFAULT_APP.id);
   const [appQuery, setAppQuery] = useState("");
   const [clientQuery, setClientQuery] = useState("");
@@ -299,12 +301,12 @@ function PlaylistsPage() {
 
       {/* Saved clients */}
       <section className="panel p-5 md:p-6">
-        <h2 className="mb-4 flex items-center gap-2 text-lg font-extrabold"><History className="h-5 w-5 text-highlight" /> Aparelhos Salvos ({clients.length})</h2>
-        {clients.length === 0 ? (
-          <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">Nenhum cliente salvo ainda. Use "Novo cliente" ou conecte um aparelho com "Salvar" marcado.</p>
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-extrabold"><History className="h-5 w-5 text-highlight" /> Histórico de acesso rápido ({history.length})</h2>
+        {history.length === 0 ? (
+          <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">Nenhum acesso recente. Os clientes que você abrir aparecem aqui.</p>
         ) : (
           <div className="grid max-h-[28rem] gap-3 overflow-y-auto pr-1 md:grid-cols-2">
-            {clients.map((c) => {
+            {history.map((c) => {
               const a = findApp(c.appId) ?? DEFAULT_APP;
               return (
                 <div key={c.id} className={`flex items-center gap-3 rounded-2xl border bg-card p-3 transition-shadow hover:shadow-md ${session?.id === c.id ? "border-highlight" : ""}`}>
@@ -319,7 +321,7 @@ function PlaylistsPage() {
                       <div className="text-[11px] text-muted-foreground">{c.playlists.length} lista(s) · {relativeTime(c.lastAccess)}</div>
                     </div>
                   </button>
-                  <button aria-label="Excluir" onClick={() => { setClients((all) => all.filter((x) => x.id !== c.id)); if (session?.id === c.id) setSession(null); toast.success("Cliente excluído"); }}
+                  <button aria-label="Remover do histórico" title="Remover do histórico" onClick={() => { setHiddenHistory((h) => [...h, c.id]); toast.success("Removido do histórico. O cliente continua cadastrado."); }}
                     className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
                 </div>
               );
