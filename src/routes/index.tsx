@@ -93,7 +93,7 @@ function PlaylistsPage() {
     };
   }
 
-  async function loginRemote(c: Client, extra: PortalInput) {
+  async function loginRemote(c: Client, extra: Omit<PortalInput, "action">) {
     setLoading(true);
     try {
       const r = await portal(c, { action: "login", key: c.key, ...extra });
