@@ -51,9 +51,9 @@ export function AppShell({ children }: { children: ReactNode }) {
           title={mini ? n.label : undefined}
           onClick={() => setOpen(false)}
           activeOptions={{ exact: true }}
-          className={`group relative flex items-center gap-3 rounded-xl py-2.5 text-sidebar-foreground/70 transition-all hover:bg-sidebar-accent hover:text-sidebar-foreground data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground data-[status=active]:[&_.ico]:bg-brand data-[status=active]:[&_.ico]:shadow-glow data-[status=active]:[&_.bar]:opacity-100 ${mini ? "justify-center px-0" : "px-3"}`}
+          className={`group relative flex items-center gap-3 rounded-xl py-2.5 text-sidebar-foreground/70 transition-all hover:bg-sidebar-accent hover:text-sidebar-foreground data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground data-[status=active]:[&_.ico]:bg-logo data-[status=active]:[&_.ico]:shadow-logo data-[status=active]:[&_.bar]:opacity-100 ${mini ? "justify-center px-0" : "px-3"}`}
         >
-          <span className="bar absolute -left-4 top-1/2 h-7 w-1 -translate-y-1/2 rounded-r-full bg-brand opacity-0 transition-opacity" />
+          <span className="bar absolute -left-4 top-1/2 h-7 w-1 -translate-y-1/2 rounded-r-full bg-logo opacity-0 transition-opacity" />
           <span className="ico grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sidebar-foreground/5 transition-all group-hover:bg-sidebar-foreground/10">
             <n.icon className="h-4 w-4" />
           </span>
