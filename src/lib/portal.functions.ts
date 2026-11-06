@@ -188,7 +188,8 @@ async function uploadPage(d: PortalDriver, data: Input, mac: string) {
     case "save": {
       const p = data.playlist!;
       if (p.id) return { ok: false as const, error: "Este app não permite editar listas pelo site. Envie uma nova lista ou edite na TV." };
-      const r = await call(`${h}/api/device/send_playlist`, { method: "POST", json: { name: p.name.trim(), mac, device_key: key, playlist: p.url.trim() } });
+      const site = h.replace("://api.", "://");
+      const r = await call(`${h}/api/device/send_playlist`, { method: "POST", headers: { Authorization: "Bearer null", Origin: site, Referer: `${site}/` }, json: { name: p.name.trim(), mac, device_key: key, playlist: p.url.trim() } });
       if (failed(r)) {
         const msg = (extractMessage(r.body) ?? "").toLowerCase();
         if (msg.includes("wrong key")) return { ok: false as const, error: "Device Key inválida. Abra a tela \"Add Playlist\" no app da TV e confira a chave." };
@@ -223,9 +224,8 @@ async function quick(d: PortalDriver, data: Input, mac: string) {
   switch (data.action) {
     case "login": {
       const v = await call(`${h}/api/validate_mac?mac=${encodeURIComponent(mac)}`, {}).catch(() => null);
-      const r = await call(`${h}/api/login_by_mac`, { method: "POST", json: { mac, key: data.key ?? "" } });
-      if (failed(r) && d.uploadPage) {
-        // MAC login refused: fall back to the portal's "Upload Playlist" page, which takes MAC + Device Key per list.
+      if (d.uploadPage) {
+        // Lists only reach the TV through the portal's "Upload Playlist" page (MAC + Device Key per list), so always use it.
         const vb = (v?.body ?? null) as { error?: unknown; message?: unknown } | null;
         const info = vb && typeof vb.message === "object" && vb.message ? vb.message as Record<string, unknown> : null;
         if (!v || failed(v) || !info) return { ok: false as const, error: "MAC não encontrado neste app. Confira o app escolhido e o MAC." };
@@ -233,6 +233,7 @@ async function quick(d: PortalDriver, data: Input, mac: string) {
         const expires = info["payed"] ? "Licença paga" : info["free_trial"] != null ? `Teste: ${String(info["free_trial"])} dia(s)` : null;
         return { ok: true as const, token: `${UPLOAD_SESSION}${(data.key ?? "").trim()}`, cookie: "", expires };
       }
+      const r = await call(`${h}/api/login_by_mac`, { method: "POST", json: { mac, key: data.key ?? "" } });
       if (failed(r)) return fail(r, "MAC ou Device Key inválidos");
       // FunPlay/QuickPlayer return the JWT as the "message" string.
       const m = (r.body as { message?: unknown } | null)?.message;
