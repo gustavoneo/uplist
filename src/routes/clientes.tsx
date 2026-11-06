@@ -105,7 +105,7 @@ function ClientsPage() {
                     <Button asChild className="bg-cta h-10 flex-1 rounded-xl text-primary-foreground">
                       <Link to="/" search={{ client: c.id }}><ListVideo className="h-4 w-4" /> Abrir playlists <ChevronRight className="ml-auto h-4 w-4" /></Link>
                     </Button>
-                    <Button size="icon" variant="outline" className="client-tile h-10 w-10 rounded-xl" aria-label="Editar" onClick={() => { setEditing(c); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="ghost" className="client-tile text-foreground h-10 w-10 rounded-xl" aria-label="Editar" onClick={() => { setEditing(c); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
                     <Button size="icon" variant="outline" className="h-10 w-10 rounded-xl border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20" aria-label="Excluir" onClick={() => setToDelete(c)}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 </div>
