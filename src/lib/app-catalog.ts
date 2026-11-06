@@ -57,6 +57,12 @@ export const APP_CATALOG: CatalogApp[] = [
   "direct": true
  },
  {
+  "id": "brasil-iptv",
+  "name": "BRASIL IPTV",
+  "logo": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-details1d7377d8-4025-4926-b3b5-920fff575a64_app_1790873286499.jpg",
+  "direct": true
+ },
+ {
   "id": "a-plus-player",
   "name": "A PLUS PLAYER",
   "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051046457x611743274930799900/A%20plus%20Player.png",

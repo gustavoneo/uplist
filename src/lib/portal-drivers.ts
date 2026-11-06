@@ -20,6 +20,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   quickpro: { family: "quick", host: "https://quickpro.life", macCase: "upper" },
   "big-player": { family: "quick", host: "https://bigplayer.life", macCase: "upper" },
   playsim: { family: "quick", host: "https://api.appplaysim.com", macCase: "upper" },
+  "brasil-iptv": { family: "quick", host: "https://api.brasiliptv.me", macCase: "lower" },
 };
 
 /** Apps managed only through an external web portal: the panel links out instead of calling an API. */

@@ -221,6 +221,12 @@ async function quick(d: PortalDriver, data: Input, mac: string) {
       if (p.id) json["id"] = numId(p.id);
       const direct = await call(`${h}/api/save_playlist`, { method: "POST", headers: auth, json });
       if (!failed(direct)) return { ok: true as const };
+      // X-Players engine (e.g. Brasil IPTV): POST /api/playlist to add, PUT to edit.
+      const xp: Record<string, unknown> = { name: p.name.trim(), url: p.url.trim(), epg_url: "" };
+      if (p.id) xp["id"] = numId(p.id);
+      if (p.pin) { xp["pin"] = p.pin; xp["confirm_pin"] = p.pin; xp["is_protected"] = true; }
+      const xr = await call(`${h}/api/playlist`, { method: p.id ? "PUT" : "POST", headers: auth, json: xp });
+      if (!failed(xr)) return { ok: true as const };
       if (p.id) { const rd = await del(p.id); if (failed(rd)) return fail(rd, "Não foi possível substituir a lista antiga"); }
       const r = await add(p);
       return failed(r) ? fail(r, "Não foi possível salvar") : { ok: true as const };
