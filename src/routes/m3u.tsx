@@ -80,17 +80,18 @@ function M3uPage() {
   return (
     <div className="space-y-6">
       <header className="relative overflow-hidden rounded-3xl bg-hero p-6 text-primary-foreground shadow-glow md:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-primary-foreground/50 blur-3xl" />
-        <div className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-primary/40 blur-3xl" />
+        <div className="pointer-events-none absolute inset-0 hero-grid" />
+        <div className="pointer-events-none absolute -right-10 -top-24 h-64 w-64 rounded-full bg-primary/50 blur-3xl" />
+        <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-foreground/40 to-transparent" />
         <div className="relative flex flex-wrap items-end justify-between gap-6">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full bg-primary-foreground/10 px-3 py-1 text-xs font-bold uppercase tracking-widest backdrop-blur"><Radar className="h-3.5 w-3.5" /> Diagnóstico</div>
+            <div className="inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/20 px-3 py-1 text-xs font-bold uppercase tracking-widest backdrop-blur"><Radar className="h-3.5 w-3.5" /> Diagnóstico</div>
             <h1 className="mt-3 text-3xl font-black tracking-tight md:text-4xl">Testes de M3U</h1>
             <p className="mt-2 max-w-xl text-sm text-primary-foreground/75">Cole o link M3U ou os dados Xtream Codes e veja status, validade, telas, velocidade de resposta e todo o conteúdo da linha.</p>
           </div>
           <div className="grid grid-cols-3 gap-3 text-center">
             {[["Testes", history.length], ["Canais", history[0]?.live ?? 0], ["Filmes", history[0]?.vod ?? 0]].map(([k, v]) => (
-              <div key={k} className="rounded-2xl border border-primary-foreground/30 bg-primary/70 px-4 py-3 shadow-glow backdrop-blur">
+              <div key={k} className="rounded-2xl border border-primary-foreground/15 bg-primary-foreground/5 px-5 py-3 backdrop-blur-md ring-1 ring-inset ring-primary/30">
                 <div className="text-xl font-black tabular-nums">{Number(v).toLocaleString("pt-BR")}</div>
                 <div className="text-[11px] uppercase tracking-wider text-primary-foreground/85">{k}</div>
               </div>
