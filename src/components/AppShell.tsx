@@ -1,9 +1,10 @@
 import { Link } from "@tanstack/react-router";
-import { ListVideo, Radar, Tv2, Menu, X } from "lucide-react";
+import { ListVideo, Radar, Tv2, Menu, X, Users } from "lucide-react";
 import { useState, type ReactNode } from "react";
 
 const NAV = [
   { to: "/", label: "Carregar Playlists", icon: ListVideo },
+  { to: "/clientes", label: "Clientes", icon: Users },
   { to: "/m3u", label: "Testes de M3U", icon: Radar },
 ] as const;
 
