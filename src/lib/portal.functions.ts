@@ -22,7 +22,8 @@ const input = z.object({
   playlistId: z.string().max(100).optional(),
   pin: z.string().max(10).optional(),
 });
-type Input = z.infer<typeof input>;
+export type PortalInput = z.infer<typeof input>;
+type Input = PortalInput;
 
 interface Res { ok: boolean; status: number; body: unknown; cookies: string[] }
 

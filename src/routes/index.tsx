@@ -17,11 +17,11 @@ import { CLIENTS_KEY, type Client, type Playlist } from "@/lib/clients";
 import { formatMac, isValidMac, relativeTime } from "@/lib/iptv";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { getDriver, needsCaptcha } from "@/lib/portal-drivers";
-import { portalAction } from "@/lib/portal.functions";
+import { portalAction, type PortalInput as FullPortalInput } from "@/lib/portal.functions";
 
 interface Remote { token: string; expires: string | null }
 interface PendingCaptcha { client: Client; svg: string; captchaToken: string; cookie: string }
-type PortalInput = Omit<Parameters<typeof portalAction>[0]["data"], "appId" | "mac">;
+type PortalInput = Omit<FullPortalInput, "appId" | "mac">;
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { client?: string } => (typeof s["client"] === "string" ? { client: s["client"] } : {}),
