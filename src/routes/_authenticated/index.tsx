@@ -60,6 +60,7 @@ function PlaylistsPage() {
   const [showKey, setShowKey] = useState(false);
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
+  const [notes, setNotes] = useState("");
   const [save, setSave] = useState(true);
   const [loading, setLoading] = useState(false);
   const [session, setSession] = useState<Client | null>(null);
@@ -172,7 +173,7 @@ function PlaylistsPage() {
     const c = clients.find((x) => x.id === id);
     if (!c) return;
     setHiddenHistory((h) => (h.includes(id) ? h.filter((x) => x !== id) : h));
-    setAppId(c.appId); setMac(c.mac); setKey(c.key); setName(c.name); setWhatsapp(c.whatsapp ?? "");
+    setAppId(c.appId); setMac(c.mac); setKey(c.key); setName(c.name); setWhatsapp(c.whatsapp ?? ""); setNotes(c.notes ?? "");
     openSession(c);
   }
 
@@ -181,8 +182,8 @@ function PlaylistsPage() {
     if (!key.trim()) { toast.error("Informe a Device Key / senha do app"); return; }
     const existing = clients.find((x) => x.mac === mac && x.appId === appId);
     const c: Client = existing
-      ? { ...existing, key, name: name || existing.name, whatsapp: whatsapp || existing.whatsapp }
-      : { id: crypto.randomUUID(), name: name || "Sem nome", whatsapp: whatsapp || undefined, appId, mac, key, lastAccess: Date.now(), playlists: [] };
+      ? { ...existing, key, name: name || existing.name, whatsapp: whatsapp || existing.whatsapp, notes: notes.trim() || existing.notes }
+      : { id: crypto.randomUUID(), name: name || "Sem nome", whatsapp: whatsapp || undefined, notes: notes.trim() || undefined, appId, mac, key, lastAccess: Date.now(), playlists: [] };
     if (!existing && save && trialBlocked(c)) return;
     if (existing) upsert(c);
     pendingSave.current = !existing && save ? c.id : null;
@@ -278,6 +279,7 @@ function PlaylistsPage() {
             <Field label="Nome do cliente:"><Input className="h-11 rounded-xl" placeholder="Ex: João Silva" value={name} onChange={(e) => setName(e.target.value)} /></Field>
             <Field label="WhatsApp:"><Input className="h-11 rounded-xl" placeholder="(11) 99999-9999" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} /></Field>
           </div>
+          <Field label="Observação (opcional):"><Input className="h-11 rounded-xl" maxLength={80} placeholder="Ex: TV da Sala, TV do Quarto" value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
           <label className="flex items-center gap-2 text-sm"><Checkbox checked={save} onCheckedChange={(v) => setSave(!!v)} /> Salvar este cliente para acesso rápido futuro</label>
           <Button onClick={connect} disabled={loading} className="bg-cta h-12 w-full rounded-xl text-base font-bold text-primary-foreground shadow-lg hover:opacity-95">
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Conectar & Carregar Playlists
