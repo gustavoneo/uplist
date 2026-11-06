@@ -9,9 +9,9 @@ import { AppLogo } from "@/components/AppLogo";
 import { APP_CATALOG, findApp } from "@/lib/app-catalog";
 import { CLIENTS_KEY, groupClients, personKey, type Client } from "@/lib/clients";
 import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
-import { useLocalStore } from "@/hooks/use-local-store";
+import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 
-export const Route = createFileRoute("/clientes")({
+export const Route = createFileRoute("/_authenticated/clientes")({
   head: () => ({
     meta: [
       { title: "Clientes — UpLIST" },
