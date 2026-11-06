@@ -2,12 +2,9 @@
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
 
 export const APP_CATALOG: CatalogApp[] = [
-{"id": "qplay", "name": "QPLAY", "logo": "", "direct": true},
-{"id": "quickpro", "name": "QUICKPRO", "logo": "", "direct": true},
-{"id": "big-player", "name": "BIG PLAYER", "logo": "", "direct": true},
  {
   "id": "9xtream-4k-player",
-  "name": "9XTREAM 4K PLAYER",
+  "name": "9XTREAM 4K ULTRA HD",
   "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1747326312055x149432657602591700/logo%209xtream%204k%20player.png",
   "direct": true
  },
@@ -18,15 +15,39 @@ export const APP_CATALOG: CatalogApp[] = [
   "direct": true
  },
  {
+  "id": "ibo-player",
+  "name": "IBO PLAYER",
+  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051752402x571396282355654400/IBO%20player.png",
+  "direct": true
+ },
+ {
   "id": "fun-play",
-  "name": "FUN PLAY",
+  "name": "FUNPLAY",
   "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1770060465712x620205257796674200/FunPlay.png",
   "direct": true
  },
  {
-  "id": "ibo-player",
-  "name": "IBO PLAYER",
-  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051752402x571396282355654400/IBO%20player.png",
+  "id": "qplay",
+  "name": "QPLAY",
+  "logo": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-detailsaacf3a8e-6546-4f48-9560-3922f03ebacf_app.jpg_1777471358463",
+  "direct": true
+ },
+ {
+  "id": "quick-player",
+  "name": "QUICKPLAYER",
+  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052570238x388697695607973500/Quick%20Player.png",
+  "direct": true
+ },
+ {
+  "id": "quickpro",
+  "name": "QUICKPRO",
+  "logo": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-details09ff4ca7-1527-47ed-81c0-11d8e5cf2705_app.jpg_1777471412749",
+  "direct": true
+ },
+ {
+  "id": "big-player",
+  "name": "BIG PLAYER",
+  "logo": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-detailsc3b03288-15d4-4fc2-860d-c108e4f8c5d8_app.jpg_1777471281051",
   "direct": true
  },
  {
@@ -576,12 +597,6 @@ export const APP_CATALOG: CatalogApp[] = [
   "direct": false
  },
  {
-  "id": "quick-player",
-  "name": "QUICK PLAYER",
-  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052570238x388697695607973500/Quick%20Player.png",
-  "direct": true
- },
- {
   "id": "rivolut-player",
   "name": "RIVOLUT PLAYER",
   "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052629145x311271599715695170/Rivolut%20Player.png",
@@ -783,6 +798,30 @@ export const APP_CATALOG: CatalogApp[] = [
   "id": "zebra-player",
   "name": "ZEBRA PLAYER",
   "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721053025484x709054204990360300/ZEBRA%20Player.png",
+  "direct": false
+ },
+ {
+  "id": "unitv",
+  "name": "UNITV",
+  "logo": "https://i.postimg.cc/W1YrCPsF/Chat-GPT-Image-12-de-ago-de-2026-14-32-54.png",
+  "direct": false
+ },
+ {
+  "id": "nexa-tv",
+  "name": "NEXA TV",
+  "logo": "https://i.postimg.cc/RZpfyzvh/Chat-GPT-Image-12-de-ago-de-2026-14-19-12.png",
+  "direct": false
+ },
+ {
+  "id": "bonito-tv",
+  "name": "BONITO TV",
+  "logo": "https://i.postimg.cc/cd0mKsjQ/Chat-GPT-Image-12-de-ago-de-2026-14-18-16.png",
+  "direct": false
+ },
+ {
+  "id": "estrela-cinema",
+  "name": "ESTRELA CINEMA",
+  "logo": "https://i.postimg.cc/vZZf0mwV/Chat-GPT-Image-12-de-ago-de-2026-14-17-12.png",
   "direct": false
  }
 ];
