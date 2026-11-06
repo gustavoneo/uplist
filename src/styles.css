@@ -154,7 +154,7 @@
 @utility bg-cta-light {
   background-color: oklch(1 0 0);
   background-image: none;
-  color: oklch(0.15 0.01 255);
+  color: oklch(0.15 0.01 255) !important;
   box-shadow: 0 10px 24px -12px oklch(0 0 0 / 0.5);
   &:hover { background-color: oklch(0.94 0.01 250); }
 }
