@@ -53,6 +53,8 @@ export const checkLicense = createServerFn({ method: "POST" })
           valid: v["valid"] === true, status: String(v["status"] ?? ""),
           expires_at: (v["expires_at"] as string | null) ?? null,
           message: String(v["message"] ?? ""), plan_name: (v["plan_name"] as string | null) ?? null,
+          reminder: typeof v["reminder"] === "string" ? v["reminder"].trim() : "",
+          renew_url: typeof v["renew_url"] === "string" ? v["renew_url"] : null,
         };
         await supabaseAdmin.from("profiles").update({ license_cache: result as never, license_checked_at: new Date().toISOString() }).eq("id", userId);
       } catch (e) {

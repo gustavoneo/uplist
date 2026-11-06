@@ -7,6 +7,8 @@ export interface LicenseResult {
   expires_at: string | null;
   message: string;
   plan_name?: string | null;
+  reminder?: string | null;
+  renew_url?: string | null;
 }
 
 export interface LicenseState extends LicenseResult { token: string | null; offline: boolean; trial: boolean }

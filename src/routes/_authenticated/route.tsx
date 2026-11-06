@@ -6,7 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { checkLicense } from "@/lib/license.functions";
-import { daysLeft, payUrl, warningText } from "@/lib/license";
+import { daysLeft, payUrl } from "@/lib/license";
 import type { Access } from "@/lib/subscription";
 import { TrialContext } from "@/hooks/use-trial";
 
@@ -26,7 +26,7 @@ function Gate() {
   const q = useQuery({
     queryKey: ["license", user.id],
     queryFn: () => check(),
-    refetchInterval: (query) => (query.state.data && !query.state.data.valid ? 15_000 : 5 * 60_000),
+    refetchInterval: (query) => (query.state.data && !query.state.data.valid ? 15_000 : 60_000),
     refetchIntervalInBackground: false,
   });
   const lic = q.data;
@@ -50,14 +50,15 @@ function Gate() {
 
   const endsAt = lic?.expires_at ? new Date(lic.expires_at) : new Date(Date.now() + 864e5);
   const access: Access & { allowed: true } = { allowed: true, kind: lic?.trial ? "trial" : "paid", endsAt, daysLeft: daysLeft(lic?.expires_at ?? null) ?? 0 };
-  const warn = lic ? warningText(lic) : null;
+  const warn = lic?.reminder || null;
+  const renewUrl = lic?.renew_url || payUrl(lic?.token ?? null);
 
   return (
     <>
       {warn && (
         <div className="sticky top-0 z-40 flex flex-wrap items-center justify-center gap-3 bg-highlight px-4 py-2 text-sm font-bold text-foreground">
           <AlertTriangle className="h-4 w-4" /> {warn}
-          <a href={payUrl(lic!.token)} target="_blank" rel="noreferrer" className="rounded-lg bg-background px-3 py-1 text-xs">Pagar agora</a>
+          <a href={renewUrl} target="_blank" rel="noreferrer" className="rounded-lg bg-background px-3 py-1 text-xs">Pagar agora</a>
         </div>
       )}
       <TrialContext.Provider value={{ trial: !!lic?.trial, token: lic?.token ?? null }}>
