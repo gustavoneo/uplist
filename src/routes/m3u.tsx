@@ -80,7 +80,7 @@ function M3uPage() {
   return (
     <div className="space-y-6">
       <header className="relative overflow-hidden rounded-3xl bg-hero p-6 text-primary-foreground shadow-glow md:p-8">
-        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-highlight/30 blur-3xl" />
+        <div className="pointer-events-none absolute -right-16 -top-16 h-64 w-64 rounded-full bg-primary-foreground/50 blur-3xl" />
         <div className="pointer-events-none absolute -bottom-20 left-1/3 h-56 w-56 rounded-full bg-primary/40 blur-3xl" />
         <div className="relative flex flex-wrap items-end justify-between gap-6">
           <div>
