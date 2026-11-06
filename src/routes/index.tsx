@@ -16,6 +16,12 @@ import { AppLogo } from "@/components/AppLogo";
 import { CLIENTS_KEY, type Client, type Playlist } from "@/lib/clients";
 import { formatMac, isValidMac, relativeTime } from "@/lib/iptv";
 import { useLocalStore } from "@/hooks/use-local-store";
+import { getDriver, needsCaptcha } from "@/lib/portal-drivers";
+import { portalAction, type PortalInput as FullPortalInput } from "@/lib/portal.functions";
+
+interface Remote { token: string; expires: string | null }
+interface PendingCaptcha { client: Client; svg: string; captchaToken: string; cookie: string }
+type PortalInput = Omit<FullPortalInput, "appId" | "mac">;
 
 export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { client?: string } => (typeof s["client"] === "string" ? { client: s["client"] } : {}),
@@ -64,16 +70,83 @@ function PlaylistsPage() {
 
   const upsert = (c: Client) => setClients((all) => (all.some((x) => x.id === c.id) ? all.map((x) => (x.id === c.id ? c : x)) : [c, ...all]));
 
-  function openSession(c: Client) {
-    setLoading(true);
-    setTimeout(() => {
-      const updated = { ...c, lastAccess: Date.now() };
-      setSession(updated);
-      if (clients.some((x) => x.id === c.id)) upsert(updated);
-      setLoading(false);
-      toast.success(`${updated.name || "Aparelho"} conectado`, { description: `${findApp(c.appId)?.name ?? ""} · ${c.mac}` });
-    }, 400);
+  const [remote, setRemote] = useState<Remote | null>(null);
+  const [captcha, setCaptcha] = useState<PendingCaptcha | null>(null);
+  const [captchaText, setCaptchaText] = useState("");
+
+  const portal = (c: Client, extra: PortalInput) => portalAction({ data: { appId: c.appId, mac: c.mac, ...extra } });
+
+  function finishSession(c: Client, r: Remote | null, playlists?: Playlist[]) {
+    const updated = { ...c, lastAccess: Date.now(), ...(playlists ? { playlists } : {}) };
+    setSession(updated);
+    setRemote(r);
+    if (clients.some((x) => x.id === c.id)) upsert(updated);
+    toast.success(`${updated.name || "Aparelho"} conectado`, { description: `${findApp(c.appId)?.name ?? ""} · ${c.mac}${r ? " · portal oficial" : ""}` });
   }
+
+  async function fetchRemoteList(c: Client, token: string): Promise<{ playlists: Playlist[]; expires: string | null } | null> {
+    const r = await portal(c, { action: "list", token });
+    if (!r.ok) { toast.error("Não foi possível ler as playlists", { description: r.error }); return null; }
+    return {
+      expires: r.expires ?? null,
+      playlists: (r.playlists ?? []).map((p) => ({ id: p.id, name: p.name, url: p.url, locked: p.protected, status: p.protected ? "protected" : "active" })),
+    };
+  }
+
+  async function loginRemote(c: Client, extra: Omit<PortalInput, "action">) {
+    setLoading(true);
+    try {
+      const r = await portal(c, { action: "login", key: c.key, ...extra });
+      if (!r.ok || !r.token) { toast.error("Falha ao conectar no portal", { description: r.ok ? "Acesso não retornado." : r.error }); return false; }
+      const list = await fetchRemoteList(c, r.token);
+      finishSession(c, { token: r.token, expires: list?.expires ?? r.expires ?? null }, list?.playlists);
+      return true;
+    } finally { setLoading(false); }
+  }
+
+  async function openSession(c: Client) {
+    if (!getDriver(c.appId)) { finishSession(c, null); return; }
+    if (needsCaptcha(c.appId)) {
+      setLoading(true);
+      try {
+        const r = await portal(c, { action: "captcha" });
+        if (!r.ok || !r.svg) { toast.error("Não foi possível abrir a verificação do portal", { description: r.ok ? "" : r.error }); return; }
+        setCaptchaText("");
+        setCaptcha({ client: c, svg: r.svg, captchaToken: r.captchaToken ?? "", cookie: r.cookie ?? "" });
+      } finally { setLoading(false); }
+      return;
+    }
+    await loginRemote(c, {});
+  }
+
+  async function submitCaptcha() {
+    if (!captcha || !captchaText.trim()) return;
+    const ok = await loginRemote(captcha.client, { captcha: captchaText.trim(), captchaToken: captcha.captchaToken, cookie: captcha.cookie });
+    if (ok) setCaptcha(null);
+    else openSession(captcha.client);
+  }
+
+  const remoteOps = session && remote ? {
+    expires: remote.expires,
+    refresh: async () => {
+      const list = await fetchRemoteList(session, remote.token);
+      if (list) { updateSession({ ...session, playlists: list.playlists }); toast.success("Lista atualizada do portal"); }
+    },
+    save: async (p: Playlist, isEdit: boolean) => {
+      const r = await portal(session, { action: "save", token: remote.token, playlist: { ...(isEdit ? { id: p.id } : {}), name: p.name, url: p.url, ...(p.pin ? { pin: p.pin } : {}) } });
+      if (!r.ok) { toast.error("O portal recusou a playlist", { description: r.error }); return; }
+      toast.success(isEdit ? "Playlist atualizada no aparelho" : "Playlist enviada para o aparelho");
+      const list = await fetchRemoteList(session, remote.token);
+      if (list) updateSession({ ...session, playlists: list.playlists });
+    },
+    remove: async (p: Playlist, pin: string) => {
+      const r = await portal(session, { action: "delete", token: remote.token, playlistId: p.id, ...(pin ? { pin } : {}) });
+      if (!r.ok) { toast.error("O portal não excluiu a playlist", { description: r.error }); return false; }
+      toast.success("Playlist excluída do aparelho");
+      updateSession({ ...session, playlists: session.playlists.filter((x) => x.id !== p.id) });
+      return true;
+    },
+  } : null;
 
   /** Picking a client fills the app, MAC and key and opens its playlists. */
   function loadClient(id: string) {
@@ -193,7 +266,7 @@ function PlaylistsPage() {
           <AnimatePresence mode="wait">
             {session ? (
               <motion.div key={session.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <DevicePanel client={session} onChange={updateSession} onDisconnect={() => { setSession(null); setSelectedClient(""); }} />
+                <DevicePanel client={session} remote={remoteOps} onChange={updateSession} onDisconnect={() => { setSession(null); setRemote(null); setSelectedClient(""); }} />
               </motion.div>
             ) : (
               <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex h-full flex-col items-center justify-center py-8 text-center">
@@ -246,6 +319,27 @@ function PlaylistsPage() {
         )}
       </section>
 
+      <Dialog open={!!captcha} onOpenChange={(o) => !o && setCaptcha(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Verificação do portal {captcha ? findApp(captcha.client.appId)?.name : ""}</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">Digite os caracteres da imagem para entrar no portal oficial.</p>
+          {captcha && (
+            <div className="flex items-center gap-3">
+              <img alt="Código de verificação" className="h-24 w-auto rounded-lg border bg-foreground"
+                src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(captcha.svg)}`} />
+              <Button variant="outline" size="icon" aria-label="Novo código" onClick={() => openSession(captcha.client)}><RefreshCw className="h-4 w-4" /></Button>
+            </div>
+          )}
+          <Input autoFocus placeholder="Código da imagem" value={captchaText} onChange={(e) => setCaptchaText(e.target.value)}
+            onKeyDown={(e) => { if (e.key === "Enter") submitCaptcha(); }} />
+          <DialogFooter>
+            <Button className="bg-cta text-primary-foreground" disabled={loading || !captchaText.trim()} onClick={submitCaptcha}>
+              {loading && <Loader2 className="h-4 w-4 animate-spin" />} Entrar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
       <ClientDialog open={newClientOpen} onClose={() => setNewClientOpen(false)} defaultAppId={appId}
         onSave={(c) => { upsert(c); toast.success("Cliente cadastrado"); }} />
     </div>
@@ -295,7 +389,16 @@ function ClientDialog({ open, onClose, onSave, defaultAppId }: { open: boolean; 
   );
 }
 
-function DevicePanel({ client, onChange, onDisconnect }: { client: Client; onChange: (c: Client) => void; onDisconnect: () => void }) {
+interface RemoteOps {
+  expires: string | null;
+  refresh: () => Promise<void>;
+  save: (p: Playlist, isEdit: boolean) => Promise<void>;
+  remove: (p: Playlist, pin: string) => Promise<boolean>;
+}
+
+function DevicePanel({ client, remote, onChange, onDisconnect }: { client: Client; remote: RemoteOps | null; onChange: (c: Client) => void; onDisconnect: () => void }) {
+  const [busy, setBusy] = useState(false);
+  const run = async (fn: () => Promise<unknown>) => { setBusy(true); try { await fn(); } finally { setBusy(false); } };
   const app = findApp(client.appId) ?? DEFAULT_APP;
   const [editing, setEditing] = useState<Playlist | null>(null);
   const [adding, setAdding] = useState(false);
@@ -304,6 +407,7 @@ function DevicePanel({ client, onChange, onDisconnect }: { client: Client; onCha
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
 
   const savePlaylist = (p: Playlist) => {
+    if (remote) { void run(() => remote.save(p, client.playlists.some((x) => x.id === p.id))); return; }
     const exists = client.playlists.some((x) => x.id === p.id);
     onChange({ ...client, playlists: exists ? client.playlists.map((x) => (x.id === p.id ? p : x)) : [...client.playlists, p] });
     toast.success(exists ? "Playlist atualizada" : "Playlist adicionada");
@@ -317,12 +421,19 @@ function DevicePanel({ client, onChange, onDisconnect }: { client: Client; onCha
           <div className="text-xs font-extrabold uppercase text-highlight">{app.name}</div>
           <div className="text-lg font-black">{client.name}</div>
           <div className="font-mono text-sm text-muted-foreground">{client.mac}</div>
+          <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
+            {remote
+              ? <span className="rounded-full bg-success/15 px-2 py-0.5 font-bold text-success">Conectado ao portal oficial</span>
+              : <span className="rounded-full bg-muted px-2 py-0.5 font-bold text-muted-foreground">Listas salvas só no painel</span>}
+            {remote && <span className="text-muted-foreground">Licença: {remote.expires ?? "não informada"}</span>}
+          </div>
         </div>
+        {remote && <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => run(remote.refresh)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Atualizar</Button>}
         <Button variant="outline" className="rounded-xl" onClick={onDisconnect}><LogOut className="h-4 w-4" /> Desconectar</Button>
       </div>
       <div className="flex items-center justify-between">
         <h3 className="font-extrabold">Playlists do aparelho ({client.playlists.length})</h3>
-        <Button className="bg-cta rounded-xl text-primary-foreground" onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
+        <Button className="bg-cta rounded-xl text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
       </div>
 
       {client.playlists.length === 0 ? (
@@ -332,16 +443,15 @@ function DevicePanel({ client, onChange, onDisconnect }: { client: Client; onCha
           {client.playlists.map((p) => (
             <div key={p.id} className="flex flex-wrap items-center gap-3 p-3">
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 font-bold">{p.name} {p.pin && <Lock className="h-3.5 w-3.5 text-warning" />}</div>
+                <div className="flex items-center gap-2 font-bold">{p.name} {(p.pin || p.locked) && <Lock className="h-3.5 w-3.5 text-warning" />}</div>
                 <div className="truncate font-mono text-xs text-muted-foreground">
                   {reveal[p.id] ? p.url : (() => { try { return new URL(p.url).host; } catch { return "••••"; } })()}
                 </div>
               </div>
-              <StatusBadge s={p.pin ? "protected" : p.status} />
+              <StatusBadge s={p.pin || p.locked ? "protected" : p.status} />
               <div className="flex gap-1">
                 <IconBtn label="Mostrar URL" onClick={() => setReveal((r) => ({ ...r, [p.id]: !r[p.id] }))}>{reveal[p.id] ? <EyeOff /> : <Eye />}</IconBtn>
                 <IconBtn label="Copiar" onClick={() => { navigator.clipboard.writeText(p.url); toast.success("URL copiada"); }}><Copy /></IconBtn>
-                <IconBtn label="Atualizar" onClick={() => toast.success(`"${p.name}" atualizada`)}><RefreshCw /></IconBtn>
                 <IconBtn label="Editar" onClick={() => setEditing(p)}><Pencil /></IconBtn>
                 <IconBtn label="Excluir" onClick={() => { setPinTry(""); setToDelete(p); }}><Trash2 /></IconBtn>
               </div>
@@ -355,10 +465,11 @@ function DevicePanel({ client, onChange, onDisconnect }: { client: Client; onCha
       <Dialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Excluir "{toDelete?.name}"?</DialogTitle></DialogHeader>
-          {toDelete?.pin && <Input placeholder="PIN de 4 dígitos" maxLength={4} inputMode="numeric" value={pinTry} onChange={(e) => setPinTry(e.target.value.replace(/\D/g, ""))} />}
+          {(toDelete?.pin || toDelete?.locked) && <Input placeholder="PIN de 4 dígitos" maxLength={4} inputMode="numeric" value={pinTry} onChange={(e) => setPinTry(e.target.value.replace(/\D/g, ""))} />}
           <DialogFooter>
             <Button variant="secondary" onClick={() => setToDelete(null)}>Cancelar</Button>
-            <Button variant="destructive" onClick={() => {
+            <Button variant="destructive" disabled={busy} onClick={() => {
+              if (remote && toDelete) { const p = toDelete; void run(async () => { if (await remote.remove(p, pinTry)) setToDelete(null); }); return; }
               if (toDelete?.pin && pinTry !== toDelete.pin) { toast.error("PIN incorreto"); return; }
               onChange({ ...client, playlists: client.playlists.filter((x) => x.id !== toDelete?.id) });
               setToDelete(null);

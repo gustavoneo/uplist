@@ -1,0 +1,221 @@
+import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
+import { extractExpiry, extractMessage, extractPlaylists, extractToken, getDriver, macFor, type PortalDriver } from "@/lib/portal-drivers";
+
+const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
+
+const input = z.object({
+  appId: z.string().min(1).max(60),
+  action: z.enum(["captcha", "login", "list", "save", "delete"]),
+  mac: z.string().regex(/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/),
+  key: z.string().max(200).optional(),
+  captcha: z.string().max(40).optional(),
+  captchaToken: z.string().max(200).optional(),
+  cookie: z.string().max(4000).optional(),
+  token: z.string().max(4000).optional(),
+  playlist: z.object({
+    id: z.string().max(100).optional(),
+    name: z.string().min(1).max(120),
+    url: z.string().url().max(2000),
+    pin: z.string().regex(/^\d{4}$/).optional(),
+  }).optional(),
+  playlistId: z.string().max(100).optional(),
+  pin: z.string().max(10).optional(),
+});
+export type PortalInput = z.infer<typeof input>;
+type Input = PortalInput;
+
+interface Res { ok: boolean; status: number; body: unknown; cookies: string[] }
+
+async function call(url: string, init: { method?: string; headers?: Record<string, string>; json?: unknown; form?: FormData }): Promise<Res> {
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 20_000);
+  const headers: Record<string, string> = { "User-Agent": UA, Accept: "application/json, text/plain, */*", ...(init.headers ?? {}) };
+  let body: BodyInit | null = null;
+  if (init.form) body = init.form;
+  else if (init.json !== undefined) { body = JSON.stringify(init.json); headers["Content-Type"] = "application/json"; }
+  try {
+    const res = await fetch(url, { method: init.method ?? "GET", headers, body, signal: ctrl.signal });
+    const text = await res.text();
+    let parsed: unknown = text;
+    try { parsed = JSON.parse(text); } catch { /* keep text */ }
+    const cookies = (res.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0] ?? "").filter(Boolean);
+    return { ok: res.ok, status: res.status, body: parsed, cookies };
+  } catch (e) {
+    throw new Error(ctrl.signal.aborted ? "O portal não respondeu (tempo esgotado)." : `Portal inacessível: ${(e as Error).message}`);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+/** Some portals answer 200 with { error: true, message }. */
+function failed(r: Res) {
+  if (!r.ok) return true;
+  const b = r.body as Record<string, unknown> | null;
+  return !!b && typeof b === "object" && (b["error"] === true || b["success"] === false || b["status"] === "error");
+}
+
+function fail(r: Res, fallback: string) {
+  const msg = extractMessage(r.body);
+  return { ok: false as const, error: msg && msg.length < 200 ? msg : `${fallback} (código ${r.status})` };
+}
+
+// ---------- MKAS (9xTream) ----------
+function mkasHeaders(mac: string, token?: string) {
+  const t = token ?? mac;
+  return { "x-hash": mac, "x-hash-2": mac, "x-token": t, "x-token-2": t, "x-token-3": t };
+}
+
+async function mkas(d: PortalDriver, data: Input, mac: string) {
+  const h = d.host;
+  switch (data.action) {
+    case "login": {
+      const r = await call(`${h}/auth/login`, { method: "POST", headers: mkasHeaders(mac), json: { mac, password: data.key ?? "" } });
+      if (failed(r)) return fail(r, "MAC ou Device Key inválidos");
+      const token = extractToken(r.body);
+      if (!token) return fail(r, "O portal não devolveu o acesso");
+      return { ok: true as const, token, cookie: "", expires: extractExpiry(r.body) };
+    }
+    case "list": {
+      const r = await call(`${h}/my-playlists`, { headers: mkasHeaders(mac, data.token) });
+      if (failed(r)) return fail(r, "Não foi possível ler as playlists");
+      return { ok: true as const, playlists: extractPlaylists(r.body), expires: extractExpiry(r.body) };
+    }
+    case "save": {
+      const p = data.playlist!;
+      const json: Record<string, unknown> = {
+        mac_address: mac, playlist_name: p.name, playlist_url: p.url, playlist_type: "URL",
+        is_protected: !!p.pin, pin: p.pin ?? "",
+      };
+      if (p.id) json["playlist_id"] = p.id;
+      const r = await call(`${h}/mutate-playlist`, { method: "POST", headers: mkasHeaders(mac, data.token), json });
+      return failed(r) ? fail(r, "Não foi possível salvar") : { ok: true as const };
+    }
+    case "delete": {
+      const r = await call(`${h}/delete-playlist`, { method: "DELETE", headers: mkasHeaders(mac, data.token), json: { mac_address: mac, playlist_id: data.playlistId } });
+      return failed(r) ? fail(r, "Não foi possível excluir") : { ok: true as const };
+    }
+    default:
+      return { ok: false as const, error: "Ação não suportada." };
+  }
+}
+
+/** The portal's SVG repeats width/height on the root tag, which browsers reject as an image. Keep the first of each. */
+function cleanSvg(svg: string) {
+  return svg.replace(/<svg\b([^>]*)>/, (_m, attrs: string) => {
+    const seen = new Set<string>();
+    const kept = attrs.replace(/\s([\w:-]+)="[^"]*"/g, (a: string, name: string) => (seen.has(name) ? "" : (seen.add(name), a)));
+    return `<svg${kept}>`;
+  }).replace(/<script[\s\S]*?<\/script>/gi, "");
+}
+
+// ---------- BOB / IBO ----------
+async function bob(d: PortalDriver, data: Input, mac: string) {
+  const h = d.host;
+  const auth = (token?: string) => ({ "x-device-token": token ?? "", Cookie: `token=${token ?? ""}`, Origin: h, Referer: d.referer ?? h });
+  switch (data.action) {
+    case "captcha": {
+      const r = await call(`${h}/frontend/captcha/generate`, { headers: { Origin: h, Referer: d.referer ?? h } });
+      const b = r.body as Record<string, unknown> | null;
+      const svg = b && typeof b["svg"] === "string" ? cleanSvg(b["svg"]) : null;
+      const token = b && typeof b["token"] === "string" ? b["token"] : "";
+      if (!r.ok || !svg) return fail(r, "Não foi possível gerar o código de verificação");
+      return { ok: true as const, svg, captchaToken: token, cookie: r.cookies.join("; ") };
+    }
+    case "login": {
+      const r = await call(`${h}/frontend/device/login`, {
+        method: "POST",
+        headers: { Origin: h, Referer: d.referer ?? h, ...(data.cookie ? { Cookie: data.cookie } : {}) },
+        json: { mac_address: mac, device_key: data.key ?? "", captcha: data.captcha ?? "", captcha_token: data.captchaToken ?? "" },
+      });
+      if (failed(r)) return fail(r, "MAC, Device Key ou código de verificação inválidos");
+      const token = extractToken(r.body);
+      if (!token) return fail(r, "O portal não devolveu o acesso");
+      return { ok: true as const, token, cookie: "", expires: extractExpiry(r.body) };
+    }
+    case "list": {
+      const r = await call(`${h}/frontend/device/playlists`, { headers: auth(data.token) });
+      if (failed(r)) return fail(r, "Não foi possível ler as playlists");
+      return { ok: true as const, playlists: extractPlaylists(r.body), expires: extractExpiry(r.body) };
+    }
+    case "save": {
+      const p = data.playlist!;
+      const r = await call(`${h}/frontend/device/savePlaylistUrl`, {
+        method: "POST", headers: auth(data.token),
+        json: { current_playlist_url_id: p.id ? p.id : -1, playlist_url: p.url, playlist_name: p.name, playlist_type: "general", protect: p.pin ? "true" : "false", pin: p.pin ?? "" },
+      });
+      return failed(r) ? fail(r, "Não foi possível salvar") : { ok: true as const };
+    }
+    case "delete": {
+      const r = await call(`${h}/frontend/device/deletePlayListUrl/${encodeURIComponent(data.playlistId ?? "")}`, { method: "DELETE", headers: auth(data.token), json: { pin: data.pin ?? "" } });
+      return failed(r) ? fail(r, "Não foi possível excluir (confira o PIN)") : { ok: true as const };
+    }
+    default:
+      return { ok: false as const, error: "Ação não suportada." };
+  }
+}
+
+// ---------- QuickPlayer engine ----------
+async function quick(d: PortalDriver, data: Input, mac: string) {
+  const h = d.host;
+  const auth = { Authorization: `Bearer ${data.token ?? ""}` };
+  const add = async (p: NonNullable<Input["playlist"]>) => {
+    const f = new FormData();
+    f.set("name", p.name); f.set("mac", mac); f.set("url", p.url);
+    f.set("is_protected", p.pin ? "true" : "false");
+    if (p.pin) { f.set("pin", p.pin); f.set("confirm_pin", p.pin); }
+    return call(`${h}/api/playlist_with_mac`, { method: "POST", headers: auth, form: f });
+  };
+  const del = (id: string) => call(`${h}/api/palylist_from_web`, { method: "DELETE", headers: auth, json: { id: /^\d+$/.test(id) ? Number(id) : id } });
+  switch (data.action) {
+    case "login": {
+      const v = await call(`${h}/api/validate_mac?mac=${encodeURIComponent(mac)}`, {}).catch(() => null);
+      const r = await call(`${h}/api/login_by_mac`, { method: "POST", json: { mac, key: data.key ?? "" } });
+      if (failed(r)) return fail(r, "MAC ou Device Key inválidos");
+      const token = extractToken(r.body);
+      if (!token) return fail(r, "O portal não devolveu o acesso");
+      const vm = (v?.body as { message?: Record<string, unknown> } | undefined)?.message;
+      return { ok: true as const, token, cookie: "", expires: extractExpiry(v?.body) ?? (vm ? (vm["payed"] ? "Licença paga" : vm["free_trial"] != null ? `Teste: ${String(vm["free_trial"])} dia(s)` : null) : null) };
+    }
+    case "list": {
+      const r = await call(`${h}/api/device`, { headers: auth });
+      if (failed(r)) return fail(r, "Não foi possível ler as playlists");
+      const msg = (r.body as { message?: unknown } | null)?.message;
+      return { ok: true as const, playlists: extractPlaylists(msg ?? r.body), expires: extractExpiry(msg) };
+    }
+    case "save": {
+      const p = data.playlist!;
+      if (p.id) { const rd = await del(p.id); if (failed(rd)) return fail(rd, "Não foi possível substituir a lista antiga"); }
+      const r = await add(p);
+      return failed(r) ? fail(r, "Não foi possível salvar") : { ok: true as const };
+    }
+    case "delete": {
+      const r = await del(data.playlistId ?? "");
+      return failed(r) ? fail(r, "Não foi possível excluir") : { ok: true as const };
+    }
+    default:
+      return { ok: false as const, error: "Ação não suportada." };
+  }
+}
+
+export type PortalResult =
+  | { ok: false; error: string }
+  | { ok: true; svg?: string; captchaToken?: string; cookie?: string; token?: string; expires?: string | null;
+      playlists?: { id: string; name: string; url: string; protected: boolean }[] };
+
+export const portalAction = createServerFn({ method: "POST" })
+  .inputValidator((d: unknown) => input.parse(d))
+  .handler(async ({ data }): Promise<PortalResult> => {
+    const driver = getDriver(data.appId);
+    if (!driver) return { ok: false, error: "Este aplicativo não tem conexão direta." };
+    if ((data.action === "save") && !data.playlist) return { ok: false, error: "Dados da playlist ausentes." };
+    if (["list", "save", "delete"].includes(data.action) && !data.token) return { ok: false, error: "Sessão expirada. Conecte novamente." };
+    const mac = macFor(driver, data.mac);
+    try {
+      if (driver.family === "mkas") return await mkas(driver, data, mac);
+      if (driver.family === "bob") return await bob(driver, data, mac);
+      return await quick(driver, data, mac);
+    } catch (e) {
+      return { ok: false, error: (e as Error).message };
+    }
+  });

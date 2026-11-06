@@ -1,0 +1,92 @@
+// Browser-safe description of which apps have a direct portal integration.
+
+export type DriverFamily = "mkas" | "bob" | "quick";
+
+export interface PortalDriver {
+  family: DriverFamily;
+  host: string;
+  /** Login page used as Referer (bob family). */
+  referer?: string;
+  macCase: "lower" | "upper";
+}
+
+export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
+  "9xtream-4k-player": { family: "mkas", host: "https://api.mkas-media.com", macCase: "lower" },
+  "bob-player": { family: "bob", host: "https://bobplayer.com", referer: "https://bobplayer.com/login", macCase: "lower" },
+  "ibo-player": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
+  "fun-play": { family: "quick", host: "https://api.funplays.app", macCase: "upper" },
+  qplay: { family: "quick", host: "https://qplayer.life", macCase: "upper" },
+  "quick-player": { family: "quick", host: "https://quickplayer.app", macCase: "upper" },
+  quickpro: { family: "quick", host: "https://quickpro.life", macCase: "upper" },
+  "big-player": { family: "quick", host: "https://bigplayer.life", macCase: "upper" },
+  playsim: { family: "quick", host: "https://api.appplaysim.com", macCase: "upper" },
+};
+
+export const getDriver = (appId: string): PortalDriver | undefined => PORTAL_DRIVERS[appId];
+
+export const needsCaptcha = (appId: string) => getDriver(appId)?.family === "bob";
+
+export function macFor(driver: PortalDriver, mac: string) {
+  return driver.macCase === "upper" ? mac.toUpperCase() : mac.toLowerCase();
+}
+
+export interface RemotePlaylist { id: string; name: string; url: string; protected: boolean }
+
+type Obj = Record<string, unknown>;
+const isObj = (v: unknown): v is Obj => !!v && typeof v === "object" && !Array.isArray(v);
+
+/** Finds the first array of playlist-like objects anywhere in a portal response. */
+export function extractPlaylists(body: unknown, depth = 0): RemotePlaylist[] {
+  if (depth > 5 || body == null) return [];
+  if (Array.isArray(body)) {
+    const items = body.filter(isObj);
+    if (items.length && items.some((p) => ["url", "playlist_url", "link"].some((k) => k in p))) {
+      return items.map((p) => ({
+        id: String(p["id"] ?? p["_id"] ?? p["playlist_id"] ?? p["playlist_url_id"] ?? ""),
+        name: String(p["name"] ?? p["playlist_name"] ?? p["title"] ?? "Sem nome"),
+        url: String(p["url"] ?? p["playlist_url"] ?? p["link"] ?? ""),
+        protected: [p["is_protected"], p["protect"], p["protected"]].some((v) => v === true || v === 1 || v === "true" || v === "1"),
+      }));
+    }
+    for (const it of body) { const r = extractPlaylists(it, depth + 1); if (r.length) return r; }
+    return [];
+  }
+  if (isObj(body)) {
+    for (const k of ["playlists", "playlist_urls", "urls", "data", "message", "result", "device"]) {
+      if (k in body) { const r = extractPlaylists(body[k], depth + 1); if (r.length) return r; }
+    }
+    for (const v of Object.values(body)) { const r = extractPlaylists(v, depth + 1); if (r.length) return r; }
+  }
+  return [];
+}
+
+/** Finds a session token in a login response. */
+export function extractToken(body: unknown, depth = 0): string | null {
+  if (depth > 4 || !isObj(body)) return null;
+  for (const k of ["token", "access_token", "accessToken", "jwt"]) {
+    const v = body[k];
+    if (typeof v === "string" && v.length > 8) return v;
+  }
+  for (const v of Object.values(body)) { const t = extractToken(v, depth + 1); if (t) return t; }
+  return null;
+}
+
+/** Finds an expiration-like date in a portal response. */
+export function extractExpiry(body: unknown, depth = 0): string | null {
+  if (depth > 4 || !isObj(body)) return null;
+  for (const [k, v] of Object.entries(body)) {
+    if (/expir|expire|valid_until|activation_expired/i.test(k) && (typeof v === "string" || typeof v === "number") && String(v).length >= 6) return String(v);
+  }
+  for (const v of Object.values(body)) { const t = extractExpiry(v, depth + 1); if (t) return t; }
+  return null;
+}
+
+export function extractMessage(body: unknown): string | null {
+  if (typeof body === "string") return body.slice(0, 200) || null;
+  if (!isObj(body)) return null;
+  for (const k of ["message", "msg", "error", "detail"]) {
+    const v = body[k];
+    if (typeof v === "string" && v) return v;
+  }
+  return null;
+}

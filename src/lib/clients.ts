@@ -1,6 +1,6 @@
 export const CLIENTS_KEY = "toolpro.clients";
 
-export interface Playlist { id: string; name: string; url: string; pin?: string | undefined; status: "active" | "protected" | "expired" }
+export interface Playlist { id: string; name: string; url: string; pin?: string | undefined; locked?: boolean | undefined; status: "active" | "protected" | "expired" }
 
 export interface Client {
   id: string;
