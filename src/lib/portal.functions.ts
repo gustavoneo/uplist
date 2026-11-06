@@ -188,7 +188,11 @@ async function quick(d: PortalDriver, data: Input, mac: string) {
     if (p.pin) { f.set("pin", p.pin); f.set("confirm_pin", p.pin); }
     return call(`${h}/api/playlist_with_mac`, { method: "POST", headers: auth, form: f });
   };
-  const del = (id: string) => call(`${h}/api/palylist_from_web`, { method: "DELETE", headers: auth, json: { id: /^\d+$/.test(id) ? Number(id) : id } });
+  const numId = (id: string) => (/^\d+$/.test(id) ? Number(id) : id);
+  const del = async (id: string) => {
+    const r = await call(`${h}/api/delete_playlist`, { method: "POST", headers: auth, json: { id: numId(id) } });
+    return failed(r) ? call(`${h}/api/palylist_from_web`, { method: "DELETE", headers: auth, json: { id: numId(id) } }) : r;
+  };
   switch (data.action) {
     case "login": {
       const v = await call(`${h}/api/validate_mac?mac=${encodeURIComponent(mac)}`, {}).catch(() => null);
@@ -196,7 +200,11 @@ async function quick(d: PortalDriver, data: Input, mac: string) {
       if (failed(r)) return fail(r, "MAC ou Device Key inválidos");
       // FunPlay/QuickPlayer return the JWT as the "message" string.
       const m = (r.body as { message?: unknown } | null)?.message;
-      const token = typeof m === "string" && m.startsWith("eyJ") ? m : extractToken(r.body);
+      const b = (r.body ?? {}) as Record<string, unknown>;
+      const token = typeof m === "string" && m.startsWith("eyJ") ? m
+        : typeof b["token"] === "string" ? b["token"] as string
+        : typeof b["access_token"] === "string" ? b["access_token"] as string
+        : extractToken(r.body) ?? (typeof m === "string" && m.length > 20 && !m.includes(" ") ? m : null);
       if (!token) return { ok: false as const, error: "Falha ao autenticar: token de acesso não encontrado." };
       const vm = (v?.body as { message?: Record<string, unknown> } | undefined)?.message;
       return { ok: true as const, token, cookie: "", expires: extractExpiry(v?.body) ?? (vm ? (vm["payed"] ? "Licença paga" : vm["free_trial"] != null ? `Teste: ${String(vm["free_trial"])} dia(s)` : null) : null) };
@@ -209,6 +217,10 @@ async function quick(d: PortalDriver, data: Input, mac: string) {
     }
     case "save": {
       const p = data.playlist!;
+      const json: Record<string, unknown> = { mac, name: p.name.trim(), url: p.url.trim(), pin: p.pin ?? "", is_protected: !!p.pin };
+      if (p.id) json["id"] = numId(p.id);
+      const direct = await call(`${h}/api/save_playlist`, { method: "POST", headers: auth, json });
+      if (!failed(direct)) return { ok: true as const };
       if (p.id) { const rd = await del(p.id); if (failed(rd)) return fail(rd, "Não foi possível substituir a lista antiga"); }
       const r = await add(p);
       return failed(r) ? fail(r, "Não foi possível salvar") : { ok: true as const };
