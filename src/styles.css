@@ -5,7 +5,7 @@
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "Manrope", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Nunito", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
@@ -31,6 +31,9 @@
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
+  --color-highlight: var(--highlight);
+  --color-highlight-soft: var(--highlight-soft);
+  --color-field: var(--field);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
@@ -46,38 +49,45 @@
 }
 
 :root {
-  --radius: 0.75rem;
-  --background: oklch(0.16 0.02 265);
-  --foreground: oklch(0.96 0.01 260);
-  --card: oklch(0.2 0.025 265);
-  --card-foreground: oklch(0.96 0.01 260);
-  --popover: oklch(0.21 0.025 265);
-  --popover-foreground: oklch(0.96 0.01 260);
-  --primary: oklch(0.62 0.19 270);
+  --radius: 0.85rem;
+  --background: oklch(0.975 0.006 85);
+  --foreground: oklch(0.2 0.02 260);
+  --card: oklch(1 0 0);
+  --card-foreground: oklch(0.2 0.02 260);
+  --popover: oklch(1 0 0);
+  --popover-foreground: oklch(0.2 0.02 260);
+  --primary: oklch(0.55 0.2 262);
   --primary-foreground: oklch(0.99 0 0);
-  --secondary: oklch(0.26 0.03 265);
-  --secondary-foreground: oklch(0.94 0.01 260);
-  --muted: oklch(0.24 0.025 265);
-  --muted-foreground: oklch(0.7 0.03 260);
-  --accent: oklch(0.28 0.05 270);
-  --accent-foreground: oklch(0.96 0.01 260);
-  --destructive: oklch(0.63 0.21 25);
+  --secondary: oklch(0.96 0.01 260);
+  --secondary-foreground: oklch(0.25 0.02 260);
+  --muted: oklch(0.965 0.006 260);
+  --muted-foreground: oklch(0.52 0.02 260);
+  --accent: oklch(0.97 0.04 75);
+  --accent-foreground: oklch(0.45 0.13 55);
+  --highlight: oklch(0.72 0.17 55);
+  --highlight-soft: oklch(0.98 0.03 85);
+  --field: oklch(0.95 0.025 255);
+  --destructive: oklch(0.6 0.22 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.72 0.17 155);
-  --success-foreground: oklch(0.18 0.03 155);
-  --warning: oklch(0.8 0.15 80);
-  --border: oklch(0.3 0.03 265);
-  --input: oklch(0.32 0.03 265);
-  --ring: oklch(0.62 0.19 270);
-  --sidebar: oklch(0.13 0.02 265);
-  --sidebar-foreground: oklch(0.92 0.01 260);
-  --sidebar-primary: oklch(0.62 0.19 270);
+  --success: oklch(0.6 0.15 155);
+  --success-foreground: oklch(0.99 0 0);
+  --warning: oklch(0.7 0.15 70);
+  --border: oklch(0.91 0.01 260);
+  --input: oklch(0.89 0.015 260);
+  --ring: oklch(0.55 0.2 262);
+  --sidebar: oklch(1 0 0);
+  --sidebar-foreground: oklch(0.25 0.02 260);
+  --sidebar-primary: oklch(0.55 0.2 262);
   --sidebar-primary-foreground: oklch(0.99 0 0);
-  --sidebar-accent: oklch(0.22 0.03 268);
-  --sidebar-accent-foreground: oklch(0.96 0.01 260);
-  --sidebar-border: oklch(0.25 0.025 265);
-  --sidebar-ring: oklch(0.62 0.19 270);
-  --gradient-glow: radial-gradient(60rem 30rem at 85% -10%, oklch(0.62 0.19 270 / 0.18), transparent 60%);
+  --sidebar-accent: oklch(0.97 0.04 75);
+  --sidebar-accent-foreground: oklch(0.45 0.13 55);
+  --sidebar-border: oklch(0.92 0.01 260);
+  --sidebar-ring: oklch(0.55 0.2 262);
+  --gradient-glow: radial-gradient(50rem 25rem at 90% -10%, oklch(0.9 0.06 255 / 0.5), transparent 60%);
+  --gradient-panel: linear-gradient(135deg, oklch(0.99 0.015 80), oklch(0.98 0.012 255));
+  --gradient-topline: linear-gradient(90deg, oklch(0.75 0.16 55), oklch(0.62 0.17 262));
+  --gradient-cta: linear-gradient(90deg, oklch(0.6 0.2 258), oklch(0.5 0.21 265));
+  --shadow-panel: 0 10px 30px -12px oklch(0.4 0.05 260 / 0.18);
 }
 
 @layer base {
@@ -91,7 +101,22 @@
   }
 }
 
-@utility glass {
-  background: oklch(0.2 0.025 265 / 0.7);
-  backdrop-filter: blur(12px);
+@utility panel {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.25rem;
+  border: 1px solid var(--color-border);
+  background: var(--gradient-panel);
+  box-shadow: var(--shadow-panel);
+  &::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 3px;
+    background: var(--gradient-topline);
+  }
+}
+
+@utility bg-cta {
+  background: var(--gradient-cta);
 }

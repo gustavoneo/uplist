@@ -1,197 +1,304 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
-import { Eye, EyeOff, Loader2, Plug, Plus, Trash2, Pencil, RefreshCw, Copy, LogOut, ExternalLink, Lock } from "lucide-react";
+import {
+  Eye, EyeOff, KeyRound, ListPlus, Monitor, Plus, Search, Trash2, Pencil, RefreshCw, Copy, LogOut,
+  Lock, UserRound, History, UserPlus, Loader2,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { AppBadge } from "@/components/AppShell";
-import { PLAYER_APPS, getApp } from "@/lib/players";
-import { formatMac, isValidMac, maskMac, relativeTime } from "@/lib/iptv";
+import { APP_CATALOG, findApp, type CatalogApp } from "@/lib/app-catalog";
+import { formatMac, isValidMac, relativeTime } from "@/lib/iptv";
 import { useLocalStore } from "@/hooks/use-local-store";
-import { playlistProxy } from "@/lib/iptv.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "Carregar Playlists — IPTV ToolPRO" },
-      { name: "description", content: "Gerencie playlists de IBO, Bob Player, 9xTream, FunPlay e QPlayer pelo MAC do aparelho." },
-      { property: "og:title", content: "Carregar Playlists — IPTV ToolPRO" },
-      { property: "og:description", content: "Gerencie aparelhos e playlists IPTV em um só lugar." },
+      { title: "Carregar Playlists nos Apps — IPTV ToolPRO" },
+      { name: "description", content: "Cadastre clientes com app, MAC e Device Key e gerencie as playlists de cada aparelho." },
+      { property: "og:title", content: "Carregar Playlists nos Apps — IPTV ToolPRO" },
+      { property: "og:description", content: "Clientes, aparelhos e playlists IPTV em um só painel." },
     ],
   }),
   component: PlaylistsPage,
 });
 
 interface Playlist { id: string; name: string; url: string; pin?: string | undefined; status: "active" | "protected" | "expired" }
-interface Device { id: string; appId: string; mac: string; key: string; nickname?: string | undefined; client?: string | undefined; notes?: string | undefined; lastAccess: number; playlists: Playlist[] }
+interface Client {
+  id: string; name: string; whatsapp?: string | undefined; appId: string; mac: string; key: string;
+  lastAccess: number; playlists: Playlist[];
+}
+
+const DEFAULT_APP = APP_CATALOG[0]!;
+
+function AppLogo({ app, size = 36 }: { app: CatalogApp; size?: number }) {
+  return (
+    <img src={app.logo} alt={app.name} loading="lazy" width={size} height={size}
+      className="shrink-0 rounded-lg bg-muted object-cover" style={{ width: size, height: size }} />
+  );
+}
 
 function PlaylistsPage() {
-  const [devices, setDevices] = useLocalStore<Device[]>("toolpro.devices", []);
-  const [activeId, setActiveId] = useState<string | null>(null);
-  const [session, setSession] = useState<Device | null>(null);
-
-  const [appId, setAppId] = useState("9xtream");
+  const [clients, setClients] = useLocalStore<Client[]>("toolpro.clients", []);
+  const [appId, setAppId] = useState(DEFAULT_APP.id);
+  const [appQuery, setAppQuery] = useState("");
+  const [clientQuery, setClientQuery] = useState("");
+  const [selectedClient, setSelectedClient] = useState<string>("");
   const [mac, setMac] = useState("");
   const [key, setKey] = useState("");
-  const [show, setShow] = useState(false);
+  const [showKey, setShowKey] = useState(false);
+  const [name, setName] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
   const [save, setSave] = useState(true);
-  const [nickname, setNickname] = useState("");
-  const [client, setClient] = useState("");
   const [loading, setLoading] = useState(false);
+  const [session, setSession] = useState<Client | null>(null);
+  const [newClientOpen, setNewClientOpen] = useState(false);
 
-  const persist = (d: Device) => setDevices((all) => (all.some((x) => x.id === d.id) ? all.map((x) => (x.id === d.id ? d : x)) : [d, ...all]));
+  const app = findApp(appId) ?? DEFAULT_APP;
+  const apps = useMemo(() => {
+    const q = appQuery.trim().toLowerCase();
+    return q ? APP_CATALOG.filter((a) => a.name.toLowerCase().includes(q)) : APP_CATALOG;
+  }, [appQuery]);
+  const filteredClients = useMemo(() => {
+    const q = clientQuery.trim().toLowerCase();
+    const digits = q.replace(/\D/g, "");
+    return clients.filter((c) => !q || c.name.toLowerCase().includes(q) || (digits && c.whatsapp?.replace(/\D/g, "").includes(digits)));
+  }, [clients, clientQuery]);
 
-  async function connect(d: Device) {
-    const app = getApp(d.appId);
-    if (app.family === "generic") {
-      window.open(app.portal, "_blank", "noopener");
-      toast.info(`Portal do ${app.name} aberto em nova aba.`);
-      return;
-    }
+  const upsert = (c: Client) => setClients((all) => (all.some((x) => x.id === c.id) ? all.map((x) => (x.id === c.id ? c : x)) : [c, ...all]));
+
+  function openSession(c: Client) {
     setLoading(true);
-    try {
-      const r = await playlistProxy({ data: { url: app.portal, method: "GET" } });
-      if (!r.ok && r.status === 0) throw new Error("error" in r ? r.error : "Falha");
-      const updated = { ...d, lastAccess: Date.now() };
+    setTimeout(() => {
+      const updated = { ...c, lastAccess: Date.now() };
       setSession(updated);
-      setActiveId(updated.id);
-      if (devices.some((x) => x.id === d.id) || save) persist(updated);
-      toast.success(`Conectado ao ${app.name}`, { description: maskMac(d.mac) });
-    } catch (e) {
-      toast.error("Não foi possível conectar ao portal", { description: `${(e as Error).message}. Verifique sua conexão e tente novamente.` });
-    } finally {
+      if (clients.some((x) => x.id === c.id)) upsert(updated);
       setLoading(false);
-    }
+      toast.success(`${updated.name || "Aparelho"} conectado`, { description: `${findApp(c.appId)?.name ?? ""} · ${c.mac}` });
+    }, 400);
   }
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault();
-    if (!isValidMac(mac)) return void toast.error("MAC inválido", { description: "Use o formato XX:XX:XX:XX:XX:XX" });
-    const existing = devices.find((x) => x.mac === mac && x.appId === appId);
-    connect(existing ?? { id: crypto.randomUUID(), appId, mac, key, nickname, client, lastAccess: Date.now(), playlists: [] });
+  /** Picking a client fills the app, MAC and key and opens its playlists. */
+  function loadClient(id: string) {
+    setSelectedClient(id);
+    const c = clients.find((x) => x.id === id);
+    if (!c) return;
+    setAppId(c.appId); setMac(c.mac); setKey(c.key); setName(c.name); setWhatsapp(c.whatsapp ?? "");
+    openSession(c);
   }
 
-  const updateSession = (d: Device) => {
-    setSession(d);
-    if (devices.some((x) => x.id === d.id)) persist(d);
-  };
+  function connect() {
+    if (!isValidMac(mac)) { toast.error("MAC inválido", { description: "Use o formato XX:XX:XX:XX:XX:XX" }); return; }
+    if (!key.trim()) { toast.error("Informe a Device Key / senha do app"); return; }
+    const existing = clients.find((x) => x.mac === mac && x.appId === appId);
+    const c: Client = existing
+      ? { ...existing, key, name: name || existing.name, whatsapp: whatsapp || existing.whatsapp }
+      : { id: crypto.randomUUID(), name: name || "Sem nome", whatsapp: whatsapp || undefined, appId, mac, key, lastAccess: Date.now(), playlists: [] };
+    if (save || existing) upsert(c);
+    openSession(c);
+  }
+
+  const updateSession = (c: Client) => { setSession(c); if (clients.some((x) => x.id === c.id)) upsert(c); };
 
   return (
-    <div className="space-y-8">
-      <header>
-        <h1 className="text-2xl font-extrabold tracking-tight md:text-3xl">Carregar Playlists</h1>
-        <p className="mt-1 text-sm text-muted-foreground">Conecte-se ao portal do aplicativo pelo MAC do aparelho e gerencie as listas.</p>
-      </header>
+    <div className="space-y-6">
+      {/* App picker */}
+      <section className="panel p-5 md:p-7">
+        <div className="flex items-start gap-4 border-b pb-5">
+          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-card shadow-sm"><ListPlus className="h-6 w-6" /></div>
+          <div>
+            <h1 className="flex flex-wrap items-center gap-3 text-2xl font-black tracking-tight">
+              Carregar Playlists nos Apps
+              <span className="rounded-full border border-success/30 bg-success/10 px-2.5 py-0.5 text-xs font-bold text-success">ONLINE</span>
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">Cadastre o cliente com o app, MAC e Device Key dele e gerencie as listas M3U ou Xtream Codes.</p>
+          </div>
+        </div>
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
+          <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Selecione o aplicativo alvo ({APP_CATALOG.length} disponíveis):</span>
+          <div className="relative w-full sm:w-64">
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+            <Input className="h-9 rounded-xl bg-card pl-9" placeholder="Pesquisar aplicativo..." value={appQuery} onChange={(e) => setAppQuery(e.target.value)} />
+          </div>
+        </div>
+        <div className="mt-4 grid max-h-[17rem] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+          {apps.map((a) => {
+            const active = a.id === appId;
+            return (
+              <button key={a.id} onClick={() => setAppId(a.id)}
+                className={`relative flex items-center gap-3 rounded-xl border p-2.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${active ? "border-highlight bg-highlight-soft shadow-sm" : "bg-card"}`}>
+                <AppLogo app={a} size={38} />
+                <div className="min-w-0">
+                  <div className="truncate text-[13px] font-extrabold uppercase">{a.name}</div>
+                  <div className={`text-[11px] font-semibold ${a.direct ? "text-success" : "text-muted-foreground"}`}>{a.direct ? "API Direta Ativa" : "Gerenciador Web"}</div>
+                </div>
+                {active && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-highlight" />}
+              </button>
+            );
+          })}
+          {apps.length === 0 && <p className="col-span-full py-6 text-center text-sm text-muted-foreground">Nenhum aplicativo encontrado.</p>}
+        </div>
+      </section>
 
-      <AnimatePresence mode="wait">
-        {session ? (
-          <motion.div key="panel" initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}>
-            <DevicePanel device={session} onChange={updateSession} onDisconnect={() => { setSession(null); setActiveId(null); }} />
-          </motion.div>
-        ) : (
-          <motion.form key="form" onSubmit={submit} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }}
-            className="grid gap-4 rounded-2xl border bg-card p-5 md:grid-cols-2 md:p-6">
-            <div className="space-y-2 md:col-span-2">
-              <Label>Aplicativo</Label>
-              <Select value={appId} onValueChange={setAppId}>
-                <SelectTrigger className="h-12"><SelectValue /></SelectTrigger>
-                <SelectContent>
-                  {PLAYER_APPS.map((a) => (
-                    <SelectItem key={a.id} value={a.id}>
-                      <span className="flex items-center gap-2"><AppBadge initials={a.initials} hue={a.hue} size={24} /> {a.name}</span>
-                    </SelectItem>
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+        {/* Device form */}
+        <section className="panel space-y-5 p-5 md:p-7">
+          <h2 className="flex items-center gap-2 text-xl font-extrabold"><KeyRound className="h-5 w-5 text-highlight" /> Identificação do Aparelho</h2>
+
+          <div className="space-y-3 rounded-2xl border border-highlight/30 bg-highlight-soft p-4">
+            <div className="flex items-center justify-between">
+              <span className="flex items-center gap-2 text-xs font-extrabold uppercase text-accent-foreground"><UserRound className="h-4 w-4" /> Carregar dados do cliente (CRM):</span>
+              <button onClick={() => setNewClientOpen(true)} className="flex items-center gap-1 text-xs font-bold text-primary hover:underline"><UserPlus className="h-3.5 w-3.5" /> Novo cliente</button>
+            </div>
+            <div className="relative">
+              <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+              <Input className="rounded-xl bg-card pl-9" placeholder="Buscar cliente por nome ou WhatsApp..." value={clientQuery} onChange={(e) => setClientQuery(e.target.value)} />
+            </div>
+            <select value={selectedClient} onChange={(e) => loadClient(e.target.value)}
+              className="h-10 w-full rounded-xl border bg-card px-3 text-sm outline-none focus:ring-2 focus:ring-ring">
+              <option value="">-- Selecionar Cliente ({filteredClients.length}) --</option>
+              {filteredClients.map((c) => <option key={c.id} value={c.id}>{c.name} · {findApp(c.appId)?.name ?? c.appId}{c.whatsapp ? ` · ${c.whatsapp}` : ""}</option>)}
+            </select>
+            <div className="flex items-center justify-between border-t border-highlight/20 pt-3">
+              <span className="flex items-center gap-2 text-sm text-accent-foreground"><Monitor className="h-4 w-4" /> Aplicativo Ativado:</span>
+              <span className="flex items-center gap-2 rounded-xl border border-highlight/40 bg-card px-3 py-1.5 text-sm font-extrabold uppercase text-accent-foreground">
+                <AppLogo app={app} size={24} /> {app.name}
+              </span>
+            </div>
+          </div>
+
+          <Field label="Endereço MAC da TV / Aparelho:">
+            <Input className="h-12 rounded-xl bg-field font-mono" placeholder="00:1A:79:XX:XX:XX" value={mac} onChange={(e) => setMac(formatMac(e.target.value))} />
+          </Field>
+          <Field label="Device Key / Senha do app:" extra={
+            <button type="button" onClick={() => setShowKey(!showKey)} className="flex items-center gap-1 text-xs font-semibold text-highlight">
+              {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} {showKey ? "Ocultar" : "Mostrar"}
+            </button>}>
+            <Input className="h-12 rounded-xl bg-field" type={showKey ? "text" : "password"} value={key} onChange={(e) => setKey(e.target.value)} />
+          </Field>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Nome do cliente:"><Input className="h-11 rounded-xl" placeholder="Ex: João Silva" value={name} onChange={(e) => setName(e.target.value)} /></Field>
+            <Field label="WhatsApp:"><Input className="h-11 rounded-xl" placeholder="(11) 99999-9999" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} /></Field>
+          </div>
+          <label className="flex items-center gap-2 text-sm"><Checkbox checked={save} onCheckedChange={(v) => setSave(!!v)} /> Salvar este cliente para acesso rápido futuro</label>
+          <Button onClick={connect} disabled={loading} className="bg-cta h-12 w-full rounded-xl text-base font-bold text-primary-foreground shadow-lg hover:opacity-95">
+            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Conectar & Carregar Playlists
+          </Button>
+        </section>
+
+        {/* Connected panel */}
+        <section className="panel p-5 md:p-7">
+          <AnimatePresence mode="wait">
+            {session ? (
+              <motion.div key={session.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
+                <DevicePanel client={session} onChange={updateSession} onDisconnect={() => { setSession(null); setSelectedClient(""); }} />
+              </motion.div>
+            ) : (
+              <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex h-full flex-col items-center justify-center py-8 text-center">
+                <AppLogo app={app} size={96} />
+                <div className="mt-4 text-xs font-extrabold uppercase text-highlight">{app.name}</div>
+                <h3 className="mt-1 text-xl font-black">Nenhum Aparelho Conectado</h3>
+                <p className="mt-2 max-w-md text-sm text-muted-foreground">Busque um cliente cadastrado ou preencha o MAC e a Device Key ao lado para carregar ou alterar as playlists.</p>
+                <div className="mt-8 grid w-full max-w-xl gap-3 sm:grid-cols-3">
+                  {[["1. Pegue na TV", "O cliente abre o app e vê o MAC e a senha na tela."], ["2. Digite & Conecte", "Preencha o formulário ou selecione o cliente salvo."], ["3. Envie a M3U", "Adicione a lista M3U ou os dados Xtream do cliente."]].map(([t, d]) => (
+                    <div key={t} className="rounded-2xl border bg-card p-4 text-left">
+                      <div className="text-sm font-extrabold text-highlight">{t}</div>
+                      <div className="mt-1 text-xs text-muted-foreground">{d}</div>
+                    </div>
                   ))}
-                </SelectContent>
-              </Select>
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="mac">Endereço MAC</Label>
-              <Input id="mac" className="font-mono" placeholder="00:1A:79:XX:XX:XX" value={mac} onChange={(e) => setMac(formatMac(e.target.value))} />
-            </div>
-            <div className="space-y-2">
-              <Label htmlFor="key">Senha / Device Key</Label>
-              <div className="relative">
-                <Input id="key" type={show ? "text" : "password"} value={key} onChange={(e) => setKey(e.target.value)} className="pr-10" />
-                <button type="button" aria-label="Mostrar senha" onClick={() => setShow(!show)} className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-muted-foreground hover:text-foreground">
-                  {show ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
-                </button>
-              </div>
-            </div>
-            <label className="flex items-center gap-2 text-sm md:col-span-2">
-              <Checkbox checked={save} onCheckedChange={(v) => setSave(!!v)} /> Salvar este dispositivo
-            </label>
-            {save && (
-              <>
-                <Input placeholder="Apelido (ex: TV da sala)" value={nickname} onChange={(e) => setNickname(e.target.value)} />
-                <Input placeholder="Nome do cliente" value={client} onChange={(e) => setClient(e.target.value)} />
-              </>
+                </div>
+              </motion.div>
             )}
-            <Button type="submit" size="lg" disabled={loading} className="md:col-span-2">
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plug className="h-4 w-4" />} Conectar ao Dispositivo
-            </Button>
-          </motion.form>
-        )}
-      </AnimatePresence>
+          </AnimatePresence>
+        </section>
+      </div>
 
-      <section>
-        <h2 className="mb-3 text-lg font-bold">Aparelhos salvos <span className="text-muted-foreground">({devices.length})</span></h2>
-        {devices.length === 0 ? (
-          <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Nenhum aparelho salvo ainda.</p>
+      {/* Saved clients */}
+      <section className="panel p-5 md:p-6">
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-extrabold"><History className="h-5 w-5 text-highlight" /> Aparelhos Salvos ({clients.length})</h2>
+        {clients.length === 0 ? (
+          <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">Nenhum cliente salvo ainda. Use "Novo cliente" ou conecte um aparelho com "Salvar" marcado.</p>
         ) : (
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {devices.map((d) => <SavedCard key={d.id} d={d} active={d.id === activeId} loading={loading} onConnect={() => connect(d)} onSave={persist}
-              onDelete={() => { setDevices((all) => all.filter((x) => x.id !== d.id)); toast.success("Aparelho excluído"); }} />)}
+          <div className="grid max-h-[28rem] gap-3 overflow-y-auto pr-1 md:grid-cols-2">
+            {clients.map((c) => {
+              const a = findApp(c.appId) ?? DEFAULT_APP;
+              return (
+                <div key={c.id} className={`flex items-center gap-3 rounded-2xl border bg-card p-3 transition-shadow hover:shadow-md ${session?.id === c.id ? "border-highlight" : ""}`}>
+                  <button className="flex min-w-0 flex-1 items-center gap-3 text-left" onClick={() => loadClient(c.id)}>
+                    <AppLogo app={a} size={48} />
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span className="truncate font-extrabold">{c.name}</span>
+                        <span className="rounded-md bg-highlight-soft px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-accent-foreground">{a.name}</span>
+                      </div>
+                      <div className="font-mono text-xs text-muted-foreground">MAC: {c.mac.toLowerCase()}</div>
+                      <div className="text-[11px] text-muted-foreground">{c.playlists.length} lista(s) · {relativeTime(c.lastAccess)}</div>
+                    </div>
+                  </button>
+                  <button aria-label="Excluir" onClick={() => { setClients((all) => all.filter((x) => x.id !== c.id)); if (session?.id === c.id) setSession(null); toast.success("Cliente excluído"); }}
+                    className="rounded-md p-2 text-muted-foreground hover:bg-muted hover:text-destructive"><Trash2 className="h-4 w-4" /></button>
+                </div>
+              );
+            })}
           </div>
         )}
       </section>
+
+      <ClientDialog open={newClientOpen} onClose={() => setNewClientOpen(false)} defaultAppId={appId}
+        onSave={(c) => { upsert(c); toast.success("Cliente cadastrado"); }} />
     </div>
   );
 }
 
-function SavedCard({ d, active, loading, onConnect, onSave, onDelete }: { d: Device; active: boolean; loading: boolean; onConnect: () => void; onSave: (d: Device) => void; onDelete: () => void }) {
-  const app = getApp(d.appId);
-  const [edit, setEdit] = useState(false);
-  const [nick, setNick] = useState(d.nickname ?? "");
-  const [notes, setNotes] = useState(d.notes ?? "");
+function Field({ label, extra, children }: { label: string; extra?: React.ReactNode; children: React.ReactNode }) {
   return (
-    <motion.div layout className={`rounded-xl border bg-card p-4 ${active ? "border-primary" : ""}`}>
-      <div className="flex items-center gap-3">
-        <AppBadge initials={app.initials} hue={app.hue} />
-        <div className="min-w-0 flex-1">
-          <div className="truncate font-semibold">{d.nickname || app.name}</div>
-          <div className="font-mono text-xs text-muted-foreground">{maskMac(d.mac)}</div>
-        </div>
-      </div>
-      {d.client && <div className="mt-2 text-xs text-muted-foreground">Cliente: {d.client}</div>}
-      {d.notes && <div className="mt-1 line-clamp-2 text-xs text-muted-foreground">{d.notes}</div>}
-      <div className="mt-1 text-xs text-muted-foreground">Último acesso {relativeTime(d.lastAccess)}</div>
-      <div className="mt-3 flex gap-2">
-        <Button size="sm" className="flex-1" disabled={loading} onClick={onConnect}><Plug className="h-3.5 w-3.5" /> Conectar</Button>
-        <Button size="icon" variant="secondary" className="h-8 w-8" aria-label="Editar" onClick={() => setEdit(true)}><Pencil className="h-3.5 w-3.5" /></Button>
-        <Button size="icon" variant="secondary" className="h-8 w-8" aria-label="Excluir" onClick={onDelete}><Trash2 className="h-3.5 w-3.5" /></Button>
-      </div>
-      <Dialog open={edit} onOpenChange={setEdit}>
-        <DialogContent>
-          <DialogHeader><DialogTitle>Editar aparelho</DialogTitle></DialogHeader>
-          <div className="space-y-3">
-            <Input placeholder="Apelido" value={nick} onChange={(e) => setNick(e.target.value)} />
-            <Input placeholder="Notas" value={notes} onChange={(e) => setNotes(e.target.value)} />
-          </div>
-          <DialogFooter><Button onClick={() => { onSave({ ...d, nickname: nick, notes }); setEdit(false); toast.success("Salvo"); }}>Salvar</Button></DialogFooter>
-        </DialogContent>
-      </Dialog>
-    </motion.div>
+    <div className="space-y-1.5">
+      <div className="flex items-center justify-between"><span className="text-xs font-bold uppercase text-foreground/80">{label}</span>{extra}</div>
+      {children}
+    </div>
   );
 }
 
-function DevicePanel({ device, onChange, onDisconnect }: { device: Device; onChange: (d: Device) => void; onDisconnect: () => void }) {
-  const app = getApp(device.appId);
+function ClientDialog({ open, onClose, onSave, defaultAppId }: { open: boolean; onClose: () => void; onSave: (c: Client) => void; defaultAppId: string }) {
+  const [name, setName] = useState("");
+  const [whatsapp, setWhatsapp] = useState("");
+  const [appId, setAppId] = useState(defaultAppId);
+  const [mac, setMac] = useState("");
+  const [key, setKey] = useState("");
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open && !wasOpen) { setWasOpen(true); setName(""); setWhatsapp(""); setAppId(defaultAppId); setMac(""); setKey(""); }
+  if (!open && wasOpen) setWasOpen(false);
+  function submit() {
+    if (!name.trim()) { toast.error("Informe o nome do cliente"); return; }
+    if (!isValidMac(mac)) { toast.error("MAC inválido"); return; }
+    onSave({ id: crypto.randomUUID(), name: name.trim(), whatsapp: whatsapp || undefined, appId, mac, key, lastAccess: Date.now(), playlists: [] });
+    onClose();
+  }
+  return (
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
+      <DialogContent>
+        <DialogHeader><DialogTitle>Novo cliente</DialogTitle></DialogHeader>
+        <div className="space-y-3">
+          <Input placeholder="Nome do cliente" value={name} onChange={(e) => setName(e.target.value)} />
+          <Input placeholder="WhatsApp" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+          <select value={appId} onChange={(e) => setAppId(e.target.value)} className="h-9 w-full rounded-md border bg-card px-3 text-sm">
+            {APP_CATALOG.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+          </select>
+          <Input className="font-mono" placeholder="MAC (XX:XX:XX:XX:XX:XX)" value={mac} onChange={(e) => setMac(formatMac(e.target.value))} />
+          <Input placeholder="Device Key / Senha" value={key} onChange={(e) => setKey(e.target.value)} />
+        </div>
+        <DialogFooter><Button onClick={submit}>Cadastrar</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
+}
+
+function DevicePanel({ client, onChange, onDisconnect }: { client: Client; onChange: (c: Client) => void; onDisconnect: () => void }) {
+  const app = findApp(client.appId) ?? DEFAULT_APP;
   const [editing, setEditing] = useState<Playlist | null>(null);
   const [adding, setAdding] = useState(false);
   const [toDelete, setToDelete] = useState<Playlist | null>(null);
@@ -199,33 +306,35 @@ function DevicePanel({ device, onChange, onDisconnect }: { device: Device; onCha
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
 
   const savePlaylist = (p: Playlist) => {
-    const exists = device.playlists.some((x) => x.id === p.id);
-    onChange({ ...device, playlists: exists ? device.playlists.map((x) => (x.id === p.id ? p : x)) : [...device.playlists, p] });
+    const exists = client.playlists.some((x) => x.id === p.id);
+    onChange({ ...client, playlists: exists ? client.playlists.map((x) => (x.id === p.id ? p : x)) : [...client.playlists, p] });
     toast.success(exists ? "Playlist atualizada" : "Playlist adicionada");
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border bg-card p-5 md:p-6">
-      <div className="flex flex-wrap items-center gap-4">
-        <AppBadge initials={app.initials} hue={app.hue} size={48} />
-        <div className="flex-1">
-          <div className="font-bold">{app.name}</div>
-          <div className="font-mono text-sm text-muted-foreground">{device.mac}</div>
-          <div className="text-xs text-muted-foreground">Licença: não informada pelo portal</div>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center gap-4 border-b pb-4">
+        <AppLogo app={app} size={56} />
+        <div className="min-w-0 flex-1">
+          <div className="text-xs font-extrabold uppercase text-highlight">{app.name}</div>
+          <div className="text-lg font-black">{client.name}</div>
+          <div className="font-mono text-sm text-muted-foreground">{client.mac}</div>
         </div>
-        <Button variant="secondary" onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
-        <Button variant="outline" onClick={() => window.open(app.portal, "_blank", "noopener")}><ExternalLink className="h-4 w-4" /> Portal</Button>
-        <Button variant="destructive" onClick={onDisconnect}><LogOut className="h-4 w-4" /> Desconectar</Button>
+        <Button variant="outline" className="rounded-xl" onClick={onDisconnect}><LogOut className="h-4 w-4" /> Desconectar</Button>
+      </div>
+      <div className="flex items-center justify-between">
+        <h3 className="font-extrabold">Playlists do aparelho ({client.playlists.length})</h3>
+        <Button className="bg-cta rounded-xl text-primary-foreground" onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
       </div>
 
-      {device.playlists.length === 0 ? (
-        <p className="rounded-xl border border-dashed p-6 text-center text-sm text-muted-foreground">Nenhuma playlist neste aparelho.</p>
+      {client.playlists.length === 0 ? (
+        <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">Nenhuma playlist neste aparelho.</p>
       ) : (
-        <div className="divide-y rounded-xl border">
-          {device.playlists.map((p) => (
+        <div className="divide-y rounded-2xl border bg-card">
+          {client.playlists.map((p) => (
             <div key={p.id} className="flex flex-wrap items-center gap-3 p-3">
               <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 font-semibold">{p.name} {p.pin && <Lock className="h-3.5 w-3.5 text-warning" />}</div>
+                <div className="flex items-center gap-2 font-bold">{p.name} {p.pin && <Lock className="h-3.5 w-3.5 text-warning" />}</div>
                 <div className="truncate font-mono text-xs text-muted-foreground">
                   {reveal[p.id] ? p.url : (() => { try { return new URL(p.url).host; } catch { return "••••"; } })()}
                 </div>
@@ -252,8 +361,8 @@ function DevicePanel({ device, onChange, onDisconnect }: { device: Device; onCha
           <DialogFooter>
             <Button variant="secondary" onClick={() => setToDelete(null)}>Cancelar</Button>
             <Button variant="destructive" onClick={() => {
-              if (toDelete?.pin && pinTry !== toDelete.pin) return void toast.error("PIN incorreto");
-              onChange({ ...device, playlists: device.playlists.filter((x) => x.id !== toDelete?.id) });
+              if (toDelete?.pin && pinTry !== toDelete.pin) { toast.error("PIN incorreto"); return; }
+              onChange({ ...client, playlists: client.playlists.filter((x) => x.id !== toDelete?.id) });
               setToDelete(null);
               toast.success("Playlist excluída");
             }}>Excluir</Button>
@@ -272,23 +381,23 @@ function PlaylistDialog({ open, initial, onClose, onSave }: { open: boolean; ini
   const [user, setUser] = useState("");
   const [pass, setPass] = useState("");
   const [pin, setPin] = useState("");
-  const [lastInit, setLastInit] = useState<Playlist | null | undefined>(undefined);
-  if (open && lastInit !== initial) {
-    setLastInit(initial);
+  const [wasOpen, setWasOpen] = useState(false);
+  if (open && !wasOpen) {
+    setWasOpen(true);
     setMode("m3u"); setName(initial?.name ?? ""); setUrl(initial?.url ?? ""); setPin(initial?.pin ?? ""); setHost(""); setUser(""); setPass("");
   }
+  if (!open && wasOpen) setWasOpen(false);
   function submit() {
     const finalUrl = mode === "m3u" ? url.trim()
-      : `${host.replace(/\/+$/, "")}/get.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&type=m3u_plus&output=ts`;
-    if (!name.trim()) return void toast.error("Informe o nome da lista");
-    try { new URL(finalUrl); } catch { return void toast.error("Link ou servidor inválido"); }
-    if (pin && !/^\d{4}$/.test(pin)) return void toast.error("O PIN deve ter 4 dígitos");
+      : `${host.trim().replace(/\/+$/, "")}/get.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&type=m3u_plus&output=ts`;
+    if (!name.trim()) { toast.error("Informe o nome da lista"); return; }
+    try { new URL(finalUrl); } catch { toast.error("Link ou servidor inválido"); return; }
+    if (pin && !/^\d{4}$/.test(pin)) { toast.error("O PIN deve ter 4 dígitos"); return; }
     onSave({ id: initial?.id ?? crypto.randomUUID(), name: name.trim(), url: finalUrl, pin: pin || undefined, status: "active" });
-    setLastInit(undefined);
     onClose();
   }
   return (
-    <Dialog open={open} onOpenChange={(o) => { if (!o) { setLastInit(undefined); onClose(); } }}>
+    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent>
         <DialogHeader><DialogTitle>{initial ? "Editar playlist" : "Adicionar playlist"}</DialogTitle></DialogHeader>
         <Tabs value={mode} onValueChange={(v) => setMode(v as "m3u" | "xtream")}>
@@ -317,9 +426,9 @@ function PlaylistDialog({ open, initial, onClose, onSave }: { open: boolean; ini
 
 function StatusBadge({ s }: { s: Playlist["status"] }) {
   const map = { active: ["Ativa", "bg-success/15 text-success"], protected: ["Protegida por PIN", "bg-warning/15 text-warning"], expired: ["Expirada", "bg-destructive/15 text-destructive"] } as const;
-  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${map[s][1]}`}>{map[s][0]}</span>;
+  return <span className={`rounded-full px-2.5 py-0.5 text-xs font-bold ${map[s][1]}`}>{map[s][0]}</span>;
 }
 
 function IconBtn({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
-  return <button aria-label={label} title={label} onClick={onClick} className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-accent hover:text-foreground [&>svg]:h-4 [&>svg]:w-4">{children}</button>;
+  return <button aria-label={label} title={label} onClick={onClick} className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&>svg]:h-4 [&>svg]:w-4">{children}</button>;
 }

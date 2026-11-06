@@ -32,3 +32,4 @@ use the editor.
 ## Project rules
 - Server functions live in `src/lib/*.functions.ts`, never under `src/server/` — the client import guard blocks that folder.
 - Saved devices and test history use localStorage via `useLocalStore`; there is no backend database yet.
+- The player app list (names, logo URLs, direct-API flag) lives only in `src/lib/app-catalog.ts`; keeping a single list stops the picker and saved clients from drifting apart.
