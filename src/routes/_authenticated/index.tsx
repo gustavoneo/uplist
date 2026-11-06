@@ -17,6 +17,8 @@ import { CLIENTS_KEY, type Client, type Playlist } from "@/lib/clients";
 import { formatMac, isValidMac, relativeTime } from "@/lib/iptv";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { useIsTrial } from "@/hooks/use-trial";
+import { TrialLocked } from "@/components/TrialLocked";
+import { trialLimitReached } from "@/lib/clients";
 import { trialLimitError } from "@/lib/clients";
 import { externalPortal, friendlyPortalError, getDriver, needsCaptcha } from "@/lib/portal-drivers";
 import { portalAction, type PortalInput as FullPortalInput } from "@/lib/portal.functions";
@@ -190,6 +192,7 @@ function PlaylistsPage() {
 
   const updateSession = (c: Client) => { setSession(c); if (clients.some((x) => x.id === c.id)) upsert(c); };
 
+  if (isTrial && clientsReady && trialLimitReached(clients)) return <TrialLocked />;
   return (
     <div className="space-y-6">
       {/* App picker */}

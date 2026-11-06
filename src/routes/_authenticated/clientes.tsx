@@ -8,6 +8,8 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { AppLogo } from "@/components/AppLogo";
 import { APP_CATALOG, findApp } from "@/lib/app-catalog";
 import { useIsTrial } from "@/hooks/use-trial";
+import { TrialLocked } from "@/components/TrialLocked";
+import { trialLimitReached } from "@/lib/clients";
 import { CLIENTS_KEY, groupClients, personKey, trialLimitError, type Client } from "@/lib/clients";
 import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
@@ -27,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/clientes")({
 const FALLBACK_APP = APP_CATALOG[0]!;
 
 function ClientsPage() {
-  const [clients, setClients] = useLocalStore<Client[]>(CLIENTS_KEY, []);
+  const [clients, setClients, clientsReady] = useLocalStore<Client[]>(CLIENTS_KEY, []);
   const isTrial = useIsTrial();
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<Partial<Client> | null>(null);
@@ -59,6 +61,7 @@ function ClientsPage() {
     return true;
   }
 
+  if (isTrial && clientsReady && trialLimitReached(clients)) return <TrialLocked />;
   return (
     <div className="space-y-6">
       <section className="panel p-5 md:p-7">

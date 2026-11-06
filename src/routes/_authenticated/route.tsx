@@ -60,7 +60,7 @@ function Gate() {
           <a href={payUrl(lic!.token)} target="_blank" rel="noreferrer" className="rounded-lg bg-background px-3 py-1 text-xs">Pagar agora</a>
         </div>
       )}
-      <TrialContext.Provider value={!!lic?.trial}>
+      <TrialContext.Provider value={{ trial: !!lic?.trial, token: lic?.token ?? null }}>
         <AppShell email={user.email ?? ""} access={access}>
           <Outlet />
         </AppShell>

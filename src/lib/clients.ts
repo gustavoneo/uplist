@@ -43,3 +43,8 @@ export function trialLimitError(all: Client[], c: Client): string | null {
   if (next.length > TRIAL_LIMITS.macs) return `No teste grátis você pode cadastrar até ${TRIAL_LIMITS.macs} MACs. Ative sua assinatura para cadastro livre.`;
   return null;
 }
+
+/** True when the trial account already used all its client or MAC slots. */
+export function trialLimitReached(all: Client[]): boolean {
+  return new Set(all.map(personKey)).size >= TRIAL_LIMITS.people || all.length >= TRIAL_LIMITS.macs;
+}

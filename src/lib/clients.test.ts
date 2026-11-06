@@ -21,3 +21,12 @@ describe("limites do teste grátis", () => {
     expect(tle(all, mk2(99, "21999990001"))).toContain("10 MACs");
   });
 });
+
+import { trialLimitReached } from "./clients";
+describe("bloqueio após limite do teste", () => {
+  it("trava com 5 clientes ou 10 MACs", () => {
+    expect(trialLimitReached([1, 2, 3, 4].map((i) => mk2(i, `2199999000${i}`)))).toBe(false);
+    expect(trialLimitReached([1, 2, 3, 4, 5].map((i) => mk2(i, `2199999000${i}`)))).toBe(true);
+    expect(trialLimitReached(Array.from({ length: 10 }, (_, i) => mk2(i, "21999990001")))).toBe(true);
+  });
+});
