@@ -8,6 +8,8 @@ export interface PortalDriver {
   /** Login page used as Referer (bob family). */
   referer?: string;
   macCase: "lower" | "upper";
+  /** Portal also accepts lists via its public "Upload Playlist" page (MAC + Device Key), used when MAC login is refused. */
+  uploadPage?: boolean;
 }
 
 export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
@@ -20,7 +22,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   quickpro: { family: "quick", host: "https://quickpro.life", macCase: "upper" },
   "big-player": { family: "quick", host: "https://bigplayer.life", macCase: "upper" },
   playsim: { family: "quick", host: "https://api.appplaysim.com", macCase: "upper" },
-  "brasil-iptv": { family: "quick", host: "https://api.brasiliptv.me", macCase: "lower" },
+  "brasil-iptv": { family: "quick", host: "https://api.brasiliptv.me", macCase: "lower", uploadPage: true },
 };
 
 /** Apps managed only through an external web portal: the panel links out instead of calling an API. */
@@ -36,6 +38,10 @@ export function friendlyPortalError(raw: unknown): string {
     return "O servidor do aplicativo bloqueou a conexão temporariamente. Tente novamente em instantes.";
   return msg;
 }
+
+/** Session marker for upload-page mode: the portal gives no login, so the Device Key itself is sent with each list. */
+export const UPLOAD_SESSION = "upload:";
+export const isUploadSession = (token?: string) => !!token && token.startsWith(UPLOAD_SESSION);
 
 export const getDriver = (appId: string): PortalDriver | undefined => PORTAL_DRIVERS[appId];
 

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { extractExpiry, extractMessage, extractPlaylists, extractToken, getDriver, macFor, type PortalDriver } from "@/lib/portal-drivers";
+import { extractExpiry, extractMessage, extractPlaylists, extractToken, getDriver, isUploadSession, macFor, UPLOAD_SESSION, type PortalDriver } from "@/lib/portal-drivers";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
@@ -177,9 +177,36 @@ async function bob(d: PortalDriver, data: Input, mac: string) {
   }
 }
 
+// ---------- "Upload Playlist" page (MAC + Device Key, no login) ----------
+async function uploadPage(d: PortalDriver, data: Input, mac: string) {
+  const h = d.host;
+  const key = (data.token ?? "").slice(UPLOAD_SESSION.length);
+  switch (data.action) {
+    case "list":
+      // The upload page cannot read the lists already on the TV.
+      return { ok: true as const, playlists: [] };
+    case "save": {
+      const p = data.playlist!;
+      if (p.id) return { ok: false as const, error: "Este app não permite editar listas pelo site. Envie uma nova lista ou edite na TV." };
+      const r = await call(`${h}/api/device/send_playlist`, { method: "POST", json: { name: p.name.trim(), mac, device_key: key, playlist: p.url.trim() } });
+      if (failed(r)) {
+        const msg = (extractMessage(r.body) ?? "").toLowerCase();
+        if (msg.includes("wrong key")) return { ok: false as const, error: "Device Key inválida. Abra a tela \"Add Playlist\" no app da TV e confira a chave." };
+        return fail(r, "Não foi possível enviar a lista");
+      }
+      return { ok: true as const };
+    }
+    case "delete":
+      return { ok: false as const, error: "Este app não permite excluir listas pelo site. Exclua direto na TV." };
+    default:
+      return { ok: false as const, error: "Ação não suportada." };
+  }
+}
+
 // ---------- QuickPlayer engine ----------
 async function quick(d: PortalDriver, data: Input, mac: string) {
   const h = d.host;
+  if (d.uploadPage && isUploadSession(data.token)) return uploadPage(d, data, mac);
   const auth = { Authorization: `Bearer ${data.token ?? ""}` };
   const add = async (p: NonNullable<Input["playlist"]>) => {
     const f = new FormData();
@@ -197,6 +224,15 @@ async function quick(d: PortalDriver, data: Input, mac: string) {
     case "login": {
       const v = await call(`${h}/api/validate_mac?mac=${encodeURIComponent(mac)}`, {}).catch(() => null);
       const r = await call(`${h}/api/login_by_mac`, { method: "POST", json: { mac, key: data.key ?? "" } });
+      if (failed(r) && d.uploadPage) {
+        // MAC login refused: fall back to the portal's "Upload Playlist" page, which takes MAC + Device Key per list.
+        const vb = (v?.body ?? null) as { error?: unknown; message?: unknown } | null;
+        const info = vb && typeof vb.message === "object" && vb.message ? vb.message as Record<string, unknown> : null;
+        if (!v || failed(v) || !info) return { ok: false as const, error: "MAC não encontrado neste app. Confira o app escolhido e o MAC." };
+        if (!(data.key ?? "").trim()) return { ok: false as const, error: "Informe a Device Key mostrada na tela \"Add Playlist\" do app." };
+        const expires = info["payed"] ? "Licença paga" : info["free_trial"] != null ? `Teste: ${String(info["free_trial"])} dia(s)` : null;
+        return { ok: true as const, token: `${UPLOAD_SESSION}${(data.key ?? "").trim()}`, cookie: "", expires };
+      }
       if (failed(r)) return fail(r, "MAC ou Device Key inválidos");
       // FunPlay/QuickPlayer return the JWT as the "message" string.
       const m = (r.body as { message?: unknown } | null)?.message;

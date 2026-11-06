@@ -20,7 +20,7 @@ import { useIsTrial } from "@/hooks/use-trial";
 import { TrialLocked } from "@/components/TrialLocked";
 import { trialLimitReached } from "@/lib/clients";
 import { trialLimitError } from "@/lib/clients";
-import { externalPortal, friendlyPortalError, getDriver, needsCaptcha } from "@/lib/portal-drivers";
+import { externalPortal, friendlyPortalError, getDriver, isUploadSession, needsCaptcha } from "@/lib/portal-drivers";
 import { portalAction, type PortalInput as FullPortalInput } from "@/lib/portal.functions";
 
 interface Remote { token: string; expires: string | null }
@@ -104,6 +104,8 @@ function PlaylistsPage() {
   }
 
   async function fetchRemoteList(c: Client, token: string): Promise<{ playlists: Playlist[]; expires: string | null } | null> {
+    // Upload-page apps (e.g. Brasil IPTV) can't read the TV's lists: keep the ones saved here.
+    if (isUploadSession(token)) return { playlists: c.playlists, expires: null };
     const r = await portal(c, { action: "list", token });
     if (!r.ok) { toast.error("Não foi possível ler as playlists", { description: r.error }); return null; }
     return {
@@ -155,6 +157,11 @@ function PlaylistsPage() {
       const r = await portal(session, { action: "save", token: remote.token, playlist: { ...(isEdit ? { id: p.id } : {}), name: p.name, url: p.url, ...(p.pin ? { pin: p.pin } : {}) } });
       if (!r.ok) { toast.error("O portal recusou a playlist", { description: r.error }); return; }
       toast.success(isEdit ? "Playlist atualizada no aparelho" : "Playlist enviada para o aparelho");
+      if (isUploadSession(remote.token)) {
+        const updated = { ...session, playlists: [...session.playlists, p] };
+        updateSession(updated);
+        return;
+      }
       const list = await fetchRemoteList(session, remote.token);
       if (list) updateSession({ ...session, playlists: list.playlists });
     },
