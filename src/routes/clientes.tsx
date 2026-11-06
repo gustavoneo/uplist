@@ -85,7 +85,7 @@ function ClientsPage() {
                       </span>
                     </div>
                   </div>
-                  <div className="mt-4 grid grid-cols-2 gap-2">
+                  <div className="mt-4 grid gap-2">
                     <div className="client-tile flex items-center gap-2 rounded-xl p-2.5">
                       <Wifi className="h-4 w-4 shrink-0 text-primary" />
                       <div className="min-w-0"><div className="text-[10px] text-muted-foreground">MAC</div><div className="truncate font-mono text-xs font-bold">{c.mac.toUpperCase()}</div></div>
@@ -105,7 +105,7 @@ function ClientsPage() {
                     <Button asChild className="bg-cta h-10 flex-1 rounded-xl text-primary-foreground">
                       <Link to="/" search={{ client: c.id }}><ListVideo className="h-4 w-4" /> Abrir playlists <ChevronRight className="ml-auto h-4 w-4" /></Link>
                     </Button>
-                    <Button size="icon" variant="outline" className="h-10 w-10 rounded-xl" aria-label="Editar" onClick={() => { setEditing(c); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="outline" className="client-tile h-10 w-10 rounded-xl" aria-label="Editar" onClick={() => { setEditing(c); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
                     <Button size="icon" variant="outline" className="h-10 w-10 rounded-xl border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20" aria-label="Excluir" onClick={() => setToDelete(c)}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 </div>
