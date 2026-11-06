@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import {
@@ -76,6 +76,8 @@ function PlaylistsPage() {
     return clients.filter((c) => !q || c.name.toLowerCase().includes(q) || (digits && c.whatsapp?.replace(/\D/g, "").includes(digits)));
   }, [clients, clientQuery]);
 
+  /** A new client is only saved after the portal accepts its MAC/key. */
+  const pendingSave = useRef<string | null>(null);
   const upsert = (c: Client) => setClients((all) => (all.some((x) => x.id === c.id) ? all.map((x) => (x.id === c.id ? c : x)) : [c, ...all]));
 
   const [remote, setRemote] = useState<Remote | null>(null);
@@ -95,7 +97,8 @@ function PlaylistsPage() {
     const updated = { ...c, lastAccess: Date.now(), ...(playlists ? { playlists } : {}) };
     setSession(updated);
     setRemote(r);
-    if (clients.some((x) => x.id === c.id)) upsert(updated);
+    if (pendingSave.current === c.id || clients.some((x) => x.id === c.id)) upsert(updated);
+    pendingSave.current = null;
     toast.success(`${updated.name || "Aparelho"} conectado`, { description: `${findApp(c.appId)?.name ?? ""} · ${c.mac}${r ? " · portal oficial" : ""}` });
   }
 
@@ -112,7 +115,7 @@ function PlaylistsPage() {
     setLoading(true);
     try {
       const r = await portal(c, { action: "login", key: c.key, ...extra });
-      if (!r.ok || !r.token) { toast.error("Falha ao conectar no portal", { description: r.ok ? "Acesso não retornado." : r.error }); return false; }
+      if (!r.ok || !r.token) { toast.error(`MAC inválido para o app ${findApp(c.appId)?.name ?? ""}`, { description: `Confira se o cliente usa este app e se o MAC/Device Key estão corretos. Nada foi salvo.${r.ok ? "" : ` (${r.error})`}` }); return false; }
       const list = await fetchRemoteList(c, r.token);
       finishSession(c, { token: r.token, expires: list?.expires ?? r.expires ?? null }, list?.playlists);
       return true;
@@ -181,7 +184,8 @@ function PlaylistsPage() {
       ? { ...existing, key, name: name || existing.name, whatsapp: whatsapp || existing.whatsapp }
       : { id: crypto.randomUUID(), name: name || "Sem nome", whatsapp: whatsapp || undefined, appId, mac, key, lastAccess: Date.now(), playlists: [] };
     if (!existing && save && trialBlocked(c)) return;
-    if (save || existing) upsert(c);
+    if (existing) upsert(c);
+    pendingSave.current = !existing && save ? c.id : null;
     openSession(c);
   }
 
