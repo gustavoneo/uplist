@@ -49,7 +49,7 @@ function ClientsPage() {
       <section className="panel p-5 md:p-7">
         <div className="relative flex flex-wrap items-center gap-4 overflow-hidden rounded-2xl bg-hero p-5 text-primary-foreground shadow-glow md:p-6">
           <div className="pointer-events-none absolute inset-0 hero-grid" /><div className="pointer-events-none absolute -right-10 -top-24 h-64 w-64 rounded-full bg-primary/50 blur-3xl" /><div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-foreground/40 to-transparent" />
-          <div className="relative h-14 w-14 place-items-center rounded-2xl border border-primary-foreground/15 bg-primary-foreground/10 ring-1 ring-inset ring-primary/40 backdrop-blur"><Users className="h-6 w-6" /></div>
+          <div className="relative grid h-14 w-14 place-items-center rounded-2xl border border-primary-foreground/15 bg-primary-foreground/10 ring-1 ring-inset ring-primary/40 backdrop-blur"><Users className="h-6 w-6" /></div>
           <div className="relative flex-1">
             <h1 className="text-2xl font-black tracking-tight">Clientes</h1>
             <p className="text-sm text-primary-foreground/75">Cadastre cada cliente com o aplicativo, o MAC e a Device Key dele.</p>
