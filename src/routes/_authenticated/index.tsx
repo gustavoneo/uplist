@@ -14,7 +14,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { APP_CATALOG, findApp } from "@/lib/app-catalog";
 import { AppLogo } from "@/components/AppLogo";
 import { CLIENTS_KEY, type Client, type Playlist } from "@/lib/clients";
-import { formatMac, isValidMac, relativeTime } from "@/lib/iptv";
+import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { useIsTrial } from "@/hooks/use-trial";
 import { TrialLocked } from "@/components/TrialLocked";
@@ -277,7 +277,7 @@ function PlaylistsPage() {
           </Field>
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Nome do cliente:"><Input className="h-11 rounded-xl" placeholder="Ex: João Silva" value={name} onChange={(e) => setName(e.target.value)} /></Field>
-            <Field label="WhatsApp:"><Input className="h-11 rounded-xl" placeholder="(11) 99999-9999" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} /></Field>
+            <Field label="WhatsApp:"><Input className="h-11 rounded-xl" placeholder="(21)99999-9999" inputMode="tel" value={formatPhone(whatsapp)} onChange={(e) => setWhatsapp(formatPhone(e.target.value))} /></Field>
           </div>
           <Field label="Observação (opcional):"><Input className="h-11 rounded-xl" maxLength={80} placeholder="Ex: TV da Sala, TV do Quarto" value={notes} onChange={(e) => setNotes(e.target.value)} /></Field>
           <label className="flex items-center gap-2 text-sm"><Checkbox checked={save} onCheckedChange={(v) => setSave(!!v)} /> Salvar este cliente para acesso rápido futuro</label>
@@ -402,7 +402,7 @@ function ClientDialog({ open, onClose, onSave, defaultAppId }: { open: boolean; 
         <DialogHeader><DialogTitle>Novo cliente</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <Input placeholder="Nome do cliente" value={name} onChange={(e) => setName(e.target.value)} />
-          <Input placeholder="WhatsApp" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+          <Input placeholder="(21)99999-9999" inputMode="tel" value={formatPhone(whatsapp)} onChange={(e) => setWhatsapp(formatPhone(e.target.value))} />
           <select value={appId} onChange={(e) => setAppId(e.target.value)} className="h-9 w-full rounded-md border bg-card px-3 text-sm">
             {APP_CATALOG.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
