@@ -100,6 +100,15 @@ async function mkas(d: PortalDriver, data: Input, mac: string) {
   }
 }
 
+/** The portal's SVG repeats width/height on the root tag, which browsers reject as an image. Keep the first of each. */
+function cleanSvg(svg: string) {
+  return svg.replace(/<svg\b([^>]*)>/, (_m, attrs: string) => {
+    const seen = new Set<string>();
+    const kept = attrs.replace(/\s([\w:-]+)="[^"]*"/g, (a: string, name: string) => (seen.has(name) ? "" : (seen.add(name), a)));
+    return `<svg${kept}>`;
+  }).replace(/<script[\s\S]*?<\/script>/gi, "");
+}
+
 // ---------- BOB / IBO ----------
 async function bob(d: PortalDriver, data: Input, mac: string) {
   const h = d.host;
@@ -108,7 +117,7 @@ async function bob(d: PortalDriver, data: Input, mac: string) {
     case "captcha": {
       const r = await call(`${h}/frontend/captcha/generate`, { headers: { Origin: h, Referer: d.referer ?? h } });
       const b = r.body as Record<string, unknown> | null;
-      const svg = b && typeof b["svg"] === "string" ? b["svg"] : null;
+      const svg = b && typeof b["svg"] === "string" ? cleanSvg(b["svg"]) : null;
       const token = b && typeof b["token"] === "string" ? b["token"] : "";
       if (!r.ok || !svg) return fail(r, "Não foi possível gerar o código de verificação");
       return { ok: true as const, svg, captchaToken: token, cookie: r.cookies.join("; ") };
