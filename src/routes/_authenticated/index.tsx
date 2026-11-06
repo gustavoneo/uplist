@@ -201,12 +201,12 @@ function PlaylistsPage() {
   return (
     <div className="space-y-6">
       {/* App picker */}
-      <section className="panel p-5 md:p-7">
-        <div className="relative flex items-start gap-4 overflow-hidden rounded-2xl bg-hero p-5 text-primary-foreground shadow-glow md:p-6">
+      <section className="panel p-4 sm:p-5 md:p-7">
+        <div className="relative flex items-start gap-4 overflow-hidden rounded-2xl bg-hero p-4 sm:p-5 text-primary-foreground shadow-glow md:p-6">
           <div className="pointer-events-none absolute inset-0 hero-grid" /><div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-foreground/40 to-transparent" />
-          <div className="relative grid h-14 w-14 place-items-center rounded-2xl border border-primary-foreground/15 bg-primary-foreground/10 ring-1 ring-inset ring-primary/40 backdrop-blur"><ListPlus className="h-6 w-6" /></div>
+          <div className="relative hidden h-14 w-14 shrink-0 place-items-center sm:grid rounded-2xl border border-primary-foreground/15 bg-primary-foreground/10 ring-1 ring-inset ring-primary/40 backdrop-blur"><ListPlus className="h-6 w-6" /></div>
           <div className="relative">
-            <h1 className="flex flex-wrap items-center gap-3 text-2xl font-black tracking-tight">
+            <h1 className="flex flex-wrap items-center gap-3 text-xl font-black tracking-tight sm:text-2xl">
               Carregar Playlists nos Apps
               <span className="rounded-full border border-success/50 bg-success/20 px-2.5 py-0.5 text-xs font-bold text-primary-foreground">ONLINE</span>
             </h1>
@@ -241,7 +241,7 @@ function PlaylistsPage() {
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         {/* Device form */}
-        <section className="panel space-y-5 p-5 md:p-7">
+        <section className="panel space-y-5 p-4 sm:p-5 md:p-7">
           <h2 className="flex items-center gap-2 text-xl font-extrabold"><KeyRound className="h-5 w-5 text-highlight" /> Identificação do Aparelho</h2>
 
           <div className="space-y-3 rounded-2xl border border-highlight/30 bg-highlight-soft p-4">
@@ -287,7 +287,7 @@ function PlaylistsPage() {
         </section>
 
         {/* Connected panel */}
-        <section className="panel p-5 md:p-7">
+        <section className="panel p-4 sm:p-5 md:p-7">
           <AnimatePresence mode="wait">
             {session ? (
               <motion.div key={session.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
@@ -441,12 +441,12 @@ function DevicePanel({ client, remote, onChange, onDisconnect }: { client: Clien
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-4 border-b pb-4">
+      <div className="flex flex-wrap items-center gap-3 border-b pb-4 sm:gap-4 [&>a]:flex-1 [&>button]:flex-1 sm:[&>a]:flex-none sm:[&>button]:flex-none">
         <AppLogo app={app} size={56} />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-[calc(100%-5rem)] sm:basis-auto">
           <div className="text-xs font-extrabold uppercase text-highlight">{app.name}</div>
           <div className="text-lg font-black">{client.name}</div>
-          <div className="font-mono text-sm text-muted-foreground">{client.mac}</div>
+          <div className="truncate font-mono text-sm text-muted-foreground">{client.mac}</div>
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
             {remote
               ? <span className="rounded-full bg-success/15 px-2 py-0.5 font-bold text-success">Conectado ao portal oficial</span>
@@ -462,9 +462,9 @@ function DevicePanel({ client, remote, onChange, onDisconnect }: { client: Clien
         {remote && <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => run(remote.refresh)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Atualizar</Button>}
         <Button variant="outline" className="rounded-xl" onClick={onDisconnect}><LogOut className="h-4 w-4" /> Desconectar</Button>
       </div>
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="font-extrabold">Playlists do aparelho ({client.playlists.length})</h3>
-        <Button className="bg-cta rounded-xl text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
+        <Button className="bg-cta h-11 w-full rounded-xl sm:h-9 sm:w-auto text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
       </div>
 
       {client.playlists.length === 0 ? (
@@ -472,15 +472,15 @@ function DevicePanel({ client, remote, onChange, onDisconnect }: { client: Clien
       ) : (
         <div className="divide-y rounded-2xl border bg-card">
           {client.playlists.map((p) => (
-            <div key={p.id} className="flex flex-wrap items-center gap-3 p-3">
-              <div className="min-w-0 flex-1">
-                <div className="flex items-center gap-2 font-bold">{p.name} {(p.pin || p.locked) && <Lock className="h-3.5 w-3.5 text-warning" />}</div>
+            <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 p-3 sm:flex">
+              <div className="min-w-0 sm:flex-1">
+                <div className="flex min-w-0 items-center gap-2 font-bold"><span className="truncate">{p.name}</span> {(p.pin || p.locked) && <Lock className="h-3.5 w-3.5 shrink-0 text-warning" />}</div>
                 <div className="truncate font-mono text-xs text-muted-foreground">
                   {reveal[p.id] ? p.url : (() => { try { return new URL(p.url).host; } catch { return "••••"; } })()}
                 </div>
               </div>
               <StatusBadge s={p.pin || p.locked ? "protected" : p.status} />
-              <div className="flex gap-1">
+              <div className="col-span-2 grid grid-cols-4 gap-1.5 sm:flex sm:gap-1">
                 <IconBtn label="Mostrar URL" onClick={() => setReveal((r) => ({ ...r, [p.id]: !r[p.id] }))}>{reveal[p.id] ? <EyeOff /> : <Eye />}</IconBtn>
                 <IconBtn label="Copiar" onClick={() => { navigator.clipboard.writeText(p.url); toast.success("URL copiada"); }}><Copy /></IconBtn>
                 <IconBtn label="Editar" onClick={() => setEditing(p)}><Pencil /></IconBtn>
@@ -570,5 +570,5 @@ function StatusBadge({ s }: { s: Playlist["status"] }) {
 }
 
 function IconBtn({ label, onClick, children }: { label: string; onClick: () => void; children: React.ReactNode }) {
-  return <button aria-label={label} title={label} onClick={onClick} className="rounded-md p-2 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground [&>svg]:h-4 [&>svg]:w-4">{children}</button>;
+  return <button aria-label={label} title={label} onClick={onClick} className="grid h-11 place-items-center rounded-xl bg-muted/60 text-muted-foreground transition-colors hover:bg-muted hover:text-foreground sm:h-9 sm:w-9 sm:rounded-md sm:bg-transparent [&>svg]:h-4 [&>svg]:w-4">{children}</button>;
 }

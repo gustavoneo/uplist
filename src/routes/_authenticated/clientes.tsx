@@ -64,12 +64,12 @@ function ClientsPage() {
   if (isTrial && clientsReady && trialLimitReached(clients)) return <TrialLocked />;
   return (
     <div className="space-y-6">
-      <section className="panel p-5 md:p-7">
-        <div className="relative flex flex-wrap items-center gap-4 overflow-hidden rounded-2xl bg-hero p-5 text-primary-foreground shadow-glow md:p-6">
+      <section className="panel p-4 sm:p-5 md:p-7">
+        <div className="relative flex flex-wrap items-center gap-4 overflow-hidden rounded-2xl bg-hero p-4 sm:p-5 text-primary-foreground shadow-glow md:p-6">
           <div className="pointer-events-none absolute inset-0 hero-grid" /><div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-foreground/40 to-transparent" />
-          <div className="relative grid h-14 w-14 place-items-center rounded-2xl border border-primary-foreground/15 bg-primary-foreground/10 ring-1 ring-inset ring-primary/40 backdrop-blur"><Users className="h-6 w-6" /></div>
+          <div className="relative hidden h-14 w-14 shrink-0 place-items-center sm:grid rounded-2xl border border-primary-foreground/15 bg-primary-foreground/10 ring-1 ring-inset ring-primary/40 backdrop-blur"><Users className="h-6 w-6" /></div>
           <div className="relative flex-1">
-            <h1 className="text-2xl font-black tracking-tight">Clientes</h1>
+            <h1 className="text-xl font-black tracking-tight sm:text-2xl">Clientes</h1>
             <p className="text-sm text-primary-foreground/75">Cadastre cada cliente com o aplicativo, o MAC e a Device Key dele.</p>
           </div>
           <Button className="relative bg-cta-glass h-11 px-5 rounded-xl font-bold" onClick={() => { setEditing(null); setOpen(true); }}>

@@ -1,4 +1,4 @@
-import { Link, useNavigate } from "@tanstack/react-router";
+import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { ListVideo, Radar, Menu, X, Users, Sparkles, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Access } from "@/lib/subscription";
@@ -35,6 +35,7 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
   const navigate = useNavigate();
   const signOut = async () => { await supabase.auth.signOut(); navigate({ to: "/auth", replace: true }); };
   const [open, setOpen] = useState(false);
+  const pathname = useLocation({ select: (l) => l.pathname });
   const [collapsed, setCollapsed] = useState(false);
   const { dark, toggle } = useTheme();
   useEffect(() => { try { setCollapsed(localStorage.getItem("uplist-menu") === "mini"); } catch { /* ignore */ } }, []);
@@ -112,20 +113,36 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
           </div>
         </div>
       </aside>
-      <header className="sticky top-0 z-30 flex items-center justify-between bg-sidebar-grad p-3 md:hidden">
+      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-sidebar-border bg-sidebar-grad px-3 md:hidden">
+        <button aria-label="Abrir menu" onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl bg-sidebar-foreground/5 text-sidebar-foreground">
+          <Menu className="h-5 w-5" />
+        </button>
+        <span className="text-sm font-black tracking-wide text-sidebar-foreground">{NAV.find((n) => n.to === pathname)?.label ?? "UpLIST"}</span>
         <img src={iconAsset.url} alt="UpLIST" className="h-9 w-auto object-contain" />
-        <div className="flex items-center gap-1">
-          <button aria-label="Sair" onClick={signOut} className="rounded-lg p-2 text-sidebar-foreground hover:bg-sidebar-accent"><LogOut className="h-5 w-5" /></button>
-          <button aria-label="Alternar tema" onClick={toggle} className="rounded-lg p-2 text-sidebar-foreground hover:bg-sidebar-accent">
-            {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
-          </button>
-          <button aria-label="Menu" onClick={() => setOpen(!open)} className="rounded-lg p-2 text-sidebar-foreground hover:bg-sidebar-accent">
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
-        </div>
       </header>
-      {open && <div className="sticky top-[72px] z-20 bg-sidebar p-4 shadow-lg md:hidden">{nav(false)}</div>}
-      <main className="mx-auto w-full min-w-0 max-w-[1500px] p-4 md:p-8">{children}</main>
+      {open && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <button aria-label="Fechar menu" className="absolute inset-0 bg-background/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
+          <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col gap-5 bg-sidebar-grad p-4 pt-5 shadow-2xl animate-in slide-in-from-left duration-200">
+            <div className="flex items-center justify-between">
+              <img src={iconAsset.url} alt="UpLIST" className="h-11 w-auto object-contain" />
+              <button aria-label="Fechar menu" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl bg-sidebar-foreground/5 text-sidebar-foreground"><X className="h-5 w-5" /></button>
+            </div>
+            {nav(false)}
+            <div className="mt-auto space-y-2">
+              <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/60 p-3">
+                <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 text-highlight" /> {access.kind === "trial" ? "Teste grátis" : "Plano Premium"}</div>
+                <p className="mt-1 truncate text-[11px] text-sidebar-foreground/55">{email}</p>
+              </div>
+              <ThemeBtn mini={false} />
+              <button onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-sidebar-foreground/70 hover:bg-sidebar-accent">
+                <span className="grid h-9 w-9 place-items-center rounded-lg bg-sidebar-foreground/5"><LogOut className="h-4 w-4" /></span> Sair
+              </button>
+            </div>
+          </aside>
+        </div>
+      )}
+      <main className="mx-auto w-full min-w-0 max-w-[1500px] p-3 pb-10 sm:p-4 md:p-8">{children}</main>
     </div>
   );
 }
