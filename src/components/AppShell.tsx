@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { ListVideo, Radar, Menu, X, Users, Sparkles, Moon, Sun, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import iconAsset from "@/assets/uplist_icon.png.asset.json";
+import iconAsset from "@/assets/uplist_mark.png.asset.json";
 
 const NAV = [
   { to: "/", label: "Carregar Playlists", hint: "Gerencie listas no app", icon: ListVideo },
