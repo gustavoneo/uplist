@@ -1,5 +1,7 @@
-import { Link } from "@tanstack/react-router";
-import { ListVideo, Radar, Menu, X, Users, Sparkles, Moon, Sun, PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { Link, useNavigate } from "@tanstack/react-router";
+import { ListVideo, Radar, Menu, X, Users, Sparkles, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut } from "lucide-react";
+import { supabase } from "@/integrations/supabase/client";
+import type { Access } from "@/lib/subscription";
 import { useEffect, useState, type ReactNode } from "react";
 import iconAsset from "@/assets/uplist_mark.png.asset.json";
 
@@ -29,7 +31,9 @@ function useTheme() {
   return { dark, toggle };
 }
 
-export function AppShell({ children }: { children: ReactNode }) {
+export function AppShell({ children, email, access }: { children: ReactNode; email: string; access: Access & { allowed: true } }) {
+  const navigate = useNavigate();
+  const signOut = async () => { await supabase.auth.signOut(); navigate({ to: "/auth", replace: true }); };
   const [open, setOpen] = useState(false);
   const [collapsed, setCollapsed] = useState(false);
   const { dark, toggle } = useTheme();
@@ -90,10 +94,18 @@ export function AppShell({ children }: { children: ReactNode }) {
           <ThemeBtn mini={collapsed} />
           {!collapsed && (
             <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/60 p-4">
-              <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 text-highlight" /> Plano Premium</div>
-              <p className="mt-1 text-xs text-sidebar-foreground/55">Integração direta com mais de 130 aplicativos.</p>
+              <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 text-highlight" /> {access.kind === "trial" ? "Teste grátis" : "Plano Premium"}</div>
+              <p className="mt-1 text-xs text-sidebar-foreground/55">
+                {access.kind === "trial" ? `${access.daysLeft} dia(s) restante(s) de teste.` : `Ativo até ${access.endsAt.toLocaleDateString("pt-BR")}.`}
+              </p>
+              <p className="mt-2 truncate text-[11px] text-sidebar-foreground/45" title={email}>{email}</p>
             </div>
           )}
+          <button onClick={signOut} title="Sair"
+            className={`flex w-full items-center gap-3 rounded-xl py-2.5 text-sm font-bold text-sidebar-foreground/70 transition-all hover:bg-sidebar-accent hover:text-sidebar-foreground ${collapsed ? "justify-center" : "px-3"}`}>
+            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-sidebar-foreground/5"><LogOut className="h-4 w-4" /></span>
+            {!collapsed && "Sair"}
+          </button>
           <div className={`flex items-center gap-2 text-xs text-sidebar-foreground/55 ${collapsed ? "justify-center" : "px-2"}`} title="Servidor online">
             <span className="relative flex h-2 w-2"><span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-success opacity-75" /><span className="relative inline-flex h-2 w-2 rounded-full bg-success" /></span>
             {!collapsed && "Servidor online"}
@@ -103,6 +115,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       <header className="sticky top-0 z-30 flex items-center justify-between bg-sidebar-grad p-3 md:hidden">
         <img src={iconAsset.url} alt="UpLIST" className="h-9 w-auto object-contain" />
         <div className="flex items-center gap-1">
+          <button aria-label="Sair" onClick={signOut} className="rounded-lg p-2 text-sidebar-foreground hover:bg-sidebar-accent"><LogOut className="h-5 w-5" /></button>
           <button aria-label="Alternar tema" onClick={toggle} className="rounded-lg p-2 text-sidebar-foreground hover:bg-sidebar-accent">
             {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
           </button>
