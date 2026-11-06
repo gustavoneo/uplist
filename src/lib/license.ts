@@ -32,3 +32,14 @@ export function warningText(l: { valid: boolean; expires_at: string | null; tria
   if (d === null || d > 3) return null;
   return l.trial ? `Seu teste grátis termina em ${d} dia(s)` : `Seu acesso vence em ${d} dia(s)`;
 }
+
+export const TRIAL_MS = 3 * 864e5;
+
+/** The free trial lasts exactly 3 days (72h) from sign-up, even if the Central grants until end of day. */
+export function capTrial(r: LicenseResult, createdAt: string, now = new Date()): LicenseResult {
+  const end = new Date(+new Date(createdAt) + TRIAL_MS);
+  if (r.expires_at && +new Date(r.expires_at) <= +end) return r;
+  const expires_at = end.toISOString();
+  if (+now >= +end) return { ...r, valid: false, status: "expired", expires_at, message: "Seu teste grátis de 3 dias terminou. Assine para continuar." };
+  return { ...r, expires_at };
+}

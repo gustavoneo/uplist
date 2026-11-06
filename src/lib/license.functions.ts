@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { CENTRAL, offlineFallback, type LicenseResult, type LicenseState } from "./license";
+import { CENTRAL, capTrial, offlineFallback, type LicenseResult, type LicenseState } from "./license";
 
 async function central(path: string, body: unknown): Promise<Record<string, unknown>> {
   const key = process.env["CENTRAL_API_KEY"];
@@ -61,5 +61,9 @@ export const checkLicense = createServerFn({ method: "POST" })
       }
     }
     const trial = !!(trialEnds && result.expires_at && Math.abs(+new Date(result.expires_at) - +new Date(trialEnds)) < 864e5);
+    if (trial) {
+      const { data: au } = await supabaseAdmin.auth.admin.getUserById(userId);
+      if (au.user?.created_at) result = capTrial(result, au.user.created_at);
+    }
     return { ...result, token, offline, trial };
   });

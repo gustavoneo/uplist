@@ -17,3 +17,16 @@ describe("licença Forgent", () => {
     expect(warningText({ valid: true, expires_at: "2026-11-10T13:00:00Z", trial: false }, now)).toBeNull();
   });
 });
+
+import { capTrial } from "./license";
+describe("teste grátis de 3 dias", () => {
+  const r = { valid: true, status: "active", expires_at: "2026-11-10T02:59:59Z", message: "" };
+  it("mostra 3 dias, não 4", () => {
+    const c = capTrial(r, "2026-11-06T21:51:55Z", new Date("2026-11-06T21:52:00Z"));
+    expect(c.expires_at).toBe("2026-11-09T21:51:55.000Z");
+    expect(warningText({ ...c, trial: true }, new Date("2026-11-06T21:52:00Z"))).toBe("Seu teste grátis termina em 3 dia(s)");
+  });
+  it("bloqueia após 72h", () => {
+    expect(capTrial(r, "2026-11-06T21:51:55Z", new Date("2026-11-09T22:00:00Z")).valid).toBe(false);
+  });
+});
