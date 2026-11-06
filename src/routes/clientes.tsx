@@ -14,9 +14,9 @@ import { useLocalStore } from "@/hooks/use-local-store";
 export const Route = createFileRoute("/clientes")({
   head: () => ({
     meta: [
-      { title: "Clientes — IPTV ToolPRO" },
+      { title: "Clientes — UpLIST" },
       { name: "description", content: "Cadastre clientes com aplicativo, MAC e Device Key." },
-      { property: "og:title", content: "Clientes — IPTV ToolPRO" },
+      { property: "og:title", content: "Clientes — UpLIST" },
       { property: "og:description", content: "Cadastro de clientes IPTV com app, MAC e Device Key." },
     ],
   }),

@@ -15,9 +15,9 @@ import { testM3u } from "@/lib/iptv.functions";
 export const Route = createFileRoute("/m3u")({
   head: () => ({
     meta: [
-      { title: "Testador M3U / Xtream — IPTV ToolPRO" },
+      { title: "Testador M3U / Xtream — UpLIST" },
       { name: "description", content: "Diagnóstico completo de linhas M3U e Xtream Codes: status, validade, canais, filmes e séries." },
-      { property: "og:title", content: "Testador M3U / Xtream — IPTV ToolPRO" },
+      { property: "og:title", content: "Testador M3U / Xtream — UpLIST" },
       { property: "og:description", content: "Teste qualquer linha IPTV em segundos." },
     ],
   }),

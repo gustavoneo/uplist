@@ -27,9 +27,9 @@ export const Route = createFileRoute("/")({
   validateSearch: (s: Record<string, unknown>): { client?: string } => (typeof s["client"] === "string" ? { client: s["client"] } : {}),
   head: () => ({
     meta: [
-      { title: "Carregar Playlists nos Apps — IPTV ToolPRO" },
+      { title: "Carregar Playlists nos Apps — UpLIST" },
       { name: "description", content: "Cadastre clientes com app, MAC e Device Key e gerencie as playlists de cada aparelho." },
-      { property: "og:title", content: "Carregar Playlists nos Apps — IPTV ToolPRO" },
+      { property: "og:title", content: "Carregar Playlists nos Apps — UpLIST" },
       { property: "og:description", content: "Clientes, aparelhos e playlists IPTV em um só painel." },
     ],
   }),
