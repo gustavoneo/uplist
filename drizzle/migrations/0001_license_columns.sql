@@ -1,1 +1,0 @@
-ALTER TABLE public.profiles ADD COLUMN IF NOT EXISTS license_token text, ADD COLUMN IF NOT EXISTS license_cache jsonb, ADD COLUMN IF NOT EXISTS license_checked_at timestamptz;
