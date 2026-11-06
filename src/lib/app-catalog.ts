@@ -799,6 +799,7 @@ export const APP_CATALOG: CatalogApp[] = [
   "name": "ZEBRA PLAYER",
   "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721053025484x709054204990360300/ZEBRA%20Player.png",
   "direct": false
+ }
 ];
 
 export const findApp = (id: string) => APP_CATALOG.find((a) => a.id === id);
