@@ -285,8 +285,8 @@ function PlaylistsPage() {
                 <div className="mt-8 grid w-full max-w-xl gap-3 sm:grid-cols-3">
                   {[["1. Pegue na TV", "O cliente abre o app e vê o MAC e a senha na tela."], ["2. Digite & Conecte", "Preencha o formulário ou selecione o cliente salvo."], ["3. Envie a M3U", "Adicione a lista M3U ou os dados Xtream do cliente."]].map(([t, d]) => (
                     <div key={t} className="rounded-2xl border bg-card p-4 text-left transition-shadow hover:shadow-md">
-                      <div className="mb-2 grid h-7 w-7 place-items-center rounded-full bg-highlight-soft text-xs font-black text-highlight">{t.slice(0, 1)}</div>
-                      <div className="text-sm font-extrabold">{t.slice(3)}</div>
+                      <div className="mb-2 grid h-7 w-7 place-items-center rounded-full bg-highlight-soft text-xs font-black text-highlight">{t?.slice(0, 1)}</div>
+                      <div className="text-sm font-extrabold">{t?.slice(3)}</div>
                       <div className="mt-1 text-xs text-muted-foreground">{d}</div>
                     </div>
                   ))}
