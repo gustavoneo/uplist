@@ -799,30 +799,6 @@ export const APP_CATALOG: CatalogApp[] = [
   "name": "ZEBRA PLAYER",
   "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721053025484x709054204990360300/ZEBRA%20Player.png",
   "direct": false
- },
- {
-  "id": "unitv",
-  "name": "UNITV",
-  "logo": "https://i.postimg.cc/W1YrCPsF/Chat-GPT-Image-12-de-ago-de-2026-14-32-54.png",
-  "direct": false
- },
- {
-  "id": "nexa-tv",
-  "name": "NEXA TV",
-  "logo": "https://i.postimg.cc/RZpfyzvh/Chat-GPT-Image-12-de-ago-de-2026-14-19-12.png",
-  "direct": false
- },
- {
-  "id": "bonito-tv",
-  "name": "BONITO TV",
-  "logo": "https://i.postimg.cc/cd0mKsjQ/Chat-GPT-Image-12-de-ago-de-2026-14-18-16.png",
-  "direct": false
- },
- {
-  "id": "estrela-cinema",
-  "name": "ESTRELA CINEMA",
-  "logo": "https://i.postimg.cc/vZZf0mwV/Chat-GPT-Image-12-de-ago-de-2026-14-17-12.png",
-  "direct": false
  }
 ];
 
