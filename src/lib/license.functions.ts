@@ -11,8 +11,9 @@ async function central(path: string, body: unknown): Promise<Record<string, unkn
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(10000),
   });
-  if (r.status >= 500) throw new Error(`Central ${r.status}`);
-  return (await r.json()) as Record<string, unknown>;
+  const text = await r.text();
+  try { return JSON.parse(text) as Record<string, unknown>; }
+  catch { throw new Error(`Central ${r.status}: resposta não-JSON em /${path}`); }
 }
 
 export const checkLicense = createServerFn({ method: "POST" })
@@ -22,6 +23,7 @@ export const checkLicense = createServerFn({ method: "POST" })
     const { userId, claims } = context;
     const { data: p } = await supabaseAdmin.from("profiles")
       .select("email, trial_ends_at, license_token, license_cache, license_checked_at").eq("id", userId).maybeSingle();
+    if (!p) await supabaseAdmin.from("profiles").upsert({ id: userId, email: (claims as { email?: string }).email ?? null }, { onConflict: "id" });
     const cache = (p?.license_cache ?? null) as LicenseResult | null;
     let token = p?.license_token ?? null;
     let trialEnds = p?.trial_ends_at ?? null;
