@@ -186,14 +186,15 @@ function PlaylistsPage() {
     <div className="space-y-6">
       {/* App picker */}
       <section className="panel p-5 md:p-7">
-        <div className="flex items-start gap-4 border-b pb-5">
-          <div className="grid h-14 w-14 place-items-center rounded-2xl bg-card shadow-sm"><ListPlus className="h-6 w-6" /></div>
-          <div>
+        <div className="relative flex items-start gap-4 overflow-hidden rounded-2xl bg-hero p-5 text-primary-foreground shadow-glow md:p-6">
+          <div className="pointer-events-none absolute inset-0 hero-grid" /><div className="pointer-events-none absolute -right-10 -top-24 h-64 w-64 rounded-full bg-primary/50 blur-3xl" /><div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-foreground/40 to-transparent" />
+          <div className="relative grid h-14 w-14 place-items-center rounded-2xl border border-primary-foreground/15 bg-primary-foreground/10 ring-1 ring-inset ring-primary/40 backdrop-blur"><ListPlus className="h-6 w-6" /></div>
+          <div className="relative">
             <h1 className="flex flex-wrap items-center gap-3 text-2xl font-black tracking-tight">
               Carregar Playlists nos Apps
-              <span className="rounded-full border border-success/30 bg-success/10 px-2.5 py-0.5 text-xs font-bold text-success">ONLINE</span>
+              <span className="rounded-full border border-success/50 bg-success/20 px-2.5 py-0.5 text-xs font-bold text-primary-foreground">ONLINE</span>
             </h1>
-            <p className="mt-1 text-sm text-muted-foreground">Cadastre o cliente com o app, MAC e Device Key dele e gerencie as listas M3U ou Xtream Codes.</p>
+            <p className="mt-1 text-sm text-primary-foreground/75">Cadastre o cliente com o app, MAC e Device Key dele e gerencie as listas M3U ou Xtream Codes.</p>
           </div>
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
