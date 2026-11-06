@@ -79,3 +79,13 @@ export function relativeTime(ts: number): string {
   if (s < 86400) return `há ${Math.floor(s / 3600)} h`;
   return `há ${Math.floor(s / 86400)} d`;
 }
+
+/** Formats a Brazilian phone as (21)99999-9999 (or (21)9999-9999 for 10 digits). */
+export function formatPhone(input: string): string {
+  const d = input.replace(/\D/g, "").slice(0, 11);
+  if (d.length <= 2) return d ? `(${d}` : "";
+  const ddd = d.slice(0, 2), rest = d.slice(2);
+  if (rest.length <= 4) return `(${ddd})${rest}`;
+  const split = rest.length === 9 ? 5 : 4;
+  return `(${ddd})${rest.slice(0, split)}-${rest.slice(split)}`;
+}
