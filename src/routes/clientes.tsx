@@ -1,14 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Pencil, Plus, Search, Trash2, Users, ListVideo, MessageCircle } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, Users, ListVideo, Play, Wifi, Phone, Layers, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AppLogo } from "@/components/AppLogo";
 import { APP_CATALOG, findApp } from "@/lib/app-catalog";
 import { CLIENTS_KEY, type Client } from "@/lib/clients";
-import { formatMac, isValidMac, relativeTime } from "@/lib/iptv";
+import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
 import { useLocalStore } from "@/hooks/use-local-store";
 
 export const Route = createFileRoute("/clientes")({
@@ -75,26 +75,38 @@ function ClientsPage() {
             {list.map((c) => {
               const app = findApp(c.appId) ?? FALLBACK_APP;
               return (
-                <div key={c.id} className="rounded-2xl border bg-card p-4 transition-shadow hover:shadow-md">
+                <div key={c.id} className="client-card rounded-3xl p-4">
                   <div className="flex items-center gap-3">
-                    <AppLogo app={app} size={48} />
-                    <div className="min-w-0 flex-1">
-                      <div className="truncate font-extrabold">{c.name}</div>
-                      <span className="rounded-md bg-highlight-soft px-1.5 py-0.5 text-[10px] font-extrabold uppercase text-accent-foreground">{app.name}</span>
+                    <div className="rounded-2xl p-0.5 shadow-[0_0_18px_-4px_var(--color-primary)] ring-1 ring-primary/50"><AppLogo app={app} size={52} /></div>
+                    <div className="min-w-0 flex-1 border-l border-border pl-3">
+                      <div className="truncate text-lg font-extrabold">{c.name}</div>
+                      <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-highlight/50 bg-highlight/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-accent-foreground dark:text-highlight">
+                        <Play className="h-2.5 w-2.5" /> {app.name}
+                      </span>
                     </div>
                   </div>
-                  <div className="mt-3 space-y-0.5 text-xs text-muted-foreground">
-                    <div className="font-mono">MAC: {c.mac.toLowerCase()}</div>
-                    {c.whatsapp && <div className="flex items-center gap-1"><MessageCircle className="h-3 w-3" /> {c.whatsapp}</div>}
-                    {c.notes && <div className="line-clamp-2">{c.notes}</div>}
-                    <div>{c.playlists.length} lista(s) · {relativeTime(c.lastAccess)}</div>
+                  <div className="mt-4 grid grid-cols-2 gap-2">
+                    <div className="client-tile flex items-center gap-2 rounded-xl p-2.5">
+                      <Wifi className="h-4 w-4 shrink-0 text-primary" />
+                      <div className="min-w-0"><div className="text-[10px] text-muted-foreground">MAC</div><div className="truncate font-mono text-xs font-bold">{c.mac.toUpperCase()}</div></div>
+                    </div>
+                    <div className="client-tile flex items-center gap-2 rounded-xl p-2.5">
+                      <Phone className="h-4 w-4 shrink-0 text-primary" />
+                      <div className="min-w-0"><div className="text-[10px] text-muted-foreground">Telefone</div><div className="truncate text-xs font-bold">{c.whatsapp ? formatPhone(c.whatsapp) : "—"}</div></div>
+                    </div>
+                  </div>
+                  {c.notes && <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{c.notes}</p>}
+                  <div className="client-tile mt-2 flex items-center gap-2 rounded-xl px-3 py-2">
+                    <Layers className="h-4 w-4 text-primary" />
+                    <span className="flex-1 text-sm font-bold">Playlists <span className="text-[11px] font-normal text-muted-foreground">· {relativeTime(c.lastAccess)}</span></span>
+                    <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-extrabold text-primary-foreground">{c.playlists.length} {c.playlists.length === 1 ? "lista" : "listas"}</span>
                   </div>
                   <div className="mt-3 flex gap-2">
-                    <Button asChild size="sm" className="bg-cta flex-1 rounded-lg text-primary-foreground">
-                      <Link to="/" search={{ client: c.id }}><ListVideo className="h-3.5 w-3.5" /> Abrir playlists</Link>
+                    <Button asChild className="bg-cta h-10 flex-1 rounded-xl text-primary-foreground">
+                      <Link to="/" search={{ client: c.id }}><ListVideo className="h-4 w-4" /> Abrir playlists <ChevronRight className="ml-auto h-4 w-4" /></Link>
                     </Button>
-                    <Button size="icon" variant="outline" className="h-8 w-8" aria-label="Editar" onClick={() => { setEditing(c); setOpen(true); }}><Pencil className="h-3.5 w-3.5" /></Button>
-                    <Button size="icon" variant="outline" className="h-8 w-8" aria-label="Excluir" onClick={() => setToDelete(c)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                    <Button size="icon" variant="outline" className="h-10 w-10 rounded-xl" aria-label="Editar" onClick={() => { setEditing(c); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
+                    <Button size="icon" variant="outline" className="h-10 w-10 rounded-xl border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20" aria-label="Excluir" onClick={() => setToDelete(c)}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 </div>
               );
@@ -159,7 +171,7 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
         <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <Input placeholder="Nome do cliente" value={name} onChange={(e) => setName(e.target.value)} />
-            <Input placeholder="WhatsApp" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} />
+            <Input placeholder="Telefone (21)99999-9999" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(formatPhone(e.target.value))} />
           </div>
           <div className="space-y-2 rounded-xl border p-2">
             <Input className="h-8" placeholder="Pesquisar aplicativo..." value={appQ} onChange={(e) => setAppQ(e.target.value)} />
