@@ -2,6 +2,9 @@
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
 
 export const APP_CATALOG: CatalogApp[] = [
+{"id": "qplay", "name": "QPLAY", "logo": "", "direct": true},
+{"id": "quickpro", "name": "QUICKPRO", "logo": "", "direct": true},
+{"id": "big-player", "name": "BIG PLAYER", "logo": "", "direct": true},
  {
   "id": "9xtream-4k-player",
   "name": "9XTREAM 4K PLAYER",

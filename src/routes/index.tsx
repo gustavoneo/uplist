@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import {
@@ -11,11 +11,14 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { APP_CATALOG, findApp, type CatalogApp } from "@/lib/app-catalog";
+import { APP_CATALOG, findApp } from "@/lib/app-catalog";
+import { AppLogo } from "@/components/AppLogo";
+import { CLIENTS_KEY, type Client, type Playlist } from "@/lib/clients";
 import { formatMac, isValidMac, relativeTime } from "@/lib/iptv";
 import { useLocalStore } from "@/hooks/use-local-store";
 
 export const Route = createFileRoute("/")({
+  validateSearch: (s: Record<string, unknown>): { client?: string } => (typeof s["client"] === "string" ? { client: s["client"] } : {}),
   head: () => ({
     meta: [
       { title: "Carregar Playlists nos Apps — IPTV ToolPRO" },
@@ -27,23 +30,13 @@ export const Route = createFileRoute("/")({
   component: PlaylistsPage,
 });
 
-interface Playlist { id: string; name: string; url: string; pin?: string | undefined; status: "active" | "protected" | "expired" }
-interface Client {
-  id: string; name: string; whatsapp?: string | undefined; appId: string; mac: string; key: string;
-  lastAccess: number; playlists: Playlist[];
-}
 
-const DEFAULT_APP = APP_CATALOG[0]!;
+const DEFAULT_APP = APP_CATALOG.find((a) => a.id === "9xtream-4k-player") ?? APP_CATALOG[0]!;
 
-function AppLogo({ app, size = 36 }: { app: CatalogApp; size?: number }) {
-  return (
-    <img src={app.logo} alt={app.name} loading="lazy" width={size} height={size}
-      className="shrink-0 rounded-lg bg-muted object-cover" style={{ width: size, height: size }} />
-  );
-}
 
 function PlaylistsPage() {
-  const [clients, setClients] = useLocalStore<Client[]>("toolpro.clients", []);
+  const { client: clientParam } = Route.useSearch();
+  const [clients, setClients, clientsReady] = useLocalStore<Client[]>(CLIENTS_KEY, []);
   const [appId, setAppId] = useState(DEFAULT_APP.id);
   const [appQuery, setAppQuery] = useState("");
   const [clientQuery, setClientQuery] = useState("");
@@ -101,6 +94,11 @@ function PlaylistsPage() {
     if (save || existing) upsert(c);
     openSession(c);
   }
+
+  useEffect(() => {
+    if (clientsReady && clientParam && clients.some((c) => c.id === clientParam)) loadClient(clientParam);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [clientsReady, clientParam]);
 
   const updateSession = (c: Client) => { setSession(c); if (clients.some((x) => x.id === c.id)) upsert(c); };
 
