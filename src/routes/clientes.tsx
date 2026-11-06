@@ -54,7 +54,7 @@ function ClientsPage() {
             <h1 className="text-2xl font-black tracking-tight">Clientes</h1>
             <p className="text-sm text-primary-foreground/75">Cadastre cada cliente com o aplicativo, o MAC e a Device Key dele.</p>
           </div>
-          <Button className="relative bg-cta h-11 rounded-xl font-bold text-primary-foreground" onClick={() => { setEditing(null); setOpen(true); }}>
+          <Button className="relative bg-cta-red h-11 rounded-xl font-bold text-primary-foreground" onClick={() => { setEditing(null); setOpen(true); }}>
             <Plus className="h-4 w-4" /> Cadastrar cliente
           </Button>
         </div>
