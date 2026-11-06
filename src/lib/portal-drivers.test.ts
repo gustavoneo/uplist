@@ -1,0 +1,15 @@
+import { describe, expect, it } from "vitest";
+
+import { friendlyPortalError as fpe, externalPortal as ext } from "./portal-drivers";
+describe("portal error and external portals", () => {
+  it("hides raw anti-bot strings", () => {
+    expect(fpe("w5568177.1793980236.MdENdpCahgwvWWO0Le9uzXcu9YkJtS82")).toMatch(/bloqueou a conexão/);
+  });
+  it("keeps normal messages", () => {
+    expect(fpe("Captcha is incorrect or expired")).toBe("Captcha is incorrect or expired");
+  });
+  it("IBOSOL opens the official web portal", () => {
+    expect(ext("ibo-player-pro-ibosol")).toBe("https://iboproapp.com");
+    expect(ext("ibo-player")).toBeUndefined();
+  });
+});

@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import {
   Eye, EyeOff, KeyRound, ListPlus, Monitor, Plus, Search, Trash2, Pencil, RefreshCw, Copy, LogOut,
-  Lock, UserRound, History, UserPlus, Loader2,
+  Lock, UserRound, History, UserPlus, Loader2, ExternalLink,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,7 +16,7 @@ import { AppLogo } from "@/components/AppLogo";
 import { CLIENTS_KEY, type Client, type Playlist } from "@/lib/clients";
 import { formatMac, isValidMac, relativeTime } from "@/lib/iptv";
 import { useLocalStore } from "@/hooks/use-local-store";
-import { getDriver, needsCaptcha } from "@/lib/portal-drivers";
+import { externalPortal, friendlyPortalError, getDriver, needsCaptcha } from "@/lib/portal-drivers";
 import { portalAction, type PortalInput as FullPortalInput } from "@/lib/portal.functions";
 
 interface Remote { token: string; expires: string | null }
@@ -74,7 +74,14 @@ function PlaylistsPage() {
   const [captcha, setCaptcha] = useState<PendingCaptcha | null>(null);
   const [captchaText, setCaptchaText] = useState("");
 
-  const portal = (c: Client, extra: PortalInput) => portalAction({ data: { appId: c.appId, mac: c.mac, ...extra } });
+  const portal = async (c: Client, extra: PortalInput) => {
+    try {
+      const r = await portalAction({ data: { appId: c.appId, mac: c.mac, ...extra } });
+      return r.ok ? r : { ...r, error: friendlyPortalError(r.error) };
+    } catch (err) {
+      return { ok: false as const, error: friendlyPortalError(err) };
+    }
+  };
 
   function finishSession(c: Client, r: Remote | null, playlists?: Playlist[]) {
     const updated = { ...c, lastAccess: Date.now(), ...(playlists ? { playlists } : {}) };
@@ -121,7 +128,7 @@ function PlaylistsPage() {
 
   async function submitCaptcha() {
     if (!captcha || !captchaText.trim()) return;
-    const ok = await loginRemote(captcha.client, { captcha: captchaText.trim(), captchaToken: captcha.captchaToken, cookie: captcha.cookie });
+    const ok = await loginRemote(captcha.client, { captcha: captchaText.trim().toUpperCase(), captchaToken: captcha.captchaToken, cookie: captcha.cookie });
     if (ok) setCaptcha(null);
     else openSession(captcha.client);
   }
@@ -428,6 +435,11 @@ function DevicePanel({ client, remote, onChange, onDisconnect }: { client: Clien
             {remote && <span className="text-muted-foreground">Licença: {remote.expires ?? "não informada"}</span>}
           </div>
         </div>
+        {!remote && externalPortal(client.appId) && (
+          <Button asChild className="rounded-xl bg-cta text-primary-foreground">
+            <a href={externalPortal(client.appId)} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> Abrir Portal Oficial</a>
+          </Button>
+        )}
         {remote && <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => run(remote.refresh)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Atualizar</Button>}
         <Button variant="outline" className="rounded-xl" onClick={onDisconnect}><LogOut className="h-4 w-4" /> Desconectar</Button>
       </div>

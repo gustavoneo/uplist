@@ -22,6 +22,20 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   playsim: { family: "quick", host: "https://api.appplaysim.com", macCase: "upper" },
 };
 
+/** Apps managed only through an external web portal: the panel links out instead of calling an API. */
+export const EXTERNAL_PORTALS: Record<string, string> = {
+  "ibo-player-pro-ibosol": "https://iboproapp.com",
+};
+export const externalPortal = (appId: string): string | undefined => EXTERNAL_PORTALS[appId];
+
+/** Hides raw anti-bot/WAF strings (e.g. "w5568177.1793980236.Md...") behind a readable message. */
+export function friendlyPortalError(raw: unknown): string {
+  const msg = (typeof raw === "string" ? raw : raw instanceof Error ? raw.message : "") || "Erro desconhecido";
+  if (/^w\d+\.\d+\.\S+$/.test(msg.trim()) || (msg.startsWith("w") && msg.includes(".") && !msg.includes(" ") && msg.length > 25))
+    return "O servidor do aplicativo bloqueou a conexão temporariamente. Tente novamente em instantes.";
+  return msg;
+}
+
 export const getDriver = (appId: string): PortalDriver | undefined => PORTAL_DRIVERS[appId];
 
 export const needsCaptcha = (appId: string) => getDriver(appId)?.family === "bob";
