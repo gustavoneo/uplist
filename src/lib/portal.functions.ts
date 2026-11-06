@@ -116,7 +116,15 @@ function cleanSvg(svg: string) {
 // ---------- BOB / IBO ----------
 async function bob(d: PortalDriver, data: Input, mac: string) {
   const h = d.host;
-  const auth = (token?: string) => ({ Authorization: `Bearer ${token ?? ""}`, "x-device-token": token ?? "", Cookie: `token=${token ?? ""}`, Origin: h, Referer: d.referer ?? h });
+  // Session is either a bearer token (IBO) or the portal's session cookie (Bob: connect.sid=...).
+  const auth = (token?: string): Record<string, string> => {
+    const t = token ?? "";
+    const isCookie = t.includes("=");
+    return {
+      Origin: h, Referer: `${h}/dashboard`,
+      ...(isCookie ? { Cookie: t } : { Authorization: `Bearer ${t}`, "x-device-token": t, Cookie: `token=${t}` }),
+    };
+  };
   switch (data.action) {
     case "captcha": {
       const r = await call(`${h}/frontend/captcha/generate`, { headers: { Origin: h, Referer: d.referer ?? h } });
@@ -133,9 +141,19 @@ async function bob(d: PortalDriver, data: Input, mac: string) {
         json: { mac_address: mac, device_key: data.key ?? "", captcha: (data.captcha ?? "").trim().toUpperCase(), token: data.captchaToken ?? "", captcha_token: data.captchaToken ?? "" },
       });
       if (failed(r)) return fail(r, "MAC, Device Key ou código de verificação inválidos");
-      const token = extractToken(r.body);
+      const b = r.body as Record<string, unknown> | null;
+      const bearer = extractToken(r.body);
+      const session = [...(data.cookie ? data.cookie.split("; ") : []), ...r.cookies]
+        .filter(Boolean)
+        .reduce((m, c) => m.set(c.split("=")[0] ?? c, c), new Map<string, string>());
+      const sessionCookie = [...session.values()].join("; ");
+      const status = b && typeof b === "object" ? String(b["status"] ?? "").toLowerCase() : "";
+      const msg = (extractMessage(r.body) ?? "").toLowerCase();
+      const accepted = !!bearer || r.cookies.length > 0 || !!(b && typeof b === "object" && b["device"]) || ["success", "sucess"].includes(status) || msg.includes("success");
+      if (!accepted) return fail(r, "O portal não devolveu o acesso");
+      const token = bearer ?? sessionCookie;
       if (!token) return fail(r, "O portal não devolveu o acesso");
-      return { ok: true as const, token, cookie: "", expires: extractExpiry(r.body) };
+      return { ok: true as const, token, cookie: sessionCookie, expires: extractExpiry(r.body) };
     }
     case "list": {
       const r = await call(`${h}/frontend/device/playlists`, { headers: auth(data.token) });
