@@ -576,7 +576,7 @@ export const APP_CATALOG: CatalogApp[] = [
   "id": "quick-player",
   "name": "QUICK PLAYER",
   "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052570238x388697695607973500/Quick%20Player.png",
-  "direct": false
+  "direct": true
  },
  {
   "id": "rivolut-player",
