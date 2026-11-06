@@ -18,15 +18,15 @@ type Cat = { id: string; name: string; count: number };
 
 function mapItems(list: unknown, cats: unknown, idKey: string): { items: Item[]; categories: Cat[] } {
   const catArr = Array.isArray(cats) ? (cats as Record<string, string>[]) : [];
-  const names = new Map(catArr.map((c) => [String(c.category_id), c.category_name]));
+  const names = new Map(catArr.map((c) => [String(c["category_id"]), c["category_name"]]));
   const arr = Array.isArray(list) ? (list as Record<string, unknown>[]) : [];
   const counts = new Map<string, number>();
   const items = arr.map((s) => {
-    const cid = String(s.category_id ?? "");
+    const cid = String(s["category_id"] ?? "");
     counts.set(cid, (counts.get(cid) ?? 0) + 1);
-    return { id: String(s[idKey] ?? ""), name: String(s.name ?? ""), category: names.get(cid) ?? "Sem categoria" };
+    return { id: String(s[idKey] ?? ""), name: String(s["name"] ?? ""), category: String(names.get(cid) ?? "Sem categoria") };
   });
-  const categories = [...counts.entries()].map(([id, count]) => ({ id, name: names.get(id) ?? "Sem categoria", count }));
+  const categories = [...counts.entries()].map(([id, count]) => ({ id, name: String(names.get(id) ?? "Sem categoria"), count }));
   categories.sort((a, b) => b.count - a.count);
   return { items, categories };
 }
@@ -54,7 +54,7 @@ export const testM3u = createServerFn({ method: "POST" })
       } catch (e) {
         return { ok: false as const, error: ctrl.signal.aborted ? "Tempo esgotado (30s). Servidor não respondeu." : `Servidor inacessível (${(e as Error).message}).` };
       }
-      const ui = auth?.user_info;
+      const ui = auth?.["user_info"];
       if (!ui || Number(ui.auth) === 0) return { ok: false as const, error: "Usuário ou senha inválidos." };
       if (String(ui.status).toLowerCase() === "expired") return { ok: false as const, error: "Conta expirada." };
 
@@ -64,7 +64,7 @@ export const testM3u = createServerFn({ method: "POST" })
         act("get_vod_categories"), act("get_vod_streams"),
         act("get_series_categories"), act("get_series"),
       ]);
-      const si = auth?.server_info ?? {};
+      const si = auth?.["server_info"] ?? {};
       return {
         ok: true as const,
         account: {
@@ -106,7 +106,7 @@ export const playlistProxy = createServerFn({ method: "POST" })
     const target = new URL(data.url);
     if (!isAllowedProxyHost(target.hostname)) return { ok: false as const, status: 403, error: "Domínio não permitido pelo proxy." };
     const headers: Record<string, string> = { ...(data.headers ?? {}) };
-    if (data.cookie) headers.cookie = data.cookie;
+    if (data.cookie) headers["cookie"] = data.cookie;
     let body: string | null = null;
     if (data.form) {
       body = new URLSearchParams(data.form).toString();
