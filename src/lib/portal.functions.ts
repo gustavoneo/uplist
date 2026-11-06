@@ -194,8 +194,10 @@ async function quick(d: PortalDriver, data: Input, mac: string) {
       const v = await call(`${h}/api/validate_mac?mac=${encodeURIComponent(mac)}`, {}).catch(() => null);
       const r = await call(`${h}/api/login_by_mac`, { method: "POST", json: { mac, key: data.key ?? "" } });
       if (failed(r)) return fail(r, "MAC ou Device Key inválidos");
-      const token = extractToken(r.body);
-      if (!token) return fail(r, "O portal não devolveu o acesso");
+      // FunPlay/QuickPlayer return the JWT as the "message" string.
+      const m = (r.body as { message?: unknown } | null)?.message;
+      const token = typeof m === "string" && m.startsWith("eyJ") ? m : extractToken(r.body);
+      if (!token) return { ok: false as const, error: "Falha ao autenticar: token de acesso não encontrado." };
       const vm = (v?.body as { message?: Record<string, unknown> } | undefined)?.message;
       return { ok: true as const, token, cookie: "", expires: extractExpiry(v?.body) ?? (vm ? (vm["payed"] ? "Licença paga" : vm["free_trial"] != null ? `Teste: ${String(vm["free_trial"])} dia(s)` : null) : null) };
     }
