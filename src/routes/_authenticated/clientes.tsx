@@ -7,7 +7,8 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AppLogo } from "@/components/AppLogo";
 import { APP_CATALOG, findApp } from "@/lib/app-catalog";
-import { CLIENTS_KEY, groupClients, personKey, type Client } from "@/lib/clients";
+import { useIsTrial } from "@/hooks/use-trial";
+import { CLIENTS_KEY, groupClients, personKey, trialLimitError, type Client } from "@/lib/clients";
 import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 
@@ -27,6 +28,7 @@ const FALLBACK_APP = APP_CATALOG[0]!;
 
 function ClientsPage() {
   const [clients, setClients] = useLocalStore<Client[]>(CLIENTS_KEY, []);
+  const isTrial = useIsTrial();
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<Partial<Client> | null>(null);
   const [open, setOpen] = useState(false);
@@ -43,7 +45,9 @@ function ClientsPage() {
     return groupClients(clients).filter((g) => keys.has(g.key));
   }, [clients, list]);
 
-  function save(c: Client) {
+  function save(c: Client): boolean {
+    const lim = isTrial ? trialLimitError(clients, c) : null;
+    if (lim) { toast.error("Limite do teste grátis", { description: lim }); return false; }
     const k = personKey(c);
     const linked = clients.some((x) => x.id !== c.id && personKey(x) === k);
     setClients((all) => {
@@ -52,6 +56,7 @@ function ClientsPage() {
       return next.map((x) => (x.whatsapp && personKey(x) === k ? { ...x, name: c.name } : x));
     });
     toast.success(editing?.id ? "Cliente atualizado" : linked ? "App vinculado ao cliente" : "Cliente cadastrado");
+    return true;
   }
 
   return (
@@ -148,7 +153,7 @@ function ClientsPage() {
 }
 
 function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
-  open: boolean; initial: Partial<Client> | null; onClose: () => void; onSave: (c: Client) => void;
+  open: boolean; initial: Partial<Client> | null; onClose: () => void; onSave: (c: Client) => boolean;
   isDuplicate: (mac: string, appId: string, id: string | undefined) => boolean;
 }) {
   const [name, setName] = useState("");
@@ -172,11 +177,11 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
     if (!name.trim()) { toast.error("Informe o nome do cliente"); return; }
     if (!isValidMac(mac)) { toast.error("MAC inválido", { description: "Use o formato XX:XX:XX:XX:XX:XX" }); return; }
     if (isDuplicate(mac, appId, initial?.id)) { toast.error("Já existe um cliente com esse MAC nesse aplicativo"); return; }
-    onSave({
+    const ok = onSave({
       id: initial?.id ?? crypto.randomUUID(), name: name.trim(), whatsapp: whatsapp.trim() || undefined, notes: notes.trim() || undefined,
       appId, mac, key, lastAccess: initial?.lastAccess ?? Date.now(), playlists: initial?.playlists ?? [],
     });
-    onClose();
+    if (ok) onClose();
   }
 
   return (

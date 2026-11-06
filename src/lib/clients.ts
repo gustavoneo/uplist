@@ -32,3 +32,14 @@ export function groupClients(list: Client[]): ClientGroup[] {
   }
   return [...map.values()];
 }
+
+export const TRIAL_LIMITS = { people: 5, macs: 10 };
+
+/** During the free trial: at most 5 clients (people) and 10 MACs. Returns an error message or null. */
+export function trialLimitError(all: Client[], c: Client): string | null {
+  if (all.some((x) => x.id === c.id)) return null;
+  const next = [...all, c];
+  if (new Set(next.map(personKey)).size > TRIAL_LIMITS.people) return `No teste grátis você pode cadastrar até ${TRIAL_LIMITS.people} clientes. Ative sua assinatura para cadastro livre.`;
+  if (next.length > TRIAL_LIMITS.macs) return `No teste grátis você pode cadastrar até ${TRIAL_LIMITS.macs} MACs. Ative sua assinatura para cadastro livre.`;
+  return null;
+}

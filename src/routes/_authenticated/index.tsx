@@ -16,6 +16,8 @@ import { AppLogo } from "@/components/AppLogo";
 import { CLIENTS_KEY, type Client, type Playlist } from "@/lib/clients";
 import { formatMac, isValidMac, relativeTime } from "@/lib/iptv";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
+import { useIsTrial } from "@/hooks/use-trial";
+import { trialLimitError } from "@/lib/clients";
 import { externalPortal, friendlyPortalError, getDriver, needsCaptcha } from "@/lib/portal-drivers";
 import { portalAction, type PortalInput as FullPortalInput } from "@/lib/portal.functions";
 
@@ -43,6 +45,8 @@ const DEFAULT_APP = APP_CATALOG.find((a) => a.id === "9xtream-4k-player") ?? APP
 function PlaylistsPage() {
   const { client: clientParam } = Route.useSearch();
   const [clients, setClients, clientsReady] = useLocalStore<Client[]>(CLIENTS_KEY, []);
+  const isTrial = useIsTrial();
+  const trialBlocked = (c: Client) => { const m = isTrial ? trialLimitError(clients, c) : null; if (m) toast.error("Limite do teste grátis", { description: m }); return !!m; };
   const [hiddenHistory, setHiddenHistory] = useLocalStore<string[]>("uplist.history.hidden", []);
   const history = [...clients].filter((c) => !hiddenHistory.includes(c.id)).sort((a, b) => b.lastAccess - a.lastAccess).slice(0, 12);
   const [appId, setAppId] = useState(DEFAULT_APP.id);
@@ -174,6 +178,7 @@ function PlaylistsPage() {
     const c: Client = existing
       ? { ...existing, key, name: name || existing.name, whatsapp: whatsapp || existing.whatsapp }
       : { id: crypto.randomUUID(), name: name || "Sem nome", whatsapp: whatsapp || undefined, appId, mac, key, lastAccess: Date.now(), playlists: [] };
+    if (!existing && save && trialBlocked(c)) return;
     if (save || existing) upsert(c);
     openSession(c);
   }
@@ -353,7 +358,7 @@ function PlaylistsPage() {
       </Dialog>
 
       <ClientDialog open={newClientOpen} onClose={() => setNewClientOpen(false)} defaultAppId={appId}
-        onSave={(c) => { upsert(c); toast.success("Cliente cadastrado"); }} />
+        onSave={(c) => { if (trialBlocked(c)) return; upsert(c); toast.success("Cliente cadastrado"); }} />
     </div>
   );
 }

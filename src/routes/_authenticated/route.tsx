@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { checkLicense } from "@/lib/license.functions";
 import { daysLeft, payUrl, warningText } from "@/lib/license";
 import type { Access } from "@/lib/subscription";
+import { TrialContext } from "@/hooks/use-trial";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -59,9 +60,11 @@ function Gate() {
           <a href={payUrl(lic!.token)} target="_blank" rel="noreferrer" className="rounded-lg bg-background px-3 py-1 text-xs">Pagar agora</a>
         </div>
       )}
-      <AppShell email={user.email ?? ""} access={access}>
-        <Outlet />
-      </AppShell>
+      <TrialContext.Provider value={!!lic?.trial}>
+        <AppShell email={user.email ?? ""} access={access}>
+          <Outlet />
+        </AppShell>
+      </TrialContext.Provider>
     </>
   );
 }
