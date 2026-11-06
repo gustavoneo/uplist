@@ -1,0 +1,63 @@
+import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { CENTRAL, offlineFallback, type LicenseResult, type LicenseState } from "./license";
+
+async function central(path: string, body: unknown): Promise<Record<string, unknown>> {
+  const key = process.env["CENTRAL_API_KEY"];
+  if (!key) throw new Error("CENTRAL_API_KEY ausente");
+  const r = await fetch(`${CENTRAL}/api/public/v1/licenses/${path}`, {
+    method: "POST",
+    headers: { "x-api-key": key, "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (r.status >= 500) throw new Error(`Central ${r.status}`);
+  return (await r.json()) as Record<string, unknown>;
+}
+
+export const checkLicense = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }): Promise<LicenseState> => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { userId, claims } = context;
+    const { data: p } = await supabaseAdmin.from("profiles")
+      .select("email, trial_ends_at, license_token, license_cache, license_checked_at").eq("id", userId).maybeSingle();
+    const cache = (p?.license_cache ?? null) as LicenseResult | null;
+    let token = p?.license_token ?? null;
+    let trialEnds = p?.trial_ends_at ?? null;
+
+    if (!token) {
+      try {
+        const meta = (claims as { user_metadata?: Record<string, string> }).user_metadata ?? {};
+        const email = p?.email ?? (claims as { email?: string }).email ?? "";
+        const res = await central("provision", {
+          name: meta["full_name"] || meta["name"] || email.split("@")[0], email,
+          phone: meta["phone"] ?? "", plan_name: "UpLIST Mensal", amount: 9.9, trial_days: 3,
+        });
+        if (res["success"] && typeof res["token"] === "string") {
+          token = res["token"];
+          if (typeof res["trial_ends_at"] === "string") trialEnds = res["trial_ends_at"];
+          await supabaseAdmin.from("profiles").update({ license_token: token, trial_ends_at: trialEnds ?? undefined }).eq("id", userId);
+        }
+      } catch (e) { console.error("provision failed", e); }
+    }
+
+    let result: LicenseResult; let offline = false;
+    if (!token) { result = offlineFallback(cache, p?.license_checked_at ?? null); offline = true; }
+    else {
+      try {
+        const v = await central("verify", { token });
+        result = {
+          valid: v["valid"] === true, status: String(v["status"] ?? ""),
+          expires_at: (v["expires_at"] as string | null) ?? null,
+          message: String(v["message"] ?? ""), plan_name: (v["plan_name"] as string | null) ?? null,
+        };
+        await supabaseAdmin.from("profiles").update({ license_cache: result as never, license_checked_at: new Date().toISOString() }).eq("id", userId);
+      } catch (e) {
+        console.error("verify failed", e);
+        result = offlineFallback(cache, p?.license_checked_at ?? null); offline = true;
+      }
+    }
+    const trial = !!(trialEnds && result.expires_at && Math.abs(+new Date(result.expires_at) - +new Date(trialEnds)) < 864e5);
+    return { ...result, token, offline, trial };
+  });

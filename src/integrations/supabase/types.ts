@@ -19,6 +19,9 @@ export type Database = {
           created_at: string
           email: string | null
           id: string
+          license_cache: Json | null
+          license_checked_at: string | null
+          license_token: string | null
           paid_until: string | null
           plan_status: string
           trial_ends_at: string
@@ -27,6 +30,9 @@ export type Database = {
           created_at?: string
           email?: string | null
           id: string
+          license_cache?: Json | null
+          license_checked_at?: string | null
+          license_token?: string | null
           paid_until?: string | null
           plan_status?: string
           trial_ends_at?: string
@@ -35,6 +41,9 @@ export type Database = {
           created_at?: string
           email?: string | null
           id?: string
+          license_cache?: Json | null
+          license_checked_at?: string | null
+          license_token?: string | null
           paid_until?: string | null
           plan_status?: string
           trial_ends_at?: string
