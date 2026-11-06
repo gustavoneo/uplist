@@ -22,4 +22,4 @@ export const PLAYER_APPS: PlayerApp[] = [
   { id: "duplecast", name: "Duplecast (manual)", family: "generic", portal: "https://duplecast.com/client", initials: "DC", hue: 100 },
 ];
 
-export const getApp = (id: string) => PLAYER_APPS.find((a) => a.id === id) ?? PLAYER_APPS[0];
+export const getApp = (id: string) => PLAYER_APPS.find((a) => a.id === id) ?? PLAYER_APPS[0]!;

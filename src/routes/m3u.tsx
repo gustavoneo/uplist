@@ -25,7 +25,7 @@ export const Route = createFileRoute("/m3u")({
 });
 
 type Result = Extract<Awaited<ReturnType<typeof testM3u>>, { ok: true }>;
-interface HistoryItem { id: string; label?: string; host: string; username: string; password: string; live: number; vod: number; series: number; at: number }
+interface HistoryItem { id: string; label?: string | undefined; host: string; username: string; password: string; live: number; vod: number; series: number; at: number }
 
 const STEPS = ["Conectando ao servidor...", "Autenticando credenciais...", "Carregando categorias...", "Mapeando canais, filmes e séries..."];
 
@@ -54,7 +54,7 @@ function M3uPage() {
   }, [running]);
 
   async function run(h = host, u = username, p = password, l = label) {
-    if (!h || !u || !p) return toast.error("Preencha host, usuário e senha", { description: "Ou cole o link M3U completo." });
+    if (!h || !u || !p) return void toast.error("Preencha host, usuário e senha", { description: "Ou cole o link M3U completo." });
     setRunning(true);
     setResult(null);
     try {

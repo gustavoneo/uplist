@@ -28,15 +28,15 @@ export const Route = createFileRoute("/")({
   component: PlaylistsPage,
 });
 
-interface Playlist { id: string; name: string; url: string; pin?: string; status: "active" | "protected" | "expired" }
-interface Device { id: string; appId: string; mac: string; key: string; nickname?: string; client?: string; notes?: string; lastAccess: number; playlists: Playlist[] }
+interface Playlist { id: string; name: string; url: string; pin?: string | undefined; status: "active" | "protected" | "expired" }
+interface Device { id: string; appId: string; mac: string; key: string; nickname?: string | undefined; client?: string | undefined; notes?: string | undefined; lastAccess: number; playlists: Playlist[] }
 
 function PlaylistsPage() {
   const [devices, setDevices] = useLocalStore<Device[]>("toolpro.devices", []);
   const [activeId, setActiveId] = useState<string | null>(null);
   const [session, setSession] = useState<Device | null>(null);
 
-  const [appId, setAppId] = useState(PLAYER_APPS[0].id);
+  const [appId, setAppId] = useState("9xtream");
   const [mac, setMac] = useState("");
   const [key, setKey] = useState("");
   const [show, setShow] = useState(false);
@@ -72,7 +72,7 @@ function PlaylistsPage() {
 
   function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!isValidMac(mac)) return toast.error("MAC inválido", { description: "Use o formato XX:XX:XX:XX:XX:XX" });
+    if (!isValidMac(mac)) return void toast.error("MAC inválido", { description: "Use o formato XX:XX:XX:XX:XX:XX" });
     const existing = devices.find((x) => x.mac === mac && x.appId === appId);
     connect(existing ?? { id: crypto.randomUUID(), appId, mac, key, nickname, client, lastAccess: Date.now(), playlists: [] });
   }
@@ -252,7 +252,7 @@ function DevicePanel({ device, onChange, onDisconnect }: { device: Device; onCha
           <DialogFooter>
             <Button variant="secondary" onClick={() => setToDelete(null)}>Cancelar</Button>
             <Button variant="destructive" onClick={() => {
-              if (toDelete?.pin && pinTry !== toDelete.pin) return toast.error("PIN incorreto");
+              if (toDelete?.pin && pinTry !== toDelete.pin) return void toast.error("PIN incorreto");
               onChange({ ...device, playlists: device.playlists.filter((x) => x.id !== toDelete?.id) });
               setToDelete(null);
               toast.success("Playlist excluída");
@@ -280,9 +280,9 @@ function PlaylistDialog({ open, initial, onClose, onSave }: { open: boolean; ini
   function submit() {
     const finalUrl = mode === "m3u" ? url.trim()
       : `${host.replace(/\/+$/, "")}/get.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&type=m3u_plus&output=ts`;
-    if (!name.trim()) return toast.error("Informe o nome da lista");
-    try { new URL(finalUrl); } catch { return toast.error("Link ou servidor inválido"); }
-    if (pin && !/^\d{4}$/.test(pin)) return toast.error("O PIN deve ter 4 dígitos");
+    if (!name.trim()) return void toast.error("Informe o nome da lista");
+    try { new URL(finalUrl); } catch { return void toast.error("Link ou servidor inválido"); }
+    if (pin && !/^\d{4}$/.test(pin)) return void toast.error("O PIN deve ter 4 dígitos");
     onSave({ id: initial?.id ?? crypto.randomUUID(), name: name.trim(), url: finalUrl, pin: pin || undefined, status: "active" });
     setLastInit(undefined);
     onClose();
