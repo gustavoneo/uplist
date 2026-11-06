@@ -325,7 +325,7 @@ function PlaylistsPage() {
           <p className="text-sm text-muted-foreground">Digite os caracteres da imagem para entrar no portal oficial.</p>
           {captcha && (
             <div className="flex items-center gap-3">
-              <img alt="Código de verificação" className="h-20 rounded-lg border bg-foreground"
+              <img alt="Código de verificação" className="h-24 w-auto rounded-lg border bg-foreground"
                 src={`data:image/svg+xml;charset=utf-8,${encodeURIComponent(captcha.svg)}`} />
               <Button variant="outline" size="icon" aria-label="Novo código" onClick={() => openSession(captcha.client)}><RefreshCw className="h-4 w-4" /></Button>
             </div>

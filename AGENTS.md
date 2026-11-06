@@ -33,3 +33,4 @@ use the editor.
 - Server functions live in `src/lib/*.functions.ts`, never under `src/server/` — the client import guard blocks that folder.
 - Saved devices and test history use localStorage via `useLocalStore`; there is no backend database yet.
 - The player app list (names, logo URLs, direct-API flag) lives only in `src/lib/app-catalog.ts`; keeping a single list stops the picker and saved clients from drifting apart.
+- Official player portals are reached only through `portalAction` in `src/lib/portal.functions.ts`, with per-app hosts in `src/lib/portal-drivers.ts`; the browser cannot call these portals directly, and the fixed host list keeps the server from being used as an open relay.
