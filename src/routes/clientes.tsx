@@ -77,7 +77,7 @@ function ClientsPage() {
               return (
                 <div key={c.id} className="client-card rounded-3xl p-4">
                   <div className="flex items-center gap-3">
-                    <div className="rounded-2xl p-0.5 shadow-[0_0_18px_-4px_var(--color-primary)] ring-1 ring-primary/50"><AppLogo app={app} size={52} /></div>
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-foreground shadow-[0_0_18px_-4px_var(--color-primary)] ring-1 ring-primary/50 [&>*]:h-full! [&>*]:w-full! [&>*]:scale-[1.4] [&>*]:rounded-none"><AppLogo app={app} size={56} /></div>
                     <div className="min-w-0 flex-1 border-l border-border pl-3">
                       <div className="truncate text-lg font-extrabold">{c.name}</div>
                       <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-highlight/50 bg-highlight/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-accent-foreground dark:text-highlight">
