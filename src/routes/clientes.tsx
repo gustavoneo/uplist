@@ -7,7 +7,7 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AppLogo } from "@/components/AppLogo";
 import { APP_CATALOG, findApp } from "@/lib/app-catalog";
-import { CLIENTS_KEY, type Client } from "@/lib/clients";
+import { CLIENTS_KEY, groupClients, personKey, type Client } from "@/lib/clients";
 import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
 import { useLocalStore } from "@/hooks/use-local-store";
 
@@ -28,7 +28,7 @@ const FALLBACK_APP = APP_CATALOG[0]!;
 function ClientsPage() {
   const [clients, setClients] = useLocalStore<Client[]>(CLIENTS_KEY, []);
   const [q, setQ] = useState("");
-  const [editing, setEditing] = useState<Client | null>(null);
+  const [editing, setEditing] = useState<Partial<Client> | null>(null);
   const [open, setOpen] = useState(false);
   const [toDelete, setToDelete] = useState<Client | null>(null);
 
@@ -38,10 +38,20 @@ function ClientsPage() {
     return clients.filter((c) => !t || c.name.toLowerCase().includes(t) || c.mac.toLowerCase().includes(t)
       || (findApp(c.appId)?.name.toLowerCase().includes(t) ?? false) || (!!d && (c.whatsapp ?? "").replace(/\D/g, "").includes(d)));
   }, [clients, q]);
+  const groups = useMemo(() => {
+    const keys = new Set(list.map(personKey));
+    return groupClients(clients).filter((g) => keys.has(g.key));
+  }, [clients, list]);
 
   function save(c: Client) {
-    setClients((all) => (all.some((x) => x.id === c.id) ? all.map((x) => (x.id === c.id ? c : x)) : [c, ...all]));
-    toast.success(editing ? "Cliente atualizado" : "Cliente cadastrado");
+    const k = personKey(c);
+    const linked = clients.some((x) => x.id !== c.id && personKey(x) === k);
+    setClients((all) => {
+      const next = all.some((x) => x.id === c.id) ? all.map((x) => (x.id === c.id ? c : x)) : [...all, c];
+      // keep the same person's name in sync across all their apps
+      return next.map((x) => (x.whatsapp && personKey(x) === k ? { ...x, name: c.name } : x));
+    });
+    toast.success(editing?.id ? "Cliente atualizado" : linked ? "App vinculado ao cliente" : "Cliente cadastrado");
   }
 
   return (
@@ -65,48 +75,53 @@ function ClientsPage() {
       </section>
 
       <section className="panel p-5 md:p-6">
-        <h2 className="mb-4 text-lg font-extrabold">Clientes cadastrados ({list.length})</h2>
-        {list.length === 0 ? (
+        <h2 className="mb-4 text-lg font-extrabold">Clientes cadastrados ({groups.length})</h2>
+        {groups.length === 0 ? (
           <p className="rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
             {clients.length === 0 ? 'Nenhum cliente ainda. Clique em "Cadastrar cliente".' : "Nenhum cliente encontrado."}
           </p>
         ) : (
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-            {list.map((c) => {
-              const app = findApp(c.appId) ?? FALLBACK_APP;
+            {groups.map((g) => {
+              const total = g.apps.reduce((n, c) => n + c.playlists.length, 0);
+              const first = findApp(g.apps[0]!.appId) ?? FALLBACK_APP;
               return (
-                <div key={c.id} className="client-card rounded-3xl p-4">
+                <div key={g.key} className="client-card rounded-3xl p-4">
                   <div className="flex items-center gap-3">
-                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-foreground shadow-[0_0_18px_-4px_var(--color-primary)] ring-1 ring-primary/50 [&>*]:h-full! [&>*]:w-full! [&>*]:scale-[1.4] [&>*]:rounded-none"><AppLogo app={app} size={56} /></div>
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-foreground shadow-[0_0_18px_-4px_var(--color-primary)] ring-1 ring-primary/50 [&>*]:h-full! [&>*]:w-full! [&>*]:scale-[1.4] [&>*]:rounded-none"><AppLogo app={first} size={56} /></div>
                     <div className="min-w-0 flex-1 border-l border-border pl-3">
-                      <div className="truncate text-lg font-extrabold">{c.name}</div>
-                      <span className="mt-1 inline-flex items-center gap-1 rounded-full border border-highlight/50 bg-highlight/15 px-2 py-0.5 text-[10px] font-extrabold uppercase text-accent-foreground dark:text-highlight">
-                        <Play className="h-2.5 w-2.5" /> {app.name}
-                      </span>
+                      <div className="truncate text-lg font-extrabold">{g.name}</div>
+                      <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground"><Phone className="h-3 w-3" /> {g.whatsapp ? formatPhone(g.whatsapp) : "Sem telefone"}</div>
                     </div>
+                    <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-extrabold text-primary-foreground">{g.apps.length} {g.apps.length === 1 ? "app" : "apps"}</span>
                   </div>
                   <div className="mt-4 grid gap-2">
-                    <div className="client-tile flex items-center gap-2 rounded-xl p-2.5">
-                      <Wifi className="h-4 w-4 shrink-0 text-primary" />
-                      <div className="min-w-0"><div className="text-[10px] text-muted-foreground">MAC</div><div className="truncate font-mono text-xs font-bold">{c.mac.toUpperCase()}</div></div>
-                    </div>
-                    <div className="client-tile flex items-center gap-2 rounded-xl p-2.5">
-                      <Phone className="h-4 w-4 shrink-0 text-primary" />
-                      <div className="min-w-0"><div className="text-[10px] text-muted-foreground">Telefone</div><div className="truncate text-xs font-bold">{c.whatsapp ? formatPhone(c.whatsapp) : "—"}</div></div>
-                    </div>
+                    {g.apps.map((c) => {
+                      const app = findApp(c.appId) ?? FALLBACK_APP;
+                      return (
+                        <div key={c.id} className="client-tile rounded-xl p-2.5">
+                          <div className="flex items-center gap-2">
+                            <AppLogo app={app} size={28} />
+                            <div className="min-w-0 flex-1">
+                              <div className="truncate text-xs font-extrabold uppercase">{app.name}</div>
+                              <div className="flex items-center gap-1 truncate font-mono text-[11px] text-muted-foreground"><Wifi className="h-3 w-3 text-primary" /> {c.mac.toUpperCase()} · {c.playlists.length} {c.playlists.length === 1 ? "lista" : "listas"}</div>
+                            </div>
+                            <Button asChild size="icon" className="bg-cta h-8 w-8 rounded-lg text-primary-foreground" aria-label="Abrir playlists" title="Abrir playlists">
+                              <Link to="/" search={{ client: c.id }}><ListVideo className="h-4 w-4" /></Link>
+                            </Button>
+                            <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg" aria-label="Editar" onClick={() => { setEditing(c); setOpen(true); }}><Pencil className="h-3.5 w-3.5" /></Button>
+                            <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10" aria-label="Excluir" onClick={() => setToDelete(c)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                          </div>
+                          {c.notes && <p className="mt-1.5 line-clamp-2 text-[11px] text-muted-foreground">{c.notes}</p>}
+                        </div>
+                      );
+                    })}
                   </div>
-                  {c.notes && <p className="mt-2 line-clamp-2 text-xs text-muted-foreground">{c.notes}</p>}
-                  <div className="client-tile mt-2 flex items-center gap-2 rounded-xl px-3 py-2">
-                    <Layers className="h-4 w-4 text-primary" />
-                    <span className="flex-1 text-sm font-bold">Playlists <span className="text-[11px] font-normal text-muted-foreground">· {relativeTime(c.lastAccess)}</span></span>
-                    <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-extrabold text-primary-foreground">{c.playlists.length} {c.playlists.length === 1 ? "lista" : "listas"}</span>
-                  </div>
-                  <div className="mt-3 flex gap-2">
-                    <Button asChild className="bg-cta h-10 flex-1 rounded-xl text-primary-foreground">
-                      <Link to="/" search={{ client: c.id }}><ListVideo className="h-4 w-4" /> Abrir playlists <ChevronRight className="ml-auto h-4 w-4" /></Link>
+                  <div className="mt-3 flex items-center gap-2">
+                    <span className="flex flex-1 items-center gap-1.5 text-xs text-muted-foreground"><Layers className="h-3.5 w-3.5 text-primary" /> {total} {total === 1 ? "lista" : "listas"} no total</span>
+                    <Button variant="outline" className="h-9 rounded-xl" onClick={() => { setEditing({ name: g.name, whatsapp: g.whatsapp }); setOpen(true); }}>
+                      <Plus className="h-4 w-4" /> Adicionar app
                     </Button>
-                    <Button size="icon" variant="ghost" className="client-tile text-foreground h-10 w-10 rounded-xl" aria-label="Editar" onClick={() => { setEditing(c); setOpen(true); }}><Pencil className="h-4 w-4" /></Button>
-                    <Button size="icon" variant="outline" className="h-10 w-10 rounded-xl border-destructive/40 bg-destructive/10 text-destructive hover:bg-destructive/20" aria-label="Excluir" onClick={() => setToDelete(c)}><Trash2 className="h-4 w-4" /></Button>
                   </div>
                 </div>
               );
@@ -133,7 +148,7 @@ function ClientsPage() {
 }
 
 function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
-  open: boolean; initial: Client | null; onClose: () => void; onSave: (c: Client) => void;
+  open: boolean; initial: Partial<Client> | null; onClose: () => void; onSave: (c: Client) => void;
   isDuplicate: (mac: string, appId: string, id: string | undefined) => boolean;
 }) {
   const [name, setName] = useState("");
@@ -167,7 +182,7 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
       <DialogContent className="max-w-lg">
-        <DialogHeader><DialogTitle>{initial ? "Editar cliente" : "Cadastrar cliente"}</DialogTitle></DialogHeader>
+        <DialogHeader><DialogTitle>{initial?.id ? "Editar app do cliente" : initial ? `Adicionar app para ${initial.name}` : "Cadastrar cliente"}</DialogTitle></DialogHeader>
         <div className="space-y-3">
           <div className="grid gap-3 sm:grid-cols-2">
             <Input placeholder="Nome do cliente" value={name} onChange={(e) => setName(e.target.value)} />
@@ -188,7 +203,7 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
           <Input placeholder="Device Key / Senha do app" value={key} onChange={(e) => setKey(e.target.value)} />
           <Input placeholder="Observações (opcional)" value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
-        <DialogFooter><Button className="bg-cta text-primary-foreground" onClick={submit}>{initial ? "Salvar" : "Cadastrar"}</Button></DialogFooter>
+        <DialogFooter><Button className="bg-cta text-primary-foreground" onClick={submit}>{initial?.id ? "Salvar" : "Cadastrar"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
