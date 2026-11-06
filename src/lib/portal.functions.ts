@@ -30,7 +30,7 @@ interface Res { ok: boolean; status: number; body: unknown; cookies: string[] }
 async function call(url: string, init: { method?: string; headers?: Record<string, string>; json?: unknown; form?: FormData }): Promise<Res> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20_000);
-  const headers: Record<string, string> = { "User-Agent": UA, Accept: "application/json, text/plain, */*", ...(init.headers ?? {}) };
+  const headers: Record<string, string> = { "User-Agent": UA, Accept: "application/json, text/plain, */*", "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7", ...(init.headers ?? {}) };
   let body: BodyInit | null = null;
   if (init.form) body = init.form;
   else if (init.json !== undefined) { body = JSON.stringify(init.json); headers["Content-Type"] = "application/json"; }
@@ -56,14 +56,18 @@ function failed(r: Res) {
 }
 
 function fail(r: Res, fallback: string) {
+  if (typeof r.body === "string" && /^w\d+\.\d+\.[A-Za-z0-9]+$/.test(r.body.trim()))
+    return { ok: false as const, error: `O portal bloqueou a conexão (proteção anti-robô, código ${r.status}). Tente novamente em instantes.` };
   const msg = extractMessage(r.body);
   return { ok: false as const, error: msg && msg.length < 200 ? msg : `${fallback} (código ${r.status})` };
 }
 
 // ---------- MKAS (9xTream) ----------
 function mkasHeaders(mac: string, token?: string) {
-  const t = token ?? mac;
-  return { "x-hash": mac, "x-hash-2": mac, "x-token": t, "x-token-2": t, "x-token-3": t };
+  return {
+    "x-hash": mac, "x-hash-2": mac, "x-token": mac, "x-token-2": mac, "x-token-3": mac,
+    ...(token ? { Authorization: `Bearer ${token}` } : {}),
+  };
 }
 
 async function mkas(d: PortalDriver, data: Input, mac: string) {
@@ -112,7 +116,7 @@ function cleanSvg(svg: string) {
 // ---------- BOB / IBO ----------
 async function bob(d: PortalDriver, data: Input, mac: string) {
   const h = d.host;
-  const auth = (token?: string) => ({ "x-device-token": token ?? "", Cookie: `token=${token ?? ""}`, Origin: h, Referer: d.referer ?? h });
+  const auth = (token?: string) => ({ Authorization: `Bearer ${token ?? ""}`, "x-device-token": token ?? "", Cookie: `token=${token ?? ""}`, Origin: h, Referer: d.referer ?? h });
   switch (data.action) {
     case "captcha": {
       const r = await call(`${h}/frontend/captcha/generate`, { headers: { Origin: h, Referer: d.referer ?? h } });
@@ -126,7 +130,7 @@ async function bob(d: PortalDriver, data: Input, mac: string) {
       const r = await call(`${h}/frontend/device/login`, {
         method: "POST",
         headers: { Origin: h, Referer: d.referer ?? h, ...(data.cookie ? { Cookie: data.cookie } : {}) },
-        json: { mac_address: mac, device_key: data.key ?? "", captcha: data.captcha ?? "", captcha_token: data.captchaToken ?? "" },
+        json: { mac_address: mac, device_key: data.key ?? "", captcha: (data.captcha ?? "").trim().toUpperCase(), token: data.captchaToken ?? "", captcha_token: data.captchaToken ?? "" },
       });
       if (failed(r)) return fail(r, "MAC, Device Key ou código de verificação inválidos");
       const token = extractToken(r.body);
