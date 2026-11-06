@@ -195,3 +195,18 @@
   background-clip: text;
   color: transparent;
 }
+
+@layer base {
+  html { -webkit-tap-highlight-color: transparent; scroll-behavior: smooth; }
+  h1, h2, h3 { letter-spacing: -0.015em; text-wrap: balance; }
+  p { text-wrap: pretty; }
+  ::selection { background: color-mix(in oklab, var(--color-primary) 25%, transparent); }
+  :focus-visible { outline: 2px solid var(--color-ring); outline-offset: 2px; }
+  button:not(:disabled), a, [role="button"] { transition-property: color, background-color, border-color, box-shadow, transform, opacity, filter; transition-duration: 150ms; }
+  button:not(:disabled):active { transform: scale(0.98); }
+  button:disabled { cursor: not-allowed; opacity: 0.6; }
+  * { scrollbar-width: thin; scrollbar-color: color-mix(in oklab, var(--color-muted-foreground) 35%, transparent) transparent; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+  }
+}
