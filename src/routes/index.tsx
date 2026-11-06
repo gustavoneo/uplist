@@ -162,6 +162,7 @@ function PlaylistsPage() {
     setSelectedClient(id);
     const c = clients.find((x) => x.id === id);
     if (!c) return;
+    setHiddenHistory((h) => (h.includes(id) ? h.filter((x) => x !== id) : h));
     setAppId(c.appId); setMac(c.mac); setKey(c.key); setName(c.name); setWhatsapp(c.whatsapp ?? "");
     openSession(c);
   }
