@@ -10,7 +10,7 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useLocalStore } from "@/hooks/use-local-store";
 import { daysUntil, parseM3uUrl, relativeTime } from "@/lib/iptv";
-import { testM3u } from "@/server/iptv.functions";
+import { testM3u } from "@/lib/iptv.functions";
 
 export const Route = createFileRoute("/m3u")({
   head: () => ({

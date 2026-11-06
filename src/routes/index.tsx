@@ -14,7 +14,7 @@ import { AppBadge } from "@/components/AppShell";
 import { PLAYER_APPS, getApp } from "@/lib/players";
 import { formatMac, isValidMac, maskMac, relativeTime } from "@/lib/iptv";
 import { useLocalStore } from "@/hooks/use-local-store";
-import { playlistProxy } from "@/server/iptv.functions";
+import { playlistProxy } from "@/lib/iptv.functions";
 
 export const Route = createFileRoute("/")({
   head: () => ({
