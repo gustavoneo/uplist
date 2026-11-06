@@ -1,7 +1,6 @@
 import { Link } from "@tanstack/react-router";
 import { ListVideo, Radar, Menu, X, Users, Sparkles, Moon, Sun, PanelLeftClose, PanelLeftOpen } from "lucide-react";
 import { useEffect, useState, type ReactNode } from "react";
-import logoAsset from "@/assets/uplist_logo.png.asset.json";
 import iconAsset from "@/assets/uplist_icon.png.asset.json";
 
 const NAV = [
@@ -14,7 +13,7 @@ function Logo({ collapsed }: { collapsed?: boolean }) {
   return collapsed ? (
     <img src={iconAsset.url} alt="UpLIST" className="mx-auto h-10 w-auto object-contain" />
   ) : (
-    <img src={logoAsset.url} alt="UpLIST" className="mx-auto h-24 w-auto object-contain drop-shadow-[0_8px_20px_var(--color-primary)]" />
+    <img src={iconAsset.url} alt="UpLIST" className="mx-auto h-20 w-auto object-contain drop-shadow-[0_8px_20px_var(--color-primary)]" />
   );
 }
 
@@ -102,7 +101,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         </div>
       </aside>
       <header className="sticky top-0 z-30 flex items-center justify-between bg-sidebar-grad p-3 md:hidden">
-        <img src={logoAsset.url} alt="UpLIST" className="h-12 w-auto object-contain" />
+        <img src={iconAsset.url} alt="UpLIST" className="h-9 w-auto object-contain" />
         <div className="flex items-center gap-1">
           <button aria-label="Alternar tema" onClick={toggle} className="rounded-lg p-2 text-sidebar-foreground hover:bg-sidebar-accent">
             {dark ? <Sun className="h-5 w-5" /> : <Moon className="h-5 w-5" />}
