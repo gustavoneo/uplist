@@ -204,15 +204,15 @@ function PlaylistsPage() {
             <Input className="h-9 rounded-xl bg-card pl-9" placeholder="Pesquisar aplicativo..." value={appQuery} onChange={(e) => setAppQuery(e.target.value)} />
           </div>
         </div>
-        <div className="mt-4 grid max-h-[17rem] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6">
+        <div className="mt-4 grid max-h-[17rem] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
           {apps.map((a) => {
             const active = a.id === appId;
             return (
-              <button key={a.id} onClick={() => setAppId(a.id)}
-                className={`relative flex items-center gap-3 rounded-xl border p-2.5 text-left transition-all hover:-translate-y-0.5 hover:shadow-md ${active ? "border-highlight bg-highlight-soft shadow-sm" : "bg-card"}`}>
+              <button key={a.id} onClick={() => setAppId(a.id)} title={a.name} aria-pressed={active}
+                className={`relative flex min-h-[64px] items-center gap-3 rounded-xl border p-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md ${active ? "border-highlight bg-highlight-soft shadow-sm ring-2 ring-highlight/25" : "bg-card"}`}>
                 <AppLogo app={a} size={38} />
                 <div className="min-w-0">
-                  <div className="truncate text-[13px] font-extrabold uppercase">{a.name}</div>
+                  <div className="line-clamp-2 pr-2 text-[12.5px] font-extrabold uppercase leading-tight">{a.name}</div>
                   <div className={`text-[11px] font-semibold ${a.direct ? "text-success" : "text-muted-foreground"}`}>{a.direct ? "API Direta Ativa" : "Gerenciador Web"}</div>
                 </div>
                 {active && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-highlight" />}
@@ -229,9 +229,9 @@ function PlaylistsPage() {
           <h2 className="flex items-center gap-2 text-xl font-extrabold"><KeyRound className="h-5 w-5 text-highlight" /> Identificação do Aparelho</h2>
 
           <div className="space-y-3 rounded-2xl border border-highlight/30 bg-highlight-soft p-4">
-            <div className="flex items-center justify-between">
-              <span className="flex items-center gap-2 text-xs font-extrabold uppercase text-accent-foreground"><UserRound className="h-4 w-4" /> Carregar dados do cliente (CRM):</span>
-              <button onClick={() => setNewClientOpen(true)} className="flex items-center gap-1 text-xs font-bold text-primary hover:underline"><UserPlus className="h-3.5 w-3.5" /> Novo cliente</button>
+            <div className="flex items-center justify-between gap-3">
+              <span className="flex min-w-0 items-center gap-2 text-xs font-extrabold uppercase tracking-wide text-accent-foreground"><UserRound className="h-4 w-4 shrink-0" /> Carregar cliente salvo</span>
+              <button onClick={() => setNewClientOpen(true)} className="flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg px-2 py-1 text-xs font-bold text-primary transition-colors hover:bg-primary/10"><UserPlus className="h-3.5 w-3.5" /> Novo cliente</button>
             </div>
             <div className="relative">
               <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -242,10 +242,10 @@ function PlaylistsPage() {
               <option value="">-- Selecionar Cliente ({filteredClients.length}) --</option>
               {filteredClients.map((c) => <option key={c.id} value={c.id}>{c.name} · {findApp(c.appId)?.name ?? c.appId}{c.whatsapp ? ` · ${c.whatsapp}` : ""}</option>)}
             </select>
-            <div className="flex items-center justify-between border-t border-highlight/20 pt-3">
-              <span className="flex items-center gap-2 text-sm text-accent-foreground"><Monitor className="h-4 w-4" /> Aplicativo Ativado:</span>
-              <span className="flex items-center gap-2 rounded-xl border border-highlight/40 bg-card px-3 py-1.5 text-sm font-extrabold uppercase text-accent-foreground">
-                <AppLogo app={app} size={24} /> {app.name}
+            <div className="flex items-center justify-between gap-3 border-t border-highlight/20 pt-3">
+              <span className="flex shrink-0 items-center gap-2 text-sm text-accent-foreground"><Monitor className="h-4 w-4" /> Aplicativo Ativado:</span>
+              <span className="flex min-w-0 items-center gap-2 rounded-xl border border-highlight/40 bg-card px-3 py-1.5 text-sm font-extrabold uppercase text-accent-foreground">
+                <AppLogo app={app} size={24} /> <span className="truncate">{app.name}</span>
               </span>
             </div>
           </div>
@@ -284,8 +284,9 @@ function PlaylistsPage() {
                 <p className="mt-2 max-w-md text-sm text-muted-foreground">Busque um cliente cadastrado ou preencha o MAC e a Device Key ao lado para carregar ou alterar as playlists.</p>
                 <div className="mt-8 grid w-full max-w-xl gap-3 sm:grid-cols-3">
                   {[["1. Pegue na TV", "O cliente abre o app e vê o MAC e a senha na tela."], ["2. Digite & Conecte", "Preencha o formulário ou selecione o cliente salvo."], ["3. Envie a M3U", "Adicione a lista M3U ou os dados Xtream do cliente."]].map(([t, d]) => (
-                    <div key={t} className="rounded-2xl border bg-card p-4 text-left">
-                      <div className="text-sm font-extrabold text-highlight">{t}</div>
+                    <div key={t} className="rounded-2xl border bg-card p-4 text-left transition-shadow hover:shadow-md">
+                      <div className="mb-2 grid h-7 w-7 place-items-center rounded-full bg-highlight-soft text-xs font-black text-highlight">{t?.slice(0, 1)}</div>
+                      <div className="text-sm font-extrabold">{t?.slice(3)}</div>
                       <div className="mt-1 text-xs text-muted-foreground">{d}</div>
                     </div>
                   ))}
