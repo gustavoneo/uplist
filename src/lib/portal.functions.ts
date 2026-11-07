@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
-import { extractExpiry, extractMessage, extractPlaylists, extractToken, getDriver, isUploadSession, macFor, UPLOAD_SESSION, type PortalDriver } from "@/lib/portal-drivers";
+import { extractExpiry, extractMessage, extractPlaylists, extractToken, getDriver, parseAbeExpiry, parseAbeList, isUploadSession, macFor, UPLOAD_SESSION, type PortalDriver } from "@/lib/portal-drivers";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
@@ -25,22 +25,23 @@ const input = z.object({
 export type PortalInput = z.infer<typeof input>;
 type Input = PortalInput;
 
-interface Res { ok: boolean; status: number; body: unknown; cookies: string[] }
+interface Res { ok: boolean; status: number; body: unknown; cookies: string[]; location: string }
 
-async function call(url: string, init: { method?: string; headers?: Record<string, string>; json?: unknown; form?: FormData }): Promise<Res> {
+async function call(url: string, init: { method?: string; headers?: Record<string, string>; json?: unknown; form?: FormData; urlencoded?: Record<string, string>; manual?: boolean }): Promise<Res> {
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 20_000);
   const headers: Record<string, string> = { "User-Agent": UA, Accept: "application/json, text/plain, */*", "Accept-Language": "pt-BR,pt;q=0.9,en-US;q=0.8,en;q=0.7", ...(init.headers ?? {}) };
   let body: BodyInit | null = null;
   if (init.form) body = init.form;
+  else if (init.urlencoded) { body = new URLSearchParams(init.urlencoded).toString(); headers["Content-Type"] = "application/x-www-form-urlencoded; charset=UTF-8"; }
   else if (init.json !== undefined) { body = JSON.stringify(init.json); headers["Content-Type"] = "application/json"; }
   try {
-    const res = await fetch(url, { method: init.method ?? "GET", headers, body, signal: ctrl.signal });
+    const res = await fetch(url, { method: init.method ?? "GET", headers, body, signal: ctrl.signal, redirect: init.manual ? "manual" : "follow" });
     const text = await res.text();
     let parsed: unknown = text;
     try { parsed = JSON.parse(text); } catch { /* keep text */ }
     const cookies = (res.headers.getSetCookie?.() ?? []).map((c) => c.split(";")[0] ?? "").filter(Boolean);
-    return { ok: res.ok, status: res.status, body: parsed, cookies };
+    return { ok: res.ok, status: res.status, body: parsed, cookies, location: res.headers.get("location") ?? "" };
   } catch (e) {
     throw new Error(ctrl.signal.aborted ? "O portal não respondeu (tempo esgotado)." : `Portal inacessível: ${(e as Error).message}`);
   } finally {
@@ -177,6 +178,48 @@ async function bob(d: PortalDriver, data: Input, mac: string) {
   }
 }
 
+// ---------- ABE Player (Express site with session cookie) ----------
+async function abe(d: PortalDriver, data: Input, mac: string) {
+  const h = d.host;
+  const sess = (extra: Record<string, string> = {}) => ({ Origin: h, Referer: `${h}/mylist`, Cookie: data.token ?? "", "X-Requested-With": "XMLHttpRequest", ...extra });
+  const readList = async () => {
+    const r = await call(`${h}/mylist`, { headers: { Cookie: data.token ?? "", Referer: `${h}/login` }, manual: true });
+    if (r.status >= 300 && r.status < 400) return null;
+    const html = typeof r.body === "string" ? r.body : "";
+    if (!r.ok || !html.includes("playlist-table")) return null;
+    return { playlists: parseAbeList(html), expires: parseAbeExpiry(html) };
+  };
+  switch (data.action) {
+    case "login": {
+      const r = await call(`${h}/login`, { method: "POST", headers: { Origin: h, Referer: `${h}/login` }, urlencoded: { mac_address: mac, device_key: data.key ?? "" }, manual: true });
+      if (!r.location.includes("mylist") || !r.cookies.length) return { ok: false as const, error: "MAC ou Device Key inválidos" };
+      const token = r.cookies.join("; ");
+      const l = await readList().then((x) => x, () => null);
+      return { ok: true as const, token, cookie: token, expires: l?.expires ?? null };
+    }
+    case "list": {
+      const l = await readList();
+      if (!l) return { ok: false as const, error: "Sessão expirada. Conecte novamente." };
+      return { ok: true as const, ...l };
+    }
+    case "save": {
+      const p = data.playlist!;
+      const r = await call(`${h}/savePlaylist`, { method: "POST", headers: sess(), urlencoded: { current_playlist_url_id: p.id || "-1", playlist_name: p.name.trim(), playlist_url: p.url.trim(), protect: p.pin ? "1" : "0", pin: p.pin ?? "" } });
+      const b = r.body as Record<string, unknown> | null;
+      if (!r.ok || !b || typeof b !== "object" || b["status"] !== "success") return fail(r, "Não foi possível salvar");
+      return { ok: true as const };
+    }
+    case "delete": {
+      const r = await call(`${h}/deletePlayListUrl`, { method: "DELETE", headers: sess(), urlencoded: { playlist_url_id: data.playlistId ?? "" } });
+      const b = r.body as Record<string, unknown> | null;
+      if (!r.ok || !b || typeof b !== "object" || b["status"] !== "success") return fail(r, "Não foi possível excluir");
+      return { ok: true as const };
+    }
+    default:
+      return { ok: false as const, error: "Ação não suportada." };
+  }
+}
+
 // ---------- "Upload Playlist" page (MAC + Device Key, no login) ----------
 async function uploadPage(d: PortalDriver, data: Input, mac: string) {
   const h = d.host;
@@ -293,6 +336,7 @@ export const portalAction = createServerFn({ method: "POST" })
     try {
       if (driver.family === "mkas") return await mkas(driver, data, mac);
       if (driver.family === "bob") return await bob(driver, data, mac);
+      if (driver.family === "abe") return await abe(driver, data, mac);
       return await quick(driver, data, mac);
     } catch (e) {
       return { ok: false, error: (e as Error).message };

@@ -1,6 +1,6 @@
 // Browser-safe description of which apps have a direct portal integration.
 
-export type DriverFamily = "mkas" | "bob" | "quick";
+export type DriverFamily = "mkas" | "bob" | "quick" | "abe";
 
 export interface PortalDriver {
   family: DriverFamily;
@@ -23,6 +23,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "big-player": { family: "quick", host: "https://bigplayer.life", macCase: "upper" },
   playsim: { family: "quick", host: "https://api.appplaysim.com", macCase: "upper" },
   "brasil-iptv": { family: "quick", host: "https://api.brasiliptv.me", macCase: "lower", uploadPage: true },
+  "abe-player": { family: "abe", host: "https://abeplayertv.com", macCase: "lower" },
   "prime-iptv": { family: "quick", host: "https://api.primeiptv.live", macCase: "lower", uploadPage: true },
 };
 
@@ -112,3 +113,21 @@ export function extractMessage(body: unknown): string | null {
   }
   return null;
 }
+
+const unescapeHtml = (s: string) => s.replace(/&quot;/g, '"').replace(/&#39;|&#x27;/g, "'").replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&").trim();
+
+/** ABE Player renders the lists as table rows on /mylist (name, url, edit button with the id). */
+export function parseAbeList(html: string): RemotePlaylist[] {
+  const body = html.split(/<tbody>/i)[1]?.split(/<\/tbody>/i)[0] ?? "";
+  return [...body.matchAll(/<tr[\s\S]*?<\/tr>/gi)].flatMap((m) => {
+    const row = m[0];
+    const cells = [...row.matchAll(/<td[^>]*>([\s\S]*?)<\/td>/gi)].map((c) => c[1] ?? "");
+    const id = /data-current_id="([^"]+)"/.exec(row)?.[1];
+    if (!id || cells.length < 2) return [];
+    const isProt = /data-protected="1"/.test(row);
+    return [{ id, name: unescapeHtml(cells[0]!.replace(/<[^>]+>/g, "")), url: isProt ? "" : unescapeHtml(cells[1]!.replace(/<[^>]+>/g, "")), protected: isProt }];
+  });
+}
+
+/** ABE Player shows the expiration as plain text on /mylist. */
+export const parseAbeExpiry = (html: string) => /id="expire-date"[^>]*>([^<]+)</.exec(html)?.[1]?.trim() || null;

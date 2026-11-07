@@ -78,7 +78,7 @@ export const APP_CATALOG: CatalogApp[] = [
   "id": "abe-player",
   "name": "ABE PLAYER",
   "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721050902450x316736966586758800/Abe%20Player.png",
-  "direct": false
+  "direct": true
  },
  {
   "id": "ai-player",
