@@ -13,9 +13,9 @@ import { useCloudStore } from "@/hooks/use-cloud-store";
 export const Route = createFileRoute("/_authenticated/manual-apps")({
   head: () => ({
     meta: [
-      { title: "Manual App Activation — UpLIST" },
+      { title: "Ativação Manual — UpLIST" },
       { name: "description", content: "Apps que exigem envio manual da lista pelo site oficial: copie o MAC e abra o site." },
-      { property: "og:title", content: "Manual App Activation — UpLIST" },
+      { property: "og:title", content: "Ativação Manual — UpLIST" },
       { property: "og:description", content: "Envio manual de listas para apps com verificação de robô." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -50,7 +50,7 @@ function ManualAppsPage() {
   return (
     <div className="mx-auto max-w-3xl space-y-5 p-1 sm:p-4">
       <div>
-        <h1 className="text-xl font-black sm:text-2xl">Manual App Activation</h1>
+        <h1 className="text-xl font-black sm:text-2xl">Ativação Manual</h1>
         <p className="text-sm text-muted-foreground">Apps que não aceitam envio automático da lista.</p>
       </div>
 

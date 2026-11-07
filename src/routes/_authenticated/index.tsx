@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PlaylistDialog } from "@/components/PlaylistDialog";
-import { APP_CATALOG, enabledApps, findApp } from "@/lib/app-catalog";
+import { APP_CATALOG, enabledApps, findApp, findManualApp } from "@/lib/app-catalog";
 import { AppLogo } from "@/components/AppLogo";
 import { CLIENTS_KEY, groupClients, personKey, type Client, type Playlist } from "@/lib/clients";
 import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
@@ -87,7 +87,7 @@ function PlaylistsPage() {
   }, [clients, clientQuery]);
   const clientGroups = useMemo(() => groupClients(filteredClients), [filteredClients]);
   const [selectedPerson, setSelectedPerson] = useState("");
-  const personApps = useMemo(() => clients.filter((c) => personKey(c) === selectedPerson), [clients, selectedPerson]);
+  const personApps = useMemo(() => clients.filter((c) => personKey(c) === selectedPerson && !findManualApp(c.appId)), [clients, selectedPerson]);
   /** Picking a person shows their apps; a person with a single app loads it right away. */
   function clearForm(keepQuery = false) {
     setMac(""); setKey(""); setName(""); setWhatsapp(""); setNotes(""); setShowKey(false); setAppId(DEFAULT_APP.id);
@@ -101,8 +101,9 @@ function PlaylistsPage() {
     if (!k) { clearForm(true); return; }
     setSelectedPerson(k);
     setSelectedClient("");
-    const list = clients.filter((c) => personKey(c) === k);
-    const first = list[0];
+    const all = clients.filter((c) => personKey(c) === k);
+    const list = all.filter((c) => !findManualApp(c.appId));
+    const first = all[0];
     if (first) { setName(first.name); setWhatsapp(first.whatsapp ? formatPhone(first.whatsapp) : ""); setMac(""); setKey(""); setNotes(""); }
     if (list.length === 1 && list[0]) loadClient(list[0].id);
   }
@@ -238,6 +239,7 @@ function PlaylistsPage() {
     setSelectedClient(id);
     const c = clients.find((x) => x.id === id);
     if (!c) return;
+    if (findManualApp(c.appId)) { toast.error("Este app é de ativação manual", { description: "Use o menu Ativação Manual para enviar a lista." }); return; }
     setSelectedPerson(personKey(c));
     setHiddenHistory((h) => (h.includes(id) ? h.filter((x) => x !== id) : h));
     setAppId(c.appId); setMac(c.mac); setKey(c.key); setName(c.name); setWhatsapp(c.whatsapp ?? ""); setNotes(c.notes ?? "");
