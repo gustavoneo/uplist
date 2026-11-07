@@ -25,6 +25,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "brasil-iptv": { family: "quick", host: "https://api.brasiliptv.me", macCase: "lower", uploadPage: true },
   "abe-player": { family: "abe", host: "https://abeplayertv.com", macCase: "lower" },
   "hd-player": { family: "quick", host: "https://api.hdplayer.live", macCase: "lower", uploadPage: true },
+  "iptv-playerio": { family: "quick", host: "https://api.iptvplayer.io", macCase: "lower", uploadPage: true },
   "prime-iptv": { family: "quick", host: "https://api.primeiptv.live", macCase: "lower", uploadPage: true },
 };
 

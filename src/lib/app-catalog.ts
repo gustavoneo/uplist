@@ -390,7 +390,7 @@ export const APP_CATALOG: CatalogApp[] = [
   "id": "iptv-playerio",
   "name": "IPTV PLAYERIO",
   "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052519157x408794882284279300/PLAYERIO%20IPTV.png",
-  "direct": false
+  "direct": true
  },
  {
   "id": "iptv-plus",
