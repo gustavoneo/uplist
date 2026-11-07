@@ -20,6 +20,8 @@ import { useIsTrial } from "@/hooks/use-trial";
 import { TrialLocked } from "@/components/TrialLocked";
 import { trialLimitReached } from "@/lib/clients";
 import { trialLimitError } from "@/lib/clients";
+import { solveCaptcha } from "@/lib/captcha.functions";
+import { captchaPng } from "@/lib/captcha-image";
 import { externalPortal, friendlyPortalError, getDriver, isUploadSession, needsCaptcha } from "@/lib/portal-drivers";
 import { portalAction, type PortalInput as FullPortalInput } from "@/lib/portal.functions";
 
@@ -142,6 +144,19 @@ function PlaylistsPage() {
     if (needsCaptcha(c.appId)) {
       setLoading(true);
       try {
+        // Read the portal code automatically; only show the manual box if every try fails.
+        for (let i = 0; i < 4; i++) {
+          const cap = await portal(c, { action: "captcha" });
+          if (!cap.ok || !cap.svg) break;
+          const solved = await solveCaptcha({ data: { image: await captchaPng(cap.svg) } }).catch(() => ({ ok: false, code: "" }));
+          if (!solved.ok) continue;
+          const r = await portal(c, { action: "login", key: c.key, captcha: solved.code, captchaToken: cap.captchaToken ?? "", cookie: cap.cookie ?? "" });
+          if (r.ok && r.token) {
+            const list = await fetchRemoteList(c, r.token);
+            finishSession(c, { token: r.token, expires: list?.expires ?? r.expires ?? null }, list?.playlists);
+            return;
+          }
+        }
         const r = await portal(c, { action: "captcha" });
         if (!r.ok || !r.svg) { toast.error("Não foi possível abrir a verificação do portal", { description: r.ok ? "" : r.error }); return; }
         setCaptchaText("");
