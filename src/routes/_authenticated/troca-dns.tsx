@@ -37,6 +37,9 @@ function DnsPage() {
   const [newDns, setNewDns] = useState("");
   const [q, setQ] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [skipped, setSkipped] = useState<Set<string>>(new Set());
+  const lk = (cid: string, pid: string) => `${cid}:${pid}`;
+  const toggleList = (k: string) => setSkipped((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const [status, setStatus] = useState<Record<string, Status>>({});
   const [running, setRunning] = useState(false);
 
@@ -88,6 +91,7 @@ function DnsPage() {
     let changed = 0;
     if (isUploadSession(token)) {
       for (const p of c.playlists) {
+        if (skipped.has(lk(c.id, p.id))) continue;
         const url = swapDns(p.url, oldDns, newDns);
         if (!url) continue;
         const r = await call(c, { action: "save", token, playlist: { name: p.name, url, ...(p.pin ? { pin: p.pin } : {}) } });
@@ -98,6 +102,8 @@ function DnsPage() {
       const l = await call(c, { action: "list", token });
       if (!l.ok) throw new Error(l.error);
       for (const p of l.playlists ?? []) {
+        const local = c.playlists.find((x) => x.id === p.id) ?? c.playlists.find((x) => x.url.trim() === p.url.trim());
+        if (local && skipped.has(lk(c.id, local.id))) continue;
         const url = swapDns(p.url, oldDns, newDns);
         if (!url) continue;
         const pin = c.playlists.find((x) => x.id === p.id)?.pin;
@@ -108,7 +114,7 @@ function DnsPage() {
     }
     if (!changed) { set(c.id, { state: "skip", msg: "Nenhuma lista com o DNS antigo" }); return null; }
     set(c.id, { state: "ok", msg: `${changed} lista(s) trocada(s)` });
-    return c.playlists.map((p) => { const url = swapDns(p.url, oldDns, newDns); return url ? { ...p, url } : p; });
+    return c.playlists.map((p) => { if (skipped.has(lk(c.id, p.id))) return p; const url = swapDns(p.url, oldDns, newDns); return url ? { ...p, url } : p; });
   }
 
   async function run() {
@@ -168,7 +174,8 @@ function DnsPage() {
           const s = status[c.id];
           const app = findApp(c.appId);
           return (
-            <label key={c.id} className="flex cursor-pointer items-center gap-3 p-3">
+            <div key={c.id}>
+            <label className="flex cursor-pointer items-center gap-3 p-3">
               <Checkbox checked={picked.has(c.id)} onCheckedChange={() => toggle(c.id)} disabled={running} />
               {app && <AppLogo app={app} size={36} />}
               <div className="min-w-0 flex-1">
@@ -184,6 +191,25 @@ function DnsPage() {
                 </span>
               )}
             </label>
+            {c.playlists.length > 0 && (
+              <div className="space-y-1 pb-3 pl-12 pr-3">
+                {c.playlists.map((p) => {
+                  const next = valid ? swapDns(p.url, oldDns, newDns) : null;
+                  const k = lk(c.id, p.id);
+                  return (
+                    <label key={p.id} className={`flex items-start gap-2 rounded-lg bg-muted/50 p-2 text-xs ${next ? "cursor-pointer" : "opacity-60"}`}>
+                      <Checkbox className="mt-0.5" checked={!!next && picked.has(c.id) && !skipped.has(k)} disabled={!next || running || !picked.has(c.id)} onCheckedChange={() => toggleList(k)} />
+                      <div className="min-w-0 flex-1">
+                        <div className="font-semibold">{p.name || "Lista sem nome"}{!next && valid ? <span className="font-normal text-muted-foreground"> · outro servidor</span> : null}</div>
+                        <div className="break-all text-muted-foreground">{p.url}</div>
+                        {next && <div className="break-all font-semibold text-primary">→ {next}</div>}
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
+            )}
+            </div>
           );
         })}
       </div>
