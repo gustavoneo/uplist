@@ -121,14 +121,14 @@ function ClientsPage() {
             {clients.length === 0 ? 'Nenhum cliente ainda. Clique em "Cadastrar cliente".' : "Nenhum cliente encontrado."}
           </p>
         ) : (
-          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+          <div className="gap-3 lg:columns-2 2xl:columns-3 [&>*]:mb-3 [&>*]:break-inside-avoid">
             {groups.map((g) => {
               const total = g.apps.reduce((n, c) => n + c.playlists.length, 0);
               const firstDevice = g.apps[0];
               if (!firstDevice) return null;
               const first = findApp(firstDevice.appId) ?? FALLBACK_APP;
               return (
-                <div key={g.key} className="client-card min-w-0 rounded-3xl p-4">
+                <div key={g.key} className="client-card inline-block w-full min-w-0 rounded-3xl p-4">
                   <div className="flex items-center gap-3">
                     <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-foreground shadow-[0_0_18px_-4px_var(--color-primary)] ring-1 ring-primary/50 [&>*]:h-full! [&>*]:w-full! [&>*]:scale-[1.4] [&>*]:rounded-none"><AppLogo app={first} size={56} /></div>
                     <div className="min-w-0 flex-1 border-l border-border pl-3">
