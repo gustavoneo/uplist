@@ -53,7 +53,7 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "playsim",
   "name": "PLAYSIM",
-  "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1759352247758x565783423425087800/logo%20play%20sim%20redondo.png",
+  "logo": "/__l5e/assets-v1/9c20ff01-4877-4308-b029-eae74bb6a55b/playsim-logo-square.png",
   "direct": true
  },
  {
