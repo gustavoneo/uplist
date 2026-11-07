@@ -195,12 +195,6 @@ export const APP_CATALOG: CatalogApp[] = [
   "direct": false
  },
  {
-  "id": "duplecast-iptv",
-  "name": "DUPLECAST IPTV",
-  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051456340x156278902758103070/Duplecast%20IPTV.png",
-  "direct": false
- },
- {
   "id": "duplextv-player",
   "name": "DUPLEXTV PLAYER",
   "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051493437x772463671427570000/Duplextv%20Player.png",
@@ -822,6 +816,7 @@ export const enabledApps = () => APP_CATALOG.filter((a) => a.direct);
 export interface ManualApp { id: string; name: string; logo: string; site: string }
 export const MANUAL_APPS: ManualApp[] = [
   { id: "zuxo-player", name: "ZUXO PLAYER", logo: "/__l5e/assets-v1/81c37ef1-5fd3-43b7-8838-8d18da5f1350/zuxo-logo.png", site: "https://zuxoplayer.com/playlist?lang=pt" },
+  { id: "duplecast-iptv", name: "DUPLECAST IPTV", logo: "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051456340x156278902758103070/Duplecast%20IPTV.png", site: "https://duplecast.com/plugin/duplecast/device_login/" },
 ];
 export const findManualApp = (id: string) => MANUAL_APPS.find((a) => a.id === id);
 
