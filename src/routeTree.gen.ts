@@ -15,6 +15,7 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
 import { Route as AuthenticatedM3uRouteImport } from './routes/_authenticated/m3u'
 import { Route as AuthenticatedTrocaDnsRouteImport } from './routes/_authenticated/troca-dns'
+import { Route as AuthenticatedZuxoRouteImport } from './routes/_authenticated/zuxo'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -45,6 +46,11 @@ const AuthenticatedTrocaDnsRoute = AuthenticatedTrocaDnsRouteImport.update({
   path: '/troca-dns',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedZuxoRoute = AuthenticatedZuxoRouteImport.update({
+  id: '/zuxo',
+  path: '/zuxo',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
@@ -52,12 +58,14 @@ export interface FileRoutesByFullPath {
   '/clientes': typeof AuthenticatedClientesRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
+  '/zuxo': typeof AuthenticatedZuxoRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
+  '/zuxo': typeof AuthenticatedZuxoRoute
   '/': typeof AuthenticatedIndexRoute
 }
 export interface FileRoutesById {
@@ -67,13 +75,14 @@ export interface FileRoutesById {
   '/_authenticated/clientes': typeof AuthenticatedClientesRoute
   '/_authenticated/m3u': typeof AuthenticatedM3uRoute
   '/_authenticated/troca-dns': typeof AuthenticatedTrocaDnsRoute
+  '/_authenticated/zuxo': typeof AuthenticatedZuxoRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/clientes' | '/m3u' | '/troca-dns'
+  fullPaths: '/' | '/auth' | '/clientes' | '/m3u' | '/troca-dns' | '/zuxo'
   fileRoutesByTo: FileRoutesByTo
-  to: '/auth' | '/clientes' | '/m3u' | '/troca-dns' | '/'
+  to: '/auth' | '/clientes' | '/m3u' | '/troca-dns' | '/zuxo' | '/'
   id:
     | '__root__'
     | '/_authenticated'
@@ -81,6 +90,7 @@ export interface FileRouteTypes {
     | '/_authenticated/clientes'
     | '/_authenticated/m3u'
     | '/_authenticated/troca-dns'
+    | '/_authenticated/zuxo'
     | '/_authenticated/'
   fileRoutesById: FileRoutesById
 }
@@ -133,6 +143,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTrocaDnsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/zuxo': {
+      id: '/_authenticated/zuxo'
+      path: '/zuxo'
+      fullPath: '/zuxo'
+      preLoaderRoute: typeof AuthenticatedZuxoRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
@@ -140,6 +157,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedClientesRoute: typeof AuthenticatedClientesRoute
   AuthenticatedM3uRoute: typeof AuthenticatedM3uRoute
   AuthenticatedTrocaDnsRoute: typeof AuthenticatedTrocaDnsRoute
+  AuthenticatedZuxoRoute: typeof AuthenticatedZuxoRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
 
@@ -147,6 +165,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedClientesRoute: AuthenticatedClientesRoute,
   AuthenticatedM3uRoute: AuthenticatedM3uRoute,
   AuthenticatedTrocaDnsRoute: AuthenticatedTrocaDnsRoute,
+  AuthenticatedZuxoRoute: AuthenticatedZuxoRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
 }
 
