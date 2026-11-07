@@ -38,3 +38,4 @@ use the editor.
 - Portal verification codes (IBO/Bob captcha) are read automatically by rendering the SVG to PNG in the browser (`src/lib/captcha-image.ts`) and sending it to the authenticated `solveCaptcha` server function; the AI key stays server-side.
 - Background device logins (bulk DNS, multi-TV playlist send) go through `src/lib/device-session.ts` (`autoLogin`, `sendPlaylistTo`) so captcha auto-read and portal calls stay in one place.
 - Playlist creation uses the shared `PlaylistDialog` on Clientes and Carregar Playlists; Clientes sends via `sendPlaylistTo` without navigation so portal login and multi-TV sending stay centralized.
+- Mobile dialogs track VisualViewport height and offset in the shared DialogContent so the keyboard cannot cover forms; desktop dialog positioning stays unchanged.
