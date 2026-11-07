@@ -37,4 +37,4 @@ use the editor.
 - Central response parsing and warning urgency live in `src/lib/license.ts`; `LicenseWarning` measures its height for the shell's sticky offsets so multiline reminders never overlap navigation.
 - Portal verification codes (IBO/Bob captcha) are read automatically by rendering the SVG to PNG in the browser (`src/lib/captcha-image.ts`) and sending it to the authenticated `solveCaptcha` server function; the AI key stays server-side.
 - Background device logins (bulk DNS, multi-TV playlist send) go through `src/lib/device-session.ts` (`autoLogin`, `sendPlaylistTo`) so captcha auto-read and portal calls stay in one place.
-- Client-page playlist shortcuts use the playlists route's validated search intent and open its existing dialog only after the selected device connects; this keeps sending and multi-TV selection in one flow.
+- Playlist creation uses the shared `PlaylistDialog` on Clientes and Carregar Playlists; Clientes sends via `sendPlaylistTo` without navigation so portal login and multi-TV sending stay centralized.

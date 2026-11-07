@@ -7,6 +7,7 @@
 - [x] Troca de DNS page in menu with auto code reading for IBO/Bob.
 - [ ] Try on Gustavo's TVs — needs the user to run it signed in.
 # Client actions
+- [x] Fix button overflow and create playlists directly on Clientes with shared form and multi-TV sending; isolated dialog checked at 320, 390 and 1280 px without overflow.
 - [x] Put Clientes first, add client editing, and open Nova playlist from each saved device.
 - [x] Run focused tests (6 passed) and confirm preview builds.
 - [ ] Verify client actions signed in — blocked: no app account matches the requesting user for managed preview sign-in.

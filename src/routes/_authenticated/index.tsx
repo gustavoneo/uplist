@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { PlaylistDialog } from "@/components/PlaylistDialog";
 import { APP_CATALOG, findApp } from "@/lib/app-catalog";
 import { AppLogo } from "@/components/AppLogo";
 import { CLIENTS_KEY, groupClients, personKey, type Client, type Playlist } from "@/lib/clients";
@@ -589,72 +589,6 @@ function DevicePanel({ client, siblings, onReplicate, remote, onChange, onDiscon
   );
 }
 
-function PlaylistDialog({ open, initial, siblings, onClose, onSave }: { open: boolean; initial: Playlist | null; siblings: Client[]; onClose: () => void; onSave: (p: Playlist, targets?: Client[]) => void }) {
-  const [targets, setTargets] = useState<Set<string>>(new Set());
-  const [mode, setMode] = useState<"m3u" | "xtream">("m3u");
-  const [name, setName] = useState("");
-  const [url, setUrl] = useState("");
-  const [host, setHost] = useState("");
-  const [user, setUser] = useState("");
-  const [pass, setPass] = useState("");
-  const [pin, setPin] = useState("");
-  const [wasOpen, setWasOpen] = useState(false);
-  if (open && !wasOpen) {
-    setWasOpen(true);
-    setMode("m3u"); setName(initial?.name ?? ""); setUrl(initial?.url ?? ""); setPin(initial?.pin ?? ""); setHost(""); setUser(""); setPass(""); setTargets(new Set());
-  }
-  if (!open && wasOpen) setWasOpen(false);
-  function submit() {
-    const finalUrl = mode === "m3u" ? url.trim()
-      : `${host.trim().replace(/\/+$/, "")}/get.php?username=${encodeURIComponent(user)}&password=${encodeURIComponent(pass)}&type=m3u_plus&output=ts`;
-    if (!name.trim()) { toast.error("Informe o nome da lista"); return; }
-    try { new URL(finalUrl); } catch { toast.error("Link ou servidor inválido"); return; }
-    if (pin && !/^\d{4}$/.test(pin)) { toast.error("O PIN deve ter 4 dígitos"); return; }
-    onSave({ id: initial?.id ?? crypto.randomUUID(), name: name.trim(), url: finalUrl, pin: pin || undefined, status: "active" }, initial ? [] : siblings.filter((c) => targets.has(c.id)));
-    onClose();
-  }
-  return (
-    <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
-      <DialogContent>
-        <DialogHeader><DialogTitle>{initial ? "Editar playlist" : "Adicionar playlist"}</DialogTitle></DialogHeader>
-        <Tabs value={mode} onValueChange={(v) => setMode(v as "m3u" | "xtream")}>
-          <TabsList className="w-full"><TabsTrigger className="flex-1" value="m3u">M3U completa</TabsTrigger><TabsTrigger className="flex-1" value="xtream">Xtream Codes</TabsTrigger></TabsList>
-        </Tabs>
-        <div className="space-y-3">
-          <Input placeholder="Nome da lista" value={name} onChange={(e) => setName(e.target.value)} />
-          {mode === "m3u" ? (
-            <Input placeholder="http://servidor:8080/get.php?..." value={url} onChange={(e) => setUrl(e.target.value)} className="font-mono" />
-          ) : (
-            <>
-              <Input placeholder="http://servidor.com:8080" value={host} onChange={(e) => setHost(e.target.value)} className="font-mono" />
-              <div className="grid grid-cols-2 gap-3">
-                <Input placeholder="Usuário" value={user} onChange={(e) => setUser(e.target.value)} />
-                <Input placeholder="Senha" value={pass} onChange={(e) => setPass(e.target.value)} />
-              </div>
-            </>
-          )}
-          <Input placeholder="PIN de proteção (opcional, 4 dígitos)" maxLength={4} inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
-          {!initial && siblings.length > 0 && (
-            <div className="space-y-2 rounded-xl border bg-muted/40 p-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-sm font-bold">Enviar também para as outras TVs deste cliente</span>
-                <button type="button" className="text-xs font-semibold text-primary" onClick={() => setTargets(targets.size === siblings.length ? new Set() : new Set(siblings.map((c) => c.id)))}>{targets.size === siblings.length ? "Nenhuma" : "Todas"}</button>
-              </div>
-              {siblings.map((c) => { const a = findApp(c.appId); return (
-                <label key={c.id} className="flex cursor-pointer items-center gap-2 text-sm">
-                  <Checkbox checked={targets.has(c.id)} onCheckedChange={() => setTargets((t) => { const n = new Set(t); if (n.has(c.id)) n.delete(c.id); else n.add(c.id); return n; })} />
-                  {a && <AppLogo app={a} size={24} />}
-                  <span className="min-w-0 truncate"><b>{a?.name ?? c.appId}</b> · <span className="font-mono text-xs text-muted-foreground">{c.mac}</span>{c.notes ? <span className="text-muted-foreground"> · {c.notes}</span> : null}</span>
-                </label>
-              ); })}
-            </div>
-          )}
-        </div>
-        <DialogFooter><Button onClick={submit}>{targets.size && !initial ? `Salvar em ${targets.size + 1} aparelhos` : "Salvar"}</Button></DialogFooter>
-      </DialogContent>
-    </Dialog>
-  );
-}
 
 function StatusBadge({ s }: { s: Playlist["status"] }) {
   const map = { active: ["Ativa", "bg-success/15 text-success"], protected: ["Protegida por PIN", "bg-warning/15 text-warning"], expired: ["Expirada", "bg-destructive/15 text-destructive"] } as const;

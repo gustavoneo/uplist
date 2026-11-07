@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -13,6 +13,9 @@ import { trialLimitReached } from "@/lib/clients";
 import { CLIENTS_KEY, groupClients, personKey, trialLimitError, updateClientDetails, type Client, type ClientGroup } from "@/lib/clients";
 import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
+import { PlaylistDialog } from "@/components/PlaylistDialog";
+import { sendPlaylistTo } from "@/lib/device-session";
+import type { Playlist } from "@/lib/clients";
 
 export const Route = createFileRoute("/_authenticated/clientes")({
   head: () => ({
@@ -40,6 +43,30 @@ function ClientsPage() {
   const [editingPerson, setEditingPerson] = useState<ClientGroup | null>(null);
   const [personName, setPersonName] = useState("");
   const [personPhone, setPersonPhone] = useState("");
+  const [playlistDevice, setPlaylistDevice] = useState<Client | null>(null);
+  const [sending, setSending] = useState(false);
+
+  async function sendPlaylist(p: Playlist, others: Client[] = []) {
+    if (!playlistDevice || sending) return;
+    setSending(true);
+    const devices = [playlistDevice, ...others];
+    const notice = toast.loading(`Enviando para ${devices.length} aparelho(s)…`);
+    let count = 0;
+    const errors: string[] = [];
+    try {
+      for (const device of devices) {
+        try {
+          const playlists = await sendPlaylistTo(device, p);
+          setClients((all) => all.map((c) => c.id === device.id ? { ...c, playlists } : c));
+          count++;
+        } catch (error) {
+          errors.push(`${findApp(device.appId)?.name ?? device.appId} · ${device.mac}: ${error instanceof Error ? error.message : "Não foi possível enviar"}`);
+        }
+      }
+      if (errors.length) toast.error(`${count} enviado(s), ${errors.length} com erro`, { description: errors.join("\n") });
+      else toast.success(`Lista enviada para ${count} aparelho(s)`);
+    } finally { toast.dismiss(notice); setSending(false); }
+  }
 
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -94,14 +121,14 @@ function ClientsPage() {
             {clients.length === 0 ? 'Nenhum cliente ainda. Clique em "Cadastrar cliente".' : "Nenhum cliente encontrado."}
           </p>
         ) : (
-          <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2 2xl:grid-cols-3">
             {groups.map((g) => {
               const total = g.apps.reduce((n, c) => n + c.playlists.length, 0);
               const firstDevice = g.apps[0];
               if (!firstDevice) return null;
               const first = findApp(firstDevice.appId) ?? FALLBACK_APP;
               return (
-                <div key={g.key} className="client-card rounded-3xl p-4">
+                <div key={g.key} className="client-card min-w-0 rounded-3xl p-4">
                   <div className="flex items-center gap-3">
                     <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-foreground shadow-[0_0_18px_-4px_var(--color-primary)] ring-1 ring-primary/50 [&>*]:h-full! [&>*]:w-full! [&>*]:scale-[1.4] [&>*]:rounded-none"><AppLogo app={first} size={56} /></div>
                     <div className="min-w-0 flex-1 border-l border-border pl-3">
@@ -114,29 +141,33 @@ function ClientsPage() {
                     {g.apps.map((c) => {
                       const app = findApp(c.appId) ?? FALLBACK_APP;
                       return (
-                        <div key={c.id} className="client-tile rounded-xl p-2.5">
-                          <div className="flex items-center gap-2">
+                        <div key={c.id} className="client-tile min-w-0 rounded-xl p-2.5">
+                          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                            <div className="flex min-w-0 items-center gap-2">
                             <AppLogo app={app} size={28} />
                             <div className="min-w-0 flex-1">
                               <div className="truncate text-xs font-extrabold uppercase">{app.name}</div>
                               <div className="flex items-center gap-1 truncate font-mono text-[11px] text-muted-foreground"><Wifi className="h-3 w-3 text-primary" /> {c.mac.toUpperCase()} · {c.playlists.length} {c.playlists.length === 1 ? "lista" : "listas"}</div>
                             </div>
+                            </div>
+                            <div className="flex shrink-0 items-center gap-1">
                             <Button asChild size="icon" className="bg-cta h-8 w-8 rounded-lg text-primary-foreground" aria-label="Abrir playlists" title="Abrir playlists">
                               <Link to="/" search={{ client: c.id }}><ListVideo className="h-4 w-4" /></Link>
                             </Button>
                             <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg" aria-label="Editar aparelho" title="Editar aparelho" onClick={() => { setEditing(c); setOpen(true); }}><Pencil className="h-3.5 w-3.5" /></Button>
                             <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10" aria-label="Excluir" onClick={() => setToDelete(c)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                            </div>
                           </div>
                           {c.notes && <p className="mt-1.5 line-clamp-2 text-[11px] text-muted-foreground">{c.notes}</p>}
-                          <Button asChild className="bg-cta mt-2 h-9 w-full text-primary-foreground">
-                            <Link to="/" search={{ client: c.id, novaPlaylist: true }}><Plus className="h-4 w-4" /> Nova playlist</Link>
+                          <Button disabled={sending} onClick={() => setPlaylistDevice(c)} className="bg-cta mt-2 h-10 w-full min-w-0 max-w-full px-3 text-sm text-primary-foreground">
+                            {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Nova playlist
                           </Button>
                         </div>
                       );
                     })}
                   </div>
-                  <div className="mt-3 flex flex-wrap items-center gap-2">
-                    <span className="flex w-full items-center gap-1.5 text-xs text-muted-foreground"><Layers className="h-3.5 w-3.5 text-primary" /> {total} {total === 1 ? "lista" : "listas"} no total</span>
+                  <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
+                    <span className="flex w-full items-center gap-1.5 text-xs text-muted-foreground sm:col-span-2"><Layers className="h-3.5 w-3.5 text-primary" /> {total} {total === 1 ? "lista" : "listas"} no total</span>
                     <Button variant="outline" className="h-9 flex-1 rounded-xl" onClick={() => { setEditingPerson(g); setPersonName(g.name); setPersonPhone(formatPhone(g.whatsapp ?? "")); }}>
                       <Pencil className="h-4 w-4" /> Editar cliente
                     </Button>
@@ -153,6 +184,8 @@ function ClientsPage() {
 
       <ClientForm open={open} initial={editing} onClose={() => setOpen(false)} onSave={save}
         isDuplicate={(mac, appId, id) => clients.some((x) => x.mac === mac && x.appId === appId && x.id !== id)} />
+      <PlaylistDialog open={!!playlistDevice} initial={null} siblings={playlistDevice ? clients.filter((c) => c.id !== playlistDevice.id && personKey(c) === personKey(playlistDevice)) : []}
+        onClose={() => setPlaylistDevice(null)} onSave={(p, targets) => { void sendPlaylist(p, targets); }} />
 
       <Dialog open={!!editingPerson} onOpenChange={(o) => !o && setEditingPerson(null)}>
         <DialogContent>
