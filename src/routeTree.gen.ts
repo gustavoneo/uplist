@@ -14,6 +14,7 @@ import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
 import { Route as AuthenticatedM3uRouteImport } from './routes/_authenticated/m3u'
+import { Route as AuthenticatedTrocaDnsRouteImport } from './routes/_authenticated/troca-dns'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -39,17 +40,24 @@ const AuthenticatedM3uRoute = AuthenticatedM3uRouteImport.update({
   path: '/m3u',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTrocaDnsRoute = AuthenticatedTrocaDnsRouteImport.update({
+  id: '/troca-dns',
+  path: '/troca-dns',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/m3u': typeof AuthenticatedM3uRoute
+  '/troca-dns': typeof AuthenticatedTrocaDnsRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/m3u': typeof AuthenticatedM3uRoute
+  '/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/': typeof AuthenticatedIndexRoute
 }
 export interface FileRoutesById {
@@ -58,19 +66,21 @@ export interface FileRoutesById {
   '/auth': typeof AuthRoute
   '/_authenticated/clientes': typeof AuthenticatedClientesRoute
   '/_authenticated/m3u': typeof AuthenticatedM3uRoute
+  '/_authenticated/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/clientes' | '/m3u'
+  fullPaths: '/' | '/auth' | '/clientes' | '/m3u' | '/troca-dns'
   fileRoutesByTo: FileRoutesByTo
-  to: '/auth' | '/clientes' | '/m3u' | '/'
+  to: '/auth' | '/clientes' | '/m3u' | '/troca-dns' | '/'
   id:
     | '__root__'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/clientes'
     | '/_authenticated/m3u'
+    | '/_authenticated/troca-dns'
     | '/_authenticated/'
   fileRoutesById: FileRoutesById
 }
@@ -116,18 +126,27 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedM3uRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/troca-dns': {
+      id: '/_authenticated/troca-dns'
+      path: '/troca-dns'
+      fullPath: '/troca-dns'
+      preLoaderRoute: typeof AuthenticatedTrocaDnsRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedClientesRoute: typeof AuthenticatedClientesRoute
   AuthenticatedM3uRoute: typeof AuthenticatedM3uRoute
+  AuthenticatedTrocaDnsRoute: typeof AuthenticatedTrocaDnsRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedClientesRoute: AuthenticatedClientesRoute,
   AuthenticatedM3uRoute: AuthenticatedM3uRoute,
+  AuthenticatedTrocaDnsRoute: AuthenticatedTrocaDnsRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
 }
 

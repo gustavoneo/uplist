@@ -35,3 +35,4 @@ use the editor.
 - The player app list (names, logo URLs, direct-API flag) lives only in `src/lib/app-catalog.ts`; keeping a single list stops the picker and saved clients from drifting apart.
 - Official player portals are reached only through `portalAction` in `src/lib/portal.functions.ts`, with per-app hosts in `src/lib/portal-drivers.ts`; the browser cannot call these portals directly, and the fixed host list keeps the server from being used as an open relay.
 - Central response parsing and warning urgency live in `src/lib/license.ts`; `LicenseWarning` measures its height for the shell's sticky offsets so multiline reminders never overlap navigation.
+- Portal verification codes (IBO/Bob captcha) are read automatically by rendering the SVG to PNG in the browser (`src/lib/captcha-image.ts`) and sending it to the authenticated `solveCaptcha` server function; the AI key stays server-side.

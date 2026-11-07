@@ -1,0 +1,198 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useMemo, useState } from "react";
+import { toast } from "sonner";
+import { ArrowRight, CheckCircle2, Loader2, Repeat, Search, XCircle } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { AppLogo } from "@/components/AppLogo";
+import { findApp } from "@/lib/app-catalog";
+import { CLIENTS_KEY, type Client, type Playlist } from "@/lib/clients";
+import { dnsOf, swapDns } from "@/lib/dns";
+import { getDriver, isUploadSession, needsCaptcha, friendlyPortalError } from "@/lib/portal-drivers";
+import { portalAction, type PortalInput } from "@/lib/portal.functions";
+import { solveCaptcha } from "@/lib/captcha.functions";
+import { captchaPng } from "@/lib/captcha-image";
+import { useCloudStore } from "@/hooks/use-cloud-store";
+
+export const Route = createFileRoute("/_authenticated/troca-dns")({
+  head: () => ({
+    meta: [
+      { title: "Troca de DNS em massa — UpLIST" },
+      { name: "description", content: "Troque o servidor das listas de vários aparelhos de uma vez." },
+      { property: "og:title", content: "Troca de DNS em massa — UpLIST" },
+      { property: "og:description", content: "Atualize o DNS das playlists de todos os clientes de uma só vez." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
+    ],
+  }),
+  component: DnsPage,
+});
+
+type Status = { state: "wait" | "run" | "ok" | "fail" | "skip"; msg: string };
+
+function DnsPage() {
+  const [clients, setClients] = useCloudStore<Client[]>(CLIENTS_KEY, []);
+  const [oldDns, setOldDns] = useState("");
+  const [newDns, setNewDns] = useState("");
+  const [q, setQ] = useState("");
+  const [picked, setPicked] = useState<Set<string>>(new Set());
+  const [status, setStatus] = useState<Record<string, Status>>({});
+  const [running, setRunning] = useState(false);
+
+  const valid = !!dnsOf(oldDns) && !!dnsOf(newDns) && dnsOf(oldDns) !== dnsOf(newDns);
+  const devices = useMemo(() => {
+    const t = q.trim().toLowerCase();
+    return clients
+      .filter((c) => !!getDriver(c.appId))
+      .map((c) => ({ c, hits: valid ? c.playlists.filter((p) => swapDns(p.url, oldDns, newDns)).length : 0 }))
+      .filter(({ c }) => !t || c.name.toLowerCase().includes(t) || (findApp(c.appId)?.name.toLowerCase().includes(t) ?? false) || c.mac.toLowerCase().includes(t))
+      .sort((a, b) => b.hits - a.hits || a.c.name.localeCompare(b.c.name));
+  }, [clients, q, oldDns, newDns, valid]);
+
+  const pickMatches = () => setPicked(new Set(devices.filter((d) => d.hits > 0).map((d) => d.c.id)));
+  const toggle = (id: string) => setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const set = (id: string, s: Status) => setStatus((m) => ({ ...m, [id]: s }));
+
+  const call = async (c: Client, extra: Omit<PortalInput, "appId" | "mac">) => {
+    try {
+      const r = await portalAction({ data: { appId: c.appId, mac: c.mac, ...extra } });
+      return r.ok ? r : { ...r, error: friendlyPortalError(r.error) };
+    } catch (e) { return { ok: false as const, error: friendlyPortalError(e) }; }
+  };
+
+  async function login(c: Client): Promise<string> {
+    if (!needsCaptcha(c.appId)) {
+      const r = await call(c, { action: "login", key: c.key });
+      if (!r.ok || !r.token) throw new Error(r.ok ? "Portal não liberou o acesso" : r.error);
+      return r.token;
+    }
+    let last = "";
+    for (let i = 0; i < 5; i++) {
+      const cap = await call(c, { action: "captcha" });
+      if (!cap.ok || !cap.svg) { last = cap.ok ? "" : cap.error; continue; }
+      const solved = await solveCaptcha({ data: { image: await captchaPng(cap.svg) } }).catch(() => ({ ok: false, code: "" }));
+      if (!solved.ok) { last = "Não consegui ler o código"; continue; }
+      const r = await call(c, { action: "login", key: c.key, captcha: solved.code, captchaToken: cap.captchaToken ?? "", cookie: cap.cookie ?? "" });
+      if (r.ok && r.token) return r.token;
+      last = r.ok ? "" : r.error;
+      if (/device key|mac/i.test(last) && !/verifica|captcha|c[oó]digo/i.test(last)) break;
+    }
+    throw new Error(last || "Não foi possível entrar no portal");
+  }
+
+  async function runOne(c: Client): Promise<Playlist[] | null> {
+    set(c.id, { state: "run", msg: "Conectando..." });
+    const token = await login(c);
+    set(c.id, { state: "run", msg: "Trocando listas..." });
+    let changed = 0;
+    if (isUploadSession(token)) {
+      for (const p of c.playlists) {
+        const url = swapDns(p.url, oldDns, newDns);
+        if (!url) continue;
+        const r = await call(c, { action: "save", token, playlist: { name: p.name, url, ...(p.pin ? { pin: p.pin } : {}) } });
+        if (!r.ok) throw new Error(r.error);
+        changed++;
+      }
+    } else {
+      const l = await call(c, { action: "list", token });
+      if (!l.ok) throw new Error(l.error);
+      for (const p of l.playlists ?? []) {
+        const url = swapDns(p.url, oldDns, newDns);
+        if (!url) continue;
+        const pin = c.playlists.find((x) => x.id === p.id)?.pin;
+        const r = await call(c, { action: "save", token, playlist: { id: p.id, name: p.name, url, ...(pin ? { pin } : {}) } });
+        if (!r.ok) throw new Error(r.error);
+        changed++;
+      }
+    }
+    if (!changed) { set(c.id, { state: "skip", msg: "Nenhuma lista com o DNS antigo" }); return null; }
+    set(c.id, { state: "ok", msg: `${changed} lista(s) trocada(s)` });
+    return c.playlists.map((p) => { const url = swapDns(p.url, oldDns, newDns); return url ? { ...p, url } : p; });
+  }
+
+  async function run() {
+    const list = clients.filter((c) => picked.has(c.id));
+    if (!list.length || !valid) return;
+    setRunning(true);
+    setStatus(Object.fromEntries(list.map((c) => [c.id, { state: "wait", msg: "Na fila" } as Status])));
+    let ok = 0, bad = 0;
+    for (const c of list) {
+      try {
+        const pl = await runOne(c);
+        if (pl) { ok++; setClients((all) => all.map((x) => (x.id === c.id ? { ...x, playlists: pl } : x))); }
+      } catch (e) { bad++; set(c.id, { state: "fail", msg: (e as Error).message }); }
+    }
+    setRunning(false);
+    toast[bad ? "warning" : "success"]("Troca de DNS concluída", { description: `${ok} aparelho(s) atualizados${bad ? `, ${bad} com erro` : ""}.` });
+  }
+
+  const sample = devices.find((d) => d.hits)?.c.playlists.find((p) => swapDns(p.url, oldDns, newDns));
+
+  return (
+    <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
+      <div>
+        <h1 className="flex items-center gap-2 text-2xl font-black"><Repeat className="h-6 w-6 text-primary" /> Troca de DNS em massa</h1>
+        <p className="text-sm text-muted-foreground">Troca só o servidor das listas — usuário e senha de cada cliente continuam iguais.</p>
+      </div>
+
+      <div className="grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-[1fr_auto_1fr] sm:items-end">
+        <label className="space-y-1 text-sm font-semibold">DNS antigo
+          <Input placeholder="http://servidor-antigo.com:8080" value={oldDns} onChange={(e) => setOldDns(e.target.value)} disabled={running} />
+        </label>
+        <ArrowRight className="mx-auto hidden h-5 w-5 text-muted-foreground sm:block" />
+        <label className="space-y-1 text-sm font-semibold">DNS novo
+          <Input placeholder="http://servidor-novo.com:8080" value={newDns} onChange={(e) => setNewDns(e.target.value)} disabled={running} />
+        </label>
+        {sample && (
+          <div className="space-y-1 rounded-lg bg-muted p-3 text-xs sm:col-span-3">
+            <div className="break-all text-muted-foreground">Antes: {sample.url}</div>
+            <div className="break-all font-semibold">Depois: {swapDns(sample.url, oldDns, newDns)}</div>
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-wrap items-center gap-2">
+        <div className="relative min-w-[200px] flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input className="pl-9" placeholder="Filtrar por cliente, app ou MAC" value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <Button variant="outline" disabled={!valid || running} onClick={pickMatches}>Marcar os que usam o DNS antigo</Button>
+        <Button variant="outline" disabled={running} onClick={() => setPicked(new Set(devices.map((d) => d.c.id)))}>Marcar todos</Button>
+        <Button variant="outline" disabled={running} onClick={() => setPicked(new Set())}>Limpar</Button>
+      </div>
+
+      <div className="divide-y rounded-2xl border bg-card">
+        {devices.length === 0 && <div className="p-6 text-center text-sm text-muted-foreground">Nenhum aparelho com conexão direta cadastrado.</div>}
+        {devices.map(({ c, hits }) => {
+          const s = status[c.id];
+          const app = findApp(c.appId);
+          return (
+            <label key={c.id} className="flex cursor-pointer items-center gap-3 p-3">
+              <Checkbox checked={picked.has(c.id)} onCheckedChange={() => toggle(c.id)} disabled={running} />
+              {app && <AppLogo app={app} size={36} />}
+              <div className="min-w-0 flex-1">
+                <div className="truncate font-bold">{c.name || "Sem nome"}{c.notes ? <span className="font-normal text-muted-foreground"> · {c.notes}</span> : null}</div>
+                <div className="truncate text-xs text-muted-foreground">{app?.name} · {c.mac}{valid ? ` · ${hits} lista(s) no DNS antigo` : ""}</div>
+              </div>
+              {s && (
+                <span className={`flex max-w-[45%] items-center gap-1 text-right text-xs ${s.state === "fail" ? "text-destructive" : s.state === "ok" ? "text-primary" : "text-muted-foreground"}`}>
+                  {s.state === "run" && <Loader2 className="h-4 w-4 shrink-0 animate-spin" />}
+                  {s.state === "ok" && <CheckCircle2 className="h-4 w-4 shrink-0" />}
+                  {s.state === "fail" && <XCircle className="h-4 w-4 shrink-0" />}
+                  {s.msg}
+                </span>
+              )}
+            </label>
+          );
+        })}
+      </div>
+
+      <div className="sticky bottom-3 flex justify-end">
+        <Button size="lg" className="bg-cta text-primary-foreground shadow-lg" disabled={!valid || !picked.size || running} onClick={run}>
+          {running ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Trocando...</> : `Trocar DNS em ${picked.size} aparelho(s)`}
+        </Button>
+      </div>
+    </div>
+  );
+}

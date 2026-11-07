@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { ListVideo, Radar, Menu, X, Users, Sparkles, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut } from "lucide-react";
+import { ListVideo, Radar, Menu, X, Users, Sparkles, Repeat, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Access } from "@/lib/subscription";
 import { useEffect, useState, type ReactNode } from "react";
@@ -8,6 +8,7 @@ import iconAsset from "@/assets/uplist_mark.png.asset.json";
 const NAV = [
   { to: "/", label: "Carregar Playlists", hint: "Gerencie listas no app", icon: ListVideo },
   { to: "/clientes", label: "Clientes", hint: "Cadastro e dispositivos", icon: Users },
+  { to: "/troca-dns", label: "Troca de DNS", hint: "Trocar servidor em massa", icon: Repeat },
   { to: "/m3u", label: "Testes de M3U", hint: "Diagnóstico completo", icon: Radar },
 ] as const;
 
