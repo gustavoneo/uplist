@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { ArrowRight, CheckCircle2, Loader2, Repeat, Search, XCircle } from "lucide-react";
+import { ArrowRight, ChevronDown, ChevronsUpDown, CheckCircle2, Loader2, Repeat, Search, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -9,10 +9,8 @@ import { AppLogo } from "@/components/AppLogo";
 import { findApp } from "@/lib/app-catalog";
 import { CLIENTS_KEY, type Client, type Playlist } from "@/lib/clients";
 import { dnsOf, swapDns } from "@/lib/dns";
-import { getDriver, isUploadSession, needsCaptcha, friendlyPortalError } from "@/lib/portal-drivers";
-import { portalAction, type PortalInput } from "@/lib/portal.functions";
-import { solveCaptcha } from "@/lib/captcha.functions";
-import { captchaPng } from "@/lib/captcha-image";
+import { getDriver, isUploadSession } from "@/lib/portal-drivers";
+import { autoLogin, deviceCall } from "@/lib/device-session";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 
 export const Route = createFileRoute("/_authenticated/troca-dns")({
@@ -42,6 +40,8 @@ function DnsPage() {
   const toggleList = (k: string) => setSkipped((s) => { const n = new Set(s); if (n.has(k)) n.delete(k); else n.add(k); return n; });
   const [status, setStatus] = useState<Record<string, Status>>({});
   const [running, setRunning] = useState(false);
+  const [open, setOpen] = useState<Set<string>>(new Set());
+  const flip = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
   const valid = !!dnsOf(oldDns) && !!dnsOf(newDns) && dnsOf(oldDns) !== dnsOf(newDns);
   const devices = useMemo(() => {
@@ -53,36 +53,19 @@ function DnsPage() {
       .sort((a, b) => b.hits - a.hits || a.c.name.localeCompare(b.c.name));
   }, [clients, q, oldDns, newDns, valid]);
 
-  const pickMatches = () => setPicked(new Set(devices.filter((d) => d.hits > 0).map((d) => d.c.id)));
-  const toggle = (id: string) => setPicked((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const pickMatches = () => { const ids = devices.filter((d) => d.hits > 0).map((d) => d.c.id); setPicked(new Set(ids)); setOpen(new Set(ids)); };
+  const toggle = (id: string) => {
+    const on = !picked.has(id);
+    setPicked((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; });
+    const hasHits = devices.some((d) => d.c.id === id && d.hits > 0);
+    if (on && hasHits) setOpen((s) => new Set(s).add(id));
+    if (!on) setOpen((s) => { const n = new Set(s); n.delete(id); return n; });
+  };
+  const allOpen = devices.length > 0 && devices.every((d) => open.has(d.c.id));
   const set = (id: string, s: Status) => setStatus((m) => ({ ...m, [id]: s }));
 
-  const call = async (c: Client, extra: Omit<PortalInput, "appId" | "mac">) => {
-    try {
-      const r = await portalAction({ data: { appId: c.appId, mac: c.mac, ...extra } });
-      return r.ok ? r : { ...r, error: friendlyPortalError(r.error) };
-    } catch (e) { return { ok: false as const, error: friendlyPortalError(e) }; }
-  };
-
-  async function login(c: Client): Promise<string> {
-    if (!needsCaptcha(c.appId)) {
-      const r = await call(c, { action: "login", key: c.key });
-      if (!r.ok || !r.token) throw new Error(r.ok ? "Portal não liberou o acesso" : r.error);
-      return r.token;
-    }
-    let last = "";
-    for (let i = 0; i < 5; i++) {
-      const cap = await call(c, { action: "captcha" });
-      if (!cap.ok || !cap.svg) { last = cap.ok ? "" : cap.error; continue; }
-      const solved = await solveCaptcha({ data: { image: await captchaPng(cap.svg) } }).catch(() => ({ ok: false, code: "" }));
-      if (!solved.ok) { last = "Não consegui ler o código"; continue; }
-      const r = await call(c, { action: "login", key: c.key, captcha: solved.code, captchaToken: cap.captchaToken ?? "", cookie: cap.cookie ?? "" });
-      if (r.ok && r.token) return r.token;
-      last = r.ok ? "" : r.error;
-      if (/device key|mac/i.test(last) && !/verifica|captcha|c[oó]digo/i.test(last)) break;
-    }
-    throw new Error(last || "Não foi possível entrar no portal");
-  }
+  const call = deviceCall;
+  const login = (c: Client) => autoLogin(c);
 
   async function runOne(c: Client): Promise<Playlist[] | null> {
     set(c.id, { state: "run", msg: "Conectando..." });
@@ -165,7 +148,8 @@ function DnsPage() {
         </div>
         <Button variant="outline" disabled={!valid || running} onClick={pickMatches}>Marcar os que usam o DNS antigo</Button>
         <Button variant="outline" disabled={running} onClick={() => setPicked(new Set(devices.map((d) => d.c.id)))}>Marcar todos</Button>
-        <Button variant="outline" disabled={running} onClick={() => setPicked(new Set())}>Limpar</Button>
+        <Button variant="outline" disabled={running} onClick={() => { setPicked(new Set()); setOpen(new Set()); }}>Limpar</Button>
+        <Button variant="ghost" onClick={() => setOpen(allOpen ? new Set() : new Set(devices.map((d) => d.c.id)))}><ChevronsUpDown className="mr-1 h-4 w-4" />{allOpen ? "Recolher todas" : "Expandir todas"}</Button>
       </div>
 
       <div className="divide-y rounded-2xl border bg-card">
@@ -190,8 +174,14 @@ function DnsPage() {
                   {s.msg}
                 </span>
               )}
+              {c.playlists.length > 0 && (
+                <button type="button" aria-label={open.has(c.id) ? "Recolher listas" : "Ver listas"} onClick={(e) => { e.preventDefault(); flip(c.id); }}
+                  className="flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-xs font-semibold text-muted-foreground hover:bg-muted">
+                  {c.playlists.length} lista(s) <ChevronDown className={`h-4 w-4 transition-transform ${open.has(c.id) ? "rotate-180" : ""}`} />
+                </button>
+              )}
             </label>
-            {c.playlists.length > 0 && (
+            {c.playlists.length > 0 && open.has(c.id) && (
               <div className="space-y-1 pb-3 pl-12 pr-3">
                 {c.playlists.map((p) => {
                   const next = valid ? swapDns(p.url, oldDns, newDns) : null;

@@ -24,6 +24,7 @@ import { solveCaptcha } from "@/lib/captcha.functions";
 import { captchaPng } from "@/lib/captcha-image";
 import { externalPortal, friendlyPortalError, getDriver, isUploadSession, needsCaptcha } from "@/lib/portal-drivers";
 import { portalAction, type PortalInput as FullPortalInput } from "@/lib/portal.functions";
+import { sendPlaylistTo } from "@/lib/device-session";
 
 interface Remote { token: string; expires: string | null }
 interface PendingCaptcha { client: Client; svg: string; captchaToken: string; cookie: string }
@@ -201,6 +202,22 @@ function PlaylistsPage() {
     },
   } : null;
 
+  const siblings = session ? clients.filter((c) => c.id !== session.id && personKey(c) === personKey(session)) : [];
+  async function replicate(p: Playlist, targets: Client[]) {
+    let ok = 0; const fails: string[] = [];
+    const id = toast.loading(`Enviando "${p.name}" para ${targets.length} aparelho(s)...`);
+    for (const c of targets) {
+      try {
+        const pl = await sendPlaylistTo(c, p);
+        setClients((all) => all.map((x) => (x.id === c.id ? { ...x, playlists: pl } : x)));
+        ok++;
+      } catch (e) { fails.push(`${findApp(c.appId)?.name ?? c.appId}${c.notes ? ` (${c.notes})` : ""}: ${(e as Error).message}`); }
+    }
+    toast.dismiss(id);
+    if (fails.length) toast.warning(`${ok} aparelho(s) receberam a lista, ${fails.length} com erro`, { description: fails.join("\n") });
+    else toast.success(`Lista enviada também para ${ok} outro(s) aparelho(s)`);
+  }
+
   /** Picking a client fills the app, MAC and key and opens its playlists. */
   function loadClient(id: string) {
     setSelectedClient(id);
@@ -338,7 +355,7 @@ function PlaylistsPage() {
           <AnimatePresence mode="wait">
             {session ? (
               <motion.div key={session.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <DevicePanel client={session} remote={remoteOps} onChange={updateSession} onDisconnect={() => { setSession(null); setRemote(null); setSelectedClient(""); setSelectedPerson(""); }} />
+                <DevicePanel client={session} siblings={siblings} onReplicate={replicate} remote={remoteOps} onChange={updateSession} onDisconnect={() => { setSession(null); setRemote(null); setSelectedClient(""); setSelectedPerson(""); }} />
               </motion.div>
             ) : (
               <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex h-full flex-col items-center justify-center py-8 text-center">
@@ -469,7 +486,7 @@ interface RemoteOps {
   remove: (p: Playlist, pin: string) => Promise<boolean>;
 }
 
-function DevicePanel({ client, remote, onChange, onDisconnect }: { client: Client; remote: RemoteOps | null; onChange: (c: Client) => void; onDisconnect: () => void }) {
+function DevicePanel({ client, siblings, onReplicate, remote, onChange, onDisconnect }: { client: Client; siblings: Client[]; onReplicate: (p: Playlist, targets: Client[]) => Promise<void>; remote: RemoteOps | null; onChange: (c: Client) => void; onDisconnect: () => void }) {
   const [busy, setBusy] = useState(false);
   const run = async (fn: () => Promise<unknown>) => { setBusy(true); try { await fn(); } finally { setBusy(false); } };
   const app = findApp(client.appId) ?? DEFAULT_APP;
@@ -479,8 +496,10 @@ function DevicePanel({ client, remote, onChange, onDisconnect }: { client: Clien
   const [pinTry, setPinTry] = useState("");
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
 
-  const savePlaylist = (p: Playlist) => {
-    if (remote) { void run(() => remote.save(p, client.playlists.some((x) => x.id === p.id))); return; }
+  const savePlaylist = (p: Playlist, targets: Client[] = []) => {
+    if (targets.length) void run(async () => { if (remote) await remote.save(p, false); else onChange({ ...client, playlists: [...client.playlists, p] }); await onReplicate(p, targets); });
+    else if (remote) { void run(() => remote.save(p, client.playlists.some((x) => x.id === p.id))); return; }
+    if (targets.length) return;
     const exists = client.playlists.some((x) => x.id === p.id);
     onChange({ ...client, playlists: exists ? client.playlists.map((x) => (x.id === p.id ? p : x)) : [...client.playlists, p] });
     toast.success(exists ? "Playlist atualizada" : "Playlist adicionada");
@@ -538,7 +557,7 @@ function DevicePanel({ client, remote, onChange, onDisconnect }: { client: Clien
         </div>
       )}
 
-      <PlaylistDialog open={adding || !!editing} initial={editing} onClose={() => { setAdding(false); setEditing(null); }} onSave={savePlaylist} />
+      <PlaylistDialog open={adding || !!editing} initial={editing} onClose={() => { setAdding(false); setEditing(null); }} siblings={siblings} onSave={savePlaylist} />
 
       <Dialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <DialogContent>
@@ -560,7 +579,8 @@ function DevicePanel({ client, remote, onChange, onDisconnect }: { client: Clien
   );
 }
 
-function PlaylistDialog({ open, initial, onClose, onSave }: { open: boolean; initial: Playlist | null; onClose: () => void; onSave: (p: Playlist) => void }) {
+function PlaylistDialog({ open, initial, siblings, onClose, onSave }: { open: boolean; initial: Playlist | null; siblings: Client[]; onClose: () => void; onSave: (p: Playlist, targets?: Client[]) => void }) {
+  const [targets, setTargets] = useState<Set<string>>(new Set());
   const [mode, setMode] = useState<"m3u" | "xtream">("m3u");
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
@@ -571,7 +591,7 @@ function PlaylistDialog({ open, initial, onClose, onSave }: { open: boolean; ini
   const [wasOpen, setWasOpen] = useState(false);
   if (open && !wasOpen) {
     setWasOpen(true);
-    setMode("m3u"); setName(initial?.name ?? ""); setUrl(initial?.url ?? ""); setPin(initial?.pin ?? ""); setHost(""); setUser(""); setPass("");
+    setMode("m3u"); setName(initial?.name ?? ""); setUrl(initial?.url ?? ""); setPin(initial?.pin ?? ""); setHost(""); setUser(""); setPass(""); setTargets(new Set());
   }
   if (!open && wasOpen) setWasOpen(false);
   function submit() {
@@ -580,7 +600,7 @@ function PlaylistDialog({ open, initial, onClose, onSave }: { open: boolean; ini
     if (!name.trim()) { toast.error("Informe o nome da lista"); return; }
     try { new URL(finalUrl); } catch { toast.error("Link ou servidor inválido"); return; }
     if (pin && !/^\d{4}$/.test(pin)) { toast.error("O PIN deve ter 4 dígitos"); return; }
-    onSave({ id: initial?.id ?? crypto.randomUUID(), name: name.trim(), url: finalUrl, pin: pin || undefined, status: "active" });
+    onSave({ id: initial?.id ?? crypto.randomUUID(), name: name.trim(), url: finalUrl, pin: pin || undefined, status: "active" }, initial ? [] : siblings.filter((c) => targets.has(c.id)));
     onClose();
   }
   return (
@@ -604,8 +624,23 @@ function PlaylistDialog({ open, initial, onClose, onSave }: { open: boolean; ini
             </>
           )}
           <Input placeholder="PIN de proteção (opcional, 4 dígitos)" maxLength={4} inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
+          {!initial && siblings.length > 0 && (
+            <div className="space-y-2 rounded-xl border bg-muted/40 p-3">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-sm font-bold">Enviar também para as outras TVs deste cliente</span>
+                <button type="button" className="text-xs font-semibold text-primary" onClick={() => setTargets(targets.size === siblings.length ? new Set() : new Set(siblings.map((c) => c.id)))}>{targets.size === siblings.length ? "Nenhuma" : "Todas"}</button>
+              </div>
+              {siblings.map((c) => { const a = findApp(c.appId); return (
+                <label key={c.id} className="flex cursor-pointer items-center gap-2 text-sm">
+                  <Checkbox checked={targets.has(c.id)} onCheckedChange={() => setTargets((t) => { const n = new Set(t); if (n.has(c.id)) n.delete(c.id); else n.add(c.id); return n; })} />
+                  {a && <AppLogo app={a} size={24} />}
+                  <span className="min-w-0 truncate"><b>{a?.name ?? c.appId}</b> · <span className="font-mono text-xs text-muted-foreground">{c.mac}</span>{c.notes ? <span className="text-muted-foreground"> · {c.notes}</span> : null}</span>
+                </label>
+              ); })}
+            </div>
+          )}
         </div>
-        <DialogFooter><Button onClick={submit}>Salvar</Button></DialogFooter>
+        <DialogFooter><Button onClick={submit}>{targets.size && !initial ? `Salvar em ${targets.size + 1} aparelhos` : "Salvar"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
