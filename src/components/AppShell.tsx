@@ -84,7 +84,7 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
 
   return (
     <div className={`min-h-screen md:grid md:transition-[grid-template-columns] md:duration-300 ${collapsed ? "md:grid-cols-[84px_1fr]" : "md:grid-cols-[272px_1fr]"}`}>
-      <aside className="relative hidden bg-sidebar-grad p-4 md:sticky md:top-0 md:flex md:h-screen md:flex-col md:gap-6 md:py-6">
+      <aside className="relative hidden bg-sidebar-grad p-4 md:sticky md:top-[var(--license-banner-height,0px)] md:flex md:h-[calc(100dvh-var(--license-banner-height,0px))] md:flex-col md:gap-6 md:py-6">
         <button onClick={toggleCollapse} aria-label={collapsed ? "Expandir menu" : "Recolher menu"} title={collapsed ? "Expandir menu" : "Recolher menu"}
           className="absolute -right-3 top-1/2 z-10 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-full border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-glow hover:bg-sidebar-accent">
           {collapsed ? <PanelLeftOpen className="h-3.5 w-3.5" /> : <PanelLeftClose className="h-3.5 w-3.5" />}
@@ -113,7 +113,7 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
           </div>
         </div>
       </aside>
-      <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-sidebar-border bg-sidebar-grad px-3 md:hidden">
+      <header className="sticky top-[var(--license-banner-height,0px)] z-30 flex h-14 items-center justify-between border-b border-sidebar-border bg-sidebar-grad px-3 md:hidden">
         <button aria-label="Abrir menu" onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl bg-sidebar-foreground/5 text-sidebar-foreground">
           <Menu className="h-5 w-5" />
         </button>

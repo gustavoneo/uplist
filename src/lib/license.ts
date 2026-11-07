@@ -3,12 +3,38 @@ export const CACHE_MAX_MS = 24 * 60 * 60 * 1000;
 
 export interface LicenseResult {
   valid: boolean;
+  allowed?: boolean;
   status: string;
   expires_at: string | null;
   message: string;
   plan_name?: string | null;
   reminder?: string | null;
   renew_url?: string | null;
+  days_until_due?: number | null;
+}
+
+export const LICENSE_POLL_MS = 60_000;
+
+export function parseCentralLicense(v: Record<string, unknown>): LicenseResult {
+  return {
+    valid: v["valid"] === true && v["allowed"] !== false,
+    ...(typeof v["allowed"] === "boolean" ? { allowed: v["allowed"] } : {}),
+    status: String(v["status"] ?? ""),
+    expires_at: typeof v["expires_at"] === "string" ? v["expires_at"] : null,
+    message: String(v["message"] ?? ""),
+    plan_name: typeof v["plan_name"] === "string" ? v["plan_name"] : null,
+    reminder: typeof v["reminder"] === "string" ? v["reminder"].trim() : "",
+    renew_url: typeof v["renew_url"] === "string" ? v["renew_url"] : null,
+    days_until_due: typeof v["days_until_due"] === "number" && Number.isFinite(v["days_until_due"]) ? v["days_until_due"] : null,
+  };
+}
+
+export function licenseWarning(l: LicenseResult) {
+  const message = l.reminder?.trim();
+  if (!l.valid || l.allowed === false || !message) return null;
+  const test = message.includes("AVISO DE TESTE");
+  const tone = test ? "early" : l.days_until_due === 0 ? "due" : l.days_until_due === 1 ? "tomorrow" : l.days_until_due === 2 ? "soon" : "early";
+  return { message, test, tone } as const;
 }
 
 export interface LicenseState extends LicenseResult { token: string | null; offline: boolean; trial: boolean }

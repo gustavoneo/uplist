@@ -16,6 +16,8 @@ export const Route = createFileRoute("/_authenticated/m3u")({
   head: () => ({
     meta: [
       { title: "Testador M3U / Xtream — UpLIST" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Diagnóstico completo de linhas M3U e Xtream Codes: status, validade, canais, filmes e séries." },
       { property: "og:title", content: "Testador M3U / Xtream — UpLIST" },
       { property: "og:description", content: "Teste qualquer linha IPTV em segundos." },

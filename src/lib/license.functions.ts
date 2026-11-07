@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { CENTRAL, capTrial, offlineFallback, type LicenseResult, type LicenseState } from "./license";
+import { CENTRAL, capTrial, offlineFallback, parseCentralLicense, type LicenseResult, type LicenseState } from "./license";
 
 async function central(path: string, body: unknown): Promise<Record<string, unknown>> {
   const key = process.env["CENTRAL_API_KEY"];
@@ -49,13 +49,7 @@ export const checkLicense = createServerFn({ method: "POST" })
     else {
       try {
         const v = await central("verify", { token });
-        result = {
-          valid: v["valid"] === true, status: String(v["status"] ?? ""),
-          expires_at: (v["expires_at"] as string | null) ?? null,
-          message: String(v["message"] ?? ""), plan_name: (v["plan_name"] as string | null) ?? null,
-          reminder: typeof v["reminder"] === "string" ? v["reminder"].trim() : "",
-          renew_url: typeof v["renew_url"] === "string" ? v["renew_url"] : null,
-        };
+        result = parseCentralLicense(v);
         await supabaseAdmin.from("profiles").update({ license_cache: result as never, license_checked_at: new Date().toISOString() }).eq("id", userId);
       } catch (e) {
         console.error("verify failed", e);

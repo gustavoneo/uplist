@@ -32,6 +32,8 @@ export const Route = createFileRoute("/_authenticated/")({
   head: () => ({
     meta: [
       { title: "Carregar Playlists nos Apps — UpLIST" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Cadastre clientes com app, MAC e Device Key e gerencie as playlists de cada aparelho." },
       { property: "og:title", content: "Carregar Playlists nos Apps — UpLIST" },
       { property: "og:description", content: "Clientes, aparelhos e playlists IPTV em um só painel." },

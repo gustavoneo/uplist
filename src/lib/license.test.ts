@@ -1,8 +1,35 @@
 import { describe, expect, it } from "vitest";
-import { offlineFallback, warningText } from "./license";
+import { offlineFallback, warningText, licenseWarning, parseCentralLicense, LICENSE_POLL_MS } from "./license";
 
 const now = new Date("2026-11-06T12:00:00Z");
 const blocked = { valid: false, status: "expired", expires_at: null, message: "x" };
+
+describe("progressive Central warnings", () => {
+  const active = { ...blocked, valid: true, reminder: "Renove sua licença" };
+  it.each([[3, "early"], [2, "soon"], [1, "tomorrow"], [0, "due"]] as const)("selects urgency for %i days", (days, tone) => {
+    expect(licenseWarning({ ...active, days_until_due: days })?.tone).toBe(tone);
+  });
+  it("always uses early urgency for AVISO DE TESTE", () => {
+    expect(licenseWarning({ ...active, reminder: "AVISO DE TESTE: vence hoje", days_until_due: 0 })).toEqual({ message: "AVISO DE TESTE: vence hoje", test: true, tone: "early" });
+  });
+  it.each([null, "", "   "])("hides an empty reminder even with 0 days due", (reminder) => {
+    expect(licenseWarning({ ...active, reminder, days_until_due: 0 })).toBeNull();
+  });
+  it("suspends when allowed is false even if valid is true", () => {
+    const result = parseCentralLicense({ ...active, allowed: false, days_until_due: 1 });
+    expect(result.valid).toBe(false);
+    expect(licenseWarning(result)).toBeNull();
+  });
+  it("suspends when valid is false", () => {
+    expect(licenseWarning({ ...active, valid: false, allowed: true })).toBeNull();
+  });
+  it("keeps due days and payment URL from the latest Central response", () => {
+    expect(parseCentralLicense({ ...active, days_until_due: 2, renew_url: "https://painel.forgent.pro/renovar" })).toMatchObject({ days_until_due: 2, renew_url: "https://painel.forgent.pro/renovar" });
+  });
+  it("rechecks every minute", () => {
+    expect(LICENSE_POLL_MS).toBe(60_000);
+  });
+});
 
 describe("licença Forgent", () => {
   it("usa o último resultado salvo por até 24h se a Central cair", () => {

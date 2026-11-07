@@ -11,6 +11,8 @@ export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
       { title: "Entrar — UpLIST" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Acesse sua conta UpLIST e ganhe 3 dias grátis para gerenciar playlists e clientes." },
       { property: "og:title", content: "Entrar — UpLIST" },
       { property: "og:description", content: "Acesse sua conta UpLIST e ganhe 3 dias grátis." },

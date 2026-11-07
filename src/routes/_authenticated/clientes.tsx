@@ -18,6 +18,8 @@ export const Route = createFileRoute("/_authenticated/clientes")({
   head: () => ({
     meta: [
       { title: "Clientes — UpLIST" },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary_large_image" },
       { name: "description", content: "Cadastre clientes com aplicativo, MAC e Device Key." },
       { property: "og:title", content: "Clientes — UpLIST" },
       { property: "og:description", content: "Cadastro de clientes IPTV com app, MAC e Device Key." },

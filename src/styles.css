@@ -46,6 +46,33 @@
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
+  --color-license-payment: #000000;
+  --color-license-payment-foreground: #ffffff;
+  --color-license-payment-hover: #262626;
+}
+
+.license-warning {
+  --license-notice-background: #FEF08A;
+  --license-notice-foreground: #854D0E;
+  --license-notice-border: #FDE047;
+  background: var(--license-notice-background);
+  color: var(--license-notice-foreground);
+  border-color: var(--license-notice-border);
+}
+.license-warning[data-tone="soon"] {
+  --license-notice-background: #FDE047;
+  --license-notice-foreground: #78350F;
+  --license-notice-border: #F59E0B;
+}
+.license-warning[data-tone="tomorrow"] {
+  --license-notice-background: #FED7AA;
+  --license-notice-foreground: #7C2D12;
+  --license-notice-border: #FB923C;
+}
+.license-warning[data-tone="due"] {
+  --license-notice-background: #FECACA;
+  --license-notice-foreground: #7F1D1D;
+  --license-notice-border: #F87171;
 }
 
 :root {
