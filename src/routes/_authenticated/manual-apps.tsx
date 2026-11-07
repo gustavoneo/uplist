@@ -36,13 +36,15 @@ function ManualAppsPage() {
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [mac, setMac] = useState("");
+  const [devKey, setDevKey] = useState("");
   const list = useMemo(() => clients.filter((c) => c.appId === appId), [clients, appId]);
 
   const add = () => {
     if (!name.trim() || !mac.trim()) { toast.error("Informe nome e MAC"); return; }
-    const c: Client = { id: crypto.randomUUID(), name: name.trim(), whatsapp: whatsapp.trim() || undefined, appId, mac: mac.trim().toUpperCase(), key: "", lastAccess: Date.now(), playlists: [] };
+    if (app.needsKey && !devKey.trim()) { toast.error("Informe a Device Key"); return; }
+    const c: Client = { id: crypto.randomUUID(), name: name.trim(), whatsapp: whatsapp.trim() || undefined, appId, mac: mac.trim().toUpperCase(), key: app.needsKey ? devKey.trim() : "", lastAccess: Date.now(), playlists: [] };
     setClients([c, ...clients]);
-    setName(""); setWhatsapp(""); setMac("");
+    setName(""); setWhatsapp(""); setMac(""); setDevKey("");
     toast.success("Cliente cadastrado");
   };
   const open = (m: string) => { void copy(m, "MAC"); window.open(app.site, "_blank", "noopener,noreferrer"); };
@@ -70,10 +72,11 @@ function ManualAppsPage() {
 
       <div className="space-y-3 rounded-2xl border bg-card p-4">
         <div className="text-sm font-bold">Novo cliente no {app.name}</div>
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className={`grid gap-3 ${app.needsKey ? "sm:grid-cols-2" : "sm:grid-cols-3"}`}>
           <div className="space-y-1.5"><Label htmlFor="ma-name">Nome</Label><Input id="ma-name" value={name} onChange={(e) => setName(e.target.value)} /></div>
           <div className="space-y-1.5"><Label htmlFor="ma-wa">WhatsApp</Label><Input id="ma-wa" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(formatPhone(e.target.value))} /></div>
           <div className="space-y-1.5"><Label htmlFor="ma-mac">MAC</Label><Input id="ma-mac" className="font-mono" value={mac} onChange={(e) => setMac(e.target.value.toUpperCase())} /></div>
+          {app.needsKey && <div className="space-y-1.5"><Label htmlFor="ma-key">Device Key</Label><Input id="ma-key" className="font-mono" value={devKey} onChange={(e) => setDevKey(e.target.value.trim())} /></div>}
         </div>
         <Button onClick={add} className="w-full sm:w-auto"><Plus className="h-4 w-4" /> Cadastrar</Button>
       </div>
@@ -87,9 +90,11 @@ function ManualAppsPage() {
               <div className="truncate font-bold">{c.name}</div>
               <div className="truncate text-xs font-bold text-primary">{app.name}</div>
               <div className="truncate font-mono text-xs text-muted-foreground">{c.mac.toUpperCase()}{c.whatsapp ? ` · ${c.whatsapp}` : ""}</div>
+              {c.key && <div className="truncate font-mono text-xs text-muted-foreground">Key: {c.key}</div>}
             </div>
-            <div className="flex gap-2">
+            <div className="flex flex-wrap gap-2">
               <Button variant="outline" size="sm" onClick={() => copy(c.mac.toUpperCase(), "MAC")}><Copy className="h-4 w-4" /> MAC</Button>
+              {c.key && <Button variant="outline" size="sm" onClick={() => copy(c.key, "Device Key")}><Copy className="h-4 w-4" /> Key</Button>}
               <Button size="sm" className="bg-cta text-primary-foreground" onClick={() => open(c.mac.toUpperCase())}><ExternalLink className="h-4 w-4" /> Copiar MAC e abrir site</Button>
               <Button variant="ghost" size="sm" aria-label="Excluir" onClick={() => setClients(clients.filter((x) => x.id !== c.id))}><Trash2 className="h-4 w-4" /></Button>
             </div>
