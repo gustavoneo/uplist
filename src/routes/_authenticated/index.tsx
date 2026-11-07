@@ -89,10 +89,21 @@ function PlaylistsPage() {
   const [selectedPerson, setSelectedPerson] = useState("");
   const personApps = useMemo(() => clients.filter((c) => personKey(c) === selectedPerson), [clients, selectedPerson]);
   /** Picking a person shows their apps; a person with a single app loads it right away. */
+  function clearForm(keepQuery = false) {
+    setMac(""); setKey(""); setName(""); setWhatsapp(""); setNotes(""); setShowKey(false); setAppId(DEFAULT_APP.id);
+    if (!keepQuery) setClientQuery("");
+    setSelectedClient(""); setSelectedPerson(""); setSession(null); setRemote(null); setCaptcha(null); setCaptchaText("");
+    pendingSave.current = null;
+  }
+
+  /** Picking a person fills their name/phone and shows their apps; "Selecionar Cliente" clears the form. */
   function pickPerson(k: string) {
+    if (!k) { clearForm(true); return; }
     setSelectedPerson(k);
     setSelectedClient("");
     const list = clients.filter((c) => personKey(c) === k);
+    const first = list[0];
+    if (first) { setName(first.name); setWhatsapp(first.whatsapp ? formatPhone(first.whatsapp) : ""); setMac(""); setKey(""); setNotes(""); }
     if (list.length === 1 && list[0]) loadClient(list[0].id);
   }
 
@@ -347,11 +358,7 @@ function PlaylistsPage() {
           <Button onClick={connect} disabled={loading} className="bg-cta h-12 w-full rounded-xl text-base font-bold text-primary-foreground shadow-lg hover:opacity-95">
             {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <KeyRound className="h-4 w-4" />} Conectar & Carregar Playlists
           </Button>
-          <Button type="button" variant="outline" className="h-11 w-full rounded-xl font-bold" onClick={() => {
-            setMac(""); setKey(""); setName(""); setWhatsapp(""); setNotes(""); setShowKey(false); setAppId(DEFAULT_APP.id);
-            setClientQuery(""); setSelectedClient(""); setSelectedPerson(""); setSession(null); setRemote(null); setCaptcha(null); setCaptchaText("");
-            pendingSave.current = null;
-          }}>Limpar formulário</Button>
+          <Button type="button" variant="outline" className="h-11 w-full rounded-xl font-bold" onClick={() => clearForm()}>Limpar formulário</Button>
         </section>
 
         {/* Connected panel */}
