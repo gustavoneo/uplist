@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AppLogo } from "@/components/AppLogo";
-import { APP_CATALOG, findApp } from "@/lib/app-catalog";
+import { APP_CATALOG, enabledApps, findApp } from "@/lib/app-catalog";
 import { useIsTrial } from "@/hooks/use-trial";
 import { TrialLocked } from "@/components/TrialLocked";
 import { trialLimitReached } from "@/lib/clients";
@@ -241,7 +241,11 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
   }
   if (!open && wasOpen) setWasOpen(false);
 
-  const apps = APP_CATALOG.filter((a) => !appQ || a.name.toLowerCase().includes(appQ.toLowerCase()));
+  // Only apps with the upload API active are offered; when editing a client on a disabled app, keep that app visible.
+  const activeApps = enabledApps();
+  const currentApp = initial?.appId ? findApp(initial.appId) : undefined;
+  const appList = currentApp && !activeApps.some((a) => a.id === currentApp.id) ? [currentApp, ...activeApps] : activeApps;
+  const apps = appList.filter((a) => !appQ || a.name.toLowerCase().includes(appQ.toLowerCase()));
 
   function submit() {
     if (!name.trim()) { toast.error("Informe o nome do cliente"); return; }

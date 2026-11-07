@@ -11,7 +11,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PlaylistDialog } from "@/components/PlaylistDialog";
-import { APP_CATALOG, findApp } from "@/lib/app-catalog";
+import { APP_CATALOG, enabledApps, findApp } from "@/lib/app-catalog";
 import { AppLogo } from "@/components/AppLogo";
 import { CLIENTS_KEY, groupClients, personKey, type Client, type Playlist } from "@/lib/clients";
 import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
@@ -50,6 +50,7 @@ export const Route = createFileRoute("/_authenticated/")({
 
 
 const DEFAULT_APP = APP_CATALOG.find((a) => a.id === "9xtream-4k-player") ?? APP_CATALOG[0]!;
+const ACTIVE_APPS = enabledApps();
 
 
 function PlaylistsPage() {
@@ -77,7 +78,7 @@ function PlaylistsPage() {
   const app = findApp(appId) ?? DEFAULT_APP;
   const apps = useMemo(() => {
     const q = appQuery.trim().toLowerCase();
-    return q ? APP_CATALOG.filter((a) => a.name.toLowerCase().includes(q)) : APP_CATALOG;
+    return q ? ACTIVE_APPS.filter((a) => a.name.toLowerCase().includes(q)) : ACTIVE_APPS;
   }, [appQuery]);
   const filteredClients = useMemo(() => {
     const q = clientQuery.trim().toLowerCase();
@@ -269,7 +270,7 @@ function PlaylistsPage() {
           </div>
         </div>
         <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Selecione o aplicativo alvo ({APP_CATALOG.length} disponíveis):</span>
+          <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Selecione o aplicativo alvo ({ACTIVE_APPS.length} disponíveis):</span>
           <div className="relative w-full sm:w-64">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input className="h-9 rounded-xl bg-card pl-9" placeholder="Pesquisar aplicativo..." value={appQuery} onChange={(e) => setAppQuery(e.target.value)} />
@@ -471,7 +472,7 @@ function ClientDialog({ open, onClose, onSave, defaultAppId }: { open: boolean; 
           <Input placeholder="Nome do cliente" value={name} onChange={(e) => setName(e.target.value)} />
           <Input placeholder="(21)99999-9999" inputMode="tel" value={formatPhone(whatsapp)} onChange={(e) => setWhatsapp(formatPhone(e.target.value))} />
           <select value={appId} onChange={(e) => setAppId(e.target.value)} className="h-9 w-full rounded-md border bg-card px-3 text-sm">
-            {APP_CATALOG.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            {ACTIVE_APPS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           <Input className="font-mono" placeholder="MAC (XX:XX:XX:XX:XX:XX)" value={mac} onChange={(e) => setMac(formatMac(e.target.value))} />
           <Input placeholder="Device Key / Senha" value={key} onChange={(e) => setKey(e.target.value)} />

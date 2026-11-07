@@ -815,3 +815,6 @@ export const APP_CATALOG: CatalogApp[] = [
 ];
 
 export const findApp = (id: string) => APP_CATALOG.find((a) => a.id === id);
+
+/** Apps with the upload API active. The rest stay in the catalog (saved clients still show them) but are hidden from pickers until re-enabled. */
+export const enabledApps = () => APP_CATALOG.filter((a) => a.direct);
