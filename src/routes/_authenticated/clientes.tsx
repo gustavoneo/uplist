@@ -130,7 +130,7 @@ function ClientsPage() {
               return (
                 <div key={g.key} className="client-card inline-block w-full min-w-0 rounded-3xl p-4">
                   <div className="flex items-center gap-3">
-                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-foreground shadow-[0_0_18px_-4px_var(--color-primary)] ring-1 ring-primary/50 [&>*]:h-full! [&>*]:w-full! [&>*]:scale-[1.4] [&>*]:rounded-none"><AppLogo app={first} size={56} /></div>
+                    <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-card shadow-[0_0_18px_-4px_var(--color-primary)] ring-1 ring-primary/50 [&>*]:h-full! [&>*]:w-full! [&>*]:rounded-none"><AppLogo app={first} size={56} /></div>
                     <div className="min-w-0 flex-1 border-l border-border pl-3">
                       <div className="truncate text-lg font-extrabold">{g.name}</div>
                       <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground"><Phone className="h-3 w-3" /> {g.whatsapp ? formatPhone(g.whatsapp) : "Sem telefone"}</div>

@@ -65,7 +65,7 @@ function ManualAppsPage() {
         {MANUAL_APPS.map((a) => (
           <button key={a.id} onClick={() => setAppId(a.id)}
             className={`flex items-center gap-2 rounded-xl border px-3 py-2 text-sm font-bold ${a.id === appId ? "border-primary bg-primary/10" : "bg-card"}`}>
-            <img src={a.logo} alt="" className="h-8 w-8 overflow-hidden rounded-lg bg-muted object-cover" /> {a.name}
+            <img src={a.logo} alt="" className="h-8 w-8 overflow-hidden rounded-lg bg-card object-contain ring-1 ring-border" /> {a.name}
           </button>
         ))}
       </div>
@@ -85,7 +85,7 @@ function ManualAppsPage() {
         {list.length === 0 && <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Nenhum cliente cadastrado no {app.name}.</p>}
         {list.map((c) => (
           <div key={c.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3">
-            <img src={app.logo} alt={app.name} className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-muted object-cover" />
+            <img src={app.logo} alt={app.name} className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-card object-contain ring-1 ring-border" />
             <div className="min-w-0 flex-1">
               <div className="truncate font-bold">{c.name}</div>
               <div className="truncate text-xs font-bold text-primary">{app.name}</div>
