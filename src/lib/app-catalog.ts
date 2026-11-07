@@ -814,7 +814,6 @@ export const APP_CATALOG: CatalogApp[] = [
  }
 ];
 
-export const findApp = (id: string) => APP_CATALOG.find((a) => a.id === id);
 
 /** Apps with the upload API active. The rest stay in the catalog (saved clients still show them) but are hidden from pickers until re-enabled. */
 export const enabledApps = () => APP_CATALOG.filter((a) => a.direct);
@@ -825,3 +824,11 @@ export const MANUAL_APPS: ManualApp[] = [
   { id: "zuxo-player", name: "ZUXO PLAYER", logo: "/__l5e/assets-v1/81c37ef1-5fd3-43b7-8838-8d18da5f1350/zuxo-logo.png", site: "https://zuxoplayer.com/playlist?lang=pt" },
 ];
 export const findManualApp = (id: string) => MANUAL_APPS.find((a) => a.id === id);
+
+/** Looks up any app, including manual-activation ones, so saved clients always show the right name and logo. */
+export const findApp = (id: string): CatalogApp | undefined => {
+  const a = APP_CATALOG.find((x) => x.id === id);
+  if (a) return a;
+  const m = findManualApp(id);
+  return m ? { id: m.id, name: m.name, logo: m.logo, direct: false } : undefined;
+};

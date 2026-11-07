@@ -40,7 +40,7 @@ function ManualAppsPage() {
 
   const add = () => {
     if (!name.trim() || !mac.trim()) { toast.error("Informe nome e MAC"); return; }
-    const c: Client = { id: crypto.randomUUID(), name: name.trim(), whatsapp: whatsapp.trim() || undefined, appId, mac: mac.trim(), key: "", lastAccess: Date.now(), playlists: [] };
+    const c: Client = { id: crypto.randomUUID(), name: name.trim(), whatsapp: whatsapp.trim() || undefined, appId, mac: mac.trim().toUpperCase(), key: "", lastAccess: Date.now(), playlists: [] };
     setClients([c, ...clients]);
     setName(""); setWhatsapp(""); setMac("");
     toast.success("Cliente cadastrado");
@@ -73,7 +73,7 @@ function ManualAppsPage() {
         <div className="grid gap-3 sm:grid-cols-3">
           <div className="space-y-1.5"><Label htmlFor="ma-name">Nome</Label><Input id="ma-name" value={name} onChange={(e) => setName(e.target.value)} /></div>
           <div className="space-y-1.5"><Label htmlFor="ma-wa">WhatsApp</Label><Input id="ma-wa" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(formatPhone(e.target.value))} /></div>
-          <div className="space-y-1.5"><Label htmlFor="ma-mac">MAC</Label><Input id="ma-mac" className="font-mono" value={mac} onChange={(e) => setMac(e.target.value)} /></div>
+          <div className="space-y-1.5"><Label htmlFor="ma-mac">MAC</Label><Input id="ma-mac" className="font-mono" value={mac} onChange={(e) => setMac(e.target.value.toUpperCase())} /></div>
         </div>
         <Button onClick={add} className="w-full sm:w-auto"><Plus className="h-4 w-4" /> Cadastrar</Button>
       </div>
@@ -81,14 +81,16 @@ function ManualAppsPage() {
       <div className="space-y-2">
         {list.length === 0 && <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Nenhum cliente cadastrado no {app.name}.</p>}
         {list.map((c) => (
-          <div key={c.id} className="flex flex-col gap-3 rounded-2xl border bg-card p-3 sm:flex-row sm:items-center">
+          <div key={c.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3">
+            <img src={app.logo} alt={app.name} className="h-10 w-10 shrink-0 rounded-lg bg-muted object-contain" />
             <div className="min-w-0 flex-1">
               <div className="truncate font-bold">{c.name}</div>
-              <div className="truncate font-mono text-xs text-muted-foreground">{c.mac}{c.whatsapp ? ` · ${c.whatsapp}` : ""}</div>
+              <div className="truncate text-xs font-bold text-primary">{app.name}</div>
+              <div className="truncate font-mono text-xs text-muted-foreground">{c.mac.toUpperCase()}{c.whatsapp ? ` · ${c.whatsapp}` : ""}</div>
             </div>
             <div className="flex gap-2">
-              <Button variant="outline" size="sm" onClick={() => copy(c.mac, "MAC")}><Copy className="h-4 w-4" /> MAC</Button>
-              <Button size="sm" className="bg-cta text-primary-foreground" onClick={() => open(c.mac)}><ExternalLink className="h-4 w-4" /> Copiar MAC e abrir site</Button>
+              <Button variant="outline" size="sm" onClick={() => copy(c.mac.toUpperCase(), "MAC")}><Copy className="h-4 w-4" /> MAC</Button>
+              <Button size="sm" className="bg-cta text-primary-foreground" onClick={() => open(c.mac.toUpperCase())}><ExternalLink className="h-4 w-4" /> Copiar MAC e abrir site</Button>
               <Button variant="ghost" size="sm" aria-label="Excluir" onClick={() => setClients(clients.filter((x) => x.id !== c.id))}><Trash2 className="h-4 w-4" /></Button>
             </div>
           </div>
