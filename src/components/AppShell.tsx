@@ -10,7 +10,7 @@ const NAV = [
   { to: "/", label: "Carregar Playlists", hint: "Gerencie listas no app", icon: ListVideo },
   { to: "/troca-dns", label: "Troca de DNS", hint: "Trocar servidor em massa", icon: Repeat },
   { to: "/m3u", label: "Testes de M3U", hint: "Diagnóstico completo", icon: Radar },
-  { to: "/zuxo", label: "Zuxo Player", hint: "Envio manual pelo site", icon: ExternalLink },
+  { to: "/manual-apps", label: "Manual App Activation", hint: "Apps com envio pelo site", icon: ExternalLink },
 ] as const;
 
 function Logo({ collapsed }: { collapsed?: boolean }) {
