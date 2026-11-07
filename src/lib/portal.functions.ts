@@ -162,9 +162,9 @@ async function bob(d: PortalDriver, data: Input, mac: string) {
     }
     case "save": {
       const p = data.playlist!;
-      const r = await call(`${h}/frontend/device/savePlaylistUrl`, {
-        method: "POST", headers: auth(data.token),
-        json: { current_playlist_url_id: p.id ? p.id : -1, playlist_url: p.url, playlist_name: p.name, playlist_type: "general", protect: p.pin ? "true" : "false", pin: p.pin ?? "" },
+      const r = await call(`${h}/frontend/device/savePlaylist`, {
+        method: "POST", headers: { ...auth(data.token), "X-Client-Origin": h },
+        json: { current_playlist_url_id: p.id ? p.id : -1, playlist_url: p.url, playlist_name: p.name, username: "", password: "", playlist_type: "general", protect: h.includes("bobplayer") ? (p.pin ? 1 : 0) : (p.pin ? "true" : "false"), xml_url: "", pin: p.pin ?? "" },
       });
       return failed(r) ? fail(r, "Não foi possível salvar") : { ok: true as const };
     }
