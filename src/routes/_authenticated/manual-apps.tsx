@@ -50,7 +50,7 @@ function ManualAppsPage() {
   const open = (m: string) => { void copy(m, "MAC"); window.open(app.site, "_blank", "noopener,noreferrer"); };
 
   return (
-    <div className="mx-auto max-w-3xl space-y-5 p-1 sm:p-4">
+    <div className="w-full space-y-5 p-1 sm:p-4">
       <div>
         <h1 className="text-xl font-black sm:text-2xl">Ativação Manual</h1>
         <p className="text-sm text-muted-foreground">Apps que não aceitam envio automático da lista.</p>

@@ -144,7 +144,7 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
           </aside>
         </div>
       )}
-      <main className="mx-auto w-full min-w-0 max-w-[1500px] p-3 pb-10 sm:p-4 md:p-8">{children}</main>
+      <main className="mx-auto w-full min-w-0 p-3 pb-10 sm:p-4 md:p-8">{children}</main>
     </div>
   );
 }

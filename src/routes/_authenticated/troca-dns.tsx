@@ -119,7 +119,7 @@ function DnsPage() {
   const sample = devices.find((d) => d.hits)?.c.playlists.find((p) => swapDns(p.url, oldDns, newDns));
 
   return (
-    <div className="mx-auto max-w-5xl space-y-5 p-4 sm:p-6">
+    <div className="w-full space-y-5 p-4 sm:p-6">
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-black"><Repeat className="h-6 w-6 text-primary" /> Troca de DNS em massa</h1>
         <p className="text-sm text-muted-foreground">Troca só o servidor das listas — usuário e senha de cada cliente continuam iguais.</p>
