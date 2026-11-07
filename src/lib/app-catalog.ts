@@ -815,7 +815,7 @@ export const enabledApps = () => APP_CATALOG.filter((a) => a.direct);
 /** Apps whose sites require a human "Não sou um robô" check: lists are sent manually on the official site. */
 export interface ManualApp { id: string; name: string; logo: string; site: string; /** The official site also asks for the Device Key. */ needsKey?: boolean }
 export const MANUAL_APPS: ManualApp[] = [
-  { id: "zuxo-player", name: "ZUXO PLAYER", logo: "/__l5e/assets-v1/81c37ef1-5fd3-43b7-8838-8d18da5f1350/zuxo-logo.png", site: "https://zuxoplayer.com/playlist?lang=pt" },
+  { id: "zuxo-player", name: "ZUXO PLAYER", logo: "/__l5e/assets-v1/7ac65290-9f56-4f65-a9ca-31b4e7a12db5/zuxo-logo-square.png", site: "https://zuxoplayer.com/playlist?lang=pt" },
   { id: "duplecast-iptv", name: "DUPLECAST IPTV", logo: "/__l5e/assets-v1/41ff0fd3-0e1f-4e1b-8044-a0ab29ebad01/duplecast-logo-square.png", site: "https://duplecast.com/plugin/duplecast/device_login/", needsKey: true },
 ];
 export const findManualApp = (id: string) => MANUAL_APPS.find((a) => a.id === id);
