@@ -65,7 +65,7 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "prime-iptv",
   "name": "PRIME IPTV",
-  "logo": "/__l5e/assets-v1/a4cd87f3-6ffb-41d8-9d79-c7a0eecb747d/prime-iptv-logo.png",
+  "logo": "/__l5e/assets-v1/e4c821c6-4882-440f-a604-37ce0c27e161/prime-iptv-logo.png",
   "direct": true
  },
  {
