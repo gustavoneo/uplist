@@ -63,6 +63,12 @@ export const APP_CATALOG: CatalogApp[] = [
   "direct": true
  },
  {
+  "id": "hd-player",
+  "name": "HD PLAYER",
+  "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1744919758818x478316489166501500/hd%20player%20logo.png",
+  "direct": true
+ },
+ {
   "id": "prime-iptv",
   "name": "PRIME IPTV",
   "logo": "/__l5e/assets-v1/e4c821c6-4882-440f-a604-37ce0c27e161/prime-iptv-logo.png",
@@ -276,12 +282,6 @@ export const APP_CATALOG: CatalogApp[] = [
   "id": "green-player",
   "name": "GREEN PLAYER",
   "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051679255x181881814474051700/Green%20Player.png",
-  "direct": false
- },
- {
-  "id": "hd-player",
-  "name": "HD PLAYER",
-  "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1744919758818x478316489166501500/hd%20player%20logo.png",
   "direct": false
  },
  {
