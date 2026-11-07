@@ -43,13 +43,13 @@ function ClientsPage() {
   const [editingPerson, setEditingPerson] = useState<ClientGroup | null>(null);
   const [personName, setPersonName] = useState("");
   const [personPhone, setPersonPhone] = useState("");
-  const [playlistDevice, setPlaylistDevice] = useState<Client | null>(null);
+  const [playlistPerson, setPlaylistPerson] = useState<ClientGroup | null>(null);
   const [sending, setSending] = useState(false);
 
-  async function sendPlaylist(p: Playlist, others: Client[] = []) {
-    if (!playlistDevice || sending) return;
+  async function sendPlaylist(p: Playlist, targets: Client[] = []) {
+    if (!playlistPerson || sending || targets.length === 0) return;
     setSending(true);
-    const devices = [playlistDevice, ...others];
+    const devices = targets;
     const notice = toast.loading(`Enviando para ${devices.length} aparelho(s)…`);
     let count = 0;
     const errors: string[] = [];
@@ -159,15 +159,15 @@ function ClientsPage() {
                             </div>
                           </div>
                           {c.notes && <p className="mt-1.5 line-clamp-2 text-[11px] text-muted-foreground">{c.notes}</p>}
-                          <Button disabled={sending} onClick={() => setPlaylistDevice(c)} className="bg-cta mt-2 h-10 w-full min-w-0 max-w-full px-3 text-sm text-primary-foreground">
-                            {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Nova playlist
-                          </Button>
                         </div>
                       );
                     })}
                   </div>
                   <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
                     <span className="flex w-full items-center gap-1.5 text-xs text-muted-foreground sm:col-span-2"><Layers className="h-3.5 w-3.5 text-primary" /> {total} {total === 1 ? "lista" : "listas"} no total</span>
+                    <Button disabled={sending} onClick={() => setPlaylistPerson(g)} className="bg-cta h-10 w-full min-w-0 max-w-full px-3 text-sm text-primary-foreground sm:col-span-2">
+                      {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Nova playlist
+                    </Button>
                     <Button variant="outline" className="h-9 flex-1 rounded-xl" onClick={() => { setEditingPerson(g); setPersonName(g.name); setPersonPhone(formatPhone(g.whatsapp ?? "")); }}>
                       <Pencil className="h-4 w-4" /> Editar cliente
                     </Button>
@@ -184,8 +184,8 @@ function ClientsPage() {
 
       <ClientForm open={open} initial={editing} onClose={() => setOpen(false)} onSave={save}
         isDuplicate={(mac, appId, id) => clients.some((x) => x.mac === mac && x.appId === appId && x.id !== id)} />
-      <PlaylistDialog open={!!playlistDevice} initial={null} siblings={playlistDevice ? clients.filter((c) => c.id !== playlistDevice.id && personKey(c) === personKey(playlistDevice)) : []}
-        onClose={() => setPlaylistDevice(null)} onSave={(p, targets) => { void sendPlaylist(p, targets); }} />
+      <PlaylistDialog open={!!playlistPerson} initial={null} chooseDevices siblings={playlistPerson?.apps ?? []}
+        onClose={() => setPlaylistPerson(null)} onSave={(p, targets) => { void sendPlaylist(p, targets); }} />
 
       <Dialog open={!!editingPerson} onOpenChange={(o) => !o && setEditingPerson(null)}>
         <DialogContent>

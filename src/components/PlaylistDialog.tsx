@@ -9,7 +9,7 @@ import { AppLogo } from "@/components/AppLogo";
 import { findApp } from "@/lib/app-catalog";
 import type { Client, Playlist } from "@/lib/clients";
 
-export function PlaylistDialog({ open, initial, siblings, onClose, onSave }: { open: boolean; initial: Playlist | null; siblings: Client[]; onClose: () => void; onSave: (p: Playlist, targets?: Client[]) => void }) {
+export function PlaylistDialog({ open, initial, siblings, chooseDevices = false, onClose, onSave }: { open: boolean; initial: Playlist | null; siblings: Client[]; chooseDevices?: boolean; onClose: () => void; onSave: (p: Playlist, targets?: Client[]) => void }) {
   const [targets, setTargets] = useState<Set<string>>(new Set());
   const [mode, setMode] = useState<"m3u" | "xtream">("m3u");
   const [name, setName] = useState("");
@@ -30,6 +30,7 @@ export function PlaylistDialog({ open, initial, siblings, onClose, onSave }: { o
     if (!name.trim()) { toast.error("Informe o nome da lista"); return; }
     try { new URL(finalUrl); } catch { toast.error("Link ou servidor inválido"); return; }
     if (pin && !/^\d{4}$/.test(pin)) { toast.error("O PIN deve ter 4 dígitos"); return; }
+    if (chooseDevices && !siblings.some((c) => targets.has(c.id))) { toast.error("Escolha pelo menos um aparelho"); return; }
     onSave({ id: initial?.id ?? crypto.randomUUID(), name: name.trim(), url: finalUrl, pin: pin || undefined, status: "active" }, initial ? [] : siblings.filter((c) => targets.has(c.id)));
     onClose();
   }
@@ -57,7 +58,7 @@ export function PlaylistDialog({ open, initial, siblings, onClose, onSave }: { o
           {!initial && siblings.length > 0 && (
             <div className="space-y-2 rounded-xl border bg-muted/40 p-3">
               <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-                <span className="min-w-0 text-sm font-bold">Enviar também para as outras TVs deste cliente</span>
+                <span className="min-w-0 text-sm font-bold">{chooseDevices ? "Enviar para quais aparelhos?" : "Enviar também para as outras TVs deste cliente"}</span>
                 <Button type="button" variant="ghost" size="sm" className="shrink-0 text-xs font-semibold text-primary" onClick={() => setTargets(targets.size === siblings.length ? new Set() : new Set(siblings.map((c) => c.id)))}>{targets.size === siblings.length ? "Nenhuma" : "Todas"}</Button>
               </div>
               {siblings.map((c) => { const a = findApp(c.appId); return (
@@ -70,7 +71,7 @@ export function PlaylistDialog({ open, initial, siblings, onClose, onSave }: { o
             </div>
           )}
         </div>
-        <DialogFooter><Button className="w-full min-w-0 max-w-full whitespace-normal sm:w-auto" onClick={submit}>{targets.size && !initial ? `Salvar em ${targets.size + 1} aparelhos` : "Salvar"}</Button></DialogFooter>
+        <DialogFooter><Button disabled={chooseDevices && targets.size === 0} className="w-full min-w-0 max-w-full whitespace-normal sm:w-auto" onClick={submit}>{chooseDevices ? `Enviar para ${targets.size} aparelho(s)` : targets.size && !initial ? `Salvar em ${targets.size + 1} aparelhos` : "Salvar"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );
