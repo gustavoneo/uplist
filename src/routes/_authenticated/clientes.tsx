@@ -121,7 +121,7 @@ function ClientsPage() {
             {clients.length === 0 ? 'Nenhum cliente ainda. Clique em "Cadastrar cliente".' : "Nenhum cliente encontrado."}
           </p>
         ) : (
-          <div className="grid grid-cols-[minmax(0,1fr)] gap-3 lg:grid-cols-2 2xl:grid-cols-3">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-3 lg:grid-cols-2 2xl:grid-cols-3">
             {groups.map((g) => {
               const total = g.apps.reduce((n, c) => n + c.playlists.length, 0);
               const firstDevice = g.apps[0];
