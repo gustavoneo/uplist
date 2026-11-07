@@ -6,3 +6,7 @@
 # Bulk DNS change
 - [x] Troca de DNS page in menu with auto code reading for IBO/Bob.
 - [ ] Try on Gustavo's TVs — needs the user to run it signed in.
+# Client actions
+- [x] Put Clientes first, add client editing, and open Nova playlist from each saved device.
+- [x] Run focused tests (6 passed) and confirm preview builds.
+- [ ] Verify client actions signed in — blocked: no app account matches the requesting user for managed preview sign-in.

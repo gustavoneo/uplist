@@ -10,7 +10,7 @@ import { APP_CATALOG, findApp } from "@/lib/app-catalog";
 import { useIsTrial } from "@/hooks/use-trial";
 import { TrialLocked } from "@/components/TrialLocked";
 import { trialLimitReached } from "@/lib/clients";
-import { CLIENTS_KEY, groupClients, personKey, trialLimitError, type Client } from "@/lib/clients";
+import { CLIENTS_KEY, groupClients, personKey, trialLimitError, updateClientDetails, type Client, type ClientGroup } from "@/lib/clients";
 import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 
@@ -37,6 +37,9 @@ function ClientsPage() {
   const [editing, setEditing] = useState<Partial<Client> | null>(null);
   const [open, setOpen] = useState(false);
   const [toDelete, setToDelete] = useState<Client | null>(null);
+  const [editingPerson, setEditingPerson] = useState<ClientGroup | null>(null);
+  const [personName, setPersonName] = useState("");
+  const [personPhone, setPersonPhone] = useState("");
 
   const list = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -94,7 +97,9 @@ function ClientsPage() {
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {groups.map((g) => {
               const total = g.apps.reduce((n, c) => n + c.playlists.length, 0);
-              const first = findApp(g.apps[0]!.appId) ?? FALLBACK_APP;
+              const firstDevice = g.apps[0];
+              if (!firstDevice) return null;
+              const first = findApp(firstDevice.appId) ?? FALLBACK_APP;
               return (
                 <div key={g.key} className="client-card rounded-3xl p-4">
                   <div className="flex items-center gap-3">
@@ -119,16 +124,22 @@ function ClientsPage() {
                             <Button asChild size="icon" className="bg-cta h-8 w-8 rounded-lg text-primary-foreground" aria-label="Abrir playlists" title="Abrir playlists">
                               <Link to="/" search={{ client: c.id }}><ListVideo className="h-4 w-4" /></Link>
                             </Button>
-                            <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg" aria-label="Editar" onClick={() => { setEditing(c); setOpen(true); }}><Pencil className="h-3.5 w-3.5" /></Button>
+                            <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg" aria-label="Editar aparelho" title="Editar aparelho" onClick={() => { setEditing(c); setOpen(true); }}><Pencil className="h-3.5 w-3.5" /></Button>
                             <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10" aria-label="Excluir" onClick={() => setToDelete(c)}><Trash2 className="h-3.5 w-3.5" /></Button>
                           </div>
                           {c.notes && <p className="mt-1.5 line-clamp-2 text-[11px] text-muted-foreground">{c.notes}</p>}
+                          <Button asChild className="bg-cta mt-2 h-9 w-full text-primary-foreground">
+                            <Link to="/" search={{ client: c.id, novaPlaylist: true }}><Plus className="h-4 w-4" /> Nova playlist</Link>
+                          </Button>
                         </div>
                       );
                     })}
                   </div>
-                  <div className="mt-3 flex items-center gap-2">
-                    <span className="flex flex-1 items-center gap-1.5 text-xs text-muted-foreground"><Layers className="h-3.5 w-3.5 text-primary" /> {total} {total === 1 ? "lista" : "listas"} no total</span>
+                  <div className="mt-3 flex flex-wrap items-center gap-2">
+                    <span className="flex w-full items-center gap-1.5 text-xs text-muted-foreground"><Layers className="h-3.5 w-3.5 text-primary" /> {total} {total === 1 ? "lista" : "listas"} no total</span>
+                    <Button variant="outline" className="h-9 flex-1 rounded-xl" onClick={() => { setEditingPerson(g); setPersonName(g.name); setPersonPhone(formatPhone(g.whatsapp ?? "")); }}>
+                      <Pencil className="h-4 w-4" /> Editar cliente
+                    </Button>
                     <Button variant="outline" className="h-9 rounded-xl" onClick={() => { setEditing({ name: g.name, whatsapp: g.whatsapp }); setOpen(true); }}>
                       <Plus className="h-4 w-4" /> Adicionar app
                     </Button>
@@ -142,6 +153,27 @@ function ClientsPage() {
 
       <ClientForm open={open} initial={editing} onClose={() => setOpen(false)} onSave={save}
         isDuplicate={(mac, appId, id) => clients.some((x) => x.mac === mac && x.appId === appId && x.id !== id)} />
+
+      <Dialog open={!!editingPerson} onOpenChange={(o) => !o && setEditingPerson(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Editar cliente</DialogTitle></DialogHeader>
+          <form onSubmit={(e) => {
+            e.preventDefault();
+            if (!editingPerson) return;
+            if (!personName.trim()) { toast.error("Informe o nome do cliente"); return; }
+            setClients((all) => updateClientDetails(all, editingPerson.apps.map((c) => c.id), personName, personPhone));
+            setEditingPerson(null);
+            toast.success("Cliente atualizado");
+          }} className="space-y-4">
+            <Input aria-label="Nome do cliente" placeholder="Nome do cliente" value={personName} onChange={(e) => setPersonName(e.target.value)} />
+            <Input aria-label="WhatsApp do cliente" placeholder="Telefone (21)99999-9999" inputMode="tel" value={personPhone} onChange={(e) => setPersonPhone(formatPhone(e.target.value))} />
+            <DialogFooter>
+              <Button type="button" variant="secondary" onClick={() => setEditingPerson(null)}>Cancelar</Button>
+              <Button type="submit">Salvar</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <DialogContent>

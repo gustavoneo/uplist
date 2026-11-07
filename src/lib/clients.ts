@@ -22,6 +22,12 @@ export function personKey(c: Pick<Client, "name" | "whatsapp">): string {
 
 export interface ClientGroup { key: string; name: string; whatsapp?: string | undefined; apps: Client[] }
 
+/** Edit a person's details across their selected devices without changing device data. */
+export function updateClientDetails(all: Client[], ids: string[], name: string, whatsapp: string): Client[] {
+  const selected = new Set(ids);
+  return all.map((c) => selected.has(c.id) ? { ...c, name: name.trim(), whatsapp: whatsapp.trim() || undefined } : c);
+}
+
 export function groupClients(list: Client[]): ClientGroup[] {
   const map = new Map<string, ClientGroup>();
   for (const c of list) {

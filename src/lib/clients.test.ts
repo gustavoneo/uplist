@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { groupClients, trialLimitError as tle, type Client, type Client as C } from "./clients";
+import { groupClients, updateClientDetails, trialLimitError as tle, type Client, type Client as C } from "./clients";
 const mk = (id: string, name: string, whatsapp?: string): Client => ({ id, name, whatsapp, appId: "x", mac: "", key: "", lastAccess: 0, playlists: [] });
 describe("groupClients", () => {
   it("joins records with the same phone into one person", () => {
@@ -23,6 +23,17 @@ describe("limites do teste grátis", () => {
 });
 
 import { trialLimitReached } from "./clients";
+describe("edit client details", () => {
+  it("updates all the person's devices and preserves apps, lists and other clients", () => {
+    const all = [mk("1", "Gustavo", "21999999999"), mk("2", "Gustavo", "21999999999"), mk("3", "Ana", "11988888888")];
+    all[0] = { ...all[0] as Client, mac: "AA:BB:CC:DD:EE:FF", key: "123", notes: "Sala", playlists: [{ id: "p1", name: "TV", url: "https://example.com/list", status: "active" }] };
+    const updated = updateClientDetails(all, ["1", "2"], " Gustavo Silva ", "(21)98888-7777");
+    expect(updated.slice(0, 2).map((c) => [c.name, c.whatsapp])).toEqual([["Gustavo Silva", "(21)98888-7777"], ["Gustavo Silva", "(21)98888-7777"]]);
+    expect(updated[0]).toMatchObject({ mac: "AA:BB:CC:DD:EE:FF", key: "123", notes: "Sala", playlists: all[0]?.playlists });
+    expect(updated[2]).toBe(all[2]);
+    expect(groupClients(updated)).toHaveLength(2);
+  });
+});
 describe("bloqueio após limite do teste", () => {
   it("trava com 5 clientes ou 10 MACs", () => {
     expect(trialLimitReached([1, 2, 3, 4].map((i) => mk2(i, `2199999000${i}`)))).toBe(false);

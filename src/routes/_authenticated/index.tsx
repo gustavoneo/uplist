@@ -31,7 +31,10 @@ interface PendingCaptcha { client: Client; svg: string; captchaToken: string; co
 type PortalInput = Omit<FullPortalInput, "appId" | "mac">;
 
 export const Route = createFileRoute("/_authenticated/")({
-  validateSearch: (s: Record<string, unknown>): { client?: string } => (typeof s["client"] === "string" ? { client: s["client"] } : {}),
+  validateSearch: (s: Record<string, unknown>): { client?: string; novaPlaylist?: boolean } => ({
+    ...(typeof s["client"] === "string" ? { client: s["client"] } : {}),
+    ...(s["novaPlaylist"] === true || s["novaPlaylist"] === "true" ? { novaPlaylist: true } : {}),
+  }),
   head: () => ({
     meta: [
       { title: "Carregar Playlists nos Apps — UpLIST" },
@@ -50,7 +53,7 @@ const DEFAULT_APP = APP_CATALOG.find((a) => a.id === "9xtream-4k-player") ?? APP
 
 
 function PlaylistsPage() {
-  const { client: clientParam } = Route.useSearch();
+  const { client: clientParam, novaPlaylist } = Route.useSearch();
   const [clients, setClients, clientsReady] = useLocalStore<Client[]>(CLIENTS_KEY, []);
   const isTrial = useIsTrial();
   const trialBlocked = (c: Client) => { const m = isTrial ? trialLimitError(clients, c) : null; if (m) toast.error("Limite do teste grátis", { description: m }); return !!m; };
@@ -355,7 +358,7 @@ function PlaylistsPage() {
           <AnimatePresence mode="wait">
             {session ? (
               <motion.div key={session.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <DevicePanel client={session} siblings={siblings} onReplicate={replicate} remote={remoteOps} onChange={updateSession} onDisconnect={() => { setSession(null); setRemote(null); setSelectedClient(""); setSelectedPerson(""); }} />
+                <DevicePanel client={session} siblings={siblings} onReplicate={replicate} remote={remoteOps} onChange={updateSession} openNewPlaylist={novaPlaylist === true && session.id === clientParam} onDisconnect={() => { setSession(null); setRemote(null); setSelectedClient(""); setSelectedPerson(""); }} />
               </motion.div>
             ) : (
               <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex h-full flex-col items-center justify-center py-8 text-center">
@@ -486,12 +489,19 @@ interface RemoteOps {
   remove: (p: Playlist, pin: string) => Promise<boolean>;
 }
 
-function DevicePanel({ client, siblings, onReplicate, remote, onChange, onDisconnect }: { client: Client; siblings: Client[]; onReplicate: (p: Playlist, targets: Client[]) => Promise<void>; remote: RemoteOps | null; onChange: (c: Client) => void; onDisconnect: () => void }) {
+function DevicePanel({ client, siblings, onReplicate, remote, onChange, onDisconnect, openNewPlaylist = false }: { client: Client; siblings: Client[]; onReplicate: (p: Playlist, targets: Client[]) => Promise<void>; remote: RemoteOps | null; onChange: (c: Client) => void; onDisconnect: () => void; openNewPlaylist?: boolean }) {
   const [busy, setBusy] = useState(false);
   const run = async (fn: () => Promise<unknown>) => { setBusy(true); try { await fn(); } finally { setBusy(false); } };
   const app = findApp(client.appId) ?? DEFAULT_APP;
   const [editing, setEditing] = useState<Playlist | null>(null);
   const [adding, setAdding] = useState(false);
+  const openedFor = useRef<string | null>(null);
+  useEffect(() => {
+    if (openNewPlaylist && openedFor.current !== client.id) {
+      openedFor.current = client.id;
+      setAdding(true);
+    }
+  }, [openNewPlaylist, client.id]);
   const [toDelete, setToDelete] = useState<Playlist | null>(null);
   const [pinTry, setPinTry] = useState("");
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
