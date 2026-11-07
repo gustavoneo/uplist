@@ -63,6 +63,12 @@ export const APP_CATALOG: CatalogApp[] = [
   "direct": true
  },
  {
+  "id": "prime-iptv",
+  "name": "PRIME IPTV",
+  "logo": "/__l5e/assets-v1/a4cd87f3-6ffb-41d8-9d79-c7a0eecb747d/prime-iptv-logo.png",
+  "direct": true
+ },
+ {
   "id": "a-plus-player",
   "name": "A PLUS PLAYER",
   "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051046457x611743274930799900/A%20plus%20Player.png",

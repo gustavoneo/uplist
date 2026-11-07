@@ -23,6 +23,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "big-player": { family: "quick", host: "https://bigplayer.life", macCase: "upper" },
   playsim: { family: "quick", host: "https://api.appplaysim.com", macCase: "upper" },
   "brasil-iptv": { family: "quick", host: "https://api.brasiliptv.me", macCase: "lower", uploadPage: true },
+  "prime-iptv": { family: "quick", host: "https://api.primeiptv.live", macCase: "lower", uploadPage: true },
 };
 
 /** Apps managed only through an external web portal: the panel links out instead of calling an API. */
