@@ -261,3 +261,19 @@
   background: oklch(1 0 0 / 0.7);
   &:where(.dark *) { background: oklch(0.22 0.035 262 / 0.7); border-color: oklch(0.32 0.04 262); }
 }
+
+@keyframes playlist-arrive {
+  0% { opacity: 0; transform: translateY(24px) scale(0.98); box-shadow: 0 0 0 0 transparent; }
+  45% { opacity: 1; transform: translateY(-3px) scale(1.01); box-shadow: 0 0 0 3px var(--highlight), 0 0 28px 4px var(--highlight-soft); }
+  70% { transform: translateY(0) scale(1); box-shadow: 0 0 0 2px var(--highlight), 0 0 18px 2px var(--highlight-soft); }
+  100% { opacity: 1; transform: none; box-shadow: 0 0 0 0 transparent; }
+}
+@keyframes playlist-row-in {
+  from { opacity: 0; transform: translateX(-14px); }
+  to { opacity: 1; transform: none; }
+}
+.playlist-arrive { animation: playlist-arrive 1.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+.playlist-row-in { animation: playlist-row-in 0.45s cubic-bezier(0.22, 1, 0.36, 1) both; }
+@media (prefers-reduced-motion: reduce) {
+  .playlist-arrive, .playlist-row-in { animation: none; }
+}

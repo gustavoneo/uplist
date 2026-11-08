@@ -552,7 +552,7 @@ function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote
         {remote && <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => run(remote.refresh)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Atualizar</Button>}
         <Button variant="outline" className="rounded-xl" onClick={onDisconnect}><LogOut className="h-4 w-4" /> Desconectar</Button>
       </div>
-      <div ref={playlistsRef} className="flex scroll-mt-[calc(var(--license-banner-height,0px)+5rem)] flex-col gap-2 md:scroll-mt-[calc(var(--license-banner-height,0px)+2rem)] sm:flex-row sm:items-center sm:justify-between">
+      <div ref={playlistsRef} key={`arrive-${connectionRevision}`} className="playlist-arrive -mx-2 flex rounded-xl px-2 py-1 scroll-mt-[calc(var(--license-banner-height,0px)+5rem)] flex-col gap-2 md:scroll-mt-[calc(var(--license-banner-height,0px)+2rem)] sm:flex-row sm:items-center sm:justify-between">
         <h3 className="font-extrabold">Playlists do aparelho ({client.playlists.length})</h3>
         <Button className="bg-cta h-11 w-full rounded-xl sm:h-9 sm:w-auto text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
       </div>
@@ -560,9 +560,9 @@ function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote
       {client.playlists.length === 0 ? (
         <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">Nenhuma playlist neste aparelho.</p>
       ) : (
-        <div className="divide-y rounded-2xl border bg-card">
-          {client.playlists.map((p) => (
-            <div key={p.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 p-3 sm:flex">
+        <div key={`rows-${connectionRevision}`} className="divide-y rounded-2xl border bg-card">
+          {client.playlists.map((p, i) => (
+            <div key={p.id} style={{ animationDelay: `${350 + i * 70}ms` }} className="playlist-row-in grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 p-3 sm:flex">
               <div className="min-w-0 sm:flex-1">
                 <div className="flex min-w-0 items-center gap-2 font-bold"><span className="truncate">{p.name}</span> {(p.pin || p.locked) && <Lock className="h-3.5 w-3.5 shrink-0 text-warning" />}</div>
                 <div className="truncate font-mono text-xs text-muted-foreground">
