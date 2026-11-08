@@ -29,8 +29,8 @@ function OwnDnsPage() {
 
   const add = () => {
     const d = dnsOf(url);
-    if (!name.trim() || !d) return toast.error("Informe o servidor e uma DNS válida");
-    if (items.some((i) => dnsOf(i.url) === d)) return toast.error("Essa DNS já está salva");
+    if (!name.trim() || !d) { toast.error("Informe o servidor e uma DNS válida"); return; }
+    if (items.some((i) => dnsOf(i.url) === d)) { toast.error("Essa DNS já está salva"); return; }
     setItems((all) => [...all, { id: crypto.randomUUID(), name: name.trim(), url: d }]);
     setName(""); setUrl("");
     toast.success("DNS salva");
