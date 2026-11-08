@@ -15,7 +15,11 @@ export function usePlaylistScroll(connection: number) {
     });
     // Re-align once the keyboard finished closing and async playlists rendered,
     // otherwise the sticky header covers the top of the list area on phones.
-    const retry = window.setTimeout(scroll, 600);
+    const retry = window.setTimeout(() => {
+      scroll();
+      // Restart the arrival effect once the panel is in view so it is seen on every screen size.
+      ref.current?.getAnimations?.({ subtree: true }).forEach((a) => { a.currentTime = 0; a.play(); });
+    }, 600);
     return () => { cancelAnimationFrame(frame); window.clearTimeout(retry); };
   }, [connection]);
 

@@ -134,7 +134,7 @@ function PlaylistsPage() {
     setRemote(r);
     if (pendingSave.current === c.id || clients.some((x) => x.id === c.id)) upsert(updated);
     pendingSave.current = null;
-    toast.success(`${updated.name || "Aparelho"} conectado`, { className: "toast-glass", description: `${findApp(c.appId)?.name ?? ""} · ${c.mac}${r ? " · portal oficial" : ""}`, ...(window.matchMedia("(max-width: 767px)").matches ? { position: "bottom-center" as const, duration: 2000 } : {}) });
+    toast.success(`${updated.name || "Aparelho"} conectado`, { className: "toast-glass", description: `${findApp(c.appId)?.name ?? ""} · ${c.mac}${r ? " · portal oficial" : ""}`, position: "bottom-center", duration: 2000 });
   }
 
   async function fetchRemoteList(c: Client, token: string): Promise<{ playlists: Playlist[]; expires: string | null } | null> {
