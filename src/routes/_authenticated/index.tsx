@@ -562,7 +562,7 @@ function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote
       ) : (
         <div key={`rows-${connectionRevision}`} className="divide-y rounded-2xl border bg-card">
           {client.playlists.map((p, i) => (
-            <div key={p.id} style={{ animationDelay: `${350 + i * 70}ms` }} className="playlist-row-in grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 p-3 sm:flex">
+            <div key={p.id} style={{ animationDelay: `${1100 + i * 150}ms` }} className="playlist-row-in grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-3 gap-y-2 p-3 sm:flex">
               <div className="min-w-0 sm:flex-1">
                 <div className="flex min-w-0 items-center gap-2 font-bold"><span className="truncate">{p.name}</span> {(p.pin || p.locked) && <Lock className="h-3.5 w-3.5 shrink-0 text-warning" />}</div>
                 <div className="truncate font-mono text-xs text-muted-foreground">
