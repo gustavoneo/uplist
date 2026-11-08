@@ -7,6 +7,8 @@
 - [x] Troca de DNS page in menu with auto code reading for IBO/Bob.
 - [ ] Try on Gustavo's TVs — needs the user to run it signed in.
 # Client actions
+- [x] Scroll to playlists after opening a client device or successfully connecting an app; focused tests cover connection/reconnection and reduced motion.
+- [ ] Verify automatic playlist scrolling with a real connected device — blocked: requesting user has no matching account for managed preview sign-in.
 - [x] Keep mobile edit dialogs above the on-screen keyboard; simulated visible heights of 420 and 340 px keep fields above the keyboard. Physical-phone confirmation remains with the user.
 - [x] Fix button overflow and create playlists directly on Clientes with shared form and multi-TV sending; isolated dialog checked at 320, 390 and 1280 px without overflow.
 - [x] Put Clientes first, add client editing, and open Nova playlist from each saved device.

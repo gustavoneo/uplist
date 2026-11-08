@@ -25,6 +25,7 @@ import { captchaPng } from "@/lib/captcha-image";
 import { externalPortal, friendlyPortalError, getDriver, isUploadSession, needsCaptcha } from "@/lib/portal-drivers";
 import { portalAction, type PortalInput as FullPortalInput } from "@/lib/portal.functions";
 import { sendPlaylistTo } from "@/lib/device-session";
+import { usePlaylistScroll } from "@/hooks/use-playlist-scroll";
 
 interface Remote { token: string; expires: string | null }
 interface PendingCaptcha { client: Client; svg: string; captchaToken: string; cookie: string }
@@ -73,6 +74,7 @@ function PlaylistsPage() {
   const [save, setSave] = useState(true);
   const [loading, setLoading] = useState(false);
   const [session, setSession] = useState<Client | null>(null);
+  const [connectionRevision, setConnectionRevision] = useState(0);
   const [newClientOpen, setNewClientOpen] = useState(false);
 
   const app = findApp(appId) ?? DEFAULT_APP;
@@ -128,6 +130,7 @@ function PlaylistsPage() {
   function finishSession(c: Client, r: Remote | null, playlists?: Playlist[]) {
     const updated = { ...c, lastAccess: Date.now(), ...(playlists ? { playlists } : {}) };
     setSession(updated);
+    setConnectionRevision((revision) => revision + 1);
     setRemote(r);
     if (pendingSave.current === c.id || clients.some((x) => x.id === c.id)) upsert(updated);
     pendingSave.current = null;
@@ -368,7 +371,7 @@ function PlaylistsPage() {
           <AnimatePresence mode="wait">
             {session ? (
               <motion.div key={session.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <DevicePanel client={session} siblings={siblings} onReplicate={replicate} remote={remoteOps} onChange={updateSession} openNewPlaylist={novaPlaylist === true && session.id === clientParam} onDisconnect={() => { setSession(null); setRemote(null); setSelectedClient(""); setSelectedPerson(""); }} />
+                <DevicePanel connectionRevision={connectionRevision} client={session} siblings={siblings} onReplicate={replicate} remote={remoteOps} onChange={updateSession} openNewPlaylist={novaPlaylist === true && session.id === clientParam} onDisconnect={() => { setSession(null); setRemote(null); setSelectedClient(""); setSelectedPerson(""); }} />
               </motion.div>
             ) : (
               <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex h-full flex-col items-center justify-center py-8 text-center">
@@ -499,7 +502,8 @@ interface RemoteOps {
   remove: (p: Playlist, pin: string) => Promise<boolean>;
 }
 
-function DevicePanel({ client, siblings, onReplicate, remote, onChange, onDisconnect, openNewPlaylist = false }: { client: Client; siblings: Client[]; onReplicate: (p: Playlist, targets: Client[]) => Promise<void>; remote: RemoteOps | null; onChange: (c: Client) => void; onDisconnect: () => void; openNewPlaylist?: boolean }) {
+function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote, onChange, onDisconnect, openNewPlaylist = false }: { connectionRevision: number; client: Client; siblings: Client[]; onReplicate: (p: Playlist, targets: Client[]) => Promise<void>; remote: RemoteOps | null; onChange: (c: Client) => void; onDisconnect: () => void; openNewPlaylist?: boolean }) {
+  const playlistsRef = usePlaylistScroll(connectionRevision);
   const [busy, setBusy] = useState(false);
   const run = async (fn: () => Promise<unknown>) => { setBusy(true); try { await fn(); } finally { setBusy(false); } };
   const app = findApp(client.appId) ?? DEFAULT_APP;
@@ -548,7 +552,7 @@ function DevicePanel({ client, siblings, onReplicate, remote, onChange, onDiscon
         {remote && <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => run(remote.refresh)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Atualizar</Button>}
         <Button variant="outline" className="rounded-xl" onClick={onDisconnect}><LogOut className="h-4 w-4" /> Desconectar</Button>
       </div>
-      <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+      <div ref={playlistsRef} className="flex scroll-mt-[calc(var(--license-banner-height,0px)+5rem)] flex-col gap-2 md:scroll-mt-[calc(var(--license-banner-height,0px)+2rem)] sm:flex-row sm:items-center sm:justify-between">
         <h3 className="font-extrabold">Playlists do aparelho ({client.playlists.length})</h3>
         <Button className="bg-cta h-11 w-full rounded-xl sm:h-9 sm:w-auto text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
       </div>

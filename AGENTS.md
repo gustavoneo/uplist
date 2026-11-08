@@ -39,3 +39,4 @@ use the editor.
 - Background device logins (bulk DNS, multi-TV playlist send) go through `src/lib/device-session.ts` (`autoLogin`, `sendPlaylistTo`) so captcha auto-read and portal calls stay in one place.
 - Playlist creation uses the shared `PlaylistDialog` on Clientes and Carregar Playlists; Clientes sends via `sendPlaylistTo` without navigation so portal login and multi-TV sending stay centralized.
 - Mobile dialogs track VisualViewport height and offset in the shared DialogContent so the keyboard cannot cover forms; desktop dialog positioning stays unchanged.
+- Successful device connections trigger usePlaylistScroll at the playlist controls; connection revisions keep scrolling separate from edits and refreshes and account for sticky headers and reduced motion.
