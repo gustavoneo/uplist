@@ -13,6 +13,7 @@ import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
+import { Route as AuthenticatedDnsPropriaRouteImport } from './routes/_authenticated/dns-propria'
 import { Route as AuthenticatedM3uRouteImport } from './routes/_authenticated/m3u'
 import { Route as AuthenticatedManualAppsRouteImport } from './routes/_authenticated/manual-apps'
 import { Route as AuthenticatedTrocaDnsRouteImport } from './routes/_authenticated/troca-dns'
@@ -36,6 +37,11 @@ const AuthenticatedClientesRoute = AuthenticatedClientesRouteImport.update({
   path: '/clientes',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedDnsPropriaRoute = AuthenticatedDnsPropriaRouteImport.update({
+  id: '/dns-propria',
+  path: '/dns-propria',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedM3uRoute = AuthenticatedM3uRouteImport.update({
   id: '/m3u',
   path: '/m3u',
@@ -56,6 +62,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
   '/clientes': typeof AuthenticatedClientesRoute
+  '/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/manual-apps': typeof AuthenticatedManualAppsRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
@@ -63,6 +70,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/clientes': typeof AuthenticatedClientesRoute
+  '/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/manual-apps': typeof AuthenticatedManualAppsRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
@@ -73,6 +81,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/_authenticated/clientes': typeof AuthenticatedClientesRoute
+  '/_authenticated/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/_authenticated/m3u': typeof AuthenticatedM3uRoute
   '/_authenticated/manual-apps': typeof AuthenticatedManualAppsRoute
   '/_authenticated/troca-dns': typeof AuthenticatedTrocaDnsRoute
@@ -81,14 +90,28 @@ export interface FileRoutesById {
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
-    '/' | '/auth' | '/clientes' | '/m3u' | '/manual-apps' | '/troca-dns'
+    | '/'
+    | '/auth'
+    | '/clientes'
+    | '/dns-propria'
+    | '/m3u'
+    | '/manual-apps'
+    | '/troca-dns'
   fileRoutesByTo: FileRoutesByTo
-  to: '/auth' | '/clientes' | '/m3u' | '/manual-apps' | '/troca-dns' | '/'
+  to:
+    | '/auth'
+    | '/clientes'
+    | '/dns-propria'
+    | '/m3u'
+    | '/manual-apps'
+    | '/troca-dns'
+    | '/'
   id:
     | '__root__'
     | '/_authenticated'
     | '/auth'
     | '/_authenticated/clientes'
+    | '/_authenticated/dns-propria'
     | '/_authenticated/m3u'
     | '/_authenticated/manual-apps'
     | '/_authenticated/troca-dns'
@@ -130,6 +153,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedClientesRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/dns-propria': {
+      id: '/_authenticated/dns-propria'
+      path: '/dns-propria'
+      fullPath: '/dns-propria'
+      preLoaderRoute: typeof AuthenticatedDnsPropriaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/m3u': {
       id: '/_authenticated/m3u'
       path: '/m3u'
@@ -156,6 +186,7 @@ declare module '@tanstack/react-router' {
 
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedClientesRoute: typeof AuthenticatedClientesRoute
+  AuthenticatedDnsPropriaRoute: typeof AuthenticatedDnsPropriaRoute
   AuthenticatedM3uRoute: typeof AuthenticatedM3uRoute
   AuthenticatedManualAppsRoute: typeof AuthenticatedManualAppsRoute
   AuthenticatedTrocaDnsRoute: typeof AuthenticatedTrocaDnsRoute
@@ -164,6 +195,7 @@ interface AuthenticatedRouteRouteChildren {
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedClientesRoute: AuthenticatedClientesRoute,
+  AuthenticatedDnsPropriaRoute: AuthenticatedDnsPropriaRoute,
   AuthenticatedM3uRoute: AuthenticatedM3uRoute,
   AuthenticatedManualAppsRoute: AuthenticatedManualAppsRoute,
   AuthenticatedTrocaDnsRoute: AuthenticatedTrocaDnsRoute,

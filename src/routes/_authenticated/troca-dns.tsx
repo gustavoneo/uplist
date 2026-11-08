@@ -12,6 +12,7 @@ import { dnsOf, swapDns } from "@/lib/dns";
 import { getDriver, isUploadSession } from "@/lib/portal-drivers";
 import { autoLogin, deviceCall } from "@/lib/device-session";
 import { useCloudStore } from "@/hooks/use-cloud-store";
+import { OWN_DNS_KEY, type OwnDns } from "@/lib/own-dns";
 
 export const Route = createFileRoute("/_authenticated/troca-dns")({
   head: () => ({
@@ -31,6 +32,7 @@ type Status = { state: "wait" | "run" | "ok" | "fail" | "skip"; msg: string };
 
 function DnsPage() {
   const [clients, setClients] = useCloudStore<Client[]>(CLIENTS_KEY, []);
+  const [ownDns] = useCloudStore<OwnDns[]>(OWN_DNS_KEY, []);
   const [oldDns, setOldDns] = useState("");
   const [newDns, setNewDns] = useState("");
   const [q, setQ] = useState("");
@@ -133,6 +135,17 @@ function DnsPage() {
         <label className="space-y-1 text-sm font-semibold">DNS novo
           <Input placeholder="http://servidor-novo.com:8080" value={newDns} onChange={(e) => setNewDns(e.target.value)} disabled={running} />
         </label>
+        {ownDns.length > 0 && (
+          <div className="flex flex-wrap items-center gap-2 text-xs sm:col-span-3">
+            <span className="font-semibold text-muted-foreground">Minhas DNS:</span>
+            {ownDns.map((d) => (
+              <button key={d.id} type="button" disabled={running} onClick={() => setNewDns(d.url)}
+                className={`rounded-full border px-3 py-1 font-semibold hover:bg-muted ${dnsOf(newDns) === dnsOf(d.url) ? "border-primary text-primary" : ""}`}>
+                {d.name}
+              </button>
+            ))}
+          </div>
+        )}
         {sample && (
           <div className="space-y-1 rounded-lg bg-muted p-3 text-xs sm:col-span-3">
             <div className="break-all text-muted-foreground">Antes: {sample.url}</div>
