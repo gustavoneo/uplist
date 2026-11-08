@@ -5,18 +5,18 @@ export function usePlaylistScroll(connection: number) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
+    const scroll = () => ref.current?.scrollIntoView({ behavior, block: "start" });
     let frame = requestAnimationFrame(() => {
       // Wait for the connected panel to mount and the mobile keyboard to close.
       const active = document.activeElement;
       if (active instanceof HTMLInputElement) active.blur();
-      frame = requestAnimationFrame(() => {
-        ref.current?.scrollIntoView({
-          behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth",
-          block: "start",
-        });
-      });
+      frame = requestAnimationFrame(scroll);
     });
-    return () => cancelAnimationFrame(frame);
+    // Re-align once the keyboard finished closing and async playlists rendered,
+    // otherwise the sticky header covers the top of the list area on phones.
+    const retry = window.setTimeout(scroll, 600);
+    return () => { cancelAnimationFrame(frame); window.clearTimeout(retry); };
   }, [connection]);
 
   return ref;

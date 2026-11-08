@@ -552,7 +552,7 @@ function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote
         {remote && <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => run(remote.refresh)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Atualizar</Button>}
         <Button variant="outline" className="rounded-xl" onClick={onDisconnect}><LogOut className="h-4 w-4" /> Desconectar</Button>
       </div>
-      <div ref={playlistsRef} key={`arrive-${connectionRevision}`} className="playlist-arrive -mx-2 flex rounded-xl px-2 py-1 scroll-mt-[calc(var(--license-banner-height,0px)+5rem)] flex-col gap-2 md:scroll-mt-[calc(var(--license-banner-height,0px)+2rem)] sm:flex-row sm:items-center sm:justify-between">
+      <div ref={playlistsRef} key={`arrive-${connectionRevision}`} className="playlist-arrive -mx-2 flex rounded-xl px-2 py-1 scroll-mt-[calc(var(--license-banner-height,0px)+6.5rem)] flex-col gap-2 md:scroll-mt-[calc(var(--license-banner-height,0px)+2rem)] sm:flex-row sm:items-center sm:justify-between">
         <h3 className="font-extrabold">Playlists do aparelho ({client.playlists.length})</h3>
         <Button className="bg-cta h-11 w-full rounded-xl sm:h-9 sm:w-auto text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
       </div>
