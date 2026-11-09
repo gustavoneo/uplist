@@ -28,6 +28,7 @@ const COLORS: { k: "primary" | "menu" | "accent" | "menuText" | "cta"; label: st
   { k: "menuText", label: "Texto do menu", def: "#f2f4fa" },
   { k: "accent", label: "Cor de destaque (ícones)", def: "#f08c2e" },
 ];
+const SWATCHES = ["#2f7ff0", "#0ea5e9", "#10b981", "#84cc16", "#facc15", "#f97316", "#e11d48", "#ec4899", "#a855f7", "#64748b", "#141b33", "#ffffff"];
 const RADII = [{ v: "0.25rem", l: "Retos" }, { v: "0.85rem", l: "Padrão" }, { v: "1.4rem", l: "Bem redondos" }];
 
 function BrandPage() {
@@ -106,11 +107,23 @@ function BrandPage() {
           <Button variant="ghost" size="sm" onClick={() => setBrand((b) => (b.name ? { name: b.name } : {}))}><RotateCcw className="mr-1 h-4 w-4" />Tema original UpLIST</Button>
         </div>
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          {COLORS.map((c) => (
-            <label key={c.k} className="flex items-center gap-3 rounded-xl border p-3 text-sm font-semibold">
-              <input type="color" className="h-10 w-12 cursor-pointer rounded border-0 bg-transparent" value={brand[c.k] || c.def} onChange={(e) => setColor(c.k, e.target.value)} />
-              {c.label}
-            </label>
+          {COLORS.map((c) => {
+            const cur = brand[c.k] || c.def;
+            return (
+            <div key={c.k} className="space-y-2 rounded-xl border p-3">
+              <div className="flex items-center justify-between gap-2 text-sm font-semibold">
+                <span>{c.label}</span>
+                {brand[c.k] && <button type="button" className="text-xs text-muted-foreground hover:underline" onClick={() => setBrand((b) => { const n = { ...b }; delete n[c.k]; return n; })}>Original</button>}
+              </div>
+              <div className="flex items-center gap-2">
+                <input type="color" aria-label={c.label} className="h-10 w-12 shrink-0 cursor-pointer rounded border-0 bg-transparent" value={cur} onChange={(e) => setColor(c.k, e.target.value)} />
+                <Input className="font-mono uppercase" maxLength={7} value={cur} onChange={(e) => { const v = e.target.value.trim(); if (/^#[0-9a-f]{6}$/i.test(v)) setColor(c.k, v.toLowerCase()); }} />
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {SWATCHES.map((sw) => <button key={sw} type="button" aria-label={sw} title={sw} onClick={() => setColor(c.k, sw)} className={`h-6 w-6 rounded-full border ${cur === sw ? "ring-2 ring-primary ring-offset-1" : ""}`} style={{ background: sw }} />)}
+              </div>
+            </div>
+          ); })}
           ))}
         </div>
       </section>
