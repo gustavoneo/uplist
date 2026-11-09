@@ -15,11 +15,11 @@ export function dataUrlBytes(url: string): number {
 
 /** Makes pixels connected to the border that match the border color transparent. */
 export function removeBackground(d: Uint8ClampedArray, w: number, h: number, tol = 40) {
-  const at = (i: number): number[] => [d[i * 4] ?? 0, d[i * 4 + 1] ?? 0, d[i * 4 + 2] ?? 0, d[i * 4 + 3] ?? 0];
+  const at = (i: number): [number, number, number, number] => [d[i * 4] ?? 0, d[i * 4 + 1] ?? 0, d[i * 4 + 2] ?? 0, d[i * 4 + 3] ?? 0];
   const corners = [0, w - 1, (h - 1) * w, h * w - 1].map(at);
   if (corners.every((c) => c[3] < 20)) return; // already transparent
-  const bg = [0, 1, 2].map((k) => Math.round(corners.reduce((s, c) => s + c[k], 0) / 4));
-  const near = (i: number) => d[i * 4 + 3] > 0 && Math.abs((d[i * 4] ?? 0) - (bg[0] ?? 0)) + Math.abs((d[i * 4 + 1] ?? 0) - (bg[1] ?? 0)) + Math.abs((d[i * 4 + 2] ?? 0) - (bg[2] ?? 0)) <= tol * 3;
+  const bg = [0, 1, 2].map((k) => Math.round(corners.reduce((s, c) => s + (c[k] ?? 0), 0) / 4));
+  const near = (i: number) => (d[i * 4 + 3] ?? 0) > 0 && Math.abs((d[i * 4] ?? 0) - (bg[0] ?? 0)) + Math.abs((d[i * 4 + 1] ?? 0) - (bg[1] ?? 0)) + Math.abs((d[i * 4 + 2] ?? 0) - (bg[2] ?? 0)) <= tol * 3;
   const seen = new Uint8Array(w * h);
   const stack: number[] = [];
   for (let x = 0; x < w; x++) stack.push(x, (h - 1) * w + x);
