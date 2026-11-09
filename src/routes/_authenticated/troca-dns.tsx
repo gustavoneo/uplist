@@ -36,6 +36,7 @@ function DnsPage() {
   const [oldDns, setOldDns] = useState("");
   const [newDns, setNewDns] = useState("");
   const [q, setQ] = useState("");
+  const [appFilter, setAppFilter] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [skipped, setSkipped] = useState<Set<string>>(new Set());
   const lk = (cid: string, pid: string) => `${cid}:${pid}`;
@@ -49,11 +50,13 @@ function DnsPage() {
   const devices = useMemo(() => {
     const t = q.trim().toLowerCase();
     return clients
-      .filter((c) => !!getDriver(c.appId))
+      .filter((c) => !!getDriver(c.appId) && (!appFilter || c.appId === appFilter))
       .map((c) => ({ c, hits: valid ? c.playlists.filter((p) => swapDns(p.url, oldDns, newDns)).length : 0 }))
       .filter(({ c }) => !t || c.name.toLowerCase().includes(t) || (findApp(c.appId)?.name.toLowerCase().includes(t) ?? false) || c.mac.toLowerCase().includes(t))
       .sort((a, b) => b.hits - a.hits || a.c.name.localeCompare(b.c.name));
-  }, [clients, q, oldDns, newDns, valid]);
+  }, [clients, q, oldDns, newDns, valid, appFilter]);
+  const appIds = useMemo(() => [...new Set(clients.filter((c) => !!getDriver(c.appId)).map((c) => c.appId))], [clients]);
+  const pickApp = (id: string) => { setAppFilter(id); setPicked(new Set()); setOpen(new Set()); };
 
   const pickMatches = () => { const ids = devices.filter((d) => d.hits > 0).map((d) => d.c.id); setPicked(new Set(ids)); setOpen(new Set(ids)); };
   const toggle = (id: string) => {
@@ -103,7 +106,7 @@ function DnsPage() {
   }
 
   async function run() {
-    const list = clients.filter((c) => picked.has(c.id));
+    const list = clients.filter((c) => picked.has(c.id) && (!appFilter || c.appId === appFilter));
     if (!list.length || !valid) return;
     setRunning(true);
     setStatus(Object.fromEntries(list.map((c) => [c.id, { state: "wait", msg: "Na fila" } as Status])));
@@ -153,6 +156,20 @@ function DnsPage() {
           </div>
         )}
       </div>
+
+      {appIds.length > 1 && (
+        <div className="flex flex-wrap items-center gap-2 text-xs">
+          <span className="font-semibold text-muted-foreground">Trocar só do app:</span>
+          <button type="button" disabled={running} onClick={() => pickApp("")}
+            className={`rounded-full border px-3 py-1 font-semibold hover:bg-muted ${!appFilter ? "border-primary text-primary" : ""}`}>Todos</button>
+          {appIds.map((id) => { const a = findApp(id); return (
+            <button key={id} type="button" disabled={running} onClick={() => pickApp(id)}
+              className={`flex items-center gap-1.5 rounded-full border py-1 pl-1 pr-3 font-semibold hover:bg-muted ${appFilter === id ? "border-primary text-primary" : ""}`}>
+              {a && <AppLogo app={a} size={20} />}{a?.name ?? id}
+            </button>
+          ); })}
+        </div>
+      )}
 
       <div className="flex flex-wrap items-center gap-2">
         <div className="relative min-w-[200px] flex-1">

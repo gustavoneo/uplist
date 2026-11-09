@@ -1,9 +1,11 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { ListVideo, Radar, Menu, X, Users, Sparkles, Repeat, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut, ExternalLink, Globe, DatabaseBackup } from "lucide-react";
+import { ListVideo, Radar, Menu, X, Users, Sparkles, Repeat, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut, ExternalLink, Globe, DatabaseBackup, ImageUp } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Access } from "@/lib/subscription";
 import { useEffect, useState, type ReactNode } from "react";
 import iconAsset from "@/assets/uplist_mark.png.asset.json";
+import { useCloudStore } from "@/hooks/use-cloud-store";
+import { BRAND_LOGO_KEY } from "@/lib/brand-logo";
 
 const NAV = [
   { to: "/clientes", label: "Clientes", hint: "Cadastro e dispositivos", icon: Users },
@@ -13,13 +15,14 @@ const NAV = [
   { to: "/m3u", label: "Testes de M3U", hint: "Diagnóstico completo", icon: Radar },
   { to: "/manual-apps", label: "Ativação Manual", hint: "Apps com envio pelo site", icon: ExternalLink },
   { to: "/backups", label: "Backups", hint: "Nuvem e restauração", icon: DatabaseBackup },
+  { to: "/minha-logo", label: "Minha Logo", hint: "Sua marca no app", icon: ImageUp },
 ] as const;
 
-function Logo({ collapsed }: { collapsed?: boolean }) {
+function Logo({ collapsed, src }: { collapsed?: boolean; src: string }) {
   return collapsed ? (
-    <img src={iconAsset.url} alt="UpLIST" className="mx-auto h-10 w-auto object-contain" />
+    <img src={src} alt="Logo" className="mx-auto h-10 w-auto object-contain" />
   ) : (
-    <img src={iconAsset.url} alt="UpLIST" className="mx-auto h-20 w-auto object-contain drop-shadow-[0_8px_20px_var(--color-primary)]" />
+    <img src={src} alt="Logo" className="mx-auto h-20 w-auto object-contain drop-shadow-[0_8px_20px_var(--color-primary)]" />
   );
 }
 
@@ -42,6 +45,8 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
   const pathname = useLocation({ select: (l) => l.pathname });
   const [collapsed, setCollapsed] = useState(false);
   const { dark, toggle } = useTheme();
+  const [brand] = useCloudStore<string>(BRAND_LOGO_KEY, "");
+  const logoSrc = brand || iconAsset.url;
   useEffect(() => { try { setCollapsed(localStorage.getItem("uplist-menu") === "mini"); } catch { /* ignore */ } }, []);
   const toggleCollapse = () => {
     const next = !collapsed;
@@ -93,7 +98,7 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
           className="absolute -right-3 top-1/2 z-10 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-full border border-sidebar-border bg-sidebar text-sidebar-foreground shadow-glow hover:bg-sidebar-accent">
           {collapsed ? <PanelLeftOpen className="h-3.5 w-3.5" /> : <PanelLeftClose className="h-3.5 w-3.5" />}
         </button>
-        <Logo collapsed={collapsed} />
+        <Logo collapsed={collapsed} src={logoSrc} />
         {nav(collapsed)}
         <div className="mt-auto space-y-3">
           <ThemeBtn mini={collapsed} />
@@ -122,14 +127,14 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
           <Menu className="h-5 w-5" />
         </button>
         <span className="text-sm font-black tracking-wide text-sidebar-foreground">{NAV.find((n) => n.to === pathname)?.label ?? "UpLIST"}</span>
-        <img src={iconAsset.url} alt="UpLIST" className="h-9 w-auto object-contain" />
+        <img src={logoSrc} alt="UpLIST" className="h-9 w-auto object-contain" />
       </header>
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
           <button aria-label="Fechar menu" className="absolute inset-0 bg-background/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col gap-5 bg-sidebar-grad p-4 pt-5 shadow-2xl animate-in slide-in-from-left duration-200">
             <div className="flex items-center justify-between">
-              <img src={iconAsset.url} alt="UpLIST" className="h-11 w-auto object-contain" />
+              <img src={logoSrc} alt="UpLIST" className="h-11 w-auto object-contain" />
               <button aria-label="Fechar menu" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl bg-sidebar-foreground/5 text-sidebar-foreground"><X className="h-5 w-5" /></button>
             </div>
             {nav(false)}
