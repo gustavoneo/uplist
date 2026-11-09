@@ -1,0 +1,94 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useEffect, useState } from "react";
+import { toast } from "sonner";
+import { ImageUp, Palette, RotateCcw, Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { useCloudStore } from "@/hooks/use-cloud-store";
+import { BRAND_LOGO_KEY, BRANDING_KEY, logoFileError, prepareLogo, type Branding } from "@/lib/brand-logo";
+
+export const Route = createFileRoute("/_authenticated/personalizacao")({
+  head: () => ({
+    meta: [
+      { title: "Personalização — UpLIST" },
+      { name: "description", content: "Coloque sua logo, seu nome e suas cores no UpLIST." },
+      { property: "og:title", content: "Personalização — UpLIST" },
+      { property: "og:description", content: "Deixe o UpLIST com a cara da sua revenda." },
+      { property: "og:type", content: "website" },
+      { name: "twitter:card", content: "summary" },
+    ],
+  }),
+  component: BrandPage,
+});
+
+const COLORS: { k: "primary" | "menu" | "accent"; label: string; def: string }[] = [
+  { k: "primary", label: "Cor principal (botões e destaques)", def: "#2f7ff0" },
+  { k: "menu", label: "Cor do menu lateral", def: "#141b33" },
+  { k: "accent", label: "Cor de destaque (ícones)", def: "#f08c2e" },
+];
+
+function BrandPage() {
+  const [logo, setLogo] = useCloudStore<string>(BRAND_LOGO_KEY, "");
+  const [brand, setBrand, ready] = useCloudStore<Branding>(BRANDING_KEY, {});
+  const [name, setName] = useState("");
+  useEffect(() => { if (ready) setName(brand.name ?? ""); }, [ready]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const pick = (f?: File) => {
+    if (!f) return;
+    const err = logoFileError(f);
+    if (err) { toast.error(err); return; }
+    prepareLogo(f).then((u) => { setLogo(u); toast.success("Logo salva sem fundo"); }).catch((e) => toast.error((e as Error).message));
+  };
+  const setColor = (k: keyof Branding, v: string) => setBrand((b) => ({ ...b, [k]: v }));
+
+  return (
+    <div className="w-full space-y-5 p-4 sm:p-6">
+      <div>
+        <h1 className="flex items-center gap-2 text-2xl font-black"><Palette className="h-6 w-6 text-primary" /> Personalização</h1>
+        <p className="text-sm text-muted-foreground">Deixe o app com a sua cara. Só a sua conta vê essas mudanças.</p>
+      </div>
+
+      <section className="space-y-4 rounded-2xl border bg-card p-5">
+        <h2 className="font-bold">Minha logo</h2>
+        <div className="flex flex-col items-center gap-4 sm:flex-row">
+          <div className="grid h-36 w-36 place-items-center rounded-xl border bg-[repeating-conic-gradient(var(--color-muted)_0_25%,transparent_0_50%)] bg-[length:16px_16px]">
+            {logo ? <img src={logo} alt="Sua logo" className="max-h-32 max-w-32 object-contain" /> : <span className="text-xs text-muted-foreground">Sem logo</span>}
+          </div>
+          <div className="space-y-2">
+            <p className="text-xs text-muted-foreground">PNG ou JPG — o fundo é removido e o tamanho ajustado automaticamente.</p>
+            <div className="flex flex-wrap gap-2">
+              <Button asChild><label className="cursor-pointer">
+                <ImageUp className="mr-2 h-4 w-4" />{logo ? "Trocar logo" : "Enviar logo"}
+                <input type="file" accept="image/png,image/jpeg" className="hidden" onChange={(e) => { pick(e.target.files?.[0]); e.target.value = ""; }} />
+              </label></Button>
+              {logo && <Button variant="outline" onClick={() => { setLogo(""); toast.success("Logo removida"); }}><Trash2 className="mr-2 h-4 w-4" />Voltar à logo UpLIST</Button>}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className="space-y-3 rounded-2xl border bg-card p-5">
+        <h2 className="font-bold">Nome ao lado da logo</h2>
+        <div className="flex flex-wrap gap-2">
+          <Input className="max-w-sm" maxLength={30} placeholder="Ex: Gustavo TV" value={name} onChange={(e) => setName(e.target.value)} />
+          <Button onClick={() => { setBrand((b) => ({ ...b, name: name.trim() })); toast.success("Nome salvo"); }}>Salvar nome</Button>
+        </div>
+      </section>
+
+      <section className="space-y-3 rounded-2xl border bg-card p-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-bold">Cores do app</h2>
+          <Button variant="ghost" size="sm" onClick={() => setBrand((b) => (b.name ? { name: b.name } : {}))}><RotateCcw className="mr-1 h-4 w-4" />Cores originais</Button>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-3">
+          {COLORS.map((c) => (
+            <label key={c.k} className="flex items-center gap-3 rounded-xl border p-3 text-sm font-semibold">
+              <input type="color" className="h-10 w-12 cursor-pointer rounded border-0 bg-transparent" value={brand[c.k] || c.def} onChange={(e) => setColor(c.k, e.target.value)} />
+              {c.label}
+            </label>
+          ))}
+        </div>
+      </section>
+    </div>
+  );
+}

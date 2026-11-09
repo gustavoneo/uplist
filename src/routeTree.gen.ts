@@ -17,7 +17,7 @@ import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDnsPropriaRouteImport } from './routes/_authenticated/dns-propria'
 import { Route as AuthenticatedM3uRouteImport } from './routes/_authenticated/m3u'
 import { Route as AuthenticatedManualAppsRouteImport } from './routes/_authenticated/manual-apps'
-import { Route as AuthenticatedMinhaLogoRouteImport } from './routes/_authenticated/minha-logo'
+import { Route as AuthenticatedPersonalizacaoRouteImport } from './routes/_authenticated/personalizacao'
 import { Route as AuthenticatedTrocaDnsRouteImport } from './routes/_authenticated/troca-dns'
 import { Route as ApiPublicCentralBackupRouteImport } from './routes/api/public/central/backup'
 import { Route as ApiPublicJobsDailyBackupRouteImport } from './routes/api/public/jobs/daily-backup'
@@ -61,11 +61,12 @@ const AuthenticatedManualAppsRoute = AuthenticatedManualAppsRouteImport.update({
   path: '/manual-apps',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
-const AuthenticatedMinhaLogoRoute = AuthenticatedMinhaLogoRouteImport.update({
-  id: '/minha-logo',
-  path: '/minha-logo',
-  getParentRoute: () => AuthenticatedRouteRoute,
-} as any)
+const AuthenticatedPersonalizacaoRoute =
+  AuthenticatedPersonalizacaoRouteImport.update({
+    id: '/personalizacao',
+    path: '/personalizacao',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedTrocaDnsRoute = AuthenticatedTrocaDnsRouteImport.update({
   id: '/troca-dns',
   path: '/troca-dns',
@@ -91,7 +92,7 @@ export interface FileRoutesByFullPath {
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/manual-apps': typeof AuthenticatedManualAppsRoute
-  '/minha-logo': typeof AuthenticatedMinhaLogoRoute
+  '/personalizacao': typeof AuthenticatedPersonalizacaoRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
   '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
@@ -103,7 +104,7 @@ export interface FileRoutesByTo {
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/manual-apps': typeof AuthenticatedManualAppsRoute
-  '/minha-logo': typeof AuthenticatedMinhaLogoRoute
+  '/personalizacao': typeof AuthenticatedPersonalizacaoRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/': typeof AuthenticatedIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
@@ -118,7 +119,7 @@ export interface FileRoutesById {
   '/_authenticated/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/_authenticated/m3u': typeof AuthenticatedM3uRoute
   '/_authenticated/manual-apps': typeof AuthenticatedManualAppsRoute
-  '/_authenticated/minha-logo': typeof AuthenticatedMinhaLogoRoute
+  '/_authenticated/personalizacao': typeof AuthenticatedPersonalizacaoRoute
   '/_authenticated/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
@@ -134,7 +135,7 @@ export interface FileRouteTypes {
     | '/dns-propria'
     | '/m3u'
     | '/manual-apps'
-    | '/minha-logo'
+    | '/personalizacao'
     | '/troca-dns'
     | '/api/public/central/backup'
     | '/api/public/jobs/daily-backup'
@@ -146,7 +147,7 @@ export interface FileRouteTypes {
     | '/dns-propria'
     | '/m3u'
     | '/manual-apps'
-    | '/minha-logo'
+    | '/personalizacao'
     | '/troca-dns'
     | '/'
     | '/api/public/central/backup'
@@ -160,7 +161,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dns-propria'
     | '/_authenticated/m3u'
     | '/_authenticated/manual-apps'
-    | '/_authenticated/minha-logo'
+    | '/_authenticated/personalizacao'
     | '/_authenticated/troca-dns'
     | '/_authenticated/'
     | '/api/public/central/backup'
@@ -232,11 +233,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedManualAppsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
-    '/_authenticated/minha-logo': {
-      id: '/_authenticated/minha-logo'
-      path: '/minha-logo'
-      fullPath: '/minha-logo'
-      preLoaderRoute: typeof AuthenticatedMinhaLogoRouteImport
+    '/_authenticated/personalizacao': {
+      id: '/_authenticated/personalizacao'
+      path: '/personalizacao'
+      fullPath: '/personalizacao'
+      preLoaderRoute: typeof AuthenticatedPersonalizacaoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/troca-dns': {
@@ -269,7 +270,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDnsPropriaRoute: typeof AuthenticatedDnsPropriaRoute
   AuthenticatedM3uRoute: typeof AuthenticatedM3uRoute
   AuthenticatedManualAppsRoute: typeof AuthenticatedManualAppsRoute
-  AuthenticatedMinhaLogoRoute: typeof AuthenticatedMinhaLogoRoute
+  AuthenticatedPersonalizacaoRoute: typeof AuthenticatedPersonalizacaoRoute
   AuthenticatedTrocaDnsRoute: typeof AuthenticatedTrocaDnsRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
@@ -280,7 +281,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDnsPropriaRoute: AuthenticatedDnsPropriaRoute,
   AuthenticatedM3uRoute: AuthenticatedM3uRoute,
   AuthenticatedManualAppsRoute: AuthenticatedManualAppsRoute,
-  AuthenticatedMinhaLogoRoute: AuthenticatedMinhaLogoRoute,
+  AuthenticatedPersonalizacaoRoute: AuthenticatedPersonalizacaoRoute,
   AuthenticatedTrocaDnsRoute: AuthenticatedTrocaDnsRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
 }

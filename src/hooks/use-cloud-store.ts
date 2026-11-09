@@ -26,6 +26,13 @@ export function useCloudStore<T>(key: string, initial: T) {
     return () => { alive = false; };
   }, [key]);
 
+  // Keep other screens using the same key in sync (e.g. menu logo/colors).
+  useEffect(() => {
+    const on = (e: Event) => { const d = (e as CustomEvent).detail as { v: T; src: unknown }; if (d.src !== timer) setValue(d.v); };
+    window.addEventListener(`cloud-store:${key}`, on);
+    return () => window.removeEventListener(`cloud-store:${key}`, on);
+  }, [key]);
+
   const save = useCallback((v: T) => {
     const uid = userRef.current;
     if (!uid) return;
@@ -41,9 +48,10 @@ export function useCloudStore<T>(key: string, initial: T) {
     setValue((prev) => {
       const v = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
       save(v);
+      queueMicrotask(() => window.dispatchEvent(new CustomEvent(`cloud-store:${key}`, { detail: { v, src: timer } })));
       return v;
     });
-  }, [save]);
+  }, [save, key]);
 
   return [value, update, ready] as const;
 }

@@ -56,3 +56,15 @@ export async function prepareLogo(file: File): Promise<string> {
   }
   throw new Error("Não foi possível reduzir a logo para 200 KB");
 }
+
+export const BRANDING_KEY = "branding";
+export type Branding = { name?: string; primary?: string; menu?: string; accent?: string };
+
+/** CSS variables to override for a user's colors (empty values keep the app defaults). */
+export function brandingVars(b: Branding): Record<string, string> {
+  const v: Record<string, string> = {};
+  if (b.primary) Object.assign(v, { "--primary": b.primary, "--ring": b.primary, "--sidebar-primary": b.primary, "--sidebar-ring": b.primary });
+  if (b.menu) Object.assign(v, { "--sidebar": b.menu, "--gradient-sidebar": `linear-gradient(180deg, ${b.menu}, color-mix(in oklab, ${b.menu} 80%, black))` });
+  if (b.accent) v["--highlight"] = b.accent;
+  return v;
+}

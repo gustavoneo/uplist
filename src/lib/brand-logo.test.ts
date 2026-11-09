@@ -20,3 +20,13 @@ describe("removeBackground", () => {
     expect(d[4 * 4 + 3]).toBe(255);
   });
 });
+
+import { brandingVars } from "./brand-logo";
+describe("brandingVars", () => {
+  it("only overrides colors the user picked", () => {
+    expect(brandingVars({})).toEqual({});
+    const v = brandingVars({ primary: "#ff0000" });
+    expect(v["--primary"]).toBe("#ff0000");
+    expect(v["--sidebar"]).toBeUndefined();
+  });
+});
