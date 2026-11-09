@@ -1,12 +1,12 @@
 // Shared, browser-safe helpers.
 
 export function formatMac(input: string): string {
-  const hex = input.replace(/[^0-9a-fA-F]/g, "").toUpperCase().slice(0, 12);
+  const hex = input.replace(/[^0-9a-zA-Z]/g, "").toUpperCase().slice(0, 12);
   return hex.match(/.{1,2}/g)?.join(":") ?? "";
 }
 
 export function isValidMac(mac: string): boolean {
-  return /^([0-9A-F]{2}:){5}[0-9A-F]{2}$/.test(mac);
+  return /^([0-9A-Z]{2}:){5}[0-9A-Z]{2}$/.test(mac);
 }
 
 export function maskMac(mac: string): string {
