@@ -124,7 +124,6 @@ function BrandPage() {
               </div>
             </div>
           ); })}
-          ))}
         </div>
       </section>
     </div>
