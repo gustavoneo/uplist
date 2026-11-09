@@ -5,7 +5,7 @@ import { ImageUp, Palette, RotateCcw, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCloudStore } from "@/hooks/use-cloud-store";
-import { BRAND_LOGO_KEY, BRANDING_KEY, logoFileError, prepareLogo, type Branding } from "@/lib/brand-logo";
+import { BRAND_LOGO_KEY, BRANDING_KEY, logoFileError, prepareLogo, THEME_PRESETS, type Branding } from "@/lib/brand-logo";
 
 export const Route = createFileRoute("/_authenticated/personalizacao")({
   head: () => ({
@@ -21,11 +21,14 @@ export const Route = createFileRoute("/_authenticated/personalizacao")({
   component: BrandPage,
 });
 
-const COLORS: { k: "primary" | "menu" | "accent"; label: string; def: string }[] = [
+const COLORS: { k: "primary" | "menu" | "accent" | "menuText" | "cta"; label: string; def: string }[] = [
   { k: "primary", label: "Cor principal (botões e destaques)", def: "#2f7ff0" },
-  { k: "menu", label: "Cor do menu lateral", def: "#141b33" },
+  { k: "cta", label: "Botões de ação (Enviar, Trocar)", def: "#3b6fe0" },
+  { k: "menu", label: "Fundo do menu lateral", def: "#141b33" },
+  { k: "menuText", label: "Texto do menu", def: "#f2f4fa" },
   { k: "accent", label: "Cor de destaque (ícones)", def: "#f08c2e" },
 ];
+const RADII = [{ v: "0.25rem", l: "Retos" }, { v: "0.85rem", l: "Padrão" }, { v: "1.4rem", l: "Bem redondos" }];
 
 function BrandPage() {
   const [logo, setLogo] = useCloudStore<string>(BRAND_LOGO_KEY, "");
@@ -76,11 +79,33 @@ function BrandPage() {
       </section>
 
       <section className="space-y-3 rounded-2xl border bg-card p-5">
-        <div className="flex items-center justify-between gap-2">
-          <h2 className="font-bold">Cores do app</h2>
-          <Button variant="ghost" size="sm" onClick={() => setBrand((b) => (b.name ? { name: b.name } : {}))}><RotateCcw className="mr-1 h-4 w-4" />Cores originais</Button>
+        <h2 className="font-bold">Temas prontos</h2>
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+          {THEME_PRESETS.map((t) => (
+            <button key={t.id} type="button" onClick={() => { setBrand((b) => ({ ...(b.name ? { name: b.name } : {}), ...(b.radius ? { radius: b.radius } : {}), ...t.colors })); toast.success(`Tema ${t.label} aplicado`); }}
+              className="overflow-hidden rounded-xl border text-left text-sm font-bold transition hover:ring-2 hover:ring-primary">
+              <div className="flex h-10">
+                {[t.colors.menu, t.colors.primary, t.colors.cta, t.colors.accent].map((c, i) => <span key={i} className="flex-1" style={{ background: c }} />)}
+              </div>
+              <div className="px-3 py-2">{t.label}</div>
+            </button>
+          ))}
         </div>
-        <div className="grid gap-3 sm:grid-cols-3">
+      </section>
+
+      <section className="space-y-3 rounded-2xl border bg-card p-5">
+        <h2 className="font-bold">Cantos dos cartões e botões</h2>
+        <div className="flex flex-wrap gap-2">
+          {RADII.map((r) => <Button key={r.v} variant={(brand.radius ?? "0.85rem") === r.v ? "default" : "outline"} style={{ borderRadius: r.v }} onClick={() => setColor("radius", r.v)}>{r.l}</Button>)}
+        </div>
+      </section>
+
+      <section className="space-y-3 rounded-2xl border bg-card p-5">
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="font-bold">Cores do app (personalizadas)</h2>
+          <Button variant="ghost" size="sm" onClick={() => setBrand((b) => (b.name ? { name: b.name } : {}))}><RotateCcw className="mr-1 h-4 w-4" />Tema original UpLIST</Button>
+        </div>
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {COLORS.map((c) => (
             <label key={c.k} className="flex items-center gap-3 rounded-xl border p-3 text-sm font-semibold">
               <input type="color" className="h-10 w-12 cursor-pointer rounded border-0 bg-transparent" value={brand[c.k] || c.def} onChange={(e) => setColor(c.k, e.target.value)} />

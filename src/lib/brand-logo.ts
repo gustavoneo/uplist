@@ -58,13 +58,28 @@ export async function prepareLogo(file: File): Promise<string> {
 }
 
 export const BRANDING_KEY = "branding";
-export type Branding = { name?: string; primary?: string; menu?: string; accent?: string };
+export type Branding = { name?: string; primary?: string; menu?: string; accent?: string; menuText?: string; cta?: string; radius?: string };
+
+/** Ready-made themes the user can apply in one tap. */
+export const THEME_PRESETS: { id: string; label: string; colors: Omit<Branding, "name"> }[] = [
+  { id: "oceano", label: "Oceano", colors: { primary: "#0ea5e9", menu: "#0c1e3a", accent: "#22d3ee", cta: "#0284c7" } },
+  { id: "esmeralda", label: "Esmeralda", colors: { primary: "#10b981", menu: "#062a22", accent: "#facc15", cta: "#059669" } },
+  { id: "rubi", label: "Rubi", colors: { primary: "#e11d48", menu: "#2a0a14", accent: "#fb923c", cta: "#be123c" } },
+  { id: "laranja", label: "Pôr do sol", colors: { primary: "#f97316", menu: "#2b1608", accent: "#fde047", cta: "#ea580c" } },
+  { id: "roxo", label: "Neon", colors: { primary: "#a855f7", menu: "#1a0b2e", accent: "#22d3ee", cta: "#9333ea" } },
+  { id: "ouro", label: "Ouro", colors: { primary: "#ca8a04", menu: "#1c1917", accent: "#fbbf24", cta: "#a16207" } },
+  { id: "rosa", label: "Rosa", colors: { primary: "#ec4899", menu: "#2e0b1f", accent: "#f9a8d4", cta: "#db2777" } },
+  { id: "grafite", label: "Grafite", colors: { primary: "#64748b", menu: "#0f172a", accent: "#38bdf8", cta: "#475569" } },
+];
 
 /** CSS variables to override for a user's colors (empty values keep the app defaults). */
 export function brandingVars(b: Branding): Record<string, string> {
   const v: Record<string, string> = {};
   if (b.primary) Object.assign(v, { "--primary": b.primary, "--ring": b.primary, "--sidebar-primary": b.primary, "--sidebar-ring": b.primary });
-  if (b.menu) Object.assign(v, { "--sidebar": b.menu, "--gradient-sidebar": `linear-gradient(180deg, ${b.menu}, color-mix(in oklab, ${b.menu} 80%, black))` });
+  if (b.menu) Object.assign(v, { "--sidebar": b.menu, "--sidebar-accent": `color-mix(in oklab, ${b.menu} 80%, white)`, "--sidebar-border": `color-mix(in oklab, ${b.menu} 85%, white)`, "--gradient-sidebar": `linear-gradient(180deg, ${b.menu}, color-mix(in oklab, ${b.menu} 80%, black))` });
   if (b.accent) v["--highlight"] = b.accent;
+  if (b.menuText) v["--sidebar-foreground"] = b.menuText;
+  if (b.cta) v["--gradient-cta"] = `linear-gradient(90deg, ${b.cta}, color-mix(in oklab, ${b.cta} 75%, black))`;
+  if (b.radius) v["--radius"] = b.radius;
   return v;
 }

@@ -30,3 +30,10 @@ describe("brandingVars", () => {
     expect(v["--sidebar"]).toBeUndefined();
   });
 });
+
+import { THEME_PRESETS } from "./brand-logo";
+describe("theme presets", () => {
+  it("every preset sets the main, menu and button colors", () => {
+    for (const t of THEME_PRESETS) expect(brandingVars(t.colors)["--primary"] && brandingVars(t.colors)["--sidebar"] && brandingVars(t.colors)["--gradient-cta"]).toBeTruthy();
+  });
+});
