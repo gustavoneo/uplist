@@ -12,11 +12,14 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
+import { Route as AuthenticatedBackupsRouteImport } from './routes/_authenticated/backups'
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
 import { Route as AuthenticatedDnsPropriaRouteImport } from './routes/_authenticated/dns-propria'
 import { Route as AuthenticatedM3uRouteImport } from './routes/_authenticated/m3u'
 import { Route as AuthenticatedManualAppsRouteImport } from './routes/_authenticated/manual-apps'
 import { Route as AuthenticatedTrocaDnsRouteImport } from './routes/_authenticated/troca-dns'
+import { Route as ApiPublicCentralBackupRouteImport } from './routes/api/public/central/backup'
+import { Route as ApiPublicJobsDailyBackupRouteImport } from './routes/api/public/jobs/daily-backup'
 
 const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
   id: '/_authenticated',
@@ -30,6 +33,11 @@ const AuthRoute = AuthRouteImport.update({
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
   id: '/',
   path: '/',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedBackupsRoute = AuthenticatedBackupsRouteImport.update({
+  id: '/backups',
+  path: '/backups',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedClientesRoute = AuthenticatedClientesRouteImport.update({
@@ -57,70 +65,101 @@ const AuthenticatedTrocaDnsRoute = AuthenticatedTrocaDnsRouteImport.update({
   path: '/troca-dns',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const ApiPublicCentralBackupRoute = ApiPublicCentralBackupRouteImport.update({
+  id: '/api/public/central/backup',
+  path: '/api/public/central/backup',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ApiPublicJobsDailyBackupRoute =
+  ApiPublicJobsDailyBackupRouteImport.update({
+    id: '/api/public/jobs/daily-backup',
+    path: '/api/public/jobs/daily-backup',
+    getParentRoute: () => rootRouteImport,
+  } as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
+  '/backups': typeof AuthenticatedBackupsRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/manual-apps': typeof AuthenticatedManualAppsRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
+  '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
+  '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
+  '/backups': typeof AuthenticatedBackupsRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/manual-apps': typeof AuthenticatedManualAppsRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/': typeof AuthenticatedIndexRoute
+  '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
+  '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/_authenticated/backups': typeof AuthenticatedBackupsRoute
   '/_authenticated/clientes': typeof AuthenticatedClientesRoute
   '/_authenticated/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/_authenticated/m3u': typeof AuthenticatedM3uRoute
   '/_authenticated/manual-apps': typeof AuthenticatedManualAppsRoute
   '/_authenticated/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
+  '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
   fullPaths:
     | '/'
     | '/auth'
+    | '/backups'
     | '/clientes'
     | '/dns-propria'
     | '/m3u'
     | '/manual-apps'
     | '/troca-dns'
+    | '/api/public/central/backup'
+    | '/api/public/jobs/daily-backup'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
+    | '/backups'
     | '/clientes'
     | '/dns-propria'
     | '/m3u'
     | '/manual-apps'
     | '/troca-dns'
     | '/'
+    | '/api/public/central/backup'
+    | '/api/public/jobs/daily-backup'
   id:
     | '__root__'
     | '/_authenticated'
     | '/auth'
+    | '/_authenticated/backups'
     | '/_authenticated/clientes'
     | '/_authenticated/dns-propria'
     | '/_authenticated/m3u'
     | '/_authenticated/manual-apps'
     | '/_authenticated/troca-dns'
     | '/_authenticated/'
+    | '/api/public/central/backup'
+    | '/api/public/jobs/daily-backup'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  ApiPublicCentralBackupRoute: typeof ApiPublicCentralBackupRoute
+  ApiPublicJobsDailyBackupRoute: typeof ApiPublicJobsDailyBackupRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -144,6 +183,13 @@ declare module '@tanstack/react-router' {
       path: '/'
       fullPath: '/'
       preLoaderRoute: typeof AuthenticatedIndexRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/backups': {
+      id: '/_authenticated/backups'
+      path: '/backups'
+      fullPath: '/backups'
+      preLoaderRoute: typeof AuthenticatedBackupsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/clientes': {
@@ -181,10 +227,25 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTrocaDnsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/api/public/central/backup': {
+      id: '/api/public/central/backup'
+      path: '/api/public/central/backup'
+      fullPath: '/api/public/central/backup'
+      preLoaderRoute: typeof ApiPublicCentralBackupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/api/public/jobs/daily-backup': {
+      id: '/api/public/jobs/daily-backup'
+      path: '/api/public/jobs/daily-backup'
+      fullPath: '/api/public/jobs/daily-backup'
+      preLoaderRoute: typeof ApiPublicJobsDailyBackupRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedBackupsRoute: typeof AuthenticatedBackupsRoute
   AuthenticatedClientesRoute: typeof AuthenticatedClientesRoute
   AuthenticatedDnsPropriaRoute: typeof AuthenticatedDnsPropriaRoute
   AuthenticatedM3uRoute: typeof AuthenticatedM3uRoute
@@ -194,6 +255,7 @@ interface AuthenticatedRouteRouteChildren {
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedBackupsRoute: AuthenticatedBackupsRoute,
   AuthenticatedClientesRoute: AuthenticatedClientesRoute,
   AuthenticatedDnsPropriaRoute: AuthenticatedDnsPropriaRoute,
   AuthenticatedM3uRoute: AuthenticatedM3uRoute,
@@ -208,6 +270,8 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  ApiPublicCentralBackupRoute: ApiPublicCentralBackupRoute,
+  ApiPublicJobsDailyBackupRoute: ApiPublicJobsDailyBackupRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

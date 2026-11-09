@@ -40,3 +40,4 @@ use the editor.
 - Playlist creation uses the shared `PlaylistDialog` on Clientes and Carregar Playlists; Clientes sends via `sendPlaylistTo` without navigation so portal login and multi-TV sending stay centralized.
 - Mobile dialogs track VisualViewport height and offset in the shared DialogContent so the keyboard cannot cover forms; desktop dialog positioning stays unchanged.
 - Successful device connections trigger usePlaylistScroll at the playlist controls; connection revisions keep scrolling separate from edits and refreshes and account for sticky headers and reduced motion.
+- Backups: per-account backup = all user_store rows; cloud sync via src/lib/backup.server.ts, restore merges lists by id and never deletes.

@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { ListVideo, Radar, Menu, X, Users, Sparkles, Repeat, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut, ExternalLink, Globe } from "lucide-react";
+import { ListVideo, Radar, Menu, X, Users, Sparkles, Repeat, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut, ExternalLink, Globe, DatabaseBackup } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Access } from "@/lib/subscription";
 import { useEffect, useState, type ReactNode } from "react";
@@ -12,6 +12,7 @@ const NAV = [
   { to: "/dns-propria", label: "DNS Própria", hint: "Suas DNS salvas", icon: Globe },
   { to: "/m3u", label: "Testes de M3U", hint: "Diagnóstico completo", icon: Radar },
   { to: "/manual-apps", label: "Ativação Manual", hint: "Apps com envio pelo site", icon: ExternalLink },
+  { to: "/backups", label: "Backups", hint: "Nuvem e restauração", icon: DatabaseBackup },
 ] as const;
 
 function Logo({ collapsed }: { collapsed?: boolean }) {
