@@ -7,7 +7,7 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const input = z.object({
   appId: z.string().min(1).max(60),
   action: z.enum(["captcha", "login", "list", "save", "delete"]),
-  mac: z.string().regex(/^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$/),
+  mac: z.string().regex(/^([0-9A-Za-z]{2}:){5}[0-9A-Za-z]{2}$/),
   key: z.string().max(200).optional(),
   captcha: z.string().max(40).optional(),
   captchaToken: z.string().max(200).optional(),
