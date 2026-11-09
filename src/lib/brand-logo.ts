@@ -15,7 +15,7 @@ export function dataUrlBytes(url: string): number {
 
 /** Makes pixels connected to the border that match the border color transparent. */
 export function removeBackground(d: Uint8ClampedArray, w: number, h: number, tol = 40) {
-  const at = (i: number) => [d[i * 4], d[i * 4 + 1], d[i * 4 + 2], d[i * 4 + 3]];
+  const at = (i: number): number[] => [d[i * 4] ?? 0, d[i * 4 + 1] ?? 0, d[i * 4 + 2] ?? 0, d[i * 4 + 3] ?? 0];
   const corners = [0, w - 1, (h - 1) * w, h * w - 1].map(at);
   if (corners.every((c) => c[3] < 20)) return; // already transparent
   const bg = [0, 1, 2].map((k) => Math.round(corners.reduce((s, c) => s + c[k], 0) / 4));
