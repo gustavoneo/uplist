@@ -157,16 +157,28 @@ export async function syncContactToX3(t: string, username: string, info: { name?
   const w = x3Whatsapp(info.whatsapp); if (w) body.whatsapp = w;
   if (info.notes?.trim()) body.note = info.notes.trim();
   if (!Object.keys(body).length) return false;
-  let c: X3Customer | undefined;
-  for (let i = 0; i < 5 && !c; i++) {
-    try { c = (await x3.customers(t, { page: 1, username, serverId: "" })).customers.find((x) => x.username === username); } catch { /* retry */ }
-    if (!c) await new Promise((res) => setTimeout(res, 1500));
+  // Keep the full raw X3 customer object: the official panel PUTs the whole record back.
+  let raw: Obj | undefined;
+  for (let i = 0; i < 5 && !raw; i++) {
+    try {
+      const p = new URLSearchParams({ page: "1", username, serverId: "", perPage: "50" });
+      raw = list(await call(t, `/customers?${p}`)).find((x: Obj) => s(x.username ?? x.login) === username && isOwnCustomer({ owner: s(x.reseller) }));
+    } catch { /* retry */ }
+    if (!raw) await new Promise((res) => setTimeout(res, 1500));
   }
-  if (!c) return false;
-  let detail: Obj = {};
-  try { const d = (await call(t, `/customers/${c.id}`)) as Obj; detail = d?.data ?? d ?? {}; } catch { /* use minimal body */ }
-  const base: Record<string, unknown> = {};
-  for (const k of ["server_id", "package_id", "username", "password", "connections", "name", "whatsapp", "note"]) if (detail[k] != null) base[k] = detail[k];
-  await call(t, `/customers/${c.id}`, { method: "PUT", body: JSON.stringify({ ...base, ...body }) });
+  if (!raw?.id) return false;
+  const id = s(raw.id);
+  try { const d = (await call(t, `/customers/${id}`)) as Obj; const det = d?.data ?? d; if (det && typeof det === "object" && det.id) raw = { ...raw, ...det }; } catch { /* list row is enough */ }
+  await call(t, `/customers/${id}`, { method: "PUT", body: JSON.stringify(x3EditBody(raw, body)) });
+  // Confirm X3 actually stored it (it can answer 200 and ignore fields).
+  try {
+    const d = (await call(t, `/customers/${id}`)) as Obj; const after = d?.data ?? d ?? {};
+    if (body.name && !s(after.name).trim()) return false;
+  } catch { /* can't confirm, assume ok */ }
   return true;
+}
+
+/** Same body the official X3 edit screen sends: the full customer record with contact fields replaced. */
+export function x3EditBody(raw: Record<string, unknown>, change: { name?: string; whatsapp?: string; note?: string }): Record<string, unknown> {
+  return { ...raw, ...change };
 }
