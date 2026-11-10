@@ -53,6 +53,7 @@ function PainelX3() {
   useEffect(() => { if (ready) setDraft(token); }, [ready, token]);
   useEffect(() => {
     if (!token) return;
+    void search(1);
     x3.servers(token).then(setServers).catch((e: Error) => toast.error("Painel X3", { description: e.message }));
   }, [token]);
   useEffect(() => {
