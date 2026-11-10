@@ -157,8 +157,11 @@ export async function syncContactToX3(t: string, username: string, info: { name?
   const w = x3Whatsapp(info.whatsapp); if (w) body.whatsapp = w;
   if (info.notes?.trim()) body.note = info.notes.trim();
   if (!Object.keys(body).length) return false;
-  const r = await x3.customers(t, { page: 1, username, serverId: "" });
-  const c = r.customers.find((x) => x.username === username);
+  let c: X3Customer | undefined;
+  for (let i = 0; i < 5 && !c; i++) {
+    try { c = (await x3.customers(t, { page: 1, username, serverId: "" })).customers.find((x) => x.username === username); } catch { /* retry */ }
+    if (!c) await new Promise((res) => setTimeout(res, 1500));
+  }
   if (!c) return false;
   let detail: Obj = {};
   try { const d = (await call(t, `/customers/${c.id}`)) as Obj; detail = d?.data ?? d ?? {}; } catch { /* use minimal body */ }

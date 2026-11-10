@@ -581,7 +581,7 @@ function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote
         </div>
       )}
 
-      <PlaylistDialog open={adding || !!editing} initial={editing} onClose={() => { setAdding(false); setEditing(null); }} siblings={siblings} onSave={savePlaylist} />
+      <PlaylistDialog open={adding || !!editing} initial={editing} onClose={() => { setAdding(false); setEditing(null); }} siblings={siblings} contact={client} onSave={savePlaylist} />
 
       <Dialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <DialogContent>

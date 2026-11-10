@@ -12,7 +12,7 @@ const sel = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 const userOf = (url: string) => { try { return new URL(url).searchParams.get("username") ?? ""; } catch { return ""; } };
 
 /** Owner-only: move the list's X3 customer to another server and fill in the new list. Hidden for everyone else. */
-export function X3MigrateBox({ url, onMigrated }: { url: string; onMigrated: (url: string, serverName: string) => void }) {
+export function X3MigrateBox({ url, contact, onMigrated }: { url: string; contact?: { name?: string; whatsapp?: string; notes?: string } | undefined; onMigrated: (url: string, serverName: string) => void }) {
   const [owner, setOwner] = useState(false);
   const [token] = useCloudStore<string>(X3_TOKEN_KEY, "");
   const [customer, setCustomer] = useState<X3Customer | null>(null);
@@ -52,7 +52,7 @@ export function X3MigrateBox({ url, onMigrated }: { url: string; onMigrated: (ur
       <div className="text-xs text-muted-foreground">{info}</div>
       {token && username && info.includes("não foi encontrado") && (
         <><div className="pt-1 text-sm font-bold">Migrar esta lista para o X3</div>
-        <X3ImportMigration token={token} urls={url} onDone={(m3u, name) => { if (m3u) { onMigrated(m3u, name); toast.success("Nova lista preenchida. Clique em Salvar para enviar à TV."); } else toast.info("Migrado. Cole a nova lista do X3 e salve."); }} /></>
+        <X3ImportMigration token={token} urls={url} contact={contact} onDone={(m3u, name) => { if (m3u) { onMigrated(m3u, name); toast.success("Nova lista preenchida. Clique em Salvar para enviar à TV."); } else toast.info("Migrado. Cole a nova lista do X3 e salve."); }} /></>
       )}
     </div>
   );

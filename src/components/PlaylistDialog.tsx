@@ -12,7 +12,7 @@ import { X3MigrateBox } from "@/components/X3MigrateBox";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { OWN_DNS_KEY, swapDns, type OwnDns } from "@/lib/own-dns";
 
-export function PlaylistDialog({ open, initial, siblings, chooseDevices = false, onClose, onSave }: { open: boolean; initial: Playlist | null; siblings: Client[]; chooseDevices?: boolean; onClose: () => void; onSave: (p: Playlist, targets?: Client[]) => void }) {
+export function PlaylistDialog({ open, initial, siblings, chooseDevices = false, contact, onClose, onSave }: { contact?: Client | undefined; open: boolean; initial: Playlist | null; siblings: Client[]; chooseDevices?: boolean; onClose: () => void; onSave: (p: Playlist, targets?: Client[]) => void }) {
   const [targets, setTargets] = useState<Set<string>>(new Set());
   const [mode, setMode] = useState<"m3u" | "xtream">("m3u");
   const [name, setName] = useState("");
@@ -75,7 +75,7 @@ export function PlaylistDialog({ open, initial, siblings, chooseDevices = false,
               </div>
             </div>
           )}
-          {mode === "m3u" && <X3MigrateBox url={url} onMigrated={(u, n) => { setUrl(u); if (n) setName(n); setDnsId(""); }} />}
+          {mode === "m3u" && <X3MigrateBox url={url} contact={contact ?? siblings[0]} onMigrated={(u, n) => { setUrl(u); if (n) setName(n); setDnsId(""); }} />}
           <Input placeholder="PIN de proteção (opcional, 4 dígitos)" maxLength={4} inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
           {!initial && siblings.length > 0 && (
             <div className="space-y-2 rounded-xl border bg-muted/40 p-3">
