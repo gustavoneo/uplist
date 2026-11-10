@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/painel-x3")({
   component: PainelX3,
 });
 
-type Status = { state: "ok" | "err" | "run"; msg?: string; m3u?: string | null };
+type Status = { state: "ok" | "err" | "run"; msg?: string; m3u?: string | null; server?: string };
 const userOf = (url: string) => { try { return new URL(url).searchParams.get("username") ?? ""; } catch { return ""; } };
 const sel = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 
@@ -89,7 +89,7 @@ function PainelX3() {
         const user = customers.find((c) => c.id === id)?.username ?? "";
         const dns = m3u ? dnsOf(m3u) : null;
         if (dns && user) setClients((all) => all.map((cl) => ({ ...cl, playlists: cl.playlists.map((p) => userOf(p.url) === user ? { ...p, url: swapDns(p.url, p.url, dns) ?? p.url } : p) })));
-        setStatus((s) => ({ ...s, [id]: { state: "ok", m3u } }));
+        setStatus((s) => ({ ...s, [id]: { state: "ok", m3u, server: servers.find((x) => x.id === toServer)?.name } }));
       }
       catch (e) { setStatus((s) => ({ ...s, [id]: { state: "err", msg: (e as Error).message } })); }
       setDone((d) => d + 1);
@@ -99,10 +99,10 @@ function PainelX3() {
   };
 
   const devicesOf = (username: string) => clients.filter((cl) => cl.playlists.some((p) => userOf(p.url) === username));
-  const sendTo = async (cl: Client, m3u: string) => {
+  const sendTo = async (cl: Client, m3u: string, name: string) => {
     setSending(cl.id);
     try {
-      const playlists = await sendPlaylistTo(cl, { id: "", name: "Lista nova", url: m3u, status: "active" });
+      const playlists = await sendPlaylistTo(cl, { id: "", name: name.trim() || "Lista nova", url: m3u, status: "active" });
       setClients((all) => all.map((x) => x.id === cl.id ? { ...x, playlists } : x));
       toast.success(`Lista enviada para ${findApp(cl.appId)?.name ?? cl.appId}`);
     } catch (e) { toast.error("Não foi possível enviar", { description: (e as Error).message }); }
@@ -191,7 +191,7 @@ function PainelX3() {
                             </div>
                             <div className="flex flex-wrap gap-2">
                               {devicesOf(c.username).map((cl) => (
-                                <Button key={cl.id} size="sm" disabled={sending === cl.id} onClick={() => sendTo(cl, st.m3u!)}>
+                                <Button key={cl.id} size="sm" disabled={sending === cl.id} onClick={() => sendTo(cl, st.m3u!, st.server ?? "")}>
                                   {sending === cl.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Enviar para {findApp(cl.appId)?.name ?? cl.appId} ({cl.mac})
                                 </Button>
                               ))}
