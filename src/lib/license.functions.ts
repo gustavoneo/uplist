@@ -29,8 +29,12 @@ export const checkLicense = createServerFn({ method: "POST" })
     let trialEnds = p?.trial_ends_at ?? null;
 
     if (!token) {
+      const { data: me } = await supabaseAdmin.auth.admin.getUserById(userId);
+      const meta = (me.user?.user_metadata ?? {}) as Record<string, string>;
+      if (String(meta["phone"] ?? "").replace(/\D/g, "").length < 10) {
+        return { ...offlineFallback(null, null), token: null, offline: false, trial: false, needsPhone: true };
+      }
       try {
-        const meta = (claims as { user_metadata?: Record<string, string> }).user_metadata ?? {};
         const email = p?.email ?? (claims as { email?: string }).email ?? "";
         const res = await central("provision", {
           name: meta["full_name"] || meta["name"] || email.split("@")[0], email,
@@ -62,4 +66,19 @@ export const checkLicense = createServerFn({ method: "POST" })
       if (au.user?.created_at) result = capTrial(result, au.user.created_at);
     }
     return { ...result, token, offline, trial };
+  });
+
+export const savePhone = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: { phone: string }) => {
+    const phone = String(d?.phone ?? "").replace(/\D/g, "");
+    if (phone.length < 10 || phone.length > 11) throw new Error("Telefone inválido");
+    return { phone };
+  })
+  .handler(async ({ context, data }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: me } = await supabaseAdmin.auth.admin.getUserById(context.userId);
+    const { error } = await supabaseAdmin.auth.admin.updateUserById(context.userId, { user_metadata: { ...(me.user?.user_metadata ?? {}), phone: data.phone } });
+    if (error) throw new Error("Não foi possível salvar o telefone");
+    return { ok: true };
   });

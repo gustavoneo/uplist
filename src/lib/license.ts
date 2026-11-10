@@ -37,7 +37,7 @@ export function licenseWarning(l: LicenseResult) {
   return { message, test, tone } as const;
 }
 
-export interface LicenseState extends LicenseResult { token: string | null; offline: boolean; trial: boolean }
+export interface LicenseState extends LicenseResult { token: string | null; offline: boolean; trial: boolean; needsPhone?: boolean }
 
 export const payUrl = (token: string | null) => `${CENTRAL}/assinatura/${token ?? ""}`;
 
