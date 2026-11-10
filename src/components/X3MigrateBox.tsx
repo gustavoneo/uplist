@@ -12,7 +12,7 @@ const sel = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 const userOf = (url: string) => { try { return new URL(url).searchParams.get("username") ?? ""; } catch { return ""; } };
 
 /** Owner-only: move the list's X3 customer to another server and fill in the new list. Hidden for everyone else. */
-export function X3MigrateBox({ url, contact, onMigrated }: { url: string; contact?: { name?: string; whatsapp?: string; notes?: string } | undefined; onMigrated: (url: string, serverName: string) => void }) {
+export function X3MigrateBox({ url, contact, onMigrated }: { url: string; contact?: { name?: string | undefined; whatsapp?: string | undefined; notes?: string | undefined } | undefined; onMigrated: (url: string, serverName: string) => void }) {
   const [owner, setOwner] = useState(false);
   const [token] = useCloudStore<string>(X3_TOKEN_KEY, "");
   const [customer, setCustomer] = useState<X3Customer | null>(null);

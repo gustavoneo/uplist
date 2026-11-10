@@ -10,7 +10,7 @@ import { x3, x3Migration, m3uForUsername, clientForUsername, syncContactToX3, ty
 const sel = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 
 /** Imports old lists from outside X3, shows the credit cost, and only charges after explicit confirmation. */
-export function X3ImportMigration({ token, urls, contact, onDone }: { token: string; urls: string; contact?: { name?: string; whatsapp?: string; notes?: string } | undefined; onDone?: (newM3u: string | null, serverName: string, username: string) => void }) {
+export function X3ImportMigration({ token, urls, contact, onDone }: { token: string; urls: string; contact?: { name?: string | undefined; whatsapp?: string | undefined; notes?: string | undefined } | undefined; onDone?: (newM3u: string | null, serverName: string, username: string) => void }) {
   const [batch, setBatch] = useState(""), [items, setItems] = useState<X3MigrationItem[]>([]), [picked, setPicked] = useState<Set<string>>(new Set());
   const [servers, setServers] = useState<X3Server[]>([]), [to, setTo] = useState(""), [packages, setPackages] = useState<X3Item[]>([]), [pkg, setPkg] = useState("");
   const [clients] = useCloudStore<Client[]>(CLIENTS_KEY, []);
