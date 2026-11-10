@@ -97,3 +97,27 @@ export async function newM3uAfterMigration(t: string, customerId: string, reply:
   if (direct) return direct;
   try { return findM3u(await call(t, `/customers/${customerId}`)); } catch { return null; }
 }
+
+/** One line of an X3 "Migração" batch (an old list imported from another server). */
+export interface X3MigrationItem { id: string; username: string; password: string; expiry: string; credits: string; status: string }
+export function parseMigrationItems(j: unknown): X3MigrationItem[] {
+  return list(j).map((o) => ({
+    id: s(o.id ?? o.hash_id), username: s(o.username ?? o.login), password: s(o.password),
+    expiry: s(o.expiry ?? o.expires_at ?? o.exp_date ?? o.expiry_date), credits: s(o.credits ?? o.credit ?? o.cost ?? ""),
+    status: s(o.status ?? ""),
+  })).filter((x) => x.id);
+}
+const batchId = (j: unknown): string => { const o = (j ?? {}) as Obj; return s(o.id ?? o.data?.id ?? o.migration?.id ?? o.data?.migration?.id); };
+
+/** X3 batch migration: import old lists (free) → list (shows credits) → approve (charges credits). */
+export const x3Migration = {
+  create: async (t: string, urls: string) => {
+    const r = await call(t, "/customermigrations", { method: "POST", body: JSON.stringify({ urls }) });
+    const id = batchId(r);
+    if (!id) throw new Error("O X3 não devolveu o lote de migração");
+    return { id, items: parseMigrationItems(r) };
+  },
+  list: async (t: string, id: string) => parseMigrationItems(await call(t, `/customermigrations/${id}/list`)),
+  approve: (t: string, id: string, serverId: string, packageId: string, ids: string[]) =>
+    call(t, `/customermigrations/${id}/approve`, { method: "PUT", body: JSON.stringify({ server_id: serverId, package_id: packageId, ids }) }),
+};

@@ -18,6 +18,7 @@ const NAV = [
   { to: "/backups", label: "Backups", hint: "Nuvem e restauração", icon: DatabaseBackup },
   { to: "/personalizacao", label: "Personalização", hint: "Logo, nome e cores", icon: Palette },
   { to: "/painel-x3", label: "Painel X3", hint: "Migração de servidores", icon: ArrowRightLeft, ownerOnly: true },
+  { to: "/migracao", label: "Migração", hint: "Trazer clientes para o X3", icon: ArrowRightLeft, ownerOnly: true },
 ] as const;
 
 function Logo({ collapsed, src }: { collapsed?: boolean; src: string }) {
