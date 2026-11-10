@@ -8,6 +8,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { AppLogo } from "@/components/AppLogo";
 import { findApp } from "@/lib/app-catalog";
 import type { Client, Playlist } from "@/lib/clients";
+import { X3MigrateBox } from "@/components/X3MigrateBox";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { OWN_DNS_KEY, swapDns, type OwnDns } from "@/lib/own-dns";
 
@@ -74,6 +75,7 @@ export function PlaylistDialog({ open, initial, siblings, chooseDevices = false,
               </div>
             </div>
           )}
+          {mode === "m3u" && <X3MigrateBox url={url} onMigrated={(u, n) => { setUrl(u); if (n) setName(n); setDnsId(""); }} />}
           <Input placeholder="PIN de proteção (opcional, 4 dígitos)" maxLength={4} inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
           {!initial && siblings.length > 0 && (
             <div className="space-y-2 rounded-xl border bg-muted/40 p-3">
