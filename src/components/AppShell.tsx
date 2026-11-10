@@ -65,7 +65,7 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
   };
 
   const nav = (mini: boolean) => (
-    <nav className="flex flex-col gap-1.5">
+    <nav className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain -mx-4 px-4">
       {!mini && <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-sidebar-foreground/40">Menu</div>}
       {NAV.filter((n) => !("ownerOnly" in n) || isX3Owner(email)).map((n) => (
         <Link
@@ -111,7 +111,7 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
         <Logo collapsed={collapsed} src={logoSrc} />
         {brandName && !collapsed && <div className="-mt-3 truncate text-center text-lg font-black text-sidebar-foreground">{brandName}</div>}
         {nav(collapsed)}
-        <div className="mt-auto space-y-3">
+        <div className="mt-auto shrink-0 space-y-3">
           <ThemeBtn mini={collapsed} />
           {!collapsed && (
             <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/60 p-4">
@@ -143,13 +143,13 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
           <button aria-label="Fechar menu" className="absolute inset-0 bg-background/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
-          <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col gap-5 bg-sidebar-grad p-4 pt-5 shadow-2xl animate-in slide-in-from-left duration-200">
-            <div className="flex items-center justify-between">
+          <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col gap-4 overflow-hidden bg-sidebar-grad p-4 pt-5 shadow-2xl animate-in slide-in-from-left duration-200">
+            <div className="flex shrink-0 items-center justify-between">
               <div className="flex min-w-0 items-center gap-2"><img src={logoSrc} alt="Logo" className="h-11 w-auto object-contain" />{brandName && <span className="truncate font-black text-sidebar-foreground">{brandName}</span>}</div>
               <button aria-label="Fechar menu" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl bg-sidebar-foreground/5 text-sidebar-foreground"><X className="h-5 w-5" /></button>
             </div>
             {nav(false)}
-            <div className="mt-auto space-y-2">
+            <div className="mt-auto shrink-0 space-y-2">
               <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/60 p-3">
                 <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 text-highlight" /> {access.kind === "trial" ? "Teste grátis" : "Plano Premium"}</div>
                 <p className="mt-1 truncate text-[11px] text-sidebar-foreground/55">{email}</p>
