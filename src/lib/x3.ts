@@ -136,3 +136,34 @@ export async function m3uForUsername(t: string, username: string, reply?: unknow
   }
   return direct;
 }
+
+/** X3 wants WhatsApp as digits with country code (55 + DDD + number). */
+export const x3Whatsapp = (phone?: string) => {
+  const d = (phone ?? "").replace(/\D/g, "");
+  if (!d) return "";
+  return d.length <= 11 ? `55${d}` : d;
+};
+
+/** Finds the UpLIST client whose saved playlist uses this X3 username. */
+export function clientForUsername<T extends { playlists: { url: string }[] }>(all: T[], username: string): T | undefined {
+  if (!username) return undefined;
+  return all.find((c) => c.playlists.some((p) => { try { return new URL(p.url).searchParams.get("username") === username; } catch { return false; } }));
+}
+
+/** Copies name / WhatsApp / note from UpLIST into the migrated X3 customer. */
+export async function syncContactToX3(t: string, username: string, info: { name?: string; whatsapp?: string; notes?: string }): Promise<boolean> {
+  const body: Record<string, string> = {};
+  if (info.name?.trim()) body.name = info.name.trim();
+  const w = x3Whatsapp(info.whatsapp); if (w) body.whatsapp = w;
+  if (info.notes?.trim()) body.note = info.notes.trim();
+  if (!Object.keys(body).length) return false;
+  const r = await x3.customers(t, { page: 1, username, serverId: "" });
+  const c = r.customers.find((x) => x.username === username);
+  if (!c) return false;
+  let detail: Obj = {};
+  try { const d = (await call(t, `/customers/${c.id}`)) as Obj; detail = d?.data ?? d ?? {}; } catch { /* use minimal body */ }
+  const base: Record<string, unknown> = {};
+  for (const k of ["server_id", "package_id", "username", "password", "connections", "name", "whatsapp", "note"]) if (detail[k] != null) base[k] = detail[k];
+  await call(t, `/customers/${c.id}`, { method: "PUT", body: JSON.stringify({ ...base, ...body }) });
+  return true;
+}

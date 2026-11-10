@@ -3,7 +3,9 @@ import { toast } from "sonner";
 import { ArrowRightLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { x3, x3Migration, m3uForUsername, type X3Item, type X3MigrationItem, type X3Server } from "@/lib/x3";
+import { useCloudStore } from "@/hooks/use-cloud-store";
+import { CLIENTS_KEY, type Client } from "@/lib/clients";
+import { x3, x3Migration, m3uForUsername, clientForUsername, syncContactToX3, type X3Item, type X3MigrationItem, type X3Server } from "@/lib/x3";
 
 const sel = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 
@@ -11,6 +13,7 @@ const sel = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 export function X3ImportMigration({ token, urls, onDone }: { token: string; urls: string; onDone?: (newM3u: string | null, serverName: string, username: string) => void }) {
   const [batch, setBatch] = useState(""), [items, setItems] = useState<X3MigrationItem[]>([]), [picked, setPicked] = useState<Set<string>>(new Set());
   const [servers, setServers] = useState<X3Server[]>([]), [to, setTo] = useState(""), [packages, setPackages] = useState<X3Item[]>([]), [pkg, setPkg] = useState("");
+  const [clients] = useCloudStore<Client[]>(CLIENTS_KEY, []);
   const [busy, setBusy] = useState(false), [confirm, setConfirm] = useState(false);
 
   useEffect(() => { setBatch(""); setItems([]); setConfirm(false); }, [urls]);
@@ -41,7 +44,13 @@ export function X3ImportMigration({ token, urls, onDone }: { token: string; urls
       toast.success(`Migrado para ${serverName}`);
       for (const it of items.filter((i) => picked.has(i.id))) {
         const u = after.find((a) => a.id === it.id)?.username || it.username;
-        onDone?.(await m3uForUsername(token, u, reply), serverName, u);
+        const m3u = await m3uForUsername(token, u, reply);
+        const saved = clientForUsername(clients, it.username) ?? clientForUsername(clients, u);
+        if (saved) {
+          try { if (await syncContactToX3(token, u, saved)) toast.success(`Nome e WhatsApp de ${saved.name} enviados ao X3`); }
+          catch (e) { toast.warning("Migrado, mas não consegui atualizar nome/WhatsApp no X3", { description: (e as Error).message }); }
+        }
+        onDone?.(m3u, serverName, u);
       }
       setItems(after.length ? after : items); setConfirm(false);
     } catch (e) { toast.error("Migração no X3 falhou", { description: (e as Error).message }); }
