@@ -1,3 +1,4 @@
+import { formatPhone } from "@/lib/iptv";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState, type FormEvent } from "react";
 import { toast } from "sonner";
@@ -30,6 +31,7 @@ function AuthPage() {
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
@@ -41,7 +43,9 @@ function AuthPage() {
     setBusy(true);
     try {
       if (mode === "up") {
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin } });
+        const digits = phone.replace(/\D/g, "");
+        if (digits.length < 10 || digits.length > 11) { toast.error("Informe o DDD e o número de telefone."); return; }
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { phone: digits } } });
         if (error) throw error;
         if (!data.session) toast.success("Conta criada! Confirme pelo link enviado ao seu e-mail.");
         else navigate({ to: "/", replace: true });
@@ -74,6 +78,7 @@ function AuthPage() {
         <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />ou<span className="h-px flex-1 bg-border" /></div>
         <form onSubmit={submit} className="space-y-3">
           <Input type="email" required placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
+          {mode === "up" && <Input type="tel" inputMode="numeric" required placeholder="WhatsApp com DDD — (11)98765-4321" value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} />}
           <Input type="password" required minLength={6} placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} />
           <Button type="submit" className="w-full" disabled={busy}>{busy ? "Aguarde…" : mode === "in" ? "Entrar" : "Criar conta grátis"}</Button>
         </form>
