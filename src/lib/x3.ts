@@ -4,11 +4,15 @@ export const X3_OWNER = "gustavoneo@gmail.com";
 export const X3_TOKEN_KEY = "x3-token";
 const BASE = "https://painelx3.digital/api";
 
+/** Only customers of this reseller are shown (sub-resellers are hidden). */
+export const X3_RESELLER = "recargaspro";
+export const isOwnCustomer = (c: { owner: string }) => !c.owner || c.owner.trim().toLowerCase() === X3_RESELLER;
+
 export const isX3Owner = (email?: string | null) => (email ?? "").trim().toLowerCase() === X3_OWNER;
 
 export interface X3Item { id: string; name: string }
 export interface X3Server extends X3Item { packages: X3Item[] }
-export interface X3Customer { id: string; username: string; name: string; notes: string; server: string; serverId: string; status: string; expiry: string }
+export interface X3Customer { id: string; username: string; name: string; notes: string; server: string; serverId: string; status: string; expiry: string; owner: string }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Obj = any;
@@ -40,6 +44,7 @@ export function parseCustomers(j: unknown): { customers: X3Customer[]; lastPage:
       server: s(typeof c.server === "string" ? c.server : srv.name ?? c.server_name),
       serverId: s(srv.id ?? c.server_id ?? c.serverId),
       status: s(c.status ?? (c.enabled === false ? "inativo" : "")),
+      owner: s([c.reseller, c.owner, c.user, c.created_by, c.createdBy, c.parent].map((r: Obj) => typeof r === "string" ? r : r?.username ?? r?.name ?? r?.email).find(Boolean) ?? c.reseller_name ?? c.owner_name ?? c.reseller_username ?? ""),
       expiry: s(c.expiry ?? c.expires_at ?? c.exp_date ?? c.expiry_date),
     };
   }).filter((c) => c.id);

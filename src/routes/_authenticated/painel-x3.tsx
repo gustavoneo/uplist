@@ -11,7 +11,7 @@ import { CLIENTS_KEY, type Client } from "@/lib/clients";
 import { dnsOf, swapDns } from "@/lib/dns";
 import { sendPlaylistTo } from "@/lib/device-session";
 import { findApp } from "@/lib/app-catalog";
-import { isX3Owner, newM3uAfterMigration, x3, X3_TOKEN_KEY, type X3Customer, type X3Item, type X3Server } from "@/lib/x3";
+import { isOwnCustomer, isX3Owner, newM3uAfterMigration, x3, X3_TOKEN_KEY, type X3Customer, type X3Item, type X3Server } from "@/lib/x3";
 
 export const Route = createFileRoute("/_authenticated/painel-x3")({
   beforeLoad: ({ context }) => {
@@ -68,7 +68,7 @@ function PainelX3() {
     setLoading(true);
     try {
       const r = await x3.customers(token, { page: p, username: username.trim(), serverId: fromServer });
-      setCustomers(r.customers); setLastPage(r.lastPage); setPage(p);
+      setCustomers(r.customers.filter(isOwnCustomer)); setLastPage(r.lastPage); setPage(p);
     } catch (e) { toast.error("Erro ao buscar clientes", { description: (e as Error).message }); }
     finally { setLoading(false); }
   };
