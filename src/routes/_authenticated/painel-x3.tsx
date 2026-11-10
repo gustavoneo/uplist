@@ -31,7 +31,7 @@ export const Route = createFileRoute("/_authenticated/painel-x3")({
   component: PainelX3,
 });
 
-type Status = { state: "ok" | "err" | "run"; msg?: string; m3u?: string | null; server?: string };
+type Status = { state: "ok" | "err" | "run"; msg?: string; m3u?: string | null; server?: string | undefined };
 const userOf = (url: string) => { try { return new URL(url).searchParams.get("username") ?? ""; } catch { return ""; } };
 const sel = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 
