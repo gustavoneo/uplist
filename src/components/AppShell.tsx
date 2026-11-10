@@ -1,5 +1,6 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { ListVideo, Radar, Menu, X, Users, Sparkles, Repeat, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut, ExternalLink, Globe, DatabaseBackup, Palette } from "lucide-react";
+import { ListVideo, Radar, Menu, X, Users, Sparkles, Repeat, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut, ExternalLink, Globe, DatabaseBackup, Palette, ArrowRightLeft } from "lucide-react";
+import { isX3Owner } from "@/lib/x3";
 import { supabase } from "@/integrations/supabase/client";
 import type { Access } from "@/lib/subscription";
 import { useEffect, useState, type ReactNode } from "react";
@@ -16,6 +17,7 @@ const NAV = [
   { to: "/manual-apps", label: "Ativação Manual", hint: "Apps com envio pelo site", icon: ExternalLink },
   { to: "/backups", label: "Backups", hint: "Nuvem e restauração", icon: DatabaseBackup },
   { to: "/personalizacao", label: "Personalização", hint: "Logo, nome e cores", icon: Palette },
+  { to: "/painel-x3", label: "Painel X3", hint: "Migração de servidores", icon: ArrowRightLeft, ownerOnly: true },
 ] as const;
 
 function Logo({ collapsed, src }: { collapsed?: boolean; src: string }) {
@@ -64,7 +66,7 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
   const nav = (mini: boolean) => (
     <nav className="flex flex-col gap-1.5">
       {!mini && <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-sidebar-foreground/40">Menu</div>}
-      {NAV.map((n) => (
+      {NAV.filter((n) => !("ownerOnly" in n) || isX3Owner(email)).map((n) => (
         <Link
           key={n.to}
           to={n.to}
