@@ -76,3 +76,19 @@ export const x3 = {
   migrate: (t: string, customerId: string, serverId: string, packageId: string) =>
     call(t, `/customers/${customerId}/server-migration`, { method: "PUT", body: JSON.stringify({ server_id: serverId, package_id: packageId }) }),
 };
+
+/** Finds the first M3U-like link (get.php / username=) anywhere inside an X3 response. */
+export function findM3u(j: unknown, depth = 0): string | null {
+  if (depth > 6 || j == null) return null;
+  if (typeof j === "string") return /^https?:\/\/.+(get\.php|username=)/i.test(j.trim()) ? j.trim() : null;
+  if (typeof j !== "object") return null;
+  for (const v of Object.values(j as Obj)) { const r = findM3u(v, depth + 1); if (r) return r; }
+  return null;
+}
+
+/** New list link for a customer after migration: from the migration reply, else from the customer detail. */
+export async function newM3uAfterMigration(t: string, customerId: string, reply: unknown): Promise<string | null> {
+  const direct = findM3u(reply);
+  if (direct) return direct;
+  try { return findM3u(await call(t, `/customers/${customerId}`)); } catch { return null; }
+}

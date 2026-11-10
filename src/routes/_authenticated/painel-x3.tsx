@@ -1,13 +1,17 @@
 import { createFileRoute, redirect } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
-import { ArrowRightLeft, CheckCircle2, KeyRound, Loader2, Search, XCircle } from "lucide-react";
+import { ArrowRightLeft, CheckCircle2, Copy, Send, KeyRound, Loader2, Search, XCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
 import { useCloudStore } from "@/hooks/use-cloud-store";
-import { isX3Owner, x3, X3_TOKEN_KEY, type X3Customer, type X3Item, type X3Server } from "@/lib/x3";
+import { CLIENTS_KEY, type Client } from "@/lib/clients";
+import { dnsOf, swapDns } from "@/lib/dns";
+import { sendPlaylistTo } from "@/lib/device-session";
+import { findApp } from "@/lib/app-catalog";
+import { isX3Owner, newM3uAfterMigration, x3, X3_TOKEN_KEY, type X3Customer, type X3Item, type X3Server } from "@/lib/x3";
 
 export const Route = createFileRoute("/_authenticated/painel-x3")({
   beforeLoad: ({ context }) => {
@@ -27,7 +31,8 @@ export const Route = createFileRoute("/_authenticated/painel-x3")({
   component: PainelX3,
 });
 
-type Status = { state: "ok" | "err" | "run"; msg?: string };
+type Status = { state: "ok" | "err" | "run"; msg?: string; m3u?: string | null };
+const userOf = (url: string) => { try { return new URL(url).searchParams.get("username") ?? ""; } catch { return ""; } };
 const sel = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 
 function PainelX3() {
@@ -41,6 +46,8 @@ function PainelX3() {
   const [filter, setFilter] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [status, setStatus] = useState<Record<string, Status>>({});
+  const [clients, setClients] = useCloudStore<Client[]>(CLIENTS_KEY, []);
+  const [sending, setSending] = useState<string | null>(null);
   const [loading, setLoading] = useState(false), [running, setRunning] = useState(false), [done, setDone] = useState(0);
 
   useEffect(() => { if (ready) setDraft(token); }, [ready, token]);
@@ -76,12 +83,30 @@ function PainelX3() {
     setRunning(true); setDone(0);
     for (const id of ids) {
       setStatus((s) => ({ ...s, [id]: { state: "run" } }));
-      try { await x3.migrate(token, id, toServer, pkg); setStatus((s) => ({ ...s, [id]: { state: "ok" } })); }
+      try {
+        const reply = await x3.migrate(token, id, toServer, pkg);
+        const m3u = await newM3uAfterMigration(token, id, reply);
+        const user = customers.find((c) => c.id === id)?.username ?? "";
+        const dns = m3u ? dnsOf(m3u) : null;
+        if (dns && user) setClients((all) => all.map((cl) => ({ ...cl, playlists: cl.playlists.map((p) => userOf(p.url) === user ? { ...p, url: swapDns(p.url, p.url, dns) ?? p.url } : p) })));
+        setStatus((s) => ({ ...s, [id]: { state: "ok", m3u } }));
+      }
       catch (e) { setStatus((s) => ({ ...s, [id]: { state: "err", msg: (e as Error).message } })); }
       setDone((d) => d + 1);
     }
     setRunning(false); setPicked(new Set());
     toast.success("Migração concluída");
+  };
+
+  const devicesOf = (username: string) => clients.filter((cl) => cl.playlists.some((p) => userOf(p.url) === username));
+  const sendTo = async (cl: Client, m3u: string) => {
+    setSending(cl.id);
+    try {
+      const playlists = await sendPlaylistTo(cl, { id: "", name: "Lista nova", url: m3u, status: "active" });
+      setClients((all) => all.map((x) => x.id === cl.id ? { ...x, playlists } : x));
+      toast.success(`Lista enviada para ${findApp(cl.appId)?.name ?? cl.appId}`);
+    } catch (e) { toast.error("Não foi possível enviar", { description: (e as Error).message }); }
+    finally { setSending(null); }
   };
 
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
@@ -157,6 +182,22 @@ function PainelX3() {
                         {(c.name && c.name !== c.username) || c.notes ? <div className="truncate text-xs">Usuário: {c.username}{c.notes && c.name ? ` · ${c.notes}` : ""}</div> : null}
                         <div className="truncate text-xs text-muted-foreground">{[c.server, c.status, c.expiry].filter(Boolean).join(" · ")}</div>
                         {st?.state === "err" && <div className="text-xs text-destructive">{st.msg}</div>}
+                        {st?.state === "ok" && !st.m3u && <div className="text-xs text-muted-foreground">Migrado. O X3 não devolveu a nova lista.</div>}
+                        {st?.state === "ok" && st.m3u && (
+                          <div className="mt-2 space-y-2">
+                            <div className="flex items-center gap-2">
+                              <code className="min-w-0 flex-1 truncate rounded bg-muted px-2 py-1 text-xs">{st.m3u}</code>
+                              <Button size="sm" variant="outline" onClick={() => { void navigator.clipboard.writeText(st.m3u!); toast.success("Lista copiada"); }}><Copy className="h-4 w-4" /> Copiar</Button>
+                            </div>
+                            <div className="flex flex-wrap gap-2">
+                              {devicesOf(c.username).map((cl) => (
+                                <Button key={cl.id} size="sm" disabled={sending === cl.id} onClick={() => sendTo(cl, st.m3u!)}>
+                                  {sending === cl.id ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />} Enviar para {findApp(cl.appId)?.name ?? cl.appId} ({cl.mac})
+                                </Button>
+                              ))}
+                            </div>
+                          </div>
+                        )}
                       </div>
                       {st?.state === "run" && <Loader2 className="h-4 w-4 animate-spin" />}
                       {st?.state === "ok" && <CheckCircle2 className="h-4 w-4 text-success" />}
