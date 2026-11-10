@@ -151,8 +151,8 @@ export function clientForUsername<T extends { playlists: { url: string }[] }>(al
 }
 
 /** Copies name / WhatsApp / note from UpLIST into the migrated X3 customer. */
-export async function syncContactToX3(t: string, username: string, info: { name?: string; whatsapp?: string; notes?: string }): Promise<boolean> {
-  const body: Record<string, string> = {};
+export async function syncContactToX3(t: string, username: string, info: { name?: string | undefined; whatsapp?: string | undefined; notes?: string | undefined }): Promise<boolean> {
+  const body: { name?: string; whatsapp?: string; note?: string } = {};
   if (info.name?.trim()) body.name = info.name.trim();
   const w = x3Whatsapp(info.whatsapp); if (w) body.whatsapp = w;
   if (info.notes?.trim()) body.note = info.notes.trim();
