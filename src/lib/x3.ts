@@ -8,7 +8,7 @@ export const isX3Owner = (email?: string | null) => (email ?? "").trim().toLower
 
 export interface X3Item { id: string; name: string }
 export interface X3Server extends X3Item { packages: X3Item[] }
-export interface X3Customer { id: string; username: string; server: string; serverId: string; status: string; expiry: string }
+export interface X3Customer { id: string; username: string; name: string; notes: string; server: string; serverId: string; status: string; expiry: string }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Obj = any;
@@ -34,7 +34,9 @@ export function parseCustomers(j: unknown): { customers: X3Customer[]; lastPage:
   const customers = list(j).map((c) => {
     const srv = (c.server ?? {}) as Obj;
     return {
-      id: s(c.id), username: s(c.username ?? c.name),
+      id: s(c.id), username: s(c.username ?? c.login ?? c.name),
+      name: s(c.name ?? c.full_name ?? c.client_name ?? c.customer_name ?? c.nome ?? ""),
+      notes: s(c.notes ?? c.note ?? c.observation ?? c.obs ?? c.description ?? ""),
       server: s(typeof c.server === "string" ? c.server : srv.name ?? c.server_name),
       serverId: s(srv.id ?? c.server_id ?? c.serverId),
       status: s(c.status ?? (c.enabled === false ? "inativo" : "")),

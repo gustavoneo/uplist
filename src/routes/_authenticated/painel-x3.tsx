@@ -38,6 +38,7 @@ function PainelX3() {
   const [page, setPage] = useState(1), [lastPage, setLastPage] = useState(1);
   const [username, setUsername] = useState(""), [fromServer, setFromServer] = useState("");
   const [toServer, setToServer] = useState(""), [packages, setPackages] = useState<X3Item[]>([]), [pkg, setPkg] = useState("");
+  const [filter, setFilter] = useState("");
   const [picked, setPicked] = useState<Set<string>>(new Set());
   const [status, setStatus] = useState<Record<string, Status>>({});
   const [loading, setLoading] = useState(false), [running, setRunning] = useState(false), [done, setDone] = useState(0);
@@ -84,6 +85,7 @@ function PainelX3() {
   };
 
   const toggle = (id: string) => setPicked((p) => { const n = new Set(p); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  const shown = customers.filter((c) => { const q = filter.trim().toLowerCase(); return !q || [c.name, c.username, c.notes].some((v) => v.toLowerCase().includes(q)); });
   const allPicked = customers.length > 0 && customers.every((c) => picked.has(c.id));
 
   return (
@@ -105,7 +107,7 @@ function PainelX3() {
       {token && (
         <>
           <section className="grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end">
-            <div><Label>Usuário</Label><Input value={username} onChange={(e) => setUsername(e.target.value)} onKeyDown={(e) => e.key === "Enter" && search()} placeholder="Buscar por usuário" /></div>
+            <div><Label>Usuário</Label><Input value={username} onChange={(e) => setUsername(e.target.value)} onKeyDown={(e) => e.key === "Enter" && search()} placeholder="Usuário (busca no X3)" /></div>
             <div><Label>Servidor atual</Label>
               <select className={sel} value={fromServer} onChange={(e) => setFromServer(e.target.value)}>
                 <option value="">Todos</option>{servers.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
@@ -142,15 +144,17 @@ function PainelX3() {
                 <Button size="sm" variant="outline" disabled={page >= lastPage || loading} onClick={() => search(page + 1)}>›</Button>
               </div>
             </div>
-            {customers.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">Busque clientes para começar.</p> : (
+            <div className="border-b p-3"><Input value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Filtrar por nome, usuário ou observação" /></div>
+            {shown.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">Busque clientes para começar.</p> : (
               <ul className="divide-y">
-                {customers.map((c) => {
+                {shown.map((c) => {
                   const st = status[c.id];
                   return (
                     <li key={c.id} className="flex items-center gap-3 p-3 text-sm">
                       <input type="checkbox" checked={picked.has(c.id)} onChange={() => toggle(c.id)} />
                       <div className="min-w-0 flex-1">
-                        <div className="truncate font-bold">{c.username}</div>
+                        <div className="truncate font-bold">{c.name && c.name !== c.username ? c.name : c.notes || c.username}</div>
+                        {(c.name && c.name !== c.username) || c.notes ? <div className="truncate text-xs">Usuário: {c.username}{c.notes && c.name ? ` · ${c.notes}` : ""}</div> : null}
                         <div className="truncate text-xs text-muted-foreground">{[c.server, c.status, c.expiry].filter(Boolean).join(" · ")}</div>
                         {st?.state === "err" && <div className="text-xs text-destructive">{st.msg}</div>}
                       </div>
