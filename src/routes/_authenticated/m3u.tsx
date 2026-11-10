@@ -71,7 +71,7 @@ function M3uPage() {
       setResult(r);
       toast.success("Linha testada com sucesso");
       setHistory((all) => [{ id: crypto.randomUUID(), label: l || undefined, host: h, username: u, password: p, live: r.live.items.length, vod: r.vod.items.length, series: r.series.items.length, at: Date.now() },
-        ...all.filter((x) => !(x.host === h && x.username === u))].slice(0, 50));
+        ...all.filter((x) => !(x.host === h && x.username === u))].slice(0, 10));
     } catch (e) {
       toast.error("Falha ao testar", { description: (e as Error).message });
     } finally {
@@ -143,12 +143,15 @@ function M3uPage() {
           <History className="h-5 w-5 text-primary" />
           <h2 className="text-lg font-black">Histórico</h2>
           <span className="rounded-full bg-field px-2.5 py-0.5 text-xs font-bold text-primary">{history.length}</span>
+          {history.length > 0 && (
+            <Button size="sm" variant="ghost" className="ml-auto rounded-lg text-destructive" onClick={() => { if (confirm("Limpar todo o histórico de testes?")) { setHistory([]); toast.success("Histórico limpo"); } }}><Trash2 className="h-3.5 w-3.5" /> Limpar histórico</Button>
+          )}
         </div>
         {history.length === 0 ? (
           <div className="grid place-items-center gap-2 rounded-2xl border-2 border-dashed p-10 text-center text-sm text-muted-foreground"><Radar className="h-8 w-8 opacity-40" />Nenhum teste realizado ainda.</div>
         ) : (
           <div className="grid gap-2">
-            {history.map((h) => (
+            {history.slice(0, 10).map((h) => (
               <div key={h.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3 text-sm transition-shadow hover:shadow-md">
                 <div className="grid h-10 w-10 place-items-center rounded-xl bg-brand text-primary-foreground"><Tv className="h-4 w-4" /></div>
                 <div className="min-w-0 flex-1">
