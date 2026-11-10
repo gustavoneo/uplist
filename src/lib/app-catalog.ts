@@ -108,7 +108,7 @@ export const APP_CATALOG: CatalogApp[] = [
   "id": "assist-plus",
   "name": "ASSIST PLUS",
   "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1759352455595x757891112618985700/logo%20assist%20plus%20redondo.png",
-  "direct": false
+  "direct": true
  },
  {
   "id": "bay-iptv",
