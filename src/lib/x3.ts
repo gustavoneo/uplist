@@ -121,3 +121,18 @@ export const x3Migration = {
   approve: (t: string, id: string, serverId: string, packageId: string, ids: string[]) =>
     call(t, `/customermigrations/${id}/approve`, { method: "PUT", body: JSON.stringify({ server_id: serverId, package_id: packageId, ids }) }),
 };
+
+/** After a batch approval: find the migrated customer by the old username and read its new list (new password + DNS). */
+export async function m3uForUsername(t: string, username: string, reply?: unknown): Promise<string | null> {
+  const direct = findM3u(reply);
+  if (direct && direct.includes(`username=${username}`)) return direct;
+  for (let i = 0; i < 4; i++) {
+    try {
+      const r = await x3.customers(t, { page: 1, username, serverId: "" });
+      const c = r.customers.find((x) => x.username === username);
+      if (c) { const m = await newM3uAfterMigration(t, c.id, null); if (m) return m; }
+    } catch { /* retry */ }
+    await new Promise((res) => setTimeout(res, 1500));
+  }
+  return direct;
+}

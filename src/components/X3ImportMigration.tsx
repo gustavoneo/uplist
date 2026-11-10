@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { ArrowRightLeft, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
-import { x3, x3Migration, findM3u, type X3Item, type X3MigrationItem, type X3Server } from "@/lib/x3";
+import { x3, x3Migration, m3uForUsername, type X3Item, type X3MigrationItem, type X3Server } from "@/lib/x3";
 
 const sel = "h-10 w-full rounded-md border bg-background px-3 text-sm";
 
@@ -39,7 +39,10 @@ export function X3ImportMigration({ token, urls, onDone }: { token: string; urls
       const reply = await x3Migration.approve(token, batch, to, pkg, [...picked]);
       const after = await x3Migration.list(token, batch).catch(() => [] as X3MigrationItem[]);
       toast.success(`Migrado para ${serverName}`);
-      for (const it of items.filter((i) => picked.has(i.id))) onDone?.(findM3u(reply) ?? null, serverName, after.find((a) => a.id === it.id)?.username || it.username);
+      for (const it of items.filter((i) => picked.has(i.id))) {
+        const u = after.find((a) => a.id === it.id)?.username || it.username;
+        onDone?.(await m3uForUsername(token, u, reply), serverName, u);
+      }
       setItems(after.length ? after : items); setConfirm(false);
     } catch (e) { toast.error("Migração no X3 falhou", { description: (e as Error).message }); }
     finally { setBusy(false); }
