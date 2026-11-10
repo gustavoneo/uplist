@@ -366,7 +366,7 @@ export const APP_CATALOG: CatalogApp[] = [
   "id": "iptv-ott-player",
   "name": "IPTV OTT PLAYER",
   "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052478623x472472372386141700/OTT%20Player.png",
-  "direct": false
+  "direct": true
  },
  {
   "id": "iptv-play",

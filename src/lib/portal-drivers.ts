@@ -28,6 +28,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "iptv-playerio": { family: "quick", host: "https://api.iptvplayer.io", macCase: "lower", uploadPage: true },
   "assist-plus": { family: "quick", host: "https://api.assistmaiss.com", macCase: "lower", uploadPage: true },
   "prime-iptv": { family: "quick", host: "https://api.primeiptv.live", macCase: "lower", uploadPage: true },
+  "iptv-ott-player": { family: "quick", host: "https://api.simpletv.live", macCase: "lower", uploadPage: true },
 };
 
 /** Apps managed only through an external web portal: the panel links out instead of calling an API. */
