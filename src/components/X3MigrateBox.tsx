@@ -18,17 +18,23 @@ export function X3MigrateBox({ url, onMigrated }: { url: string; onMigrated: (ur
   const [servers, setServers] = useState<X3Server[]>([]);
   const [to, setTo] = useState(""), [packages, setPackages] = useState<X3Item[]>([]), [pkg, setPkg] = useState("");
   const [busy, setBusy] = useState(false);
+  const [info, setInfo] = useState("");
   const username = userOf(url);
 
   useEffect(() => { void supabase.auth.getUser().then(({ data }) => setOwner(isX3Owner(data.user?.email))); }, []);
   useEffect(() => {
     setCustomer(null);
-    if (!owner || !token || !username) return;
+    if (!owner) return;
+    if (!token) { setInfo("Conecte seu token no menu Painel X3 para usar aqui."); return; }
+    if (!username) { setInfo("Cole ou abra uma lista com usuário para buscar o cliente no X3."); return; }
+    setInfo(`Procurando ${username} no X3…`);
     let alive = true;
     void x3.customers(token, { page: 1, username, serverId: "" }).then((r) => {
       const c = r.customers.filter(isOwnCustomer).find((x) => x.username === username);
-      if (alive && c) { setCustomer(c); void x3.servers(token).then(setServers); }
-    }).catch(() => {});
+      if (!alive) return;
+      if (c) { setCustomer(c); setInfo(""); void x3.servers(token).then(setServers); }
+      else setInfo(`O usuário ${username} não foi encontrado nos seus clientes do X3.`);
+    }).catch((e: Error) => alive && setInfo(`Não consegui falar com o X3: ${e.message}`));
     return () => { alive = false; };
   }, [owner, token, username]);
   useEffect(() => {
@@ -38,7 +44,13 @@ export function X3MigrateBox({ url, onMigrated }: { url: string; onMigrated: (ur
     if (s?.packages.length) setPackages(s.packages); else void x3.packages(token, to).then(setPackages);
   }, [to, servers, token]);
 
-  if (!owner || !customer) return null;
+  if (!owner) return null;
+  if (!customer) return (
+    <div className="space-y-1 rounded-xl border bg-muted/40 p-3">
+      <div className="text-sm font-bold">Painel X3 · trocar servidor</div>
+      <div className="text-xs text-muted-foreground">{info}</div>
+    </div>
+  );
   const migrate = async () => {
     setBusy(true);
     try {
