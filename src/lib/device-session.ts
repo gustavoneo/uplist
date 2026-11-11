@@ -43,3 +43,12 @@ export async function sendPlaylistTo(c: Client, p: Playlist): Promise<Playlist[]
   if (!l.ok || !l.playlists?.length) return local;
   return l.playlists.map((x) => ({ id: x.id, name: x.name, url: x.url, locked: x.protected, status: x.protected ? "protected" as const : "active" as const, ...(c.playlists.find((y) => y.id === x.id)?.pin ? { pin: c.playlists.find((y) => y.id === x.id)?.pin } : {}) }));
 }
+
+/** Logs into a device and returns its current playlists, or null when the app has no automatic portal. */
+export async function readPlaylistsFrom(c: Client): Promise<Playlist[] | null> {
+  if (!getDriver(c.appId)) return null;
+  const token = await autoLogin(c);
+  const l = await deviceCall(c, { action: "list", token });
+  if (!l.ok) throw new Error(l.error);
+  return (l.playlists ?? []).map((x) => ({ id: x.id, name: x.name, url: x.url, locked: x.protected, status: x.protected ? "protected" as const : "active" as const, ...(c.playlists.find((y) => y.id === x.id)?.pin ? { pin: c.playlists.find((y) => y.id === x.id)?.pin } : {}) }));
+}

@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2 } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -14,7 +14,7 @@ import { CLIENTS_KEY, groupClients, personKey, trialLimitError, updateClientDeta
 import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { PlaylistDialog } from "@/components/PlaylistDialog";
-import { sendPlaylistTo } from "@/lib/device-session";
+import { sendPlaylistTo, readPlaylistsFrom } from "@/lib/device-session";
 import type { Playlist } from "@/lib/clients";
 
 export const Route = createFileRoute("/_authenticated/clientes")({
@@ -36,6 +36,27 @@ const FALLBACK_APP = APP_CATALOG[0]!;
 function ClientsPage() {
   const [clients, setClients, clientsReady] = useLocalStore<Client[]>(CLIENTS_KEY, []);
   const isTrial = useIsTrial();
+  const [sync, setSync] = useState<{ done: number; total: number; fail: number } | null>(null);
+  async function refreshAll() {
+    const list = clients.filter((c) => c.mac && c.key);
+    if (!list.length) { toast.info("Nenhum aparelho para atualizar"); return; }
+    let done = 0, fail = 0, skip = 0;
+    setSync({ done, total: list.length, fail });
+    const queue = [...list];
+    const worker = async () => {
+      for (let c = queue.shift(); c; c = queue.shift()) {
+        try {
+          const pl = await readPlaylistsFrom(c);
+          if (pl) setClients((all) => all.map((x) => x.id === c!.id ? { ...x, playlists: pl } : x)); else skip++;
+        } catch { fail++; }
+        done++; setSync({ done, total: list.length, fail });
+      }
+    };
+    await Promise.all([worker(), worker(), worker()]);
+    setSync(null);
+    const ok = list.length - fail - skip;
+    toast[fail ? "warning" : "success"](`${ok} TV(s) atualizada(s)${fail ? `, ${fail} com erro` : ""}${skip ? `, ${skip} de app manual` : ""}`);
+  }
   const [q, setQ] = useState("");
   const [editing, setEditing] = useState<Partial<Client> | null>(null);
   const [open, setOpen] = useState(false);
@@ -104,6 +125,9 @@ function ClientsPage() {
             <h1 className="text-xl font-black tracking-tight sm:text-2xl">Clientes</h1>
             <p className="text-sm text-primary-foreground/75">Cadastre cada cliente com o aplicativo, o MAC e a Device Key dele.</p>
           </div>
+          <Button variant="outline" disabled={!!sync} className="relative h-11 rounded-xl border-primary-foreground/25 bg-primary-foreground/10 px-4 font-bold text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground" onClick={refreshAll}>
+            {sync ? <><Loader2 className="h-4 w-4 animate-spin" /> {sync.done}/{sync.total}</> : <><RefreshCw className="h-4 w-4" /> Atualizar todas as TVs</>}
+          </Button>
           <Button className="relative bg-cta-glass h-11 px-5 rounded-xl font-bold" onClick={() => { setEditing(null); setOpen(true); }}>
             <Plus className="h-4 w-4" /> Cadastrar cliente
           </Button>
