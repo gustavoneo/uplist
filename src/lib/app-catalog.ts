@@ -353,8 +353,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "iptv-duplex-play",
   "name": "IPTV DUPLEX PLAY",
-  "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1761339292124x298154034690545340/logo%20iptv%20duplex%20play.png",
-  "direct": false
+  "logo": "https://iili.io/npnBFCx.png",
+  "direct": true
  },
  {
   "id": "iptv-next",

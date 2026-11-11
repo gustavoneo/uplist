@@ -27,6 +27,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "hd-player": { family: "quick", host: "https://api.hdplayer.live", macCase: "lower", uploadPage: true },
   "iptv-playerio": { family: "quick", host: "https://api.iptvplayer.io", macCase: "lower", uploadPage: true },
   "assist-plus": { family: "quick", host: "https://api.assistmaiss.com", macCase: "lower", uploadPage: true },
+  "iptv-duplex-play": { family: "quick", host: "https://api.iptvduplex.com", macCase: "lower", uploadPage: true },
   "ultra-player": { family: "quick", host: "https://api.ultraplayer.net", macCase: "lower", uploadPage: true },
   "prime-iptv": { family: "quick", host: "https://api.primeiptv.live", macCase: "lower", uploadPage: true },
   "iptv-ott-player": { family: "quick", host: "https://api.simpletv.live", macCase: "lower", uploadPage: true },
