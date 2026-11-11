@@ -1,3 +1,6 @@
+import assistPlusLogo from "@/assets/assist-plus-logo-square.png.asset.json";
+import duplexPlayLogo from "@/assets/iptv-duplex-play-logo-square.png.asset.json";
+
 // App catalog supplied by the user (name + logo URL).
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
 
@@ -107,7 +110,7 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "assist-plus",
   "name": "ASSIST PLUS",
-  "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1759352455595x757891112618985700/logo%20assist%20plus%20redondo.png",
+  "logo": assistPlusLogo.url,
   "direct": true
  },
  {
@@ -353,7 +356,7 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "iptv-duplex-play",
   "name": "IPTV DUPLEX PLAY",
-  "logo": "https://iili.io/npnBFCx.png",
+  "logo": duplexPlayLogo.url,
   "direct": true
  },
  {
