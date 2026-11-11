@@ -732,7 +732,7 @@ export const APP_CATALOG: CatalogApp[] = [
   "id": "ultra-player",
   "name": "ULTRA PLAYER",
   "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1753465399033x983002607294558000/logo%20ultra%20player.png",
-  "direct": false
+  "direct": true
  },
  {
   "id": "untv-player",
