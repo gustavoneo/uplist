@@ -60,7 +60,7 @@ function PlaylistsPage() {
   const isTrial = useIsTrial();
   const trialBlocked = (c: Client) => { const m = isTrial ? trialLimitError(clients, c) : null; if (m) toast.error("Limite do teste grátis", { description: m }); return !!m; };
   const [hiddenHistory, setHiddenHistory] = useLocalStore<string[]>("uplist.history.hidden", []);
-  const history = [...clients].filter((c) => !hiddenHistory.includes(c.id)).sort((a, b) => b.lastAccess - a.lastAccess).slice(0, 12);
+  const history = [...clients].filter((c) => !hiddenHistory.includes(c.id)).sort((a, b) => b.lastAccess - a.lastAccess).slice(0, 10);
   const [appId, setAppId] = useState(DEFAULT_APP.id);
   const [appQuery, setAppQuery] = useState("");
   const [clientQuery, setClientQuery] = useState("");
@@ -396,7 +396,7 @@ function PlaylistsPage() {
 
       {/* Saved clients */}
       <section className="panel p-5 md:p-6">
-        <h2 className="mb-4 flex items-center gap-2 text-lg font-extrabold"><History className="h-5 w-5 text-highlight" /> Histórico de acesso rápido ({history.length})</h2>
+        <h2 className="mb-4 flex items-center gap-2 text-lg font-extrabold"><History className="h-5 w-5 text-highlight" /> Histórico de acesso rápido ({history.length}){history.length > 0 && <Button size="sm" variant="ghost" className="ml-auto rounded-lg text-destructive" onClick={() => { if (confirm("Limpar todo o histórico? Os clientes continuam cadastrados.")) { setHiddenHistory((h) => [...new Set([...h, ...clients.map((c) => c.id)])]); toast.success("Histórico limpo"); } }}><Trash2 className="h-3.5 w-3.5" /> Limpar histórico</Button>}</h2>
         {history.length === 0 ? (
           <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">Nenhum acesso recente. Os clientes que você abrir aparecem aqui.</p>
         ) : (
