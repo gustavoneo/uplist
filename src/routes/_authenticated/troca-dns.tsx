@@ -13,6 +13,9 @@ import { getDriver, isUploadSession } from "@/lib/portal-drivers";
 import { autoLogin, deviceCall } from "@/lib/device-session";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { OWN_DNS_KEY, type OwnDns } from "@/lib/own-dns";
+import { usePlan, useLicenseToken } from "@/hooks/use-trial";
+import { bulkDnsLimit, bulkDnsLimitMsg } from "@/lib/license-plans";
+import { payUrl } from "@/lib/license";
 
 export const Route = createFileRoute("/_authenticated/troca-dns")({
   head: () => ({
@@ -33,6 +36,10 @@ type Status = { state: "wait" | "run" | "ok" | "fail" | "skip"; msg: string };
 function DnsPage() {
   const [clients, setClients] = useCloudStore<Client[]>(CLIENTS_KEY, []);
   const [ownDns] = useCloudStore<OwnDns[]>(OWN_DNS_KEY, []);
+  const plan = usePlan(); const licToken = useLicenseToken();
+  const cap = bulkDnsLimit(plan);
+  const capped = Number.isFinite(cap);
+  const warnCap = () => toast.warning(bulkDnsLimitMsg(plan), { action: { label: plan.id === "trial" ? "Assinar" : "Fazer upgrade", onClick: () => window.open(payUrl(licToken), "_blank") } });
   const [oldDns, setOldDns] = useState("");
   const [newDns, setNewDns] = useState("");
   const [q, setQ] = useState("");
@@ -58,9 +65,10 @@ function DnsPage() {
   const appIds = useMemo(() => [...new Set(clients.filter((c) => !!getDriver(c.appId)).map((c) => c.appId))], [clients]);
   const pickApp = (id: string) => { setAppFilter(id); setPicked(new Set()); setOpen(new Set()); };
 
-  const pickMatches = () => { const ids = devices.filter((d) => d.hits > 0).map((d) => d.c.id); setPicked(new Set(ids)); setOpen(new Set(ids)); };
+  const pickMatches = () => { const all = devices.filter((d) => d.hits > 0).map((d) => d.c.id); const ids = capped ? all.slice(0, cap) : all; if (ids.length < all.length) warnCap(); setPicked(new Set(ids)); setOpen(new Set(ids)); };
   const toggle = (id: string) => {
     const on = !picked.has(id);
+    if (on && capped && picked.size >= cap) { warnCap(); return; }
     setPicked((s) => { const n = new Set(s); if (on) n.add(id); else n.delete(id); return n; });
     const hasHits = devices.some((d) => d.c.id === id && d.hits > 0);
     if (on && hasHits) setOpen((s) => new Set(s).add(id));
@@ -106,7 +114,9 @@ function DnsPage() {
   }
 
   async function run() {
-    const list = clients.filter((c) => picked.has(c.id) && (!appFilter || c.appId === appFilter));
+    const all = clients.filter((c) => picked.has(c.id) && (!appFilter || c.appId === appFilter));
+    const list = capped ? all.slice(0, cap) : all;
+    if (list.length < all.length) warnCap();
     if (!list.length || !valid) return;
     setRunning(true);
     setStatus(Object.fromEntries(list.map((c) => [c.id, { state: "wait", msg: "Na fila" } as Status])));
@@ -128,6 +138,12 @@ function DnsPage() {
       <div>
         <h1 className="flex items-center gap-2 text-2xl font-black"><Repeat className="h-6 w-6 text-primary" /> Troca de DNS em massa</h1>
         <p className="text-sm text-muted-foreground">Troca só o servidor das listas — usuário e senha de cada cliente continuam iguais.</p>
+        {capped && (
+          <p className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-lg border bg-muted px-3 py-1.5 text-xs">
+            <span>Plano <b>{plan.label}</b>: troca de até <b>{cap} TVs</b> por vez · {picked.size}/{cap} selecionadas</span>
+            <a className="font-semibold text-primary underline" href={payUrl(licToken)} target="_blank" rel="noreferrer">{plan.id === "trial" ? "Assinar" : "Fazer upgrade"}</a>
+          </p>
+        )}
       </div>
 
       <div className="grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-[1fr_auto_1fr] sm:items-end">

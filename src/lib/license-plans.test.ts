@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { planFor, planLimitError, dnsLimitError, PLANS } from "./license-plans";
+import { planFor, planLimitError, dnsLimitError, bulkDnsLimit, PLANS } from "./license-plans";
 const dev = (i: number) => ({ id: `d${i}`, name: `C${i}`, whatsapp: `1199999${String(i).padStart(4, "0")}`, appId: "x", mac: "AA", key: "", lastAccess: 0, playlists: [] }) as never;
 describe("plan limits", () => {
   it("maps plan names", () => {
@@ -18,7 +18,17 @@ describe("plan limits", () => {
     expect(planLimitError(Array.from({ length: 5 }, (_, i) => dev(i)), dev(5), PLANS.trial)).toMatch(/5 clientes/);
   });
   it("limits DNS on Pro to 10", () => {
-    expect(dnsLimitError(10, PLANS.pro)).not.toBeNull();
-    expect(dnsLimitError(9, PLANS.pro)).toBeNull();
+    expect(dnsLimitError(500, PLANS.pro)).toBeNull();
+    expect(dnsLimitError(1, PLANS.trial)).not.toBeNull();
   });
+});
+
+describe("troca de DNS em massa por plano", () => {
+  it("Start troca até 50 TVs", () => expect(bulkDnsLimit(PLANS.start)).toBe(50));
+  it("Pro troca até 300 TVs", () => expect(bulkDnsLimit(PLANS.pro)).toBe(300));
+  it("Master e Mensal sem limite", () => {
+    expect(bulkDnsLimit(PLANS.master)).toBe(Infinity);
+    expect(bulkDnsLimit(PLANS.legacy)).toBe(Infinity);
+  });
+  it("teste grátis até 10 TVs", () => expect(bulkDnsLimit(PLANS.trial)).toBe(10));
 });

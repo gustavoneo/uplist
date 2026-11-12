@@ -6,8 +6,8 @@ export interface PlanLimits { id: PlanId; label: string; people: number; macs: n
 const INF = Number.POSITIVE_INFINITY;
 export const PLANS: Record<PlanId, PlanLimits> = {
   trial: { id: "trial", label: "Teste grátis", people: 5, macs: 10, dns: 1 },
-  start: { id: "start", label: "Start", people: INF, macs: 50, dns: 3 },
-  pro: { id: "pro", label: "Pro", people: INF, macs: 300, dns: 10 },
+  start: { id: "start", label: "Start", people: INF, macs: 50, dns: INF },
+  pro: { id: "pro", label: "Pro", people: INF, macs: 300, dns: INF },
   master: { id: "master", label: "Master", people: INF, macs: INF, dns: INF },
   // current single "UpLIST Mensal" subscribers keep unlimited access
   legacy: { id: "legacy", label: "Mensal", people: INF, macs: INF, dns: INF },
@@ -36,3 +36,11 @@ export function planLimitError(all: Client[], c: Client, plan: PlanLimits): stri
 
 export const dnsLimitError = (count: number, plan: PlanLimits) =>
   count >= plan.dns ? `O plano ${plan.label} permite até ${plan.dns} DNS próprias. Faça upgrade do plano para salvar mais.` : null;
+
+/** Max TVs per bulk DNS swap: same as the plan's MAC cap (Start 50, Pro 300, trial 10). */
+export const bulkDnsLimit = (plan: PlanLimits) => plan.macs;
+
+export const bulkDnsLimitMsg = (plan: PlanLimits) =>
+  plan.id === "trial"
+    ? `No teste grátis a troca em massa vai até ${plan.macs} TVs. Ative sua assinatura para liberar mais.`
+    : `O plano ${plan.label} permite trocar o DNS de até ${plan.macs} TVs por vez. Faça upgrade para trocar mais.`;
