@@ -1,5 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import { epicPortal } from "@/lib/epic-portal";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { extractExpiry, extractMessage, extractPlaylists, extractToken, getDriver, parseAbeExpiry, parseAbeList, isUploadSession, macFor, UPLOAD_SESSION, type PortalDriver } from "@/lib/portal-drivers";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
@@ -326,6 +328,7 @@ export type PortalResult =
       playlists?: { id: string; name: string; url: string; protected: boolean }[] };
 
 export const portalAction = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => input.parse(d))
   .handler(async ({ data }): Promise<PortalResult> => {
     const driver = getDriver(data.appId);
@@ -334,6 +337,7 @@ export const portalAction = createServerFn({ method: "POST" })
     if (["list", "save", "delete"].includes(data.action) && !data.token) return { ok: false, error: "Sessão expirada. Conecte novamente." };
     const mac = macFor(driver, data.mac);
     try {
+      if (driver.family === "epic") return await epicPortal(driver.host, data, mac, call);
       if (driver.family === "mkas") return await mkas(driver, data, mac);
       if (driver.family === "bob") return await bob(driver, data, mac);
       if (driver.family === "abe") return await abe(driver, data, mac);

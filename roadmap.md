@@ -1,3 +1,8 @@
+# EPIC PLAY integration
+- [x] Enable supplied logo and implement official login/list/add/update/delete contract.
+- [x] Pass 18 focused tests and verify official login plus empty paginated list with supplied device; no TV changes made.
+- [x] Confirm reported Index.tsx and applyAttachedFileSpec do not exist; current preview build OK and sign-in screen has no runtime errors.
+- [ ] Verify signed-in EPIC picker and TV write/readback — blocked: no app account matches requester for managed sign-in; no authorization to change TV playlists during verification.
 # DREAM TV integration
 - [x] Enable the existing catalog entry and supplied logo with the shared upload-page driver.
 - [x] Run 11 driver tests, assert enabled picker membership, confirm preview build and logo rendering.

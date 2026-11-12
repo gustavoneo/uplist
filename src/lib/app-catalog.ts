@@ -1,6 +1,7 @@
 import assistPlusLogo from "@/assets/assist-plus-logo-square.png.asset.json";
 import duplexPlayLogo from "@/assets/iptv-duplex-play-logo-square.png.asset.json";
 import dreamTvLogo from "@/assets/dream-tv-logo.png.asset.json";
+import epicPlayLogo from "@/assets/epic-play-logo.png.asset.json";
 
 // App catalog supplied by the user (name + logo URL).
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
@@ -225,8 +226,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "epic-play",
   "name": "EPIC PLAY",
-  "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1761339371985x434416210422086500/logo%20epic%20play.png",
-  "direct": false
+  "logo": epicPlayLogo.url,
+  "direct": true
  },
  {
   "id": "family-4k",
