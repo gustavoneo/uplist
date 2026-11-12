@@ -1,4 +1,5 @@
 # Master administration
+- [x] Allow Master to grant Migração to selected accounts alongside Personalização, preserving account-owned X3 tokens and default denial for unselected accounts; verify 31 focused permission tests and applied database rules. Signed-in UI confirmation remains blocked by unavailable authorized session below.
 - [x] Expand Master overview with active-user/access indicators, individual feature overrides and reset-to-default, per-account counts/activity, ranking and daily access reporting; preserve Forgent subscriptions and server-side protection. Pass 44 tests, verify protected grants/RLS and signed-out desktop/mobile redirects.
 - [x] Approve the exclusive internal panel scope; subscriptions remain in Forgent.
 - [x] Implement server-enforced Master access, account overview, notices, common-area availability and transactional audit history.

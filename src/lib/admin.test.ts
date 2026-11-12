@@ -35,6 +35,19 @@ it("restoring the default follows general availability", () => {
 it("individual permissions never restrict Master", () => {
   expect(areaAvailable("/clientes", [], true, [{ area: "clientes", enabled: false }])).toBe(true);
 });
-it("user controls cannot grant Master or the private X3 areas", () => {
-  for (const area of ["master", "painel-x3", "migracao"]) expect(() => userFeatureInput.parse({ userId: "11111111-1111-4111-8111-111111111111", area, enabled: true })).toThrow();
+it("user controls cannot grant Master or the private X3 panel", () => {
+  for (const area of ["master", "painel-x3"]) expect(() => userFeatureInput.parse({ userId: "11111111-1111-4111-8111-111111111111", area, enabled: true })).toThrow();
+});
+it("allows individual Personalização and Migração grants", () => {
+  for (const area of ["personalizacao", "migracao"]) expect(userFeatureInput.parse({ userId: "11111111-1111-4111-8111-111111111111", area, enabled: true }).enabled).toBe(true);
+});
+it("Migração remains denied until individually released and returns to denied after revocation", () => {
+  expect(areaAvailable("/migracao", [], false)).toBe(false);
+  expect(areaAvailable("/migracao", [], false, [{ area: "migracao", enabled: true }])).toBe(true);
+  expect(areaAvailable("/migracao", [], false, [{ area: "migracao", enabled: false }])).toBe(false);
+});
+it("Personalização can be released only to selected accounts while blocked globally", () => {
+  const settings = [{ area: "personalizacao", enabled: false }];
+  expect(areaAvailable("/personalizacao", settings, false, [{ area: "personalizacao", enabled: true }])).toBe(true);
+  expect(areaAvailable("/personalizacao", settings, false)).toBe(false);
 });

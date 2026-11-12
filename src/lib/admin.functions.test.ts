@@ -76,6 +76,11 @@ it("Master restores general defaults by removing only an override", async () => 
   expect(m.writes).toHaveBeenCalledWith("delete");
   expect(m.from).toHaveBeenCalledWith("admin_user_features");
 });
+it("Master can grant Migração to a specific account without granting the X3 panel", async () => {
+  m.role = { role: "master" };
+  await saveUserFeature({ data: { userId: "11111111-1111-4111-8111-111111111111", area: "migracao", enabled: true } });
+  expect(m.writes).toHaveBeenCalledWith("upsert", { user_id: "11111111-1111-4111-8111-111111111111", area: "migracao", enabled: true, updated_by: "owner-a" });
+});
 it("usage recording accepts only an area and delegates ownership to authenticated SQL", async () => {
   await recordFeatureVisit({ data: { area: "clientes" } });
   expect(m.rpc).toHaveBeenCalledWith("record_feature_visit", { _area: "clientes" });
