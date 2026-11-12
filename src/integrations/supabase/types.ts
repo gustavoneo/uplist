@@ -14,6 +14,163 @@ export type Database = {
   }
   public: {
     Tables: {
+      customers: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          notes: string | null
+          person_key: string | null
+          reseller_id: string
+          updated_at: string
+          whatsapp: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          notes?: string | null
+          person_key?: string | null
+          reseller_id?: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          notes?: string | null
+          person_key?: string | null
+          reseller_id?: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Relationships: []
+      }
+      devices: {
+        Row: {
+          app_id: string
+          created_at: string
+          customer_id: string
+          device_key: string | null
+          id: string
+          last_access: string | null
+          legacy_id: string | null
+          mac: string
+          notes: string | null
+          reseller_id: string
+          updated_at: string
+        }
+        Insert: {
+          app_id: string
+          created_at?: string
+          customer_id: string
+          device_key?: string | null
+          id?: string
+          last_access?: string | null
+          legacy_id?: string | null
+          mac: string
+          notes?: string | null
+          reseller_id?: string
+          updated_at?: string
+        }
+        Update: {
+          app_id?: string
+          created_at?: string
+          customer_id?: string
+          device_key?: string | null
+          id?: string
+          last_access?: string | null
+          legacy_id?: string | null
+          mac?: string
+          notes?: string | null
+          reseller_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "devices_customer_id_fkey"
+            columns: ["customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      own_dns: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          reseller_id: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          reseller_id?: string
+          url: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          reseller_id?: string
+          url?: string
+        }
+        Relationships: []
+      }
+      playlists: {
+        Row: {
+          created_at: string
+          device_id: string
+          id: string
+          legacy_id: string | null
+          locked: boolean
+          name: string
+          pin: string | null
+          reseller_id: string
+          status: string
+          updated_at: string
+          url: string
+        }
+        Insert: {
+          created_at?: string
+          device_id: string
+          id?: string
+          legacy_id?: string | null
+          locked?: boolean
+          name?: string
+          pin?: string | null
+          reseller_id?: string
+          status?: string
+          updated_at?: string
+          url?: string
+        }
+        Update: {
+          created_at?: string
+          device_id?: string
+          id?: string
+          legacy_id?: string | null
+          locked?: boolean
+          name?: string
+          pin?: string | null
+          reseller_id?: string
+          status?: string
+          updated_at?: string
+          url?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "playlists_device_id_fkey"
+            columns: ["device_id"]
+            isOneToOne: false
+            referencedRelation: "devices"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       profiles: {
         Row: {
           created_at: string
@@ -22,6 +179,7 @@ export type Database = {
           license_cache: Json | null
           license_checked_at: string | null
           license_token: string | null
+          migrated_to_relational: boolean
           paid_until: string | null
           plan_status: string
           trial_ends_at: string
@@ -33,6 +191,7 @@ export type Database = {
           license_cache?: Json | null
           license_checked_at?: string | null
           license_token?: string | null
+          migrated_to_relational?: boolean
           paid_until?: string | null
           plan_status?: string
           trial_ends_at?: string
@@ -44,6 +203,7 @@ export type Database = {
           license_cache?: Json | null
           license_checked_at?: string | null
           license_token?: string | null
+          migrated_to_relational?: boolean
           paid_until?: string | null
           plan_status?: string
           trial_ends_at?: string

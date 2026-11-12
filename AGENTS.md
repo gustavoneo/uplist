@@ -43,3 +43,4 @@ use the editor.
 - Backups: per-account backup = all user_store rows; cloud sync via src/lib/backup.server.ts, restore merges lists by id and never deletes.
 - Integrate upload-only players through the existing quick driver with `uploadPage: true`; this preserves MAC/Device Key sending without claiming support for reading, editing, or deleting TV playlists.
 - EPIC PLAY uses its own tested request adapter through authenticated portalAction, with device-key sessions and paginated reads, because its API differs from QuickPlayer.
+- Customer data moving to relational tables (customers/devices/playlists/own_dns, reseller_id = auth.uid() RLS); user_store JSON stays the source of truth until profiles.migrated_to_relational is set, so cutover is reversible.
