@@ -62,3 +62,15 @@ it("prevents saves after an authoritative DNS load fails", async () => {
   expect(mocks.syncDns).not.toHaveBeenCalled();
   expect(mocks.upsert).not.toHaveBeenCalled();
 });
+
+it("defers loading until explicitly requested and does not save partial state", async () => {
+  const { result } = renderHook(() => useCloudStore<OwnDns[]>(OWN_DNS_KEY, [], { loadOnMount: false }));
+  expect(mocks.loadDns).not.toHaveBeenCalled();
+  act(() => result.current[1]([]));
+  expect(mocks.upsert).not.toHaveBeenCalled();
+  await act(async () => { expect(await result.current[3]()).toEqual([dns]); });
+  expect(result.current[2]).toBe(true);
+  expect(result.current[0]).toEqual([dns]);
+  await result.current[3]();
+  expect(mocks.loadDns).toHaveBeenCalledTimes(1);
+});

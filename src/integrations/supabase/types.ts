@@ -414,6 +414,16 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      customer_directory: {
+        Args: {
+          _app?: string
+          _app_ids?: string[]
+          _page?: number
+          _query?: string
+          _size?: number
+        }
+        Returns: Json
+      }
       is_uplist_master: { Args: never; Returns: boolean }
       master_usage_report: { Args: never; Returns: Json }
       record_feature_visit: { Args: { _area: string }; Returns: undefined }

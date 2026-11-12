@@ -8,7 +8,7 @@ import { OWN_DNS_KEY, type OwnDns } from "@/lib/own-dns";
 import { loadOwnDnsRelational, syncOwnDnsRelational } from "@/lib/own-dns-relational";
 
 /** Per-account saved state (same API as useLocalStore). Each user only sees their own data. */
-export function useCloudStore<T>(key: string, initial: T) {
+export function useCloudStore<T>(key: string, initial: T, options: { loadOnMount?: boolean } = {}) {
   const [value, setValue] = useState<T>(initial);
   const [ready, setReady] = useState(false);
   const userRef = useRef<string | null>(null);
@@ -16,10 +16,13 @@ export function useCloudStore<T>(key: string, initial: T) {
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const dnsRelational = useRef(false);
   const dnsWrites = useRef<Promise<void>>(Promise.resolve());
+  const loaded = useRef<Promise<T> | null>(null);
+  const mounted = useRef(true);
+  const loadOnMount = options.loadOnMount !== false;
 
-  useEffect(() => {
-    let alive = true;
-    (async () => {
+  const load = useCallback(() => {
+    if (loaded.current) return loaded.current;
+    const read = async () => {
       const { data: u } = await supabase.auth.getUser();
       const uid = u.user?.id ?? null;
       userRef.current = uid;
@@ -29,27 +32,41 @@ export function useCloudStore<T>(key: string, initial: T) {
             const dns = await loadOwnDnsRelational(uid);
             dnsRelational.current = dns !== null;
             if (dns !== null) {
-              if (alive && !dirty.current) setValue(dns as unknown as T);
-              if (alive) setReady(true);
-              return;
+              if (mounted.current && !dirty.current) setValue(dns as unknown as T);
+              if (mounted.current) setReady(true);
+              return dns as unknown as T;
             }
           } catch {
             // Leave editing disabled when the authoritative read fails.
-            if (alive) toast.error("Não foi possível carregar suas DNS. Recarregue a página.");
-            return;
+            throw new Error("Não foi possível carregar suas DNS. Recarregue a página.");
           }
         }
         if (key === CLIENTS_KEY) {
-          const rel = await loadClientsRelational(uid).catch(() => null);
-          if (rel) { if (alive && !dirty.current) setValue(rel as unknown as T); if (alive) setReady(true); return; }
+          const rel = await loadClientsRelational(uid);
+          if (rel !== null) { if (mounted.current && !dirty.current) setValue(rel as unknown as T); if (mounted.current) setReady(true); return rel as unknown as T; }
         }
-        const { data } = await supabase.from("user_store").select("value").eq("user_id", uid).eq("key", key).maybeSingle();
-        if (alive && !dirty.current && data && data.value !== null) setValue(data.value as T);
+        const { data, error } = await supabase.from("user_store").select("value").eq("user_id", uid).eq("key", key).maybeSingle();
+        if (error) throw new Error(error.message);
+        const result = data && data.value !== null ? data.value as T : initial;
+        if (mounted.current && !dirty.current) setValue(result);
+        if (mounted.current) setReady(true);
+        return result;
       }
-      if (alive) setReady(true);
-    })();
-    return () => { alive = false; };
+      if (mounted.current) setReady(true);
+      return initial;
+    };
+    loaded.current = read().catch((error: unknown) => {
+      loaded.current = null;
+      throw error;
+    });
+    return loaded.current;
   }, [key]);
+
+  useEffect(() => {
+    mounted.current = true;
+    if (loadOnMount) void load().catch((error: unknown) => toast.error(error instanceof Error ? error.message : "Não foi possível carregar sua conta."));
+    return () => { mounted.current = false; };
+  }, [load, loadOnMount]);
 
   // Keep other screens using the same key in sync (e.g. menu logo/colors).
   useEffect(() => {
@@ -82,7 +99,7 @@ export function useCloudStore<T>(key: string, initial: T) {
   }, [key]);
 
   const update = useCallback((next: T | ((prev: T) => T)) => {
-    if (key === OWN_DNS_KEY && !ready) return;
+    if ((key === OWN_DNS_KEY || key === CLIENTS_KEY) && !ready) return;
     dirty.current = true;
     setValue((prev) => {
       const v = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
@@ -92,5 +109,5 @@ export function useCloudStore<T>(key: string, initial: T) {
     });
   }, [save, key, ready]);
 
-  return [value, update, ready] as const;
+  return [value, update, ready, load] as const;
 }

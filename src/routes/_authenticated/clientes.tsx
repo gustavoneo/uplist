@@ -1,7 +1,9 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2, RefreshCw } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -11,15 +13,25 @@ import { useIsTrial, usePlan } from "@/hooks/use-trial";
 import { planLimitError } from "@/lib/license-plans";
 import { PlanUsage } from "@/components/PlanUsage";
 import { TrialLocked } from "@/components/TrialLocked";
-import { trialLimitReached } from "@/lib/clients";
-import { CLIENTS_KEY, groupClients, personKey, updateClientDetails, type Client, type ClientGroup } from "@/lib/clients";
+import { CLIENTS_KEY, personKey, updateClientDetails, TRIAL_LIMITS, type Client, type ClientGroup } from "@/lib/clients";
+import { directoryInput, legacyDirectory, type DirectoryInput } from "@/lib/client-directory";
+import { readClientDirectory } from "@/lib/client-directory.functions";
 import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { PlaylistDialog } from "@/components/PlaylistDialog";
 import { sendPlaylistTo, readPlaylistsFrom } from "@/lib/device-session";
 import type { Playlist } from "@/lib/clients";
 
+const directoryOptions = (userId: string, input: DirectoryInput) => queryOptions({
+  queryKey: ["client-directory", userId, input],
+  queryFn: () => readClientDirectory({ data: input }),
+  staleTime: 0,
+});
+
 export const Route = createFileRoute("/_authenticated/clientes")({
+  loader: ({ context }) => context.queryClient.ensureQueryData(directoryOptions(context.user.id, directoryInput.parse({}))).then(() => undefined),
+  pendingComponent: () => <div className="p-8 text-muted-foreground">Carregando clientes…</div>,
+  errorComponent: ({ reset }) => <div className="space-y-4 p-8"><p role="alert">Não foi possível carregar os clientes.</p><Button onClick={reset}>Tentar novamente</Button></div>,
   head: () => ({
     meta: [
       { title: "Clientes — UpLIST" },
@@ -33,15 +45,38 @@ export const Route = createFileRoute("/_authenticated/clientes")({
   component: ClientsPage,
 });
 
-const FALLBACK_APP = APP_CATALOG[0]!;
+const FALLBACK_APP = APP_CATALOG[0];
 
 function ClientsPage() {
-  const [clients, setClients, clientsReady] = useLocalStore<Client[]>(CLIENTS_KEY, []);
+  const [clients, setClients, clientsReady, loadClients] = useLocalStore<Client[]>(CLIENTS_KEY, [], { loadOnMount: false });
+  const { user } = Route.useRouteContext();
+  const [q, setQ] = useState("");
+  const [query, setQuery] = useState("");
+  const [appFilter, setAppFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState<25 | 50>(25);
+  const [preparing, setPreparing] = useState(false);
+  useEffect(() => { const timer = setTimeout(() => { setQuery(q.trim()); setPage(1); }, 300); return () => clearTimeout(timer); }, [q]);
+  const input = useMemo(() => ({ query, app: appFilter, page, pageSize }), [query, appFilter, page, pageSize]);
+  const fetchDirectory = useServerFn(readClientDirectory);
+  const result = useSuspenseQuery({ ...directoryOptions(user.id, input), queryFn: () => fetchDirectory({ data: input }) });
+  const directory = clientsReady ? legacyDirectory(clients, input) : result.data;
+  const { groups, usage } = directory;
+  const pages = Math.max(1, Math.ceil(directory.total / pageSize));
+  async function prepare(action: () => void) {
+    if (preparing) return;
+    setPreparing(true);
+    try { await loadClients(); action(); }
+    catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível carregar os clientes."); }
+    finally { setPreparing(false); }
+  }
   const isTrial = useIsTrial();
   const plan = usePlan();
   const [sync, setSync] = useState<{ done: number; total: number; fail: number } | null>(null);
   async function refreshAll() {
-    const list = clients.filter((c) => c.mac && c.key);
+    let all: Client[];
+    try { all = await loadClients(); } catch { toast.error("Não foi possível carregar os aparelhos."); return; }
+    const list = all.filter((c) => c.mac && c.key);
     if (!list.length) { toast.info("Nenhum aparelho para atualizar"); return; }
     let done = 0, fail = 0, skip = 0;
     setSync({ done, total: list.length, fail });
@@ -50,7 +85,8 @@ function ClientsPage() {
       for (let c = queue.shift(); c; c = queue.shift()) {
         try {
           const pl = await readPlaylistsFrom(c);
-          if (pl) setClients((all) => all.map((x) => x.id === c!.id ? { ...x, playlists: pl } : x)); else skip++;
+          const id = c.id;
+          if (pl) setClients((all) => all.map((x) => x.id === id ? { ...x, playlists: pl } : x)); else skip++;
         } catch { fail++; }
         done++; setSync({ done, total: list.length, fail });
       }
@@ -60,7 +96,6 @@ function ClientsPage() {
     const ok = list.length - fail - skip;
     toast[fail ? "warning" : "success"](`${ok} TV(s) atualizada(s)${fail ? `, ${fail} com erro` : ""}${skip ? `, ${skip} de app manual` : ""}`);
   }
-  const [q, setQ] = useState("");
   const [editing, setEditing] = useState<Partial<Client> | null>(null);
   const [open, setOpen] = useState(false);
   const [toDelete, setToDelete] = useState<Client | null>(null);
@@ -92,17 +127,6 @@ function ClientsPage() {
     } finally { toast.dismiss(notice); setSending(false); }
   }
 
-  const list = useMemo(() => {
-    const t = q.trim().toLowerCase();
-    const d = t.replace(/\D/g, "");
-    return clients.filter((c) => !t || c.name.toLowerCase().includes(t) || c.mac.toLowerCase().includes(t)
-      || (findApp(c.appId)?.name.toLowerCase().includes(t) ?? false) || (!!d && (c.whatsapp ?? "").replace(/\D/g, "").includes(d)));
-  }, [clients, q]);
-  const groups = useMemo(() => {
-    const keys = new Set(list.map(personKey));
-    return groupClients(clients).filter((g) => keys.has(g.key));
-  }, [clients, list]);
-
   function save(c: Client): boolean {
     const lim = planLimitError(clients, c, plan);
     if (lim) { toast.error("Limite do plano atingido", { description: lim }); return false; }
@@ -117,10 +141,11 @@ function ClientsPage() {
     return true;
   }
 
-  if (isTrial && clientsReady && trialLimitReached(clients)) return <TrialLocked />;
+  if (!FALLBACK_APP) return null;
+  if (isTrial && (usage.people >= TRIAL_LIMITS.people || usage.macs >= TRIAL_LIMITS.macs)) return <TrialLocked />;
   return (
     <div className="space-y-6">
-      <PlanUsage clients={clients} />
+      <PlanUsage macs={usage.macs} />
       <section className="panel p-4 sm:p-5 md:p-7">
         <div className="relative flex flex-wrap items-center gap-4 overflow-hidden rounded-2xl bg-hero p-4 sm:p-5 text-primary-foreground shadow-glow md:p-6">
           <div className="pointer-events-none absolute inset-0 hero-grid" /><div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-foreground/40 to-transparent" />
@@ -129,24 +154,31 @@ function ClientsPage() {
             <h1 className="text-xl font-black tracking-tight sm:text-2xl">Clientes</h1>
             <p className="text-sm text-primary-foreground/75">Cadastre cada cliente com o aplicativo, o MAC e a Device Key dele.</p>
           </div>
-          <Button variant="outline" disabled={!!sync} className="relative h-11 rounded-xl border-primary-foreground/25 bg-primary-foreground/10 px-4 font-bold text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground" onClick={refreshAll}>
+          <Button variant="outline" disabled={!!sync || preparing} className="relative h-11 rounded-xl border-primary-foreground/25 bg-primary-foreground/10 px-4 font-bold text-primary-foreground hover:bg-primary-foreground/20 hover:text-primary-foreground" onClick={refreshAll}>
             {sync ? <><Loader2 className="h-4 w-4 animate-spin" /> {sync.done}/{sync.total}</> : <><RefreshCw className="h-4 w-4" /> Atualizar todas as TVs</>}
           </Button>
-          <Button className="relative bg-cta-glass h-11 px-5 rounded-xl font-bold" onClick={() => { setEditing(null); setOpen(true); }}>
+          <Button disabled={preparing} className="relative bg-cta-glass h-11 px-5 rounded-xl font-bold" onClick={() => void prepare(() => { setEditing(null); setOpen(true); })}>
             <Plus className="h-4 w-4" /> Cadastrar cliente
           </Button>
         </div>
         <div className="relative mt-5">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input className="h-11 rounded-xl bg-card pl-9" placeholder="Buscar por nome, WhatsApp, MAC ou aplicativo..." value={q} onChange={(e) => setQ(e.target.value)} />
+          <Input aria-label="Buscar clientes" maxLength={100} className="h-11 rounded-xl bg-card pl-9" placeholder="Buscar por nome, WhatsApp, MAC ou aplicativo..." value={q} onChange={(e) => setQ(e.target.value)} />
+        </div>
+        <div className="mt-3 flex flex-wrap gap-3">
+          <select aria-label="Filtrar aplicativo" className="h-10 max-w-full rounded-lg border border-input bg-card px-3 text-sm" value={appFilter} onChange={(e) => { setAppFilter(e.target.value); setPage(1); }}>
+            <option value="">Todos os aplicativos</option>{enabledApps().map((app) => <option key={app.id} value={app.id}>{app.name}</option>)}
+          </select>
+          <select aria-label="Clientes por página" className="h-10 rounded-lg border border-input bg-card px-3 text-sm" value={pageSize} onChange={(e) => { setPageSize(e.target.value === "50" ? 50 : 25); setPage(1); }}><option value="25">25 por página</option><option value="50">50 por página</option></select>
+          {(q || appFilter) && <Button variant="ghost" onClick={() => { setQ(""); setQuery(""); setAppFilter(""); setPage(1); }}>Limpar filtros</Button>}
         </div>
       </section>
 
       <section className="panel p-5 md:p-6">
-        <h2 className="mb-4 text-lg font-extrabold">Clientes cadastrados ({groups.length})</h2>
+        <h2 className="mb-4 text-lg font-extrabold">Clientes cadastrados ({directory.total})</h2>
         {groups.length === 0 ? (
           <p className="rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
-            {clients.length === 0 ? 'Nenhum cliente ainda. Clique em "Cadastrar cliente".' : "Nenhum cliente encontrado."}
+            {usage.people === 0 ? 'Nenhum cliente ainda. Clique em "Cadastrar cliente".' : "Nenhum cliente encontrado."}
           </p>
         ) : (
           <div className="gap-3 lg:columns-2 2xl:columns-3 [&>*]:mb-3 [&>*]:break-inside-avoid">
@@ -182,8 +214,8 @@ function ClientsPage() {
                             <Button asChild size="icon" className="bg-cta h-8 w-8 rounded-lg text-primary-foreground" aria-label="Abrir playlists" title="Abrir playlists">
                               <Link to="/" search={{ client: c.id }}><ListVideo className="h-4 w-4" /></Link>
                             </Button>
-                            <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg" aria-label="Editar aparelho" title="Editar aparelho" onClick={() => { setEditing(c); setOpen(true); }}><Pencil className="h-3.5 w-3.5" /></Button>
-                            <Button size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10" aria-label="Excluir" onClick={() => setToDelete(c)}><Trash2 className="h-3.5 w-3.5" /></Button>
+                            <Button disabled={preparing} size="icon" variant="ghost" className="h-8 w-8 rounded-lg" aria-label="Editar aparelho" title="Editar aparelho" onClick={() => void prepare(() => { setEditing(c); setOpen(true); })}><Pencil className="h-3.5 w-3.5" /></Button>
+                            <Button disabled={preparing} size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10" aria-label="Excluir" onClick={() => void prepare(() => setToDelete(c))}><Trash2 className="h-3.5 w-3.5" /></Button>
                             </div>
                           </div>
                           {c.notes && <p className="mt-1.5 line-clamp-2 text-[11px] text-muted-foreground">{c.notes}</p>}
@@ -193,13 +225,13 @@ function ClientsPage() {
                   </div>
                   <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
                     <span className="flex w-full items-center gap-1.5 text-xs text-muted-foreground sm:col-span-2"><Layers className="h-3.5 w-3.5 text-primary" /> {total} {total === 1 ? "lista" : "listas"} no total</span>
-                    <Button disabled={sending} onClick={() => setPlaylistPerson(g)} className="bg-cta h-10 w-full min-w-0 max-w-full px-3 text-sm text-primary-foreground sm:col-span-2">
+                    <Button disabled={sending || preparing} onClick={() => void prepare(() => setPlaylistPerson(g))} className="bg-cta h-10 w-full min-w-0 max-w-full px-3 text-sm text-primary-foreground sm:col-span-2">
                       {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Nova playlist
                     </Button>
-                    <Button variant="outline" className="h-9 flex-1 rounded-xl" onClick={() => { setEditingPerson(g); setPersonName(g.name); setPersonPhone(formatPhone(g.whatsapp ?? "")); }}>
+                    <Button disabled={preparing} variant="outline" className="h-9 flex-1 rounded-xl" onClick={() => void prepare(() => { setEditingPerson(g); setPersonName(g.name); setPersonPhone(formatPhone(g.whatsapp ?? "")); })}>
                       <Pencil className="h-4 w-4" /> Editar cliente
                     </Button>
-                    <Button variant="outline" className="h-9 rounded-xl" onClick={() => { setEditing({ name: g.name, whatsapp: g.whatsapp }); setOpen(true); }}>
+                    <Button disabled={preparing} variant="outline" className="h-9 rounded-xl" onClick={() => void prepare(() => { setEditing({ name: g.name, whatsapp: g.whatsapp }); setOpen(true); })}>
                       <Plus className="h-4 w-4" /> Adicionar app
                     </Button>
                   </div>
@@ -208,6 +240,10 @@ function ClientsPage() {
             })}
           </div>
         )}
+        <nav aria-label="Paginação de clientes" className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
+          <span className="text-sm text-muted-foreground">{directory.total ? `${(directory.page - 1) * pageSize + 1}–${Math.min(directory.page * pageSize, directory.total)} de ${directory.total}` : "0 clientes"}</span>
+          <div className="flex items-center gap-3"><Button variant="outline" size="icon" aria-label="Página anterior" title="Página anterior" disabled={directory.page <= 1} onClick={() => setPage(directory.page - 1)}><ChevronLeft className="h-4 w-4" /></Button><span className="min-w-20 text-center text-sm">{directory.page} / {pages}</span><Button variant="outline" size="icon" aria-label="Próxima página" title="Próxima página" disabled={directory.page >= pages} onClick={() => setPage(directory.page + 1)}><ChevronRight className="h-4 w-4" /></Button></div>
+        </nav>
       </section>
 
       <ClientForm open={open} initial={editing} onClose={() => setOpen(false)} onSave={save}
@@ -256,7 +292,7 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
 }) {
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
-  const [appId, setAppId] = useState(FALLBACK_APP.id);
+  const [appId, setAppId] = useState(FALLBACK_APP?.id ?? "");
   const [appQ, setAppQ] = useState("");
   const [mac, setMac] = useState("");
   const [key, setKey] = useState("");
@@ -264,7 +300,7 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
   const [wasOpen, setWasOpen] = useState(false);
   if (open && !wasOpen) {
     setWasOpen(true);
-    setName(initial?.name ?? ""); setWhatsapp(initial?.whatsapp ?? ""); setAppId(initial?.appId ?? FALLBACK_APP.id);
+    setName(initial?.name ?? ""); setWhatsapp(initial?.whatsapp ?? ""); setAppId(initial?.appId ?? FALLBACK_APP?.id ?? "");
     setMac(initial?.mac ?? ""); setKey(initial?.key ?? ""); setNotes(initial?.notes ?? ""); setAppQ("");
   }
   if (!open && wasOpen) setWasOpen(false);

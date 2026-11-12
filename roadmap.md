@@ -1,4 +1,7 @@
 # Growth readiness
+- [x] Add owner-scoped database search and customer pagination on Clientes (25/50), keeping complete device groups, global plan counts and lazy full-list writes with the backup mirror.
+- [x] Pass 52 search/storage/backup/plan regression tests including >1000 device reads; confirm directory RPC is security invoker with no public/anon execute and signed-out /clientes redirects to /auth without runtime errors.
+- [ ] Verify real signed-in directory search, page navigation and edit readback — blocked: --self reports no matching account and the designated Master session remains unavailable; user must sign in inside the preview. No production edits were performed during verification.
 - [x] Reinforce manual/cloud/automatic/local backups with one paginated owner-scoped collector using authoritative relational Clients/DNS after cutover; preserve other saved rows and handle read/status-write failures without false success.
 - [x] Restore through authenticated server functions with feature preflight, add/update-only relational writes and merged legacy mirror, including nested playlists; preserve legacy DNS before cutover.
 - [x] Validate completeness, read failures, >1000-row pagination, account isolation, repeat restores and feature denial with focused tests; preview build OK. Inspect existing daily schedule (06:00 UTC) without changing its contract or triggering account uploads.

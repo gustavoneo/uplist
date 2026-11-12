@@ -5,10 +5,10 @@ import { payUrl } from "@/lib/license";
 import type { Client } from "@/lib/clients";
 
 /** Usage bar for the current plan; hidden when the plan has no MAC cap. */
-export function PlanUsage({ clients }: { clients: Client[] }) {
+export function PlanUsage({ clients = [], macs }: { clients?: Client[]; macs?: number }) {
   const plan = usePlan(); const token = useLicenseToken();
   if (!Number.isFinite(plan.macs)) return null;
-  const used = planUsage(clients).macs;
+  const used = macs ?? planUsage(clients).macs;
   const pct = Math.min(100, Math.round((used / plan.macs) * 100));
   const tone = pct >= 100 ? "bg-destructive" : pct >= 80 ? "bg-warning" : "bg-primary";
   return (
