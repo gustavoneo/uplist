@@ -3,7 +3,7 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { CLIENTS_KEY, type Client } from "@/lib/clients";
-import { syncClientsRelational } from "@/lib/relational-sync";
+import { loadClientsRelational, syncClientsRelational } from "@/lib/relational-sync";
 
 /** Per-account saved state (same API as useLocalStore). Each user only sees their own data. */
 export function useCloudStore<T>(key: string, initial: T) {
@@ -20,6 +20,10 @@ export function useCloudStore<T>(key: string, initial: T) {
       const uid = u.user?.id ?? null;
       userRef.current = uid;
       if (uid) {
+        if (key === CLIENTS_KEY) {
+          const rel = await loadClientsRelational(uid).catch(() => null);
+          if (rel) { if (alive && !dirty.current) setValue(rel as unknown as T); if (alive) setReady(true); return; }
+        }
         const { data } = await supabase.from("user_store").select("value").eq("user_id", uid).eq("key", key).maybeSingle();
         if (alive && !dirty.current && data && data.value !== null) setValue(data.value as T);
       }
