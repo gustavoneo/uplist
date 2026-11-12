@@ -15,6 +15,7 @@ import { daysLeft, payUrl, LICENSE_POLL_MS } from "@/lib/license";
 import { LicenseWarning } from "@/components/LicenseWarning";
 import type { Access } from "@/lib/subscription";
 import { TrialContext } from "@/hooks/use-trial";
+import { planFor } from "@/lib/license-plans";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -62,7 +63,7 @@ function Gate() {
   return (
     <div>
       {lic && <LicenseWarning license={lic} />}
-      <TrialContext.Provider value={{ trial: !!lic?.trial, token: lic?.token ?? null }}>
+      <TrialContext.Provider value={{ trial: !!lic?.trial, token: lic?.token ?? null, plan: planFor(lic?.plan_name, !!lic?.trial) }}>
         <AppShell email={user.email ?? ""} access={access}>
           <Outlet />
         </AppShell>

@@ -5,6 +5,8 @@ import { Copy, Globe, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useCloudStore } from "@/hooks/use-cloud-store";
+import { usePlan } from "@/hooks/use-trial";
+import { dnsLimitError } from "@/lib/license-plans";
 import { dnsOf } from "@/lib/dns";
 import { OWN_DNS_KEY, type OwnDns } from "@/lib/own-dns";
 
@@ -27,7 +29,10 @@ function OwnDnsPage() {
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
 
+  const plan = usePlan();
   const add = () => {
+    const lim = dnsLimitError(items.length, plan);
+    if (lim) { toast.error("Limite do plano atingido", { description: lim }); return; }
     const d = dnsOf(url);
     if (!name.trim() || !d) { toast.error("Informe o servidor e uma DNS válida"); return; }
     if (items.some((i) => dnsOf(i.url) === d)) { toast.error("Essa DNS já está salva"); return; }

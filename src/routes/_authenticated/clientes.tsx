@@ -7,10 +7,12 @@ import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AppLogo } from "@/components/AppLogo";
 import { APP_CATALOG, enabledApps, findApp } from "@/lib/app-catalog";
-import { useIsTrial } from "@/hooks/use-trial";
+import { useIsTrial, usePlan } from "@/hooks/use-trial";
+import { planLimitError } from "@/lib/license-plans";
+import { PlanUsage } from "@/components/PlanUsage";
 import { TrialLocked } from "@/components/TrialLocked";
 import { trialLimitReached } from "@/lib/clients";
-import { CLIENTS_KEY, groupClients, personKey, trialLimitError, updateClientDetails, type Client, type ClientGroup } from "@/lib/clients";
+import { CLIENTS_KEY, groupClients, personKey, updateClientDetails, type Client, type ClientGroup } from "@/lib/clients";
 import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { PlaylistDialog } from "@/components/PlaylistDialog";
@@ -36,6 +38,7 @@ const FALLBACK_APP = APP_CATALOG[0]!;
 function ClientsPage() {
   const [clients, setClients, clientsReady] = useLocalStore<Client[]>(CLIENTS_KEY, []);
   const isTrial = useIsTrial();
+  const plan = usePlan();
   const [sync, setSync] = useState<{ done: number; total: number; fail: number } | null>(null);
   async function refreshAll() {
     const list = clients.filter((c) => c.mac && c.key);
@@ -101,8 +104,8 @@ function ClientsPage() {
   }, [clients, list]);
 
   function save(c: Client): boolean {
-    const lim = isTrial ? trialLimitError(clients, c) : null;
-    if (lim) { toast.error("Limite do teste grátis", { description: lim }); return false; }
+    const lim = planLimitError(clients, c, plan);
+    if (lim) { toast.error("Limite do plano atingido", { description: lim }); return false; }
     const k = personKey(c);
     const linked = clients.some((x) => x.id !== c.id && personKey(x) === k);
     setClients((all) => {
@@ -117,6 +120,7 @@ function ClientsPage() {
   if (isTrial && clientsReady && trialLimitReached(clients)) return <TrialLocked />;
   return (
     <div className="space-y-6">
+      <PlanUsage clients={clients} />
       <section className="panel p-4 sm:p-5 md:p-7">
         <div className="relative flex flex-wrap items-center gap-4 overflow-hidden rounded-2xl bg-hero p-4 sm:p-5 text-primary-foreground shadow-glow md:p-6">
           <div className="pointer-events-none absolute inset-0 hero-grid" /><div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-foreground/40 to-transparent" />
