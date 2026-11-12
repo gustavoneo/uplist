@@ -85,6 +85,13 @@
       "when": 1794495137940,
       "tag": "0011_selected_account_migration_permissions",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1794496689028,
+      "tag": "0012_tighten_area_settings_read",
+      "breakpoints": true
     }
   ]
 }
