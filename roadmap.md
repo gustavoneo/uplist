@@ -1,3 +1,7 @@
+# Growth readiness
+- [ ] Reinforce per-account backups using authoritative relational client/DNS data, preserving all other saved data and merge-only restores.
+- [ ] Validate backup completeness, read failures, large-account pagination and account isolation before extending the cutover; awaiting approval of the plan.
+
 # Master administration
 - [x] Allow Master to grant Migração to selected accounts alongside Personalização, preserving account-owned X3 tokens and default denial for unselected accounts; verify 31 focused permission tests and applied database rules. Signed-in UI confirmation remains blocked by unavailable authorized session below.
 - [x] Expand Master overview with active-user/access indicators, individual feature overrides and reset-to-default, per-account counts/activity, ranking and daily access reporting; preserve Forgent subscriptions and server-side protection. Pass 44 tests, verify protected grants/RLS and signed-out desktop/mobile redirects.
