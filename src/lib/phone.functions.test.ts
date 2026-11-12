@@ -36,6 +36,13 @@ it("shows the in-use message on 409", async () => {
   expect(r.message).toBe("Este número já está cadastrado em outra conta.");
 });
 
+it("preserves Central's phone_incomplete message without saving a verification", async () => {
+  m.request.mockResolvedValue({ ok: false, status: 409, data: { code: "phone_incomplete", message: "Confira seu DDD e o nono dígito." } });
+  const r = await requestPhoneCode({ data: { phone: "11911113118" } });
+  expect(r).toEqual({ success: false, message: "Confira seu DDD e o nono dígito." });
+  expect(m.update).not.toHaveBeenCalled();
+});
+
 it("polls status with the server-stored id and saves verification", async () => {
   m.request.mockResolvedValue({ ok: true, status: 200, data: { verified: true } });
   const r = await checkPhoneStatus();

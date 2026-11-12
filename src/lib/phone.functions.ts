@@ -16,6 +16,7 @@ export const requestPhoneCode = createServerFn({ method: "POST" })
     if (!email) return { success: false, message: "Sua conta não possui um e-mail confirmado." };
     try {
       const result = await centralRequest("phone/request-code", { phone: data.phone, email });
+      if (result.data["code"] === "phone_incomplete") return { success: false, message: centralMessage(result.data, "Número incompleto, confira os dígitos") };
       if (result.status === 409) return { success: false, message: "Este número já está cadastrado em outra conta." };
       const d = result.data;
       if (!result.ok || typeof d["verification_id"] !== "string" || typeof d["code"] !== "string" || typeof d["wa_link"] !== "string") {

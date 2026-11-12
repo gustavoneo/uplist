@@ -6,8 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
 import { checkPhoneStatus, requestPhoneCode } from "@/lib/phone.functions";
-import { phoneInput, PHONE_POLL_MS } from "@/lib/phone-verification";
-import { formatPhone } from "@/lib/iptv";
+import { maskVerificationPhone, phoneInput, PHONE_INCOMPLETE_MESSAGE, PHONE_POLL_MS } from "@/lib/phone-verification";
 
 type Pending = { code: string; waLink: string };
 
@@ -20,6 +19,8 @@ export function PhoneVerificationGate({ onDone, verified = false, provisionMessa
   const [confirmed, setConfirmed] = useState(verified);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const phoneField = useRef<HTMLInputElement>(null);
+  const phoneValid = phoneInput.safeParse({ phone }).success;
   const done = useRef(onDone); done.current = onDone;
   useEffect(() => { if (verified) setConfirmed(true); }, [verified]);
 
@@ -43,7 +44,7 @@ export function PhoneVerificationGate({ onDone, verified = false, provisionMessa
   async function generate(event?: React.FormEvent) {
     event?.preventDefault();
     const parsed = phoneInput.safeParse({ phone });
-    if (!parsed.success) { setMessage("Informe o WhatsApp com DDD."); return; }
+    if (!parsed.success) { setMessage(PHONE_INCOMPLETE_MESSAGE); return; }
     setBusy(true); setMessage("");
     try {
       const r = await request({ data: parsed.data });
@@ -87,10 +88,11 @@ export function PhoneVerificationGate({ onDone, verified = false, provisionMessa
           <label className="block space-y-2 text-left text-sm font-medium">WhatsApp com DDD
             <div className="relative">
               <Smartphone className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-              <Input type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={16} placeholder="(11) 98765-4321" className="h-12 pl-10 text-lg" value={phone} disabled={busy} onChange={(e) => setPhone(formatPhone(e.target.value))} />
+              <Input ref={phoneField} type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={15} placeholder="(DD) 9XXXX-XXXX" aria-invalid={!phoneValid} aria-describedby={!phoneValid ? "phone-incomplete" : "phone-confirmation"} className="h-12 pl-10 text-lg" value={phone} disabled={busy} onChange={(e) => { setPhone(maskVerificationPhone(e.target.value)); setMessage(""); }} />
             </div>
           </label>
-          <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={busy}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Gerando código...</> : "Continuar"}</Button>
+          {!phoneValid ? <p id="phone-incomplete" className="text-sm text-destructive">{PHONE_INCOMPLETE_MESSAGE}</p> : <p id="phone-confirmation" className="text-center text-lg font-bold text-primary">Confira: {phone} é o seu WhatsApp?</p>}
+          <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={busy || !phoneValid}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Gerando código...</> : "Gerar código"}</Button>
         </div>}
 
         {!confirmed && pending && <div className="space-y-5">
@@ -123,7 +125,7 @@ export function PhoneVerificationGate({ onDone, verified = false, provisionMessa
             <p className="text-sm font-medium text-destructive">Este código expirou.</p>
             <Button type="button" size="lg" className="w-full" disabled={busy} onClick={() => generate()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : null} Gerar novo código</Button>
           </div>}
-          <div className="text-center"><Button type="button" variant="ghost" size="sm" onClick={() => { setPending(null); setExpired(false); }}>Alterar número</Button></div>
+          <div className="text-center"><Button type="button" variant="ghost" size="sm" disabled={busy} onClick={() => { setPending(null); setExpired(false); setMessage(""); requestAnimationFrame(() => phoneField.current?.focus()); }}>Errei o número, corrigir</Button></div>
         </div>}
 
         {confirmed && <div className="space-y-5 text-center">

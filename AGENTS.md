@@ -56,3 +56,4 @@ use the editor.
 - Own DNS uses the same account cutover flag through useCloudStore; preserve legacy IDs, serialize relational-first saves with a user_store backup mirror, and disable edits until the authoritative read succeeds to prevent destructive empty saves.
 - New-account notices wrap the authenticated gate and persist a versioned acknowledgement with an awaited owner-scoped user_store write; the rollout cutoff preserves existing accounts and save failures never unlock the gate.
 - New trials require Central reverse WhatsApp confirmation (customer sends a Central-issued code; server polls status) through authenticated server functions; verification IDs and timestamps are server-written and account-bound so browser inputs cannot bypass verification.
+- WhatsApp confirmation shares a browser-safe phone schema and mask with server validation so generation accepts the same complete numbers on both sides.
