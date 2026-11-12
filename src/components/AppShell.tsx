@@ -44,7 +44,7 @@ function useTheme() {
 }
 
 export function AppShell({ children, email, access }: { children: ReactNode; email: string; access: Access & { allowed: true } }) {
-  const { master, settings } = useAdministrativeAccess();
+  const { master, settings, permissions } = useAdministrativeAccess();
   const navigate = useNavigate();
   const signOut = async () => { await supabase.auth.signOut(); navigate({ to: "/auth", replace: true }); };
   const [open, setOpen] = useState(false);
@@ -70,7 +70,7 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
   const nav = (mini: boolean) => (
     <nav className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain -mx-4 px-4">
       {!mini && <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-sidebar-foreground/40">Menu</div>}
-      {NAV.filter((n) => (!("ownerOnly" in n) || isX3Owner(email)) && areaAvailable(n.to, settings, master)).map((n) => (
+      {NAV.filter((n) => (!("ownerOnly" in n) || isX3Owner(email)) && areaAvailable(n.to, settings, master, permissions)).map((n) => (
         <Link
           key={n.to}
           to={n.to}

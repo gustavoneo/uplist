@@ -1,5 +1,5 @@
 import { expect, it } from "vitest";
-import { announcementInput, areaInput, areaAvailable, assertMaster } from "./admin";
+import { announcementInput, areaInput, areaAvailable, assertMaster, userFeatureInput } from "./admin";
 
 it("denies ordinary accounts access to Master operations", () => {
   expect(() => assertMaster(null)).toThrow("Acesso exclusivo do Master.");
@@ -22,4 +22,19 @@ it("blocks disabled common areas without restricting Master recovery access", ()
   expect(areaAvailable("/clientes", settings, false)).toBe(false);
   expect(areaAvailable("/clientes", settings, true)).toBe(true);
   expect(areaAvailable("/dns-propria", settings, false)).toBe(true);
+});
+it("an individual grant releases Clientes despite the general block", () => {
+  expect(areaAvailable("/clientes", [{ area: "clientes", enabled: false }], false, [{ area: "clientes", enabled: true }])).toBe(true);
+});
+it("an individual block disables Clientes despite general availability", () => {
+  expect(areaAvailable("/clientes", [{ area: "clientes", enabled: true }], false, [{ area: "clientes", enabled: false }])).toBe(false);
+});
+it("restoring the default follows general availability", () => {
+  expect(areaAvailable("/clientes", [{ area: "clientes", enabled: false }], false, [])).toBe(false);
+});
+it("individual permissions never restrict Master", () => {
+  expect(areaAvailable("/clientes", [], true, [{ area: "clientes", enabled: false }])).toBe(true);
+});
+it("user controls cannot grant Master or the private X3 areas", () => {
+  for (const area of ["master", "painel-x3", "migracao"]) expect(() => userFeatureInput.parse({ userId: "11111111-1111-4111-8111-111111111111", area, enabled: true })).toThrow();
 });

@@ -15,13 +15,21 @@ export const ADMIN_AREAS = [
 
 export const announcementInput = z.object({ id: z.string().uuid().optional(), title: z.string().trim().min(1).max(120), body: z.string().trim().min(1).max(4000), published: z.boolean() }).strict();
 export const areaInput = z.object({ area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao"]), enabled: z.boolean() }).strict();
+export const userFeatureInput = z.object({ userId: z.string().uuid(), area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao"]), enabled: z.boolean().nullable() }).strict();
+export const featureVisitInput = areaInput.pick({ area: true });
+export const usageReportSchema = z.object({
+  activeToday: z.number(), active30Days: z.number(), visits30Days: z.number(),
+  ranking: z.array(z.object({ area: z.string(), visits: z.number(), users: z.number() })),
+  daily: z.array(z.object({ day: z.string(), visits: z.number() })),
+  accounts: z.array(z.object({ id: z.string(), customers: z.number(), devices: z.number(), playlists: z.number(), last_used_at: z.string().nullable(), visits: z.number() })),
+});
 
 export function assertMaster(role: { role: string } | null, error?: unknown) {
   if (error || role?.role !== "master") throw new Error("Acesso exclusivo do Master.");
 }
 
-export function areaAvailable(path: string, settings: { area: string; enabled: boolean }[], master: boolean) {
+export function areaAvailable(path: string, settings: { area: string; enabled: boolean }[], master: boolean, permissions: { area: string; enabled: boolean }[] = []) {
   if (master) return true;
   const area = ADMIN_AREAS.find((item) => item.path === path);
-  return !area || settings.find((item) => item.area === area.id)?.enabled !== false;
+  return !area || (permissions.find((item) => item.area === area.id)?.enabled ?? settings.find((item) => item.area === area.id)?.enabled ?? true);
 }

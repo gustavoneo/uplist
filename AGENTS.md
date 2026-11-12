@@ -31,6 +31,7 @@ use the editor.
 
 ## Project rules
 - Master administration uses a unique protected role and authenticated server authorization before privileged reads; settings, notices and transactional audit have separate RLS-protected tables so ordinary accounts cannot gain administrative access.
+- Individual feature overrides take precedence over global settings; shared portal operations accept any related enabled area, RLS protects feature-owned writes, and daily authenticated area visits (not action counts) power Master usage reports without collecting device credentials.
 - Server functions live in `src/lib/*.functions.ts`, never under `src/server/` — the client import guard blocks that folder.
 - Per-account data (clients, history) is saved through `useCloudStore` (user_store table, one row per user+key, RLS by owner) so accounts never mix; app pages live under `src/routes/_authenticated/`, which also enforces the trial/subscription gate via `checkLicense` in `src/lib/license.functions.ts`.
 - The player app list (names, logo URLs, direct-API flag) lives only in `src/lib/app-catalog.ts`; keeping a single list stops the picker and saved clients from drifting apart.

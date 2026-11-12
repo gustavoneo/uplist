@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertAnyFeature } from "./feature-access";
 import { CENTRAL } from "./license";
 import { BACKUP_STATUS_KEY, buildBackup } from "./backup";
 import { uploadToCentral } from "./backup.server";
@@ -9,6 +10,7 @@ const who = (claims: unknown, userId: string) => (claims as { email?: string }).
 export const syncBackupNow = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await assertAnyFeature(context.supabase, ["backups"]);
     const { supabase, userId, claims } = context;
     const { data: rows, error } = await supabase.from("user_store").select("key, value").eq("user_id", userId);
     if (error) throw new Error(error.message);
@@ -23,6 +25,7 @@ export const syncBackupNow = createServerFn({ method: "POST" })
 export const fetchLatestBackup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
+    await assertAnyFeature(context.supabase, ["backups"]);
     const key = process.env["CENTRAL_API_KEY"];
     if (!key) return { ok: false as const, error: "Chave da Central ausente" };
     const r = await fetch(`${CENTRAL}/api/public/v1/backups/latest?client=${encodeURIComponent(who(context.claims, context.userId))}`,

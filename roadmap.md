@@ -1,9 +1,10 @@
 # Master administration
+- [x] Expand Master overview with active-user/access indicators, individual feature overrides and reset-to-default, per-account counts/activity, ranking and daily access reporting; preserve Forgent subscriptions and server-side protection. Pass 44 tests, verify protected grants/RLS and signed-out desktop/mobile redirects.
 - [x] Approve the exclusive internal panel scope; subscriptions remain in Forgent.
 - [x] Implement server-enforced Master access, account overview, notices, common-area availability and transactional audit history.
 - [x] Pass 46 focused tests; verify unique Master constraint, read-only role/audit grants, audit triggers and signed-out redirects on desktop/mobile; preview build OK.
 - [x] Resolve restricted Master access by granting the sole Master role to the verified account gustavoneo@gmail.com; read back the grant and pass all 15 administration security tests.
-- [ ] Verify Master publication/withdrawal, settings and audit readback in the real signed-in UI, plus ordinary-account denial — blocked: session minting for the designated account requires a workspace admin/owner; user must sign in as the Master in the preview. The exclusive role is granted.
+- [ ] Verify Master publication/withdrawal, individual grants/blocks, settings and audit readback in the real signed-in UI, plus ordinary-account denial — blocked: session minting for the designated account requires a workspace admin/owner and --self has no matching account; user must sign in as the Master in the preview. The exclusive role is granted.
 
 # WhatsApp verification before trial
 - [x] Require an account-scoped WhatsApp code before provisioning a new trial; keep existing licenses unchanged.

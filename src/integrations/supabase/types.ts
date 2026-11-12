@@ -92,6 +92,38 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_user_features: {
+        Row: {
+          area: string
+          enabled: boolean
+          updated_at: string
+          updated_by: string
+          user_id: string
+        }
+        Insert: {
+          area: string
+          enabled: boolean
+          updated_at?: string
+          updated_by?: string
+          user_id: string
+        }
+        Update: {
+          area?: string
+          enabled?: boolean
+          updated_at?: string
+          updated_by?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "admin_user_features_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       customers: {
         Row: {
           created_at: string
@@ -171,6 +203,38 @@ export type Database = {
             columns: ["customer_id"]
             isOneToOne: false
             referencedRelation: "customers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      feature_usage_daily: {
+        Row: {
+          area: string
+          day: string
+          last_used_at: string
+          user_id: string
+          visits: number
+        }
+        Insert: {
+          area: string
+          day?: string
+          last_used_at?: string
+          user_id: string
+          visits?: number
+        }
+        Update: {
+          area?: string
+          day?: string
+          last_used_at?: string
+          user_id?: string
+          visits?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "feature_usage_daily_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
             referencedColumns: ["id"]
           },
         ]
@@ -351,6 +415,10 @@ export type Database = {
     }
     Functions: {
       is_uplist_master: { Args: never; Returns: boolean }
+      master_usage_report: { Args: never; Returns: Json }
+      record_feature_visit: { Args: { _area: string }; Returns: undefined }
+      uplist_feature_enabled: { Args: { _area: string }; Returns: boolean }
+      uplist_store_write_allowed: { Args: { _key: string }; Returns: boolean }
     }
     Enums: {
       [_ in never]: never

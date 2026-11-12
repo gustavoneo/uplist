@@ -1,0 +1,6 @@
+CREATE OR REPLACE FUNCTION public.uplist_store_write_allowed(_key text) RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER SET search_path=public AS $$ SELECT CASE WHEN _key='toolpro.clients' THEN public.uplist_feature_enabled('clientes') OR public.uplist_feature_enabled('playlists') OR public.uplist_feature_enabled('troca-dns') WHEN _key='uplist.own-dns' THEN public.uplist_feature_enabled('dns-propria') WHEN _key IN ('brand-logo','branding') THEN public.uplist_feature_enabled('personalizacao') ELSE true END $$;
+CREATE POLICY "Feature customers deletes" ON public.customers AS RESTRICTIVE FOR DELETE TO authenticated USING(public.uplist_feature_enabled('clientes'));
+CREATE POLICY "Feature devices deletes" ON public.devices AS RESTRICTIVE FOR DELETE TO authenticated USING(public.uplist_feature_enabled('clientes'));
+CREATE POLICY "Feature playlist deletes" ON public.playlists AS RESTRICTIVE FOR DELETE TO authenticated USING(public.uplist_feature_enabled('clientes') OR public.uplist_feature_enabled('playlists') OR public.uplist_feature_enabled('troca-dns'));
+CREATE POLICY "Feature DNS deletes" ON public.own_dns AS RESTRICTIVE FOR DELETE TO authenticated USING(public.uplist_feature_enabled('dns-propria'));
+CREATE POLICY "Feature store deletes" ON public.user_store AS RESTRICTIVE FOR DELETE TO authenticated USING(public.uplist_store_write_allowed(key));

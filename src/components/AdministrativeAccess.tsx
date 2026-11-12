@@ -1,12 +1,12 @@
-import { createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext, useEffect, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getAdminAccess, getPublishedAnnouncements } from "@/lib/admin.functions";
-import { areaAvailable } from "@/lib/admin";
+import { getAdminAccess, getPublishedAnnouncements, recordFeatureVisit } from "@/lib/admin.functions";
+import { ADMIN_AREAS, areaAvailable } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
 
-const AdministrativeContext = createContext({ master: false, settings: [] as { area: string; enabled: boolean }[] });
+const AdministrativeContext = createContext({ master: false, settings: [] as { area: string; enabled: boolean }[], permissions: [] as { area: string; enabled: boolean }[] });
 export const useAdministrativeAccess = () => useContext(AdministrativeContext);
 
 export function AdministrativeAccess({ userId, children }: { userId: string; children: ReactNode }) {
@@ -18,10 +18,14 @@ export function AdministrativeAccess({ userId, children }: { userId: string; chi
 }
 
 export function CommonAreaContent({ children }: { children: ReactNode }) {
-  const { master, settings } = useAdministrativeAccess();
+  const { master, settings, permissions } = useAdministrativeAccess();
   const path = useLocation({ select: (location) => location.pathname });
+  const record = useServerFn(recordFeatureVisit);
+  const allowed = areaAvailable(path, settings, master, permissions);
+  const area = ADMIN_AREAS.find((item) => item.path === path)?.id;
+  useEffect(() => { if (area && allowed && !master) void record({ data: { area } }).catch(() => {}); }, [area, allowed, master, record]);
   if (path === "/master" && !master) return <div className="py-16 text-center"><h1 className="text-2xl font-bold">Acesso restrito</h1><p className="mt-2 text-muted-foreground">Esta área é exclusiva do Master.</p></div>;
-  if (!areaAvailable(path, settings, master)) return <div className="py-16 text-center"><h1 className="text-2xl font-bold">Área temporariamente indisponível</h1><p className="mt-2 text-muted-foreground">Seus dados continuam salvos.</p></div>;
+  if (!allowed) return <div className="py-16 text-center"><h1 className="text-2xl font-bold">Área temporariamente indisponível</h1><p className="mt-2 text-muted-foreground">Seus dados continuam salvos.</p></div>;
   return <>{children}</>;
 }
 

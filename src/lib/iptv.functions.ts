@@ -1,4 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
+import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertAnyFeature } from "./feature-access";
 import { z } from "zod";
 import { isAllowedProxyHost, isBlockedHostname, normalizeHost } from "@/lib/iptv";
 
@@ -32,10 +34,12 @@ function mapItems(list: unknown, cats: unknown, idKey: string): { items: Item[];
 }
 
 export const testM3u = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
     z.object({ host: z.string().min(3).max(300), username: z.string().min(1).max(200), password: z.string().min(1).max(200) }).parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertAnyFeature(context.supabase, ["m3u"]);
     let url: URL;
     try {
       url = new URL(normalizeHost(data.host));
@@ -92,6 +96,7 @@ export const testM3u = createServerFn({ method: "POST" })
   });
 
 export const playlistProxy = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) =>
     z.object({
       url: z.string().url(),
@@ -102,7 +107,8 @@ export const playlistProxy = createServerFn({ method: "POST" })
       json: z.unknown().optional(),
     }).parse(d),
   )
-  .handler(async ({ data }) => {
+  .handler(async ({ data, context }) => {
+    await assertAnyFeature(context.supabase, ["playlists", "manual-apps", "clientes", "troca-dns"]);
     const target = new URL(data.url);
     if (!isAllowedProxyHost(target.hostname)) return { ok: false as const, status: 403, error: "Domínio não permitido pelo proxy." };
     const headers: Record<string, string> = { ...(data.headers ?? {}) };

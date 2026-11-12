@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { epicPortal } from "@/lib/epic-portal";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertAnyFeature } from "@/lib/feature-access";
 import { extractExpiry, extractMessage, extractPlaylists, extractToken, getDriver, parseAbeExpiry, parseAbeList, isUploadSession, macFor, UPLOAD_SESSION, type PortalDriver } from "@/lib/portal-drivers";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
@@ -330,7 +331,8 @@ export type PortalResult =
 export const portalAction = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => input.parse(d))
-  .handler(async ({ data }): Promise<PortalResult> => {
+  .handler(async ({ data, context }): Promise<PortalResult> => {
+    await assertAnyFeature(context.supabase, ["clientes", "playlists", "troca-dns", "manual-apps"]);
     const driver = getDriver(data.appId);
     if (!driver) return { ok: false, error: "Este aplicativo não tem conexão direta." };
     if ((data.action === "save") && !data.playlist) return { ok: false, error: "Dados da playlist ausentes." };
