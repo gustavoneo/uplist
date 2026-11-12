@@ -1,61 +1,55 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { codeInput, phoneInput, PHONE_RESEND_MS, type PhoneResponse } from "./phone-verification";
+import { phoneInput, type PhoneRequestResponse, type PhoneStatusResponse } from "./phone-verification";
 import { centralRequest, centralMessage } from "./central.server";
 
-export const sendPhoneCode = createServerFn({ method: "POST" })
+// Reverse confirmation: Central issues a code that the customer sends from their own WhatsApp.
+export const requestPhoneCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => phoneInput.parse(input))
-  .handler(async ({ context, data }): Promise<PhoneResponse> => {
+  .handler(async ({ context, data }): Promise<PhoneRequestResponse> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: profile, error } = await supabaseAdmin.from("profiles").select("email, license_token, phone_verified_at, phone_code_sent_at").eq("id", context.userId).single();
+    const { data: profile, error } = await supabaseAdmin.from("profiles").select("license_token, phone_verified_at").eq("id", context.userId).single();
     if (error || !profile) return { success: false, message: "Não foi possível carregar sua conta. Tente novamente." };
     if (profile.license_token || profile.phone_verified_at) return { success: false, message: "Seu WhatsApp já foi confirmado." };
-    const sentAt = new Date().toISOString();
-    const retryAt = new Date(Date.parse(sentAt) + PHONE_RESEND_MS).toISOString();
-    // Atomic cooldown reservation prevents simultaneous requests from sending twice.
-    const { data: reserved, error: reserveError } = await supabaseAdmin.from("profiles")
-      .update({ phone_code_sent_at: sentAt })
-      .eq("id", context.userId)
-      .is("phone_verified_at", null).is("license_token", null)
-      .or(`phone_code_sent_at.is.null,phone_code_sent_at.lte.${new Date(Date.parse(sentAt) - PHONE_RESEND_MS).toISOString()}`)
-      .select("id").maybeSingle();
-    if (reserveError) return { success: false, message: "Não foi possível enviar o código. Tente novamente." };
-    if (!reserved) return { success: false, message: "Aguarde 1 minuto para reenviar o código.", retryAt: profile.phone_code_sent_at ? new Date(Date.parse(profile.phone_code_sent_at) + PHONE_RESEND_MS).toISOString() : retryAt };
+    const email = (context.claims as { email?: string }).email;
+    if (!email) return { success: false, message: "Sua conta não possui um e-mail confirmado." };
     try {
-      const email = (context.claims as { email?: string }).email;
-      if (!email) return { success: false, message: "Sua conta não possui um e-mail confirmado.", retryAt };
-      const result = await centralRequest("phone/send-code", { phone: data.phone, email });
-      if (!result.ok || result.data["success"] !== true || typeof result.data["verification_id"] !== "string") {
-        return { success: false, message: centralMessage(result.data, result.status === 409 ? "Este número já está cadastrado em outra conta" : "Não foi possível enviar o código."), retryAt };
+      const result = await centralRequest("phone/request-code", { phone: data.phone, email });
+      if (result.status === 409) return { success: false, message: "Este número já está cadastrado em outra conta." };
+      const d = result.data;
+      if (!result.ok || typeof d["verification_id"] !== "string" || typeof d["code"] !== "string" || typeof d["wa_link"] !== "string") {
+        return { success: false, message: centralMessage(d, "Não foi possível gerar o código.") };
       }
-      const { data: saved, error: saveError } = await supabaseAdmin.from("profiles").update({ phone: data.phone, phone_verification_id: result.data["verification_id"] }).eq("id", context.userId).eq("phone_code_sent_at", sentAt).is("phone_verified_at", null).select("id").maybeSingle();
-      if (saveError || !saved) return { success: false, message: "Não foi possível salvar a confirmação. Tente novamente.", retryAt };
-      return { success: true, retryAt };
+      const { error: saveError } = await supabaseAdmin.from("profiles")
+        .update({ phone: data.phone, phone_verification_id: d["verification_id"], phone_code_sent_at: new Date().toISOString() })
+        .eq("id", context.userId).is("phone_verified_at", null);
+      if (saveError) return { success: false, message: "Não foi possível salvar a confirmação. Tente novamente." };
+      return { success: true, code: d["code"], waLink: d["wa_link"], expiresIn: typeof d["expires_in"] === "number" ? d["expires_in"] : undefined };
     } catch {
-      return { success: false, message: "Não foi possível enviar o código. Tente novamente.", retryAt };
+      return { success: false, message: "Não foi possível gerar o código. Tente novamente." };
     }
   });
 
-export const verifyPhoneCode = createServerFn({ method: "POST" })
+export const checkPhoneStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((input: unknown) => codeInput.parse(input))
-  .handler(async ({ context, data }): Promise<PhoneResponse> => {
+  .handler(async ({ context }): Promise<PhoneStatusResponse> => {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-    const { data: profile, error } = await supabaseAdmin.from("profiles").select("phone_verification_id, phone_verified_at, phone, phone_code_sent_at").eq("id", context.userId).single();
-    if (error || !profile) return { success: false, message: "Não foi possível carregar sua conta." };
-    if (profile.phone_verified_at && profile.phone) return { success: true, phone: profile.phone };
-    if (!profile.phone_verification_id) return { success: false, message: "Envie um código para confirmar seu WhatsApp." };
+    const { data: profile } = await supabaseAdmin.from("profiles").select("phone_verification_id, phone_verified_at").eq("id", context.userId).single();
+    if (profile?.phone_verified_at) return { verified: true, expired: false };
+    if (!profile?.phone_verification_id) return { verified: false, expired: true };
+    const id = profile.phone_verification_id;
     try {
-      const result = await centralRequest("phone/verify-code", { verification_id: profile.phone_verification_id, code: data.code });
-      if (!result.ok || result.data["success"] !== true || typeof result.data["phone"] !== "string") {
-        return { success: false, message: centralMessage(result.data, "Não foi possível confirmar o código.") };
+      const result = await centralRequest(`phone/status?verification_id=${encodeURIComponent(id)}`, undefined, "GET");
+      if (result.data["verified"] === true) {
+        const phone = typeof result.data["phone"] === "string" ? { phone: result.data["phone"] } : {};
+        const { error } = await supabaseAdmin.from("profiles").update({ ...phone, phone_verified_at: new Date().toISOString() })
+          .eq("id", context.userId).eq("phone_verification_id", id);
+        if (error) return { verified: false, expired: false, message: "Não foi possível salvar a confirmação." };
+        return { verified: true, expired: false };
       }
-      const { data: saved, error: saveError } = await supabaseAdmin.from("profiles").update({ phone: result.data["phone"], phone_verified_at: new Date().toISOString() })
-        .eq("id", context.userId).eq("phone_verification_id", profile.phone_verification_id).eq("phone_code_sent_at", profile.phone_code_sent_at ?? "").select("id").maybeSingle();
-      if (saveError || !saved) return { success: false, message: "Não foi possível salvar a confirmação. Tente novamente." };
-      return { success: true, phone: result.data["phone"] };
+      return { verified: false, expired: result.data["expired"] === true };
     } catch {
-      return { success: false, message: "Não foi possível confirmar o código. Tente novamente." };
+      return { verified: false, expired: false };
     }
   });

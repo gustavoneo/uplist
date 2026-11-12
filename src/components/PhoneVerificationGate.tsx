@@ -1,77 +1,90 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Phone } from "lucide-react";
+import { Loader2, MessageCircle, Phone } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { supabase } from "@/integrations/supabase/client";
-import { sendPhoneCode, verifyPhoneCode } from "@/lib/phone.functions";
-import { codeInput, phoneInput, resendSeconds } from "@/lib/phone-verification";
+import { checkPhoneStatus, requestPhoneCode } from "@/lib/phone.functions";
+import { phoneInput, PHONE_POLL_MS } from "@/lib/phone-verification";
 import { formatPhone } from "@/lib/iptv";
 
+type Pending = { code: string; waLink: string };
+
 export function PhoneVerificationGate({ onDone, verified = false, provisionMessage = "" }: { onDone: () => Promise<unknown>; verified?: boolean; provisionMessage?: string }) {
-  const send = useServerFn(sendPhoneCode);
-  const verify = useServerFn(verifyPhoneCode);
+  const request = useServerFn(requestPhoneCode);
+  const status = useServerFn(checkPhoneStatus);
   const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [sent, setSent] = useState(false);
+  const [pending, setPending] = useState<Pending | null>(null);
+  const [expired, setExpired] = useState(false);
   const [confirmed, setConfirmed] = useState(verified);
-  const [retryAt, setRetryAt] = useState<string | null>(null);
-  const [now, setNow] = useState(Date.now());
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
-  useEffect(() => { const timer = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(timer); }, []);
+  const done = useRef(onDone); done.current = onDone;
   useEffect(() => { if (verified) setConfirmed(true); }, [verified]);
-  const remaining = resendSeconds(retryAt, now);
 
-  async function sendCode() {
+  useEffect(() => {
+    if (!pending || expired || confirmed) return;
+    let stop = false; let running = false;
+    const tick = async () => {
+      if (running || stop) return; running = true;
+      try {
+        const r = await status();
+        if (stop) return;
+        if (r.verified) { setConfirmed(true); await done.current(); }
+        else if (r.expired) setExpired(true);
+        else if (r.message) setMessage(r.message);
+      } catch { /* keep polling */ } finally { running = false; }
+    };
+    const timer = setInterval(tick, PHONE_POLL_MS);
+    return () => { stop = true; clearInterval(timer); };
+  }, [pending, expired, confirmed, status]);
+
+  async function generate(event?: React.FormEvent) {
+    event?.preventDefault();
     const parsed = phoneInput.safeParse({ phone });
     if (!parsed.success) { setMessage("Informe o WhatsApp com DDD."); return; }
     setBusy(true); setMessage("");
     try {
-      const result = await send({ data: parsed.data });
-      if (result.retryAt) { setRetryAt(result.retryAt); setNow(Date.now()); }
-      if (result.success) { setSent(true); setCode(""); }
-      else setMessage(result.message ?? "Não foi possível enviar o código.");
-    } catch { setMessage("Não foi possível enviar o código. Tente novamente."); }
+      const r = await request({ data: parsed.data });
+      if (r.success && r.code && r.waLink) { setPending({ code: r.code, waLink: r.waLink }); setExpired(false); }
+      else setMessage(r.message ?? "Não foi possível gerar o código.");
+    } catch { setMessage("Não foi possível gerar o código. Tente novamente."); }
     finally { setBusy(false); }
   }
 
-  async function submit(event: React.FormEvent) {
-    event.preventDefault();
-    if (!sent && !confirmed) { await sendCode(); return; }
-    if (!confirmed && !codeInput.safeParse({ code }).success) { setMessage("Informe o código de 6 dígitos."); return; }
+  async function retry() {
     setBusy(true); setMessage("");
-    try {
-      if (!confirmed) {
-        const result = await verify({ data: { code } });
-        if (!result.success) { setMessage(result.message ?? "Não foi possível confirmar o código."); return; }
-        setConfirmed(true);
-      }
-      await onDone();
-    } catch { setMessage("Não foi possível continuar. Tente novamente."); }
-    finally { setBusy(false); }
+    try { await onDone(); } catch { setMessage("Não foi possível continuar. Tente novamente."); } finally { setBusy(false); }
   }
 
   return <div className="grid min-h-screen place-items-center bg-background p-4">
-    <form onSubmit={submit} className="w-full max-w-md space-y-4 rounded-lg border bg-card p-6 text-center shadow-lg">
+    <form onSubmit={generate} className="w-full max-w-md space-y-4 rounded-lg border bg-card p-6 text-center shadow-lg">
       <div className="mx-auto grid h-12 w-12 place-items-center rounded-lg bg-primary/10 text-primary"><Phone className="h-6 w-6" /></div>
       <h1 className="text-2xl font-extrabold">{confirmed ? "WhatsApp confirmado" : "Confirme seu WhatsApp"}</h1>
-      {!confirmed && <>
+      {!confirmed && !pending && <>
         <label className="block space-y-2 text-left text-sm font-medium">WhatsApp com DDD
-          <Input type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={16} placeholder="(11)98765-4321" value={phone} disabled={busy || sent} onChange={(e) => setPhone(formatPhone(e.target.value))} />
+          <Input type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={16} placeholder="(11)98765-4321" value={phone} disabled={busy} onChange={(e) => setPhone(formatPhone(e.target.value))} />
         </label>
-        {sent && <label className="block space-y-2 text-left text-sm font-medium">Código de 6 dígitos
-          <Input autoFocus inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} required value={code} disabled={busy} onChange={(e) => setCode(e.target.value.replace(/\D/g, "").slice(0, 6))} />
-        </label>}
+        <Button type="submit" className="w-full" disabled={busy}>{busy ? "Gerando código..." : "Continuar"}</Button>
       </>}
-      {(message || provisionMessage) && <p role="alert" className="text-sm text-destructive">{message || provisionMessage}</p>}
-      <Button type="submit" className="w-full" disabled={busy || (!sent && !confirmed && remaining > 0)}>{busy ? "Aguarde…" : confirmed ? "Tentar ativar teste" : sent ? "Confirmar" : "Enviar código no WhatsApp"}</Button>
-      {!confirmed && remaining > 0 && <p role="status" className="text-sm text-muted-foreground">Reenviar em {remaining}s</p>}
-      {sent && !confirmed && <div className="flex flex-wrap justify-center gap-2">
-        <Button type="button" variant="link" disabled={busy || remaining > 0} onClick={sendCode}>Reenviar código</Button>
-        <Button type="button" variant="ghost" disabled={busy} onClick={() => { setSent(false); setCode(""); setMessage(""); }}>Alterar número</Button>
+      {!confirmed && pending && <div className="space-y-4">
+        <p className="text-sm text-muted-foreground">Seu código de confirmação:</p>
+        <div className="rounded-lg border-2 border-dashed border-primary bg-primary/5 px-4 py-3 font-mono text-3xl font-extrabold tracking-widest" aria-label="Código de confirmação">{pending.code}</div>
+        {!expired ? <>
+          <Button type="button" variant="success" size="lg" className="w-full" asChild>
+            <a href={pending.waLink} target="_blank" rel="noopener noreferrer"><MessageCircle className="h-5 w-5" /> Enviar código pelo WhatsApp</a>
+          </Button>
+          <p className="text-sm text-muted-foreground">Envie a mensagem pelo mesmo número que você informou.</p>
+          <p className="flex items-center justify-center gap-2 text-sm font-medium" role="status"><Loader2 className="h-4 w-4 animate-spin" /> Aguardando sua mensagem...</p>
+        </> : <>
+          <p className="text-sm text-destructive">Este código expirou.</p>
+          <Button type="button" className="w-full" disabled={busy} onClick={() => generate()}>Gerar novo código</Button>
+        </>}
+        <Button type="button" variant="ghost" size="sm" onClick={() => { setPending(null); setExpired(false); }}>Alterar número</Button>
       </div>}
-      <Button type="button" variant="ghost" className="w-full" disabled={busy} onClick={() => supabase.auth.signOut()}>Sair</Button>
+      {confirmed && <Button type="button" className="w-full" disabled={busy} onClick={retry}>{busy ? "Ativando..." : "Tentar ativar teste"}</Button>}
+      {(message || (confirmed && provisionMessage)) && <p className="text-sm text-destructive" role="alert">{message || provisionMessage}</p>}
+      <Button type="button" variant="link" size="sm" onClick={() => supabase.auth.signOut()}>Sair</Button>
     </form>
   </div>;
 }

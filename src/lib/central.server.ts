@@ -1,13 +1,13 @@
 import { CENTRAL } from "./license";
 
-export async function centralRequest(path: string, body: unknown) {
+export async function centralRequest(path: string, body?: unknown, method: "GET" | "POST" = "POST") {
   const key = process.env["CENTRAL_API_KEY"];
   if (!key) throw new Error("Central indisponível. Tente novamente.");
   const response = await fetch(`${CENTRAL}/api/public/v1/${path}`, {
-    method: "POST", headers: { "x-api-key": key, "Content-Type": "application/json" },
-    body: JSON.stringify(body), signal: AbortSignal.timeout(10000),
+    method, headers: { "x-api-key": key, "Content-Type": "application/json" },
+    body: method === "POST" ? JSON.stringify(body) : undefined, signal: AbortSignal.timeout(10000),
   });
-  const data: Record<string, unknown> = await response.json();
+  const data: Record<string, unknown> = await response.json().catch(() => ({}));
   return { status: response.status, ok: response.ok, data };
 }
 
