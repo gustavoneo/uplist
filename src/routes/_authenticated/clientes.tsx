@@ -86,7 +86,7 @@ function ClientsPage() {
         try {
           const pl = await readPlaylistsFrom(c);
           const id = c.id;
-          if (pl) setClients((all) => all.map((x) => x.id === id ? { ...x, playlists: pl } : x)); else skip++;
+          if (pl) { if (!await setClients((all) => all.map((x) => x.id === id ? { ...x, playlists: pl } : x))) fail++; } else skip++;
         } catch { fail++; }
         done++; setSync({ done, total: list.length, fail });
       }
@@ -116,7 +116,7 @@ function ClientsPage() {
       for (const device of devices) {
         try {
           const playlists = await sendPlaylistTo(device, p);
-          setClients((all) => all.map((c) => c.id === device.id ? { ...c, playlists } : c));
+          if (!await setClients((all) => all.map((c) => c.id === device.id ? { ...c, playlists } : c))) throw new Error("Lista enviada à TV, mas não salva na conta.");
           count++;
         } catch (error) {
           errors.push(`${findApp(device.appId)?.name ?? device.appId} · ${device.mac}: ${error instanceof Error ? error.message : "Não foi possível enviar"}`);
@@ -127,16 +127,17 @@ function ClientsPage() {
     } finally { toast.dismiss(notice); setSending(false); }
   }
 
-  function save(c: Client): boolean {
+  async function save(c: Client): Promise<boolean> {
     const lim = planLimitError(clients, c, plan);
     if (lim) { toast.error("Limite do plano atingido", { description: lim }); return false; }
     const k = personKey(c);
     const linked = clients.some((x) => x.id !== c.id && personKey(x) === k);
-    setClients((all) => {
+    const saved = await setClients((all) => {
       const next = all.some((x) => x.id === c.id) ? all.map((x) => (x.id === c.id ? c : x)) : [...all, c];
       // keep the same person's name in sync across all their apps
       return next.map((x) => (x.whatsapp && personKey(x) === k ? { ...x, name: c.name } : x));
     });
+    if (!saved) return false;
     toast.success(editing?.id ? "Cliente atualizado" : linked ? "App vinculado ao cliente" : "Cliente cadastrado");
     return true;
   }
@@ -254,11 +255,12 @@ function ClientsPage() {
       <Dialog open={!!editingPerson} onOpenChange={(o) => !o && setEditingPerson(null)}>
         <DialogContent>
           <DialogHeader><DialogTitle>Editar cliente</DialogTitle></DialogHeader>
-          <form onSubmit={(e) => {
+          <form onSubmit={async (e) => {
             e.preventDefault();
             if (!editingPerson) return;
             if (!personName.trim()) { toast.error("Informe o nome do cliente"); return; }
-            setClients((all) => updateClientDetails(all, editingPerson.apps.map((c) => c.id), personName, personPhone));
+            const ids = editingPerson.apps.map((c) => c.id);
+            if (!await setClients((all) => updateClientDetails(all, ids, personName, personPhone))) return;
             setEditingPerson(null);
             toast.success("Cliente atualizado");
           }} className="space-y-4">
@@ -278,7 +280,7 @@ function ClientsPage() {
           <p className="text-sm text-muted-foreground">As playlists salvas desse cliente também serão apagadas.</p>
           <DialogFooter>
             <Button variant="secondary" onClick={() => setToDelete(null)}>Cancelar</Button>
-            <Button variant="destructive" onClick={() => { setClients((all) => all.filter((x) => x.id !== toDelete?.id)); setToDelete(null); toast.success("Cliente excluído"); }}>Excluir</Button>
+            <Button variant="destructive" onClick={async () => { if (!await setClients((all) => all.filter((x) => x.id !== toDelete?.id))) return; setToDelete(null); toast.success("Cliente excluído"); }}>Excluir</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
@@ -287,7 +289,7 @@ function ClientsPage() {
 }
 
 function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
-  open: boolean; initial: Partial<Client> | null; onClose: () => void; onSave: (c: Client) => boolean;
+  open: boolean; initial: Partial<Client> | null; onClose: () => void; onSave: (c: Client) => Promise<boolean>;
   isDuplicate: (mac: string, appId: string, id: string | undefined) => boolean;
 }) {
   const [name, setName] = useState("");
@@ -298,6 +300,7 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
   const [key, setKey] = useState("");
   const [notes, setNotes] = useState("");
   const [wasOpen, setWasOpen] = useState(false);
+  const [saving, setSaving] = useState(false);
   if (open && !wasOpen) {
     setWasOpen(true);
     setName(initial?.name ?? ""); setWhatsapp(initial?.whatsapp ?? ""); setAppId(initial?.appId ?? FALLBACK_APP?.id ?? "");
@@ -311,14 +314,17 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
   const appList = currentApp && !activeApps.some((a) => a.id === currentApp.id) ? [currentApp, ...activeApps] : activeApps;
   const apps = appList.filter((a) => !appQ || a.name.toLowerCase().includes(appQ.toLowerCase()));
 
-  function submit() {
+  async function submit() {
+    if (saving) return;
     if (!name.trim()) { toast.error("Informe o nome do cliente"); return; }
     if (!isValidMac(mac)) { toast.error("MAC inválido", { description: "Use o formato XX:XX:XX:XX:XX:XX" }); return; }
     if (isDuplicate(mac, appId, initial?.id)) { toast.error("Já existe um cliente com esse MAC nesse aplicativo"); return; }
-    const ok = onSave({
+    setSaving(true);
+    const ok = await onSave({
       id: initial?.id ?? crypto.randomUUID(), name: name.trim(), whatsapp: whatsapp.trim() || undefined, notes: notes.trim() || undefined,
       appId, mac, key, lastAccess: initial?.lastAccess ?? Date.now(), playlists: initial?.playlists ?? [],
     });
+    setSaving(false);
     if (ok) onClose();
   }
 
@@ -346,7 +352,7 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
           <Input placeholder="Device Key / Senha do app" value={key} onChange={(e) => setKey(e.target.value)} />
           <Input placeholder="Observações (opcional)" value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
-        <DialogFooter><Button className="bg-cta text-primary-foreground" onClick={submit}>{initial?.id ? "Salvar" : "Cadastrar"}</Button></DialogFooter>
+        <DialogFooter><Button disabled={saving} className="bg-cta text-primary-foreground" onClick={submit}>{saving ? "Salvando…" : initial?.id ? "Salvar" : "Cadastrar"}</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   );

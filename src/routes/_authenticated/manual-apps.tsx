@@ -39,11 +39,11 @@ function ManualAppsPage() {
   const [devKey, setDevKey] = useState("");
   const list = useMemo(() => clients.filter((c) => c.appId === appId), [clients, appId]);
 
-  const add = () => {
+  const add = async () => {
     if (!name.trim() || !mac.trim()) { toast.error("Informe nome e MAC"); return; }
     if (app.needsKey && !devKey.trim()) { toast.error("Informe a Device Key"); return; }
     const c: Client = { id: crypto.randomUUID(), name: name.trim(), whatsapp: whatsapp.trim() || undefined, appId, mac: mac.trim().toUpperCase(), key: app.needsKey ? devKey.trim() : "", lastAccess: Date.now(), playlists: [] };
-    setClients([c, ...clients]);
+    if (!await setClients((all) => [c, ...all])) return;
     setName(""); setWhatsapp(""); setMac(""); setDevKey("");
     toast.success("Cliente cadastrado");
   };
@@ -96,7 +96,7 @@ function ManualAppsPage() {
               <Button variant="outline" size="sm" onClick={() => copy(c.mac.toUpperCase(), "MAC")}><Copy className="h-4 w-4" /> MAC</Button>
               {c.key && <Button variant="outline" size="sm" onClick={() => copy(c.key, "Device Key")}><Copy className="h-4 w-4" /> Key</Button>}
               <Button size="sm" className="bg-cta text-primary-foreground" onClick={() => open(c.mac.toUpperCase())}><ExternalLink className="h-4 w-4" /> Copiar MAC e abrir site</Button>
-              <Button variant="ghost" size="sm" aria-label="Excluir" onClick={() => setClients(clients.filter((x) => x.id !== c.id))}><Trash2 className="h-4 w-4" /></Button>
+              <Button variant="ghost" size="sm" aria-label="Excluir" onClick={() => setClients((all) => all.filter((x) => x.id !== c.id))}><Trash2 className="h-4 w-4" /></Button>
             </div>
           </div>
         ))}

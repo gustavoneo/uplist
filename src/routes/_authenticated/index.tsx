@@ -231,7 +231,7 @@ function PlaylistsPage() {
     for (const c of targets) {
       try {
         const pl = await sendPlaylistTo(c, p);
-        setClients((all) => all.map((x) => (x.id === c.id ? { ...x, playlists: pl } : x)));
+        if (!await setClients((all) => all.map((x) => (x.id === c.id ? { ...x, playlists: pl } : x)))) throw new Error("Playlist enviada, mas não salva na conta.");
         ok++;
       } catch (e) { fails.push(`${findApp(c.appId)?.name ?? c.appId}${c.notes ? ` (${c.notes})` : ""}: ${(e as Error).message}`); }
     }

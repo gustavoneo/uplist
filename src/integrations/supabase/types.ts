@@ -414,6 +414,7 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      apply_client_changes: { Args: { _changes: Json }; Returns: undefined }
       customer_directory: {
         Args: {
           _app?: string

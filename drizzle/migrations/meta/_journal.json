@@ -120,6 +120,20 @@
       "when": 1794507053229,
       "tag": "0016_directory_phone_search_precision",
       "breakpoints": true
+    },
+    {
+      "idx": 17,
+      "version": "7",
+      "when": 1794507304931,
+      "tag": "0017_atomic_client_changes",
+      "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "7",
+      "when": 1794507534661,
+      "tag": "0018_atomic_shared_customer_edits",
+      "breakpoints": true
     }
   ]
 }

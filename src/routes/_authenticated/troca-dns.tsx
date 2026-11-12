@@ -124,7 +124,7 @@ function DnsPage() {
     for (const c of list) {
       try {
         const pl = await runOne(c);
-        if (pl) { ok++; setClients((all) => all.map((x) => (x.id === c.id ? { ...x, playlists: pl } : x))); }
+        if (pl) { if (!await setClients((all) => all.map((x) => (x.id === c.id ? { ...x, playlists: pl } : x)))) throw new Error("DNS atualizado na TV, mas não salvo na conta."); ok++; }
       } catch (e) { bad++; set(c.id, { state: "fail", msg: (e as Error).message }); }
     }
     setRunning(false);

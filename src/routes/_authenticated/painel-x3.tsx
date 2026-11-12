@@ -89,7 +89,7 @@ function PainelX3() {
         const m3u = await newM3uAfterMigration(token, id, reply);
         const user = customers.find((c) => c.id === id)?.username ?? "";
         const dns = m3u ? dnsOf(m3u) : null;
-        if (dns && user) setClients((all) => all.map((cl) => ({ ...cl, playlists: cl.playlists.map((p) => userOf(p.url) === user ? { ...p, url: swapDns(p.url, p.url, dns) ?? p.url } : p) })));
+        if (dns && user && !await setClients((all) => all.map((cl) => ({ ...cl, playlists: cl.playlists.map((p) => userOf(p.url) === user ? { ...p, url: swapDns(p.url, p.url, dns) ?? p.url } : p) })))) throw new Error("Migração concluída, mas não salva na conta.");
         setStatus((s) => ({ ...s, [id]: { state: "ok", m3u, server: servers.find((x) => x.id === toServer)?.name } }));
       }
       catch (e) { setStatus((s) => ({ ...s, [id]: { state: "err", msg: (e as Error).message } })); }
@@ -104,7 +104,7 @@ function PainelX3() {
     setSending(cl.id);
     try {
       const playlists = await sendPlaylistTo(cl, { id: "", name: name.trim() || "Lista nova", url: m3u, status: "active" });
-      setClients((all) => all.map((x) => x.id === cl.id ? { ...x, playlists } : x));
+      if (!await setClients((all) => all.map((x) => x.id === cl.id ? { ...x, playlists } : x))) throw new Error("Lista enviada à TV, mas não salva na conta.");
       toast.success(`Lista enviada para ${findApp(cl.appId)?.name ?? cl.appId}`);
     } catch (e) { toast.error("Não foi possível enviar", { description: (e as Error).message }); }
     finally { setSending(null); }

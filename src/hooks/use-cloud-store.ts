@@ -3,7 +3,9 @@ import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
 import { CLIENTS_KEY, type Client } from "@/lib/clients";
-import { loadClientsRelational, syncClientsRelational } from "@/lib/relational-sync";
+import { loadClientsRelational } from "@/lib/relational-sync";
+import { diffClients } from "@/lib/client-changes";
+import { applyClientChanges } from "@/lib/client-changes.functions";
 import { OWN_DNS_KEY, type OwnDns } from "@/lib/own-dns";
 import { loadOwnDnsRelational, syncOwnDnsRelational } from "@/lib/own-dns-relational";
 
@@ -18,6 +20,8 @@ export function useCloudStore<T>(key: string, initial: T, options: { loadOnMount
   const dnsWrites = useRef<Promise<void>>(Promise.resolve());
   const loaded = useRef<Promise<T> | null>(null);
   const mounted = useRef(true);
+  const current = useRef(initial);
+  const clientWrites = useRef<Promise<boolean>>(Promise.resolve(true));
   const loadOnMount = options.loadOnMount !== false;
 
   const load = useCallback(() => {
@@ -43,11 +47,12 @@ export function useCloudStore<T>(key: string, initial: T, options: { loadOnMount
         }
         if (key === CLIENTS_KEY) {
           const rel = await loadClientsRelational(uid);
-          if (rel !== null) { if (mounted.current && !dirty.current) setValue(rel as unknown as T); if (mounted.current) setReady(true); return rel as unknown as T; }
+          if (rel !== null) { if (mounted.current && !dirty.current) { current.current = rel as unknown as T; setValue(rel as unknown as T); } if (mounted.current) setReady(true); return rel as unknown as T; }
         }
         const { data, error } = await supabase.from("user_store").select("value").eq("user_id", uid).eq("key", key).maybeSingle();
         if (error) throw new Error(error.message);
         const result = data && data.value !== null ? data.value as T : initial;
+        current.current = result;
         if (mounted.current && !dirty.current) setValue(result);
         if (mounted.current) setReady(true);
         return result;
@@ -70,7 +75,7 @@ export function useCloudStore<T>(key: string, initial: T, options: { loadOnMount
 
   // Keep other screens using the same key in sync (e.g. menu logo/colors).
   useEffect(() => {
-    const on = (e: Event) => { const d = (e as CustomEvent).detail as { v: T; src: unknown }; if (d.src !== timer) setValue(d.v); };
+    const on = (e: Event) => { const d = (e as CustomEvent).detail as { v: T; src: unknown; userId?: string }; if (d.userId && d.userId !== userRef.current) return; if (d.src !== timer) { current.current = d.v; setValue(d.v); } };
     window.addEventListener(`cloud-store:${key}`, on);
     return () => window.removeEventListener(`cloud-store:${key}`, on);
   }, [key]);
@@ -93,21 +98,49 @@ export function useCloudStore<T>(key: string, initial: T, options: { loadOnMount
       }
       void supabase.from("user_store").upsert({ user_id: uid, key, value: v as unknown as Json, updated_at: new Date().toISOString() })
         .then(({ error }) => { if (error) { toast.error("Não foi possível salvar na sua conta", { description: error.message }); return; }
-          if (key === CLIENTS_KEY && Array.isArray(v)) void syncClientsRelational(uid, v as unknown as Client[]).catch((e) => console.warn("relational sync", e));
         });
     }, 400);
   }, [key]);
 
   const update = useCallback((next: T | ((prev: T) => T)) => {
-    if ((key === OWN_DNS_KEY || key === CLIENTS_KEY) && !ready) return;
+    if ((key === OWN_DNS_KEY || key === CLIENTS_KEY) && !ready) return Promise.resolve(false);
     dirty.current = true;
+    if (key === CLIENTS_KEY) {
+      const before = current.current;
+      const v = typeof next === "function" ? (next as (p: T) => T)(before) : next;
+      const changes = diffClients(before as unknown as Client[], v as unknown as Client[]);
+      if (!changes.length) return Promise.resolve(true);
+      current.current = v;
+      setValue(v);
+      clientWrites.current = clientWrites.current.then(async (ok) => {
+        if (!ok) return false;
+        try {
+          await applyClientChanges({ data: { changes } });
+          window.dispatchEvent(new CustomEvent(`cloud-store:${key}`, { detail: { v: current.current, src: timer, userId: userRef.current } }));
+          window.dispatchEvent(new CustomEvent("clients-saved", { detail: { userId: userRef.current } }));
+          return true;
+        } catch (error) {
+          toast.error("Não foi possível salvar seus clientes", { description: error instanceof Error ? error.message : "Recarregue a página e tente novamente." });
+          dirty.current = false;
+          loaded.current = null;
+          setReady(false);
+          try { await load(); } catch { toast.error("Recarregue a página para conferir seus clientes."); }
+          return false;
+        }
+      });
+      const pending = clientWrites.current;
+      void pending.then(() => { if (clientWrites.current === pending) clientWrites.current = Promise.resolve(true); });
+      return pending;
+    }
     setValue((prev) => {
       const v = typeof next === "function" ? (next as (p: T) => T)(prev) : next;
+      current.current = v;
       save(v);
       queueMicrotask(() => window.dispatchEvent(new CustomEvent(`cloud-store:${key}`, { detail: { v, src: timer } })));
       return v;
     });
-  }, [save, key, ready]);
+    return Promise.resolve(true);
+  }, [save, key, ready, load]);
 
   return [value, update, ready, load] as const;
 }

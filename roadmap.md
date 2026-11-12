@@ -1,4 +1,7 @@
 # Growth readiness
+- [x] Replace whole-list client saves on all screens with field-level device/playlist changes in an owner-locked transaction; preserve the legacy backup mirror and surface failures.
+- [x] Pass 66 regressions including actual SQL execution for stale independent edits, targeted deletes, shared customer edits, child preservation, transaction rollback and owner isolation; preview build OK and signed-out /clientes goes to /auth without runtime errors.
+- [ ] Verify signed-in atomic client changes and readback — blocked: --self finds no requesting-user account and no authorized Master session is available; sign in inside the preview. No production customer data was changed during tests.
 - [x] Add owner-scoped database search and customer pagination on Clientes (25/50), keeping complete device groups, global plan counts and lazy full-list writes with the backup mirror.
 - [x] Pass 52 search/storage/backup/plan regression tests including >1000 device reads; confirm directory RPC is security invoker with no public/anon execute and signed-out /clientes redirects to /auth without runtime errors.
 - [ ] Verify real signed-in directory search, page navigation and edit readback — blocked: --self reports no matching account and the designated Master session remains unavailable; user must sign in inside the preview. No production edits were performed during verification.
