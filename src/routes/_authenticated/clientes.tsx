@@ -1,6 +1,6 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useMemo, useState } from "react";
-import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
+import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
@@ -59,8 +59,8 @@ function ClientsPage() {
   useEffect(() => { const timer = setTimeout(() => { setQuery(q.trim()); setPage(1); }, 300); return () => clearTimeout(timer); }, [q]);
   const input = useMemo(() => ({ query, app: appFilter, page, pageSize }), [query, appFilter, page, pageSize]);
   const fetchDirectory = useServerFn(readClientDirectory);
-  const result = useSuspenseQuery({ ...directoryOptions(user.id, input), queryFn: () => fetchDirectory({ data: input }) });
-  const directory = clientsReady ? legacyDirectory(clients, input) : result.data;
+  const result = useQuery({ ...directoryOptions(user.id, input), queryFn: () => fetchDirectory({ data: input }), placeholderData: keepPreviousData });
+  const directory = clientsReady ? legacyDirectory(clients, input) : result.data ?? legacyDirectory([], input);
   const { groups, usage } = directory;
   const pages = Math.max(1, Math.ceil(directory.total / pageSize));
   async function prepare(action: () => void) {
@@ -175,9 +175,10 @@ function ClientsPage() {
         </div>
       </section>
 
-      <section className="panel p-5 md:p-6">
+      <section className="panel p-5 md:p-6" aria-busy={!clientsReady && result.isFetching}>
         <h2 className="mb-4 text-lg font-extrabold">Clientes cadastrados ({directory.total})</h2>
-        {groups.length === 0 ? (
+        {!clientsReady && result.isError && <div role="alert" className="mb-4 flex flex-wrap items-center gap-3 text-sm text-destructive"><span>Não foi possível atualizar os clientes.</span><Button variant="outline" onClick={() => void result.refetch()}>Tentar novamente</Button></div>}
+        {!clientsReady && result.isPending ? <p className="p-8 text-center text-sm text-muted-foreground">Carregando clientes…</p> : groups.length === 0 ? (
           <p className="rounded-xl border border-dashed bg-card p-8 text-center text-sm text-muted-foreground">
             {usage.people === 0 ? 'Nenhum cliente ainda. Clique em "Cadastrar cliente".' : "Nenhum cliente encontrado."}
           </p>
@@ -243,7 +244,7 @@ function ClientsPage() {
         )}
         <nav aria-label="Paginação de clientes" className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
           <span className="text-sm text-muted-foreground">{directory.total ? `${(directory.page - 1) * pageSize + 1}–${Math.min(directory.page * pageSize, directory.total)} de ${directory.total}` : "0 clientes"}</span>
-          <div className="flex items-center gap-3"><Button variant="outline" size="icon" aria-label="Página anterior" title="Página anterior" disabled={directory.page <= 1} onClick={() => setPage(directory.page - 1)}><ChevronLeft className="h-4 w-4" /></Button><span className="min-w-20 text-center text-sm">{directory.page} / {pages}</span><Button variant="outline" size="icon" aria-label="Próxima página" title="Próxima página" disabled={directory.page >= pages} onClick={() => setPage(directory.page + 1)}><ChevronRight className="h-4 w-4" /></Button></div>
+          <div className="flex items-center gap-3"><Button variant="outline" size="icon" aria-label="Página anterior" title="Página anterior" disabled={directory.page <= 1 || (!clientsReady && result.isPlaceholderData)} onClick={() => setPage(directory.page - 1)}><ChevronLeft className="h-4 w-4" /></Button><span className="min-w-20 text-center text-sm">{directory.page} / {pages}</span><Button variant="outline" size="icon" aria-label="Próxima página" title="Próxima página" disabled={directory.page >= pages || (!clientsReady && result.isPlaceholderData)} onClick={() => setPage(directory.page + 1)}><ChevronRight className="h-4 w-4" /></Button></div>
         </nav>
       </section>
 
