@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { offlineFallback, warningText, licenseWarning, parseCentralLicense, LICENSE_POLL_MS } from "./license";
+import { offlineFallback, warningText, licenseWarning, parseCentralLicense, LICENSE_POLL_MS, bannerDismissValue, isBannerDismissed, localDateKey } from "./license";
 
 const now = new Date("2026-11-06T12:00:00Z");
 const blocked = { valid: false, status: "expired", expires_at: null, message: "x" };
@@ -42,6 +42,26 @@ describe("licença Forgent", () => {
     expect(warningText({ valid: true, expires_at: "2026-11-09T12:00:00Z", trial: false }, now)).toBe("Seu acesso vence em 3 dia(s)");
     expect(warningText({ valid: true, expires_at: "2026-11-08T12:00:00Z", trial: true }, now)).toBe("Seu teste grátis termina em 2 dia(s)");
     expect(warningText({ valid: true, expires_at: "2026-11-10T13:00:00Z", trial: false }, now)).toBeNull();
+  });
+});
+
+describe("fechamento da faixa de aviso", () => {
+  const day = new Date("2026-11-12T08:00:00");
+  it("guarda a data de hoje com os dias restantes", () => {
+    expect(bannerDismissValue(3, day)).toBe("2026-11-12|3");
+    expect(localDateKey(day)).toBe("2026-11-12");
+  });
+  it("permanece fechada no mesmo dia com a mesma contagem", () => {
+    expect(isBannerDismissed("2026-11-12|3", 3, day)).toBe(true);
+  });
+  it("reaparece no dia seguinte", () => {
+    expect(isBannerDismissed("2026-11-12|3", 2, new Date("2026-11-13T08:00:00"))).toBe(false);
+  });
+  it("reaparece quando a contagem de dias muda no mesmo dia", () => {
+    expect(isBannerDismissed("2026-11-12|3", 2, day)).toBe(false);
+  });
+  it("nunca fica fechada sem valor salvo", () => {
+    expect(isBannerDismissed(null, 3, day)).toBe(false);
   });
 });
 

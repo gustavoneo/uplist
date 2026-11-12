@@ -61,6 +61,24 @@ export function warningText(l: { valid: boolean; expires_at: string | null; tria
   return l.trial ? `Seu teste grátis termina em ${d} dia(s)` : `Seu acesso vence em ${d} dia(s)`;
 }
 
+export const BANNER_DISMISS_KEY = "renewal-banner-dismissed";
+
+/** Local date as YYYY-MM-DD, used to remember when the renewal banner was closed. */
+export function localDateKey(now = new Date()): string {
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+}
+
+/** Value stored when the client closes the banner: today + days left (e.g. "2026-11-12|3"). */
+export function bannerDismissValue(days: number | null, now = new Date()): string {
+  return `${localDateKey(now)}|${days ?? ""}`;
+}
+
+/** The banner stays hidden only while the stored day and day-count still match. */
+export function isBannerDismissed(stored: string | null, days: number | null, now = new Date()): boolean {
+  return stored === bannerDismissValue(days, now);
+}
+
 export const TRIAL_MS = 3 * 864e5;
 
 /** The free trial lasts exactly 3 days (72h) from sign-up, even if the Central grants until end of day. */
