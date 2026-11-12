@@ -1,3 +1,9 @@
+# Master administration
+- [ ] Review the scope of the exclusive internal panel; subscriptions remain in Forgent.
+- [ ] Identify and verify the designated Master account before granting administrative access.
+- [ ] Implement server-enforced Master access, account overview, notices, settings and audit history after scope approval.
+- [ ] Verify ordinary-account denial and Master access with authorized accounts.
+
 # WhatsApp verification before trial
 - [x] Require an account-scoped WhatsApp code before provisioning a new trial; keep existing licenses unchanged.
 - [x] Store verified phone server-side, enforce the 60-second resend cooldown, and handle Central errors without unlocking access.
