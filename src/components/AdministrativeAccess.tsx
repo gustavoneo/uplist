@@ -5,6 +5,8 @@ import { useServerFn } from "@tanstack/react-start";
 import { getAdminAccess, getPublishedAnnouncements, recordFeatureVisit } from "@/lib/admin.functions";
 import { ADMIN_AREAS, areaAvailable } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
+import { X } from "lucide-react";
+import { useCloudStore } from "@/hooks/use-cloud-store";
 
 const AdministrativeContext = createContext({ master: false, settings: [] as { area: string; enabled: boolean }[], permissions: [] as { area: string; enabled: boolean }[] });
 export const useAdministrativeAccess = () => useContext(AdministrativeContext);
@@ -32,6 +34,8 @@ export function CommonAreaContent({ children }: { children: ReactNode }) {
 export function PublishedAnnouncements({ userId }: { userId: string }) {
   const read = useServerFn(getPublishedAnnouncements);
   const q = useQuery({ queryKey: ["published-announcements", userId], queryFn: () => read(), refetchInterval: 30000 });
+  const [dismissed, setDismissed] = useCloudStore<string[]>("uplist.dismissed-announcements", []);
   if (q.isError) return <p role="alert" className="mb-4 text-sm text-muted-foreground">Não foi possível carregar os comunicados. <Button variant="link" onClick={() => q.refetch()}>Tentar novamente</Button></p>;
-  return <>{q.data?.map((notice) => <section key={notice.id} className="mb-4 border-l-4 border-primary bg-muted px-4 py-3"><h2 className="font-bold">{notice.title}</h2><p className="mt-1 whitespace-pre-wrap break-words text-sm">{notice.body}</p></section>)}</>;
+  const list = Array.isArray(dismissed) ? dismissed : [];
+  return <>{q.data?.filter((n) => !list.includes(n.id)).map((notice) => <section key={notice.id} className="relative mb-4 border-l-4 border-primary bg-muted py-3 pl-4 pr-12"><h2 className="font-bold">{notice.title}</h2><p className="mt-1 whitespace-pre-wrap break-words text-sm">{notice.body}</p><Button type="button" variant="ghost" size="icon" aria-label="Fechar comunicado" className="absolute right-2 top-2" onClick={() => setDismissed([...list.filter((id) => id !== notice.id), notice.id].slice(-200))}><X className="h-4 w-4" /></Button></section>)}</>;
 }
