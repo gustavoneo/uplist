@@ -16,6 +16,7 @@ import { LicenseWarning } from "@/components/LicenseWarning";
 import type { Access } from "@/lib/subscription";
 import { TrialContext } from "@/hooks/use-trial";
 import { planFor } from "@/lib/license-plans";
+import { NewAccountNotice } from "@/components/NewAccountNotice";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -24,8 +25,13 @@ export const Route = createFileRoute("/_authenticated")({
     if (!data.user) throw redirect({ to: "/auth" });
     return { user: data.user };
   },
-  component: Gate,
+  component: AccountGate,
 });
+
+function AccountGate() {
+  const { user } = Route.useRouteContext();
+  return <NewAccountNotice user={user}><Gate /></NewAccountNotice>;
+}
 
 function Gate() {
   const { user } = Route.useRouteContext();

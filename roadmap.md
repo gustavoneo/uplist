@@ -1,3 +1,8 @@
+# New-account notice
+- [x] Show the supplied notice for new registrations, including Google accounts, and save acknowledgement per account before continuing.
+- [x] Pass 8 tests covering account cutoff, saved confirmation, repeat visits, and read/save retries; preview build OK.
+- [ ] Verify a real new-account confirmation and mobile presentation — blocked: requester has no matching app account for managed sign-in; isolated browser rendering did not complete.
+
 # DNS Própria relational migration
 - [x] Read and write DNS through the relational store for migrated accounts, retaining the legacy backup copy.
 - [x] Verify all four DNS identities against originals; 20 focused tests cover preservation, repeat saves, deletion, fallback, and account-scoped access.
