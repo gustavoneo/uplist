@@ -6,6 +6,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Moon, Sun } from "lucide-react";
 import iconAsset from "@/assets/uplist_mark.png.asset.json";
 
 export const Route = createFileRoute("/auth")({
@@ -33,6 +34,18 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", next);
+    setDark(next);
+    try { localStorage.setItem("uplist-theme", next ? "dark" : "light"); } catch { /* Theme still works when storage is unavailable. */ }
+  };
 
   useEffect(() => {
     supabase.auth.getUser().then(({ data }) => { if (data.user) navigate({ to: "/", replace: true }); });
@@ -68,7 +81,18 @@ function AuthPage() {
   };
 
   return (
-    <div className="grid min-h-screen place-items-center bg-sidebar-grad p-4">
+    <div className="relative grid min-h-screen place-items-center bg-sidebar-grad px-4 pb-4 pt-16 sm:pt-20">
+      <Button
+        type="button"
+        variant="ghost"
+        size="icon"
+        onClick={toggleTheme}
+        aria-label={dark ? "Modo claro" : "Modo escuro"}
+        title={dark ? "Modo claro" : "Modo escuro"}
+        className="absolute right-3 top-3 text-muted-foreground hover:text-foreground sm:right-6 sm:top-6"
+      >
+        {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+      </Button>
       <div className="w-full max-w-sm rounded-2xl border bg-card p-8 shadow-2xl">
         <img src={iconAsset.url} alt="UpLIST" className="mx-auto h-16 w-auto" />
         <h1 className="mt-4 text-center text-2xl font-extrabold">{mode === "in" ? "Entrar no UpLIST" : "Criar conta"}</h1>
