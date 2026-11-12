@@ -1,0 +1,12 @@
+REVOKE ALL ON public.user_roles FROM anon, authenticated;
+GRANT SELECT ON public.user_roles TO authenticated;
+GRANT ALL ON public.user_roles TO service_role;
+REVOKE ALL ON public.admin_audit FROM anon, authenticated;
+GRANT SELECT ON public.admin_audit TO authenticated;
+GRANT ALL ON public.admin_audit TO service_role;
+REVOKE ALL ON public.admin_announcements FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.admin_announcements TO authenticated;
+GRANT ALL ON public.admin_announcements TO service_role;
+REVOKE ALL ON public.admin_area_settings FROM anon, authenticated;
+GRANT SELECT, INSERT, UPDATE ON public.admin_area_settings TO authenticated;
+GRANT ALL ON public.admin_area_settings TO service_role;

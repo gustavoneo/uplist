@@ -13,6 +13,7 @@ import type { Access } from "@/lib/subscription";
 import { TrialContext } from "@/hooks/use-trial";
 import { planFor } from "@/lib/license-plans";
 import { NewAccountNotice } from "@/components/NewAccountNotice";
+import { AdministrativeAccess, CommonAreaContent, PublishedAnnouncements } from "@/components/AdministrativeAccess";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -26,7 +27,7 @@ export const Route = createFileRoute("/_authenticated")({
 
 function AccountGate() {
   const { user } = Route.useRouteContext();
-  return <NewAccountNotice user={user}><Gate /></NewAccountNotice>;
+  return <NewAccountNotice user={user}><AdministrativeAccess userId={user.id}><Gate /></AdministrativeAccess></NewAccountNotice>;
 }
 
 function Gate() {
@@ -69,7 +70,8 @@ function Gate() {
       {lic && <LicenseWarning license={lic} userId={user.id} />}
       <TrialContext.Provider value={{ trial: !!lic?.trial, token: lic?.token ?? null, plan: planFor(lic?.plan_name, !!lic?.trial) }}>
         <AppShell email={user.email ?? ""} access={access}>
-          <Outlet />
+          <PublishedAnnouncements userId={user.id} />
+          <CommonAreaContent><Outlet /></CommonAreaContent>
         </AppShell>
       </TrialContext.Provider>
     </div>

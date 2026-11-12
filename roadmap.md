@@ -1,8 +1,9 @@
 # Master administration
-- [ ] Review the scope of the exclusive internal panel; subscriptions remain in Forgent.
-- [ ] Identify and verify the designated Master account before granting administrative access.
-- [ ] Implement server-enforced Master access, account overview, notices, settings and audit history after scope approval.
-- [ ] Verify ordinary-account denial and Master access with authorized accounts.
+- [x] Approve the exclusive internal panel scope; subscriptions remain in Forgent.
+- [x] Implement server-enforced Master access, account overview, notices, common-area availability and transactional audit history.
+- [x] Pass 46 focused tests; verify unique Master constraint, read-only role/audit grants, audit triggers and signed-out redirects on desktop/mobile; preview build OK.
+- [ ] Identify and verify the designated Master account before granting access — blocked: no app account matches the requesting user's verified email; user must sign in to identify the intended account safely.
+- [ ] Verify Master publication/withdrawal, settings and audit readback in the real signed-in UI, plus ordinary-account denial — blocked: no authorized Master session yet. No role has been granted.
 
 # WhatsApp verification before trial
 - [x] Require an account-scoped WhatsApp code before provisioning a new trial; keep existing licenses unchanged.

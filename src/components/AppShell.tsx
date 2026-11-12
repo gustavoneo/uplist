@@ -7,6 +7,8 @@ import { useEffect, useState, type ReactNode } from "react";
 import iconAsset from "@/assets/uplist_mark.png.asset.json";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { BRAND_LOGO_KEY, BRANDING_KEY, brandingVars, type Branding } from "@/lib/brand-logo";
+import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
+import { areaAvailable } from "@/lib/admin";
 
 const NAV = [
   { to: "/clientes", label: "Clientes", hint: "Cadastro e dispositivos", icon: Users },
@@ -42,6 +44,7 @@ function useTheme() {
 }
 
 export function AppShell({ children, email, access }: { children: ReactNode; email: string; access: Access & { allowed: true } }) {
+  const { master, settings } = useAdministrativeAccess();
   const navigate = useNavigate();
   const signOut = async () => { await supabase.auth.signOut(); navigate({ to: "/auth", replace: true }); };
   const [open, setOpen] = useState(false);
@@ -67,7 +70,7 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
   const nav = (mini: boolean) => (
     <nav className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain -mx-4 px-4">
       {!mini && <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-sidebar-foreground/40">Menu</div>}
-      {NAV.filter((n) => !("ownerOnly" in n) || isX3Owner(email)).map((n) => (
+      {NAV.filter((n) => (!("ownerOnly" in n) || isX3Owner(email)) && areaAvailable(n.to, settings, master)).map((n) => (
         <Link
           key={n.to}
           to={n.to}
@@ -88,6 +91,7 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
           )}
         </Link>
       ))}
+      {master && <Link to="/master" onClick={() => setOpen(false)} title="Painel Master" className="mt-3 flex items-center gap-3 border-t border-sidebar-border px-3 py-3 text-sm font-bold text-sidebar-foreground"><Users className="h-5 w-5 shrink-0" />{!mini && "Painel Master"}</Link>}
     </nav>
   );
 
