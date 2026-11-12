@@ -227,7 +227,7 @@ export const APP_CATALOG: CatalogApp[] = [
   "id": "epic-play",
   "name": "EPIC PLAY",
   "logo": epicPlayLogo.url,
-  "direct": true
+  "direct": false
  },
  {
   "id": "family-4k",

@@ -1,18 +1,20 @@
 import { describe, expect, it, vi } from "vitest";
 import { epicPortal } from "./epic-portal";
-import { enabledApps } from "./app-catalog";
+import { enabledApps, findApp, MANUAL_APPS } from "./app-catalog";
 import { getDriver, macFor } from "./portal-drivers";
 
 const host = "https://backend-epicplay.onrender.com";
 const mac = "AA:BB:CC:DD:EE:FF";
 const response = (data: unknown) => ({ ok: true, status: 200, body: { success: true, data } });
 describe("EPIC PLAY official API", () => {
-  it("is available in the picker and preserves uppercase MACs", () => {
+  it("hides EPIC PLAY from pickers while preserving saved-device identity and its adapter", () => {
     const driver = getDriver("epic-play");
     expect(driver?.host).toBe(host);
     if (!driver) throw new Error("Missing driver");
     expect(macFor(driver, mac.toLowerCase())).toBe(mac);
-    expect(enabledApps().some(a => a.id === "epic-play")).toBe(true);
+    expect(enabledApps().some(a => a.id === "epic-play")).toBe(false);
+    expect(MANUAL_APPS.some(a => a.id === "epic-play")).toBe(false);
+    expect(findApp("epic-play")).toMatchObject({ id: "epic-play", name: "EPIC PLAY", direct: false });
   });
   it("logs in with deviceKey and keeps the expiry", async () => {
     const send = vi.fn().mockResolvedValue(response({ expireDate: "2027-01-01" }));

@@ -1,3 +1,6 @@
+# EPIC PLAY removal
+- [x] Remove EPIC PLAY from active app pickers without deleting saved clients or their app identity.
+- [x] Confirm reported src/pages/Index.tsx and implementAttachedRequirements are absent from this project.
 # EPIC PLAY integration
 - [x] Enable supplied logo and implement official login/list/add/update/delete contract.
 - [x] Pass 18 focused tests and verify official login plus empty paginated list with supplied device; no TV changes made.
