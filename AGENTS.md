@@ -46,6 +46,7 @@ use the editor.
 - Mobile dialogs track VisualViewport height and offset in the shared DialogContent so the keyboard cannot cover forms; desktop dialog positioning stays unchanged.
 - Successful device connections trigger usePlaylistScroll at the playlist controls; connection revisions keep scrolling separate from edits and refreshes and account for sticky headers and reduced motion.
 - Backups: per-account backup = all user_store rows; cloud sync via src/lib/backup.server.ts, restore merges lists by id and never deletes.
+- All backup exports share the paginated owner-scoped collector in src/lib/backup-data.ts, overlaying relational Clients/DNS after cutover; authenticated restores add/update authoritative rows without pruning, then mirror merged data.
 - Integrate upload-only players through the existing quick driver with `uploadPage: true`; this preserves MAC/Device Key sending without claiming support for reading, editing, or deleting TV playlists.
 - EPIC PLAY uses its own tested request adapter through authenticated portalAction, with device-key sessions and paginated reads, because its API differs from QuickPlayer.
 - Customer data moving to relational tables (customers/devices/playlists/own_dns, reseller_id = auth.uid() RLS); clients are read from relational tables when profiles.migrated_to_relational is true and always dual-written to user_store, so cutover is reversible by clearing the flag.

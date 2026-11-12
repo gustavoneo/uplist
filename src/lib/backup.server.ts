@@ -1,5 +1,6 @@
 import { CENTRAL } from "./license";
-import { BACKUP_STATUS_KEY, buildBackup } from "./backup";
+import { BACKUP_STATUS_KEY } from "./backup";
+import { collectAccountBackup, readBackupPages } from "./backup-data";
 
 export async function uploadToCentral(client: string, data: unknown) {
   const key = process.env["CENTRAL_API_KEY"];
@@ -14,16 +15,14 @@ export async function uploadToCentral(client: string, data: unknown) {
 /** Back up every account to the Central, one upload per subscriber. */
 export async function backupAllAccounts() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const { data: profiles, error } = await supabaseAdmin.from("profiles").select("id, email");
-  if (error) throw new Error(error.message);
-  let sent = 0, failed = 0;
-  for (const p of profiles ?? []) {
-    const { data: rows } = await supabaseAdmin.from("user_store").select("key, value").eq("user_id", p.id);
-    const backup = buildBackup(rows ?? []);
+  const profiles = await readBackupPages((from, to) => supabaseAdmin.from("profiles").select("id,email").order("id").range(from, to));
+  let sent = 0, failed = 0, statusFailed = 0;
+  for (const p of profiles) {
     let status: { at: string; ok: boolean; error?: string } = { at: new Date().toISOString(), ok: true };
-    try { await uploadToCentral(p.email ?? p.id, backup); sent++; }
+    try { const backup = await collectAccountBackup(supabaseAdmin, p.id); await uploadToCentral(p.email ?? p.id, backup); sent++; }
     catch (e) { failed++; status = { ...status, ok: false, error: (e as Error).message }; }
-    await supabaseAdmin.from("user_store").upsert({ user_id: p.id, key: BACKUP_STATUS_KEY, value: status, updated_at: status.at });
+    const { error } = await supabaseAdmin.from("user_store").upsert({ user_id: p.id, key: BACKUP_STATUS_KEY, value: status, updated_at: status.at });
+    if (error) { statusFailed++; console.error("Backup status persistence failed", error.message); }
   }
-  return { sent, failed };
+  return { sent, failed, statusFailed };
 }

@@ -6,9 +6,8 @@ import { CloudUpload, CloudDownload, FileJson, FileSpreadsheet, Upload, Loader2,
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { supabase } from "@/integrations/supabase/client";
-import type { Json } from "@/integrations/supabase/types";
-import { BACKUP_STATUS_KEY, buildBackup, mergeValue, parseBackup, summarize, type BackupData, type BackupStatus } from "@/lib/backup";
-import { fetchLatestBackup, syncBackupNow } from "@/lib/backup.functions";
+import { BACKUP_STATUS_KEY, parseBackup, summarize, type BackupData, type BackupStatus } from "@/lib/backup";
+import { fetchLatestBackup, syncBackupNow, getAccountBackup, restoreBackup } from "@/lib/backup.functions";
 import { findApp } from "@/lib/app-catalog";
 
 export const Route = createFileRoute("/_authenticated/backups")({
@@ -31,7 +30,7 @@ async function loadMine() {
   const { data: u } = await supabase.auth.getUser();
   const uid = u.user?.id;
   if (!uid) throw new Error("Sessão expirada");
-  const { data, error } = await supabase.from("user_store").select("key, value").eq("user_id", uid);
+  const { data, error } = await supabase.from("user_store").select("key, value").eq("user_id", uid).eq("key", BACKUP_STATUS_KEY);
   if (error) throw new Error(error.message);
   return { uid, rows: data ?? [] };
 }
@@ -45,6 +44,8 @@ function download(blob: Blob, name: string) {
 function BackupsPage() {
   const sync = useServerFn(syncBackupNow);
   const latest = useServerFn(fetchLatestBackup);
+  const collect = useServerFn(getAccountBackup);
+  const restore = useServerFn(restoreBackup);
   const [status, setStatus] = useState<BackupStatus | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
   const [pending, setPending] = useState<{ data: BackupData; source: string; date?: string | null } | null>(null);
@@ -73,15 +74,16 @@ function BackupsPage() {
   });
 
   const downloadJson = () => run("json", async () => {
-    const { rows } = await loadMine();
-    const payload = { app: "UpLIST", exported_at: new Date().toISOString(), data: buildBackup(rows) };
+    const data = parseBackup(JSON.parse(await collect()));
+    if (!data) throw new Error("Não foi possível preparar o backup.");
+    const payload = { app: "UpLIST", exported_at: new Date().toISOString(), data };
     download(new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" }), `backup-uplist-${today()}.json`);
   });
 
   const downloadXlsx = () => run("xlsx", async () => {
     const XLSX = await import("xlsx");
-    const { rows } = await loadMine();
-    const d = buildBackup(rows);
+    const d = parseBackup(JSON.parse(await collect()));
+    if (!d) throw new Error("Não foi possível preparar a exportação.");
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(d.clientes.map((c) => ({
       Cliente: c.name, WhatsApp: c.whatsapp ?? "", Aplicativo: findApp(c.appId)?.name ?? c.appId, MAC: c.mac,
@@ -104,16 +106,7 @@ function BackupsPage() {
 
   const apply = () => run("apply", async () => {
     if (!pending) return;
-    const { uid, rows } = await loadMine();
-    const now = new Date().toISOString();
-    const upserts = Object.entries(pending.data.store).map(([key, value]) => ({
-      user_id: uid, key, updated_at: now,
-      value: mergeValue(rows.find((r) => r.key === key)?.value, value) as Json,
-    }));
-    if (upserts.length) {
-      const { error } = await supabase.from("user_store").upsert(upserts);
-      if (error) throw new Error(error.message);
-    }
+    await restore({ data: { store: pending.data.store } });
     setPending(null);
     toast.success("Backup restaurado");
     setTimeout(() => window.location.reload(), 800);

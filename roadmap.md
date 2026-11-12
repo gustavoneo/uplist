@@ -1,6 +1,8 @@
 # Growth readiness
-- [ ] Reinforce per-account backups using authoritative relational client/DNS data, preserving all other saved data and merge-only restores.
-- [ ] Validate backup completeness, read failures, large-account pagination and account isolation before extending the cutover; awaiting approval of the plan.
+- [x] Reinforce manual/cloud/automatic/local backups with one paginated owner-scoped collector using authoritative relational Clients/DNS after cutover; preserve other saved rows and handle read/status-write failures without false success.
+- [x] Restore through authenticated server functions with feature preflight, add/update-only relational writes and merged legacy mirror, including nested playlists; preserve legacy DNS before cutover.
+- [x] Validate completeness, read failures, >1000-row pagination, account isolation, repeat restores and feature denial with focused tests; preview build OK. Inspect existing daily schedule (06:00 UTC) without changing its contract or triggering account uploads.
+- [ ] Verify signed-in cloud upload/export and authorized restore readback — blocked: requesting user has no matching app account for session minting; sign in in the preview and authorize a test restore. Signed-out access correctly redirects to login; no production backup or restore was triggered.
 
 # Master administration
 - [x] Allow Master to grant Migração to selected accounts alongside Personalização, preserving account-owned X3 tokens and default denial for unselected accounts; verify 31 focused permission tests and applied database rules. Signed-in UI confirmation remains blocked by unavailable authorized session below.
