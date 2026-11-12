@@ -25,7 +25,7 @@ export const requestPhoneCode = createServerFn({ method: "POST" })
         .update({ phone: data.phone, phone_verification_id: d["verification_id"], phone_code_sent_at: new Date().toISOString() })
         .eq("id", context.userId).is("phone_verified_at", null);
       if (saveError) return { success: false, message: "Não foi possível salvar a confirmação. Tente novamente." };
-      return { success: true, code: d["code"], waLink: d["wa_link"], expiresIn: typeof d["expires_in"] === "number" ? d["expires_in"] : undefined };
+      return { success: true, code: d["code"], waLink: d["wa_link"], ...(typeof d["expires_in"] === "number" ? { expiresIn: d["expires_in"] } : {}) };
     } catch {
       return { success: false, message: "Não foi possível gerar o código. Tente novamente." };
     }
