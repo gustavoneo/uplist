@@ -5,12 +5,8 @@ import { Lock } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
-import { checkLicense, savePhone } from "@/lib/license.functions";
-import { useState } from "react";
-import { Phone } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import { formatPhone } from "@/lib/iptv";
-import { toast } from "sonner";
+import { checkLicense } from "@/lib/license.functions";
+import { PhoneVerificationGate } from "@/components/PhoneVerificationGate";
 import { daysLeft, payUrl, LICENSE_POLL_MS } from "@/lib/license";
 import { LicenseWarning } from "@/components/LicenseWarning";
 import type { Access } from "@/lib/subscription";
@@ -46,7 +42,9 @@ function Gate() {
 
   if (q.isLoading) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
 
-  if (lic?.needsPhone) return <PhoneGate onDone={() => q.refetch()} />;
+  if (q.isError) return <div className="grid min-h-screen place-items-center bg-background p-4"><div className="space-y-4 text-center"><p role="alert">Não foi possível verificar seu acesso.</p><Button disabled={q.isFetching} onClick={() => q.refetch()}>Tentar novamente</Button><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></div></div>;
+
+  if (lic?.needsPhone) return <PhoneVerificationGate key={user.id} verified={!!lic.phoneVerified} provisionMessage={lic.message} onDone={() => q.refetch()} />;
 
   if (lic && (!lic.valid || lic.allowed === false)) {
     return (
@@ -74,33 +72,6 @@ function Gate() {
           <Outlet />
         </AppShell>
       </TrialContext.Provider>
-    </div>
-  );
-}
-
-function PhoneGate({ onDone }: { onDone: () => void }) {
-  const save = useServerFn(savePhone);
-  const [phone, setPhone] = useState("");
-  const [busy, setBusy] = useState(false);
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    const digits = phone.replace(/\D/g, "");
-    if (digits.length < 10 || digits.length > 11) { toast.error("Informe o DDD e o número de telefone."); return; }
-    setBusy(true);
-    try { await save({ data: { phone: digits } }); onDone(); }
-    catch { toast.error("Não foi possível salvar. Tente novamente."); }
-    finally { setBusy(false); }
-  };
-  return (
-    <div className="grid min-h-screen place-items-center bg-background p-4">
-      <form onSubmit={submit} className="w-full max-w-md space-y-3 rounded-2xl border bg-card p-8 text-center shadow-lg">
-        <div className="mx-auto mb-2 grid h-12 w-12 place-items-center rounded-xl bg-primary/10 text-primary"><Phone className="h-6 w-6" /></div>
-        <h1 className="text-2xl font-extrabold">Informe seu WhatsApp</h1>
-        <p className="text-sm text-muted-foreground">Precisamos do seu número com DDD para avisar sobre o vencimento da assinatura.</p>
-        <Input type="tel" inputMode="numeric" required placeholder="(11)98765-4321" value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} />
-        <Button type="submit" className="w-full" disabled={busy}>{busy ? "Salvando…" : "Continuar"}</Button>
-        <Button type="button" variant="ghost" className="w-full" onClick={() => supabase.auth.signOut()}>Sair</Button>
-      </form>
     </div>
   );
 }

@@ -1,3 +1,9 @@
+# WhatsApp verification before trial
+- [x] Require an account-scoped WhatsApp code before provisioning a new trial; keep existing licenses unchanged.
+- [x] Store verified phone server-side, enforce the 60-second resend cooldown, and handle Central errors without unlocking access.
+- [x] Run focused verification and license regression tests; sign-in preview renders without runtime errors.
+- [ ] Verify real WhatsApp delivery and trial creation — blocked: requester has no matching app account for managed sign-in and no authorized test phone was supplied.
+
 # New-account renewal reminder
 - [x] Diagnose shared browser dismissals hiding a valid reminder for another account and scope dismissal to its owner.
 - [x] Pass 38 regression tests for account changes, daily reminders, due-day protection and new-account acknowledgement.

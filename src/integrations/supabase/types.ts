@@ -184,6 +184,10 @@ export type Database = {
           license_token: string | null
           migrated_to_relational: boolean
           paid_until: string | null
+          phone: string | null
+          phone_code_sent_at: string | null
+          phone_verification_id: string | null
+          phone_verified_at: string | null
           plan_status: string
           trial_ends_at: string
         }
@@ -196,6 +200,10 @@ export type Database = {
           license_token?: string | null
           migrated_to_relational?: boolean
           paid_until?: string | null
+          phone?: string | null
+          phone_code_sent_at?: string | null
+          phone_verification_id?: string | null
+          phone_verified_at?: string | null
           plan_status?: string
           trial_ends_at?: string
         }
@@ -208,6 +216,10 @@ export type Database = {
           license_token?: string | null
           migrated_to_relational?: boolean
           paid_until?: string | null
+          phone?: string | null
+          phone_code_sent_at?: string | null
+          phone_verification_id?: string | null
+          phone_verified_at?: string | null
           plan_status?: string
           trial_ends_at?: string
         }
