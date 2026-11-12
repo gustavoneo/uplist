@@ -99,6 +99,13 @@
       "when": 1794497401600,
       "tag": "0013_allow_system_user_deletion",
       "breakpoints": true
+    },
+    {
+      "idx": 14,
+      "version": "7",
+      "when": 1794505575397,
+      "tag": "0014_new_accounts_relational_by_default",
+      "breakpoints": true
     }
   ]
 }

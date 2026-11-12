@@ -66,3 +66,6 @@
 - [x] Put Clientes first, add client editing, and open Nova playlist from each saved device.
 - [x] Run focused tests (6 passed) and confirm preview builds.
 - [ ] Verify client actions signed in — blocked: no app account matches the requesting user for managed preview sign-in.
+# Relational cutover completion
+- [x] Confirm every account holding clients/DNS is on the new storage; switch empty accounts and make new accounts start there (9/9 accounts, default on).
+- [ ] Retire the legacy JSON copy after a few weeks without issues — waits on observation time.
