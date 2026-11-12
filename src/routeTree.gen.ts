@@ -17,6 +17,7 @@ import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticat
 import { Route as AuthenticatedDnsPropriaRouteImport } from './routes/_authenticated/dns-propria'
 import { Route as AuthenticatedM3uRouteImport } from './routes/_authenticated/m3u'
 import { Route as AuthenticatedManualAppsRouteImport } from './routes/_authenticated/manual-apps'
+import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated/master'
 import { Route as AuthenticatedMigracaoRouteImport } from './routes/_authenticated/migracao'
 import { Route as AuthenticatedPainelX3RouteImport } from './routes/_authenticated/painel-x3'
 import { Route as AuthenticatedPersonalizacaoRouteImport } from './routes/_authenticated/personalizacao'
@@ -63,6 +64,11 @@ const AuthenticatedManualAppsRoute = AuthenticatedManualAppsRouteImport.update({
   path: '/manual-apps',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedMasterRoute = AuthenticatedMasterRouteImport.update({
+  id: '/master',
+  path: '/master',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedMigracaoRoute = AuthenticatedMigracaoRouteImport.update({
   id: '/migracao',
   path: '/migracao',
@@ -104,6 +110,7 @@ export interface FileRoutesByFullPath {
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/manual-apps': typeof AuthenticatedManualAppsRoute
+  '/master': typeof AuthenticatedMasterRoute
   '/migracao': typeof AuthenticatedMigracaoRoute
   '/painel-x3': typeof AuthenticatedPainelX3Route
   '/personalizacao': typeof AuthenticatedPersonalizacaoRoute
@@ -118,6 +125,7 @@ export interface FileRoutesByTo {
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/manual-apps': typeof AuthenticatedManualAppsRoute
+  '/master': typeof AuthenticatedMasterRoute
   '/migracao': typeof AuthenticatedMigracaoRoute
   '/painel-x3': typeof AuthenticatedPainelX3Route
   '/personalizacao': typeof AuthenticatedPersonalizacaoRoute
@@ -135,6 +143,7 @@ export interface FileRoutesById {
   '/_authenticated/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/_authenticated/m3u': typeof AuthenticatedM3uRoute
   '/_authenticated/manual-apps': typeof AuthenticatedManualAppsRoute
+  '/_authenticated/master': typeof AuthenticatedMasterRoute
   '/_authenticated/migracao': typeof AuthenticatedMigracaoRoute
   '/_authenticated/painel-x3': typeof AuthenticatedPainelX3Route
   '/_authenticated/personalizacao': typeof AuthenticatedPersonalizacaoRoute
@@ -153,6 +162,7 @@ export interface FileRouteTypes {
     | '/dns-propria'
     | '/m3u'
     | '/manual-apps'
+    | '/master'
     | '/migracao'
     | '/painel-x3'
     | '/personalizacao'
@@ -167,6 +177,7 @@ export interface FileRouteTypes {
     | '/dns-propria'
     | '/m3u'
     | '/manual-apps'
+    | '/master'
     | '/migracao'
     | '/painel-x3'
     | '/personalizacao'
@@ -183,6 +194,7 @@ export interface FileRouteTypes {
     | '/_authenticated/dns-propria'
     | '/_authenticated/m3u'
     | '/_authenticated/manual-apps'
+    | '/_authenticated/master'
     | '/_authenticated/migracao'
     | '/_authenticated/painel-x3'
     | '/_authenticated/personalizacao'
@@ -257,6 +269,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedManualAppsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/master': {
+      id: '/_authenticated/master'
+      path: '/master'
+      fullPath: '/master'
+      preLoaderRoute: typeof AuthenticatedMasterRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/migracao': {
       id: '/_authenticated/migracao'
       path: '/migracao'
@@ -308,6 +327,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedDnsPropriaRoute: typeof AuthenticatedDnsPropriaRoute
   AuthenticatedM3uRoute: typeof AuthenticatedM3uRoute
   AuthenticatedManualAppsRoute: typeof AuthenticatedManualAppsRoute
+  AuthenticatedMasterRoute: typeof AuthenticatedMasterRoute
   AuthenticatedMigracaoRoute: typeof AuthenticatedMigracaoRoute
   AuthenticatedPainelX3Route: typeof AuthenticatedPainelX3Route
   AuthenticatedPersonalizacaoRoute: typeof AuthenticatedPersonalizacaoRoute
@@ -321,6 +341,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedDnsPropriaRoute: AuthenticatedDnsPropriaRoute,
   AuthenticatedM3uRoute: AuthenticatedM3uRoute,
   AuthenticatedManualAppsRoute: AuthenticatedManualAppsRoute,
+  AuthenticatedMasterRoute: AuthenticatedMasterRoute,
   AuthenticatedMigracaoRoute: AuthenticatedMigracaoRoute,
   AuthenticatedPainelX3Route: AuthenticatedPainelX3Route,
   AuthenticatedPersonalizacaoRoute: AuthenticatedPersonalizacaoRoute,
