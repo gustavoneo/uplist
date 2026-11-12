@@ -1,3 +1,8 @@
+# DNS Própria relational migration
+- [x] Read and write DNS through the relational store for migrated accounts, retaining the legacy backup copy.
+- [x] Verify all four DNS identities against originals; 20 focused tests cover preservation, repeat saves, deletion, fallback, and account-scoped access.
+- [ ] Verify saved DNS in the signed-in screen — blocked: requester has no matching app account; sign-in in preview needed.
+
 # SMART IPTV PLAYER integration
 - [x] Add supplied logo and the official API using the existing upload-only driver, separate from SMART IPTV PLAY.
 - [x] Validate 19 focused tests, official MAC lookup (accepted), and supplied logo availability (240 × 240).

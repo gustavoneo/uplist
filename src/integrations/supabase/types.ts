@@ -101,6 +101,7 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          legacy_id: string | null
           name: string
           reseller_id: string
           url: string
@@ -108,6 +109,7 @@ export type Database = {
         Insert: {
           created_at?: string
           id?: string
+          legacy_id?: string | null
           name: string
           reseller_id?: string
           url: string
@@ -115,6 +117,7 @@ export type Database = {
         Update: {
           created_at?: string
           id?: string
+          legacy_id?: string | null
           name?: string
           reseller_id?: string
           url?: string

@@ -25,12 +25,13 @@ export const Route = createFileRoute("/_authenticated/dns-propria")({
 });
 
 function OwnDnsPage() {
-  const [items, setItems] = useCloudStore<OwnDns[]>(OWN_DNS_KEY, []);
+  const [items, setItems, ready] = useCloudStore<OwnDns[]>(OWN_DNS_KEY, []);
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
 
   const plan = usePlan();
   const add = () => {
+    if (!ready) return;
     const lim = dnsLimitError(items.length, plan);
     if (lim) { toast.error("Limite do plano atingido", { description: lim }); return; }
     const d = dnsOf(url);
@@ -49,15 +50,15 @@ function OwnDnsPage() {
       </div>
       <div className="grid gap-3 rounded-2xl border bg-card p-4 sm:grid-cols-[1fr_2fr_auto] sm:items-end">
         <label className="space-y-1 text-sm font-semibold">Servidor
-          <Input placeholder="Ex: Orion" value={name} onChange={(e) => setName(e.target.value)} />
+          <Input disabled={!ready} placeholder="Ex: Orion" value={name} onChange={(e) => setName(e.target.value)} />
         </label>
         <label className="space-y-1 text-sm font-semibold">DNS
-          <Input placeholder="http://minhadns.com" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} />
+          <Input disabled={!ready} placeholder="http://minhadns.com" value={url} onChange={(e) => setUrl(e.target.value)} onKeyDown={(e) => e.key === "Enter" && add()} />
         </label>
-        <Button onClick={add}><Plus className="mr-1 h-4 w-4" /> Salvar</Button>
+        <Button disabled={!ready} onClick={add}><Plus className="mr-1 h-4 w-4" /> Salvar</Button>
       </div>
       <div className="divide-y rounded-2xl border bg-card">
-        {items.length === 0 && <div className="p-6 text-center text-sm text-muted-foreground">Nenhuma DNS salva ainda.</div>}
+        {items.length === 0 && <div className="p-6 text-center text-sm text-muted-foreground">{ready ? "Nenhuma DNS salva ainda." : "Carregando DNS…"}</div>}
         {items.map((i) => (
           <div key={i.id} className="flex items-center gap-3 p-3">
             <div className="min-w-0 flex-1">

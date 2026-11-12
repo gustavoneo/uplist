@@ -44,3 +44,4 @@ use the editor.
 - Integrate upload-only players through the existing quick driver with `uploadPage: true`; this preserves MAC/Device Key sending without claiming support for reading, editing, or deleting TV playlists.
 - EPIC PLAY uses its own tested request adapter through authenticated portalAction, with device-key sessions and paginated reads, because its API differs from QuickPlayer.
 - Customer data moving to relational tables (customers/devices/playlists/own_dns, reseller_id = auth.uid() RLS); clients are read from relational tables when profiles.migrated_to_relational is true and always dual-written to user_store, so cutover is reversible by clearing the flag.
+- Own DNS uses the same account cutover flag through useCloudStore; preserve legacy IDs, serialize relational-first saves with a user_store backup mirror, and disable edits until the authoritative read succeeds to prevent destructive empty saves.
