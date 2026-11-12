@@ -1,0 +1,2 @@
+// Runs before the first paint; explicit saved preferences override the default.
+export const THEME_INIT_SCRIPT = `try{document.documentElement.classList.toggle('dark',localStorage.getItem('uplist-theme')!=='light')}catch(e){document.documentElement.classList.add('dark')}`;
