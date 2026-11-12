@@ -16,6 +16,14 @@ describe("portal error and external portals", () => {
 });
 
 describe("upload-page session", () => {
+  it("SMART IPTV PLAYER uses its own official upload API and lowercase MAC, distinct from SMART IPTV PLAY", () => {
+    const driver = getDriver("smart-iptv-player");
+    expect(driver).toEqual({ family: "quick", host: "https://api.smart-iptv-player.com", macCase: "lower", uploadPage: true });
+    if (!driver) throw new Error("SMART IPTV PLAYER driver missing");
+    expect(macFor(driver, "B8:41:D9:50:1D:48")).toBe("b8:41:d9:50:1d:48");
+    expect(enabledApps().some((app) => app.id === "smart-iptv-player")).toBe(true);
+    expect(enabledApps().some((app) => app.id === "smart-iptv-play")).toBe(false);
+  });
   it("DREAM TV uses its official upload API and lower-case MAC", () => {
     const driver = getDriver("dream-tv");
     expect(driver).toEqual({ family: "quick", host: "https://api.dreamtv.life", macCase: "lower", uploadPage: true });

@@ -1,3 +1,7 @@
+# SMART IPTV PLAYER integration
+- [x] Add supplied logo and the official API using the existing upload-only driver, separate from SMART IPTV PLAY.
+- [x] Validate 19 focused tests, official MAC lookup (accepted), and supplied logo availability (240 × 240).
+- [ ] Verify real TV delivery — blocked: no authorization to send or change the supplied TV playlist during verification.
 # EPIC PLAY removal
 - [x] Remove EPIC PLAY from active app pickers without deleting saved clients or their app identity.
 - [x] Confirm reported src/pages/Index.tsx and implementAttachedRequirements are absent from this project.

@@ -31,6 +31,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "iptv-duplex-play": { family: "quick", host: "https://api.iptvduplex.com", macCase: "lower", uploadPage: true },
   "ultra-player": { family: "quick", host: "https://api.ultraplayer.net", macCase: "lower", uploadPage: true },
   "dream-tv": { family: "quick", host: "https://api.dreamtv.life", macCase: "lower", uploadPage: true },
+  "smart-iptv-player": { family: "quick", host: "https://api.smart-iptv-player.com", macCase: "lower", uploadPage: true },
   "prime-iptv": { family: "quick", host: "https://api.primeiptv.live", macCase: "lower", uploadPage: true },
   "iptv-ott-player": { family: "quick", host: "https://api.simpletv.live", macCase: "lower", uploadPage: true },
 };

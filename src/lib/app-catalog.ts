@@ -2,6 +2,7 @@ import assistPlusLogo from "@/assets/assist-plus-logo-square.png.asset.json";
 import duplexPlayLogo from "@/assets/iptv-duplex-play-logo-square.png.asset.json";
 import dreamTvLogo from "@/assets/dream-tv-logo.png.asset.json";
 import epicPlayLogo from "@/assets/epic-play-logo.png.asset.json";
+import smartIptvPlayerLogo from "@/assets/smart-iptv-player-logo.jpg.asset.json";
 
 // App catalog supplied by the user (name + logo URL).
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
@@ -636,6 +637,12 @@ export const APP_CATALOG: CatalogApp[] = [
   "name": "SKY PLAY PLUS",
   "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052696945x111240995637779120/SKY%20PLAY%20Plus.png",
   "direct": false
+ },
+ {
+  "id": "smart-iptv-player",
+  "name": "SMART IPTV PLAYER",
+  "logo": smartIptvPlayerLogo.url,
+  "direct": true
  },
  {
   "id": "smart-iptv-play",
