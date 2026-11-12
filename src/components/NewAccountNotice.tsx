@@ -76,7 +76,7 @@ export function NewAccountNotice({ user, children }: { user: { id: string; creat
             <p className="mt-3 text-xs text-muted-foreground">Equipe UpList • Tecnologia e inovação em constante evolução.</p>
             {saveError && <p role="alert" className="mt-4 text-sm text-destructive">Não foi possível salvar sua confirmação. Tente novamente.</p>}
             <div className="mt-6 flex justify-center">
-              <Button variant="ghost" disabled={busy} onClick={accept} className="h-auto min-h-10 whitespace-normal text-center font-semibold text-success">{busy ? "Salvando…" : "Estou ciente e desejo continuar"}</Button>
+              <Button variant="success" size="lg" disabled={busy} onClick={accept} className="h-auto min-h-12 w-full whitespace-normal py-3 text-center font-semibold sm:w-auto">{busy ? "Salvando…" : "Estou ciente e desejo continuar"}</Button>
             </div>
           </>
         )}
