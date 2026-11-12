@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import type { Json } from "@/integrations/supabase/types";
+import { CLIENTS_KEY, type Client } from "@/lib/clients";
+import { syncClientsRelational } from "@/lib/relational-sync";
 
 /** Per-account saved state (same API as useLocalStore). Each user only sees their own data. */
 export function useCloudStore<T>(key: string, initial: T) {
@@ -39,7 +41,9 @@ export function useCloudStore<T>(key: string, initial: T) {
     if (timer.current) clearTimeout(timer.current);
     timer.current = setTimeout(() => {
       void supabase.from("user_store").upsert({ user_id: uid, key, value: v as unknown as Json, updated_at: new Date().toISOString() })
-        .then(({ error }) => { if (error) toast.error("Não foi possível salvar na sua conta", { description: error.message }); });
+        .then(({ error }) => { if (error) { toast.error("Não foi possível salvar na sua conta", { description: error.message }); return; }
+          if (key === CLIENTS_KEY && Array.isArray(v)) void syncClientsRelational(uid, v as unknown as Client[]).catch((e) => console.warn("relational sync", e));
+        });
     }, 400);
   }, [key]);
 
