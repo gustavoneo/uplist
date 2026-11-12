@@ -1,4 +1,6 @@
 # Growth readiness
+- [x] Add a shared per-tab browser portal queue (3 total, 1 per host, 350ms start spacing, 100 waiting), covering manual and batch calls without automatically replaying writes; 21 queue/adapter/driver regressions passed. This smooths per-tab traffic, not aggregate traffic across users.
+- [ ] Verify real signed-in queued portal login/send/readback — blocked: no authorized preview session or test device; no real TV playlists were changed.
 - [x] Replace whole-list client saves on all screens with field-level device/playlist changes in an owner-locked transaction; preserve the legacy backup mirror and surface failures.
 - [x] Pass 66 regressions including actual SQL execution for stale independent edits, targeted deletes, shared customer edits, child preservation, transaction rollback and owner isolation; preview build OK and signed-out /clientes goes to /auth without runtime errors.
 - [ ] Verify signed-in atomic client changes and readback — blocked: --self finds no requesting-user account and no authorized Master session is available; sign in inside the preview. No production customer data was changed during tests.

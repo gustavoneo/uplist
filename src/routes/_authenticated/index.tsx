@@ -24,7 +24,8 @@ import { trialLimitReached } from "@/lib/clients";
 import { solveCaptcha } from "@/lib/captcha.functions";
 import { captchaPng } from "@/lib/captcha-image";
 import { externalPortal, friendlyPortalError, getDriver, isUploadSession, needsCaptcha } from "@/lib/portal-drivers";
-import { portalAction, type PortalInput as FullPortalInput } from "@/lib/portal.functions";
+import type { PortalInput as FullPortalInput } from "@/lib/portal.functions";
+import { queuedPortalAction } from "@/lib/queued-portal";
 import { sendPlaylistTo } from "@/lib/device-session";
 import { usePlaylistScroll } from "@/hooks/use-playlist-scroll";
 
@@ -123,7 +124,7 @@ function PlaylistsPage() {
 
   const portal = async (c: Client, extra: PortalInput) => {
     try {
-      const r = await portalAction({ data: { appId: c.appId, mac: c.mac, ...extra } });
+      const r = await queuedPortalAction({ data: { appId: c.appId, mac: c.mac, ...extra } });
       return r.ok ? r : { ...r, error: friendlyPortalError(r.error) };
     } catch (err) {
       return { ok: false as const, error: friendlyPortalError(err) };

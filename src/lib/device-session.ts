@@ -1,12 +1,13 @@
 import type { Client, Playlist } from "@/lib/clients";
 import { getDriver, needsCaptcha, friendlyPortalError } from "@/lib/portal-drivers";
-import { portalAction, type PortalInput } from "@/lib/portal.functions";
+import type { PortalInput } from "@/lib/portal.functions";
+import { queuedPortalAction } from "@/lib/queued-portal";
 import { solveCaptcha } from "@/lib/captcha.functions";
 import { captchaPng } from "@/lib/captcha-image";
 
 export async function deviceCall(c: Client, extra: Omit<PortalInput, "appId" | "mac">) {
   try {
-    const r = await portalAction({ data: { appId: c.appId, mac: c.mac, ...extra } });
+    const r = await queuedPortalAction({ data: { appId: c.appId, mac: c.mac, ...extra } });
     return r.ok ? r : { ...r, error: friendlyPortalError(r.error) };
   } catch (e) { return { ok: false as const, error: friendlyPortalError(e) }; }
 }
