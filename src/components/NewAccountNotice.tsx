@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from "react";
-import { RefreshCw } from "lucide-react";
+import { Moon, RefreshCw, Sun } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { Button } from "@/components/ui/button";
 import { ONBOARDING_KEY, ONBOARDING_VERSION, needsOnboarding } from "@/lib/onboarding";
@@ -9,6 +9,18 @@ export function NewAccountNotice({ user, children }: { user: { id: string; creat
   const [busy, setBusy] = useState(false);
   const [saveError, setSaveError] = useState(false);
   const [revision, setRevision] = useState(0);
+  const [dark, setDark] = useState(false);
+
+  useEffect(() => {
+    setDark(document.documentElement.classList.contains("dark"));
+  }, []);
+
+  const toggleTheme = () => {
+    const next = !document.documentElement.classList.contains("dark");
+    document.documentElement.classList.toggle("dark", next);
+    setDark(next);
+    try { localStorage.setItem("uplist-theme", next ? "dark" : "light"); } catch { /* Theme still works when storage is unavailable. */ }
+  };
 
   useEffect(() => {
     let active = true;
@@ -49,7 +61,17 @@ export function NewAccountNotice({ user, children }: { user: { id: string; creat
   if (state === "loading") return <div className="grid min-h-dvh place-items-center text-muted-foreground" role="status">Carregando…</div>;
 
   return (
-    <div className="grid min-h-dvh place-items-center bg-background p-3 sm:p-6">
+    <div className="relative grid min-h-dvh place-items-center bg-background px-3 pb-3 pt-16 sm:px-6 sm:pb-6 sm:pt-20">
+      <Button
+        variant="ghost"
+        size="icon"
+        onClick={toggleTheme}
+        aria-label={dark ? "Modo claro" : "Modo escuro"}
+        title={dark ? "Modo claro" : "Modo escuro"}
+        className="absolute right-3 top-3 text-muted-foreground hover:text-foreground sm:right-6 sm:top-6"
+      >
+        {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
+      </Button>
       <section aria-labelledby="new-account-title" className="w-full max-w-3xl rounded-lg border bg-card p-4 text-card-foreground sm:p-6">
         {state === "error" ? (
           <div className="space-y-4 text-center">

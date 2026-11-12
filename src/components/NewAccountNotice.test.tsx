@@ -13,10 +13,33 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: {
 const user = { id: "new-account", created_at: "2026-11-12T12:00:00Z" };
 beforeEach(() => {
   vi.clearAllMocks();
+  document.documentElement.classList.remove("dark");
+  localStorage.removeItem("uplist-theme");
   mocks.read.mockResolvedValue({ data: null, error: null });
   mocks.save.mockResolvedValue({ error: null });
 });
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  document.documentElement.classList.remove("dark");
+  localStorage.removeItem("uplist-theme");
+});
+
+it("persists theme changes without acknowledging the notice", async () => {
+  render(<NewAccountNotice user={user}><div>Account content</div></NewAccountNotice>);
+  fireEvent.click(await screen.findByRole("button", { name: "Modo escuro" }));
+  expect(localStorage.getItem("uplist-theme")).toBe("dark");
+  fireEvent.click(screen.getByRole("button", { name: "Modo claro" }));
+  expect(localStorage.getItem("uplist-theme")).toBe("light");
+  expect(mocks.save).not.toHaveBeenCalled();
+});
+
+it("reads the active theme after mounting and permits changing it", async () => {
+  document.documentElement.classList.add("dark");
+  localStorage.setItem("uplist-theme", "dark");
+  render(<NewAccountNotice user={user}><div>Account content</div></NewAccountNotice>);
+  fireEvent.click(await screen.findByRole("button", { name: "Modo claro" }));
+  expect(localStorage.getItem("uplist-theme")).toBe("light");
+});
 
 it("saves acknowledgement for the signed-in account before unlocking, and does not repeat on return", async () => {
   const first = render(<NewAccountNotice user={user}><div>Account content</div></NewAccountNotice>);
