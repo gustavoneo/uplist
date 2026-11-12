@@ -41,3 +41,4 @@ use the editor.
 - Mobile dialogs track VisualViewport height and offset in the shared DialogContent so the keyboard cannot cover forms; desktop dialog positioning stays unchanged.
 - Successful device connections trigger usePlaylistScroll at the playlist controls; connection revisions keep scrolling separate from edits and refreshes and account for sticky headers and reduced motion.
 - Backups: per-account backup = all user_store rows; cloud sync via src/lib/backup.server.ts, restore merges lists by id and never deletes.
+- Integrate upload-only players through the existing quick driver with `uploadPage: true`; this preserves MAC/Device Key sending without claiming support for reading, editing, or deleting TV playlists.

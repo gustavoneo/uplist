@@ -1,3 +1,7 @@
+# DREAM TV integration
+- [x] Enable the existing catalog entry and supplied logo with the shared upload-page driver.
+- [x] Run 11 driver tests, assert enabled picker membership, confirm preview build and logo rendering.
+- [ ] Verify signed-in picker and real TV delivery — blocked: no account matches the requesting user for preview sign-in; no authorized test device provided.
 # License warning update
 - [x] Parse Central due days and allowed status.
 - [x] Add progressive pinned warning and preserve suspension.

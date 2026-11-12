@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
-import { friendlyPortalError as fpe, externalPortal as ext, getDriver, isUploadSession, parseAbeList, parseAbeExpiry } from "./portal-drivers";
+import { friendlyPortalError as fpe, externalPortal as ext, getDriver, isUploadSession, macFor, parseAbeList, parseAbeExpiry } from "./portal-drivers";
+import { enabledApps } from "./app-catalog";
 describe("portal error and external portals", () => {
   it("hides raw anti-bot strings", () => {
     expect(fpe("w5568177.1793980236.MdENdpCahgwvWWO0Le9uzXcu9YkJtS82")).toMatch(/bloqueou a conexão/);
@@ -15,6 +16,13 @@ describe("portal error and external portals", () => {
 });
 
 describe("upload-page session", () => {
+  it("DREAM TV uses its official upload API and lower-case MAC", () => {
+    const driver = getDriver("dream-tv");
+    expect(driver).toEqual({ family: "quick", host: "https://api.dreamtv.life", macCase: "lower", uploadPage: true });
+    if (!driver) throw new Error("DREAM TV driver missing");
+    expect(macFor(driver, "B8:41:D9:50:1D:48")).toBe("b8:41:d9:50:1d:48");
+    expect(enabledApps().some((app) => app.id === "dream-tv")).toBe(true);
+  });
   it("Brasil IPTV uses the upload page fallback", () => {
     expect(getDriver("brasil-iptv")?.uploadPage).toBe(true);
   });
