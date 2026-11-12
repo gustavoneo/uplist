@@ -1,3 +1,8 @@
+# New-account renewal reminder
+- [x] Diagnose shared browser dismissals hiding a valid reminder for another account and scope dismissal to its owner.
+- [x] Pass 38 regression tests for account changes, daily reminders, due-day protection and new-account acknowledgement.
+- [ ] Verify with a real signed-in new account — blocked: no app account matches requester for managed sign-in.
+
 # New-account notice
 - [x] Show the supplied notice for new registrations, including Google accounts, and save acknowledgement per account before continuing.
 - [x] Pass 8 tests covering account cutoff, saved confirmation, repeat visits, and read/save retries; preview build OK.

@@ -62,6 +62,7 @@ export function warningText(l: { valid: boolean; expires_at: string | null; tria
 }
 
 export const BANNER_DISMISS_KEY = "renewal-banner-dismissed";
+export const BANNER_DISMISS_ACCOUNT_KEY = "renewal-banner-dismissed-account";
 
 /** Local date as YYYY-MM-DD, used to remember when the renewal banner was closed. */
 export function localDateKey(now = new Date()): string {

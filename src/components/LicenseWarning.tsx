@@ -1,21 +1,38 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Hourglass, Bell, Siren, ExternalLink, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BANNER_DISMISS_KEY, bannerDismissValue, daysLeft, isBannerDismissed, licenseWarning, payUrl, type LicenseState } from "@/lib/license";
+import { BANNER_DISMISS_KEY, BANNER_DISMISS_ACCOUNT_KEY, LICENSE_POLL_MS, bannerDismissValue, daysLeft, isBannerDismissed, licenseWarning, payUrl, type LicenseState } from "@/lib/license";
 
 const ICONS = { early: AlertTriangle, soon: Hourglass, tomorrow: Bell, due: Siren };
 
-export function LicenseWarning({ license }: { license: LicenseState }) {
+export function LicenseWarning({ license, userId }: { license: LicenseState; userId: string }) {
   const warning = licenseWarning(license);
   const ref = useRef<HTMLDivElement>(null);
   const days = license.days_until_due ?? daysLeft(license.expires_at);
-  const [dismissed, setDismissed] = useState(false);
+  const closable = !!warning && warning.tone !== "due" && days !== 0;
+  const [dismissal, setDismissal] = useState<{ userId: string; value: string } | null>(null);
+  const dismissed = closable && dismissal?.userId === userId && isBannerDismissed(dismissal.value, days);
   useEffect(() => {
-    try { setDismissed(isBannerDismissed(localStorage.getItem(BANNER_DISMISS_KEY), days)); } catch { /* storage unavailable */ }
-  }, [days, warning?.message]);
+    const refresh = () => {
+      try {
+        const value = localStorage.getItem(BANNER_DISMISS_KEY);
+        const owner = localStorage.getItem(BANNER_DISMISS_ACCOUNT_KEY);
+        setDismissal(owner === userId && value && isBannerDismissed(value, days) ? { userId, value } : null);
+      } catch { setDismissal(null); }
+    };
+    refresh();
+    const timer = setInterval(refresh, LICENSE_POLL_MS);
+    window.addEventListener("storage", refresh);
+    return () => { clearInterval(timer); window.removeEventListener("storage", refresh); };
+  }, [userId, days, warning?.message]);
   const dismiss = () => {
-    setDismissed(true);
-    try { localStorage.setItem(BANNER_DISMISS_KEY, bannerDismissValue(days)); } catch { /* storage unavailable */ }
+    if (!closable) return;
+    const value = bannerDismissValue(days);
+    setDismissal({ userId, value });
+    try {
+      localStorage.setItem(BANNER_DISMISS_ACCOUNT_KEY, userId);
+      localStorage.setItem(BANNER_DISMISS_KEY, value);
+    } catch { /* storage unavailable */ }
   };
   useEffect(() => {
     const bar = ref.current;
@@ -26,10 +43,9 @@ export function LicenseWarning({ license }: { license: LicenseState }) {
     const observer = new ResizeObserver(update);
     observer.observe(bar);
     return () => { observer.disconnect(); parent.style.removeProperty("--license-banner-height"); };
-  }, [warning?.message, warning?.tone]);
+  }, [warning?.message, warning?.tone, dismissed]);
   if (!warning || dismissed) return null;
   const Icon = ICONS[warning.tone];
-  const closable = warning.tone !== "due";
   return (
     <div ref={ref} role="status" aria-live="polite" data-tone={warning.tone} className="license-warning sticky top-0 z-40 flex flex-wrap items-center gap-3 border-b-2 px-4 py-3 text-sm font-bold sm:px-6">
       <div className="flex min-w-0 flex-1 items-center gap-2">
@@ -40,9 +56,9 @@ export function LicenseWarning({ license }: { license: LicenseState }) {
         <a href={license.renew_url || payUrl(license.token)} target="_blank" rel="noopener noreferrer">Pagar agora<ExternalLink aria-hidden="true" /></a>
       </Button>
       {closable && (
-        <button type="button" aria-label="Fechar aviso" onClick={dismiss} className="shrink-0 rounded-md p-1 transition-colors hover:bg-foreground/10 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+        <Button type="button" variant="ghost" size="icon" aria-label="Fechar aviso" onClick={dismiss} className="h-6 w-6 shrink-0 text-inherit hover:bg-foreground/10 hover:text-inherit">
           <X aria-hidden="true" className="h-4 w-4" />
-        </button>
+        </Button>
       )}
     </div>
   );

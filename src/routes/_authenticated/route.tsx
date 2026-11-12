@@ -68,7 +68,7 @@ function Gate() {
 
   return (
     <div>
-      {lic && <LicenseWarning license={lic} />}
+      {lic && <LicenseWarning license={lic} userId={user.id} />}
       <TrialContext.Provider value={{ trial: !!lic?.trial, token: lic?.token ?? null, plan: planFor(lic?.plan_name, !!lic?.trial) }}>
         <AppShell email={user.email ?? ""} access={access}>
           <Outlet />
