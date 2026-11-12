@@ -104,7 +104,7 @@ function AuthPage() {
         <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />ou<span className="h-px flex-1 bg-border" /></div>
         <form onSubmit={submit} className="space-y-3">
           <Input type="email" required placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
-          {mode === "up" && <Input type="tel" inputMode="numeric" required placeholder="WhatsApp com DDD — (11)98765-4321" value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} />}
+          {mode === "up" && <Input type="tel" inputMode="numeric" required placeholder="WhatsApp com DDD — (XX)xxxxx-xxxx" value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} />}
           <Input type="password" required minLength={6} placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} />
           <Button type="submit" className="w-full" disabled={busy}>{busy ? "Aguarde…" : mode === "in" ? "Entrar" : "Criar conta grátis"}</Button>
         </form>
