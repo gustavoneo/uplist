@@ -46,7 +46,7 @@ export function PanelWorkspace({ userId, mode, initialUrl, playlistOnly = false,
     }, async (id, customerId) => {
       const { origin, token } = await readOrigin(id);
       return sigmaServerChange.playlist(origin, token, customerId);
-    }).then((id) => { if (alive) setOrigin({ url: initialUrl, id }); }, (error) => {
+    }, (id) => query.data.find((server) => server.id === id)?.name ?? "Painel").then((id) => { if (alive) setOrigin({ url: initialUrl, id }); }, (error) => {
       if (alive) setOrigin({ url: initialUrl, error: error instanceof Error ? error.message : "Não foi possível verificar o painel de origem." });
     });
     return () => { alive = false; };

@@ -90,3 +90,18 @@ it("binds the editor by exact username when its DNS differs from the panel playl
   await waitFor(() => expect(screen.getByTestId("change")).toHaveTextContent("slim"));
   expect(m.customers).toHaveBeenCalledWith("slim", "synthetic", 1, "153828", "");
 });
+it("opens Vellaris for 153828 even when an earlier panel refuses its saved session", async () => {
+  m.data = [
+    { id: "slim", name: "SlimPlus", engine: "sigma", panel_url: "https://painelplus.site", connected_at: null },
+    { id: "vellaris", name: "Vellaris", engine: "sigma", panel_url: "https://painelvellaris.top", connected_at: null },
+  ];
+  m.sessions = { slim: { token: "synthetic-a", balance: "1" }, vellaris: { token: "synthetic-b", balance: "1" } };
+  m.authorize.mockImplementation(async ({ data }: { data: { connectionId: string } }) => ({ origin: data.connectionId }));
+  m.customers.mockImplementation(async (origin: string) => {
+    if (origin === "slim") throw new Error("Usuário, senha ou sessão não aceitos pelo painel. Conecte novamente.");
+    return { customers: [{ id: "v", username: "153828" }], lastPage: 1 };
+  });
+  render(<PanelWorkspace userId="owner" mode="change" initialUrl="http://cinemaxhub.xyz/get.php?username=153828" />);
+  await waitFor(() => expect(screen.getByTestId("change")).toHaveTextContent("vellaris"));
+  expect(m.customers).toHaveBeenCalledWith("vellaris", "synthetic-b", 1, "153828", "");
+});
