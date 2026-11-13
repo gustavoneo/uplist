@@ -134,6 +134,13 @@
       "when": 1794507534661,
       "tag": "0018_atomic_shared_customer_edits",
       "breakpoints": true
+    },
+    {
+      "idx": 19,
+      "version": "7",
+      "when": 1794560945504,
+      "tag": "0019_connected_panels_access",
+      "breakpoints": true
     }
   ]
 }

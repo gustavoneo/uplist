@@ -266,6 +266,38 @@ export type Database = {
         }
         Relationships: []
       }
+      panel_connections: {
+        Row: {
+          connected_at: string
+          id: string
+          panel_id: string
+          session_ciphertext: string
+          user_id: string
+        }
+        Insert: {
+          connected_at?: string
+          id?: string
+          panel_id: string
+          session_ciphertext: string
+          user_id: string
+        }
+        Update: {
+          connected_at?: string
+          id?: string
+          panel_id?: string
+          session_ciphertext?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "panel_connections_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       playlists: {
         Row: {
           created_at: string

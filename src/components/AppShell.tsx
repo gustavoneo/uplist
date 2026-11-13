@@ -21,6 +21,7 @@ const NAV = [
   { to: "/personalizacao", label: "Personalização", hint: "Logo, nome e cores", icon: Palette },
   { to: "/painel-x3", label: "Painel X3", hint: "Migração de servidores", icon: ArrowRightLeft, ownerOnly: true },
   { to: "/migracao", label: "Migração", hint: "Trazer clientes para o X3", icon: ArrowRightLeft },
+  { to: "/paineis", label: "Painéis", hint: "Conexões de servidores", icon: DatabaseBackup },
 ] as const;
 
 function Logo({ collapsed, src }: { collapsed?: boolean; src: string }) {

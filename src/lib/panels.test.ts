@@ -1,0 +1,43 @@
+import { afterEach, expect, it, vi } from "vitest";
+import { areaAvailable, userFeatureInput } from "./admin";
+import { PANEL_CATALOG, panelLoginInput } from "./panels";
+import { sealSession, openSession } from "./panel-session.server";
+import { readProgestor, loginProgestor } from "./progestor.server";
+afterEach(() => { vi.unstubAllGlobals(); vi.unstubAllEnvs(); });
+it("Painéis is available to Master only until individually granted", () => {
+  expect(areaAvailable("/paineis", [], true)).toBe(true);
+  expect(areaAvailable("/paineis", [{ area: "paineis", enabled: true }], false)).toBe(false);
+  expect(areaAvailable("/paineis", [], false, [{ area: "paineis", enabled: true }])).toBe(true);
+  expect(areaAvailable("/paineis", [], false, [{ area: "paineis", enabled: false }])).toBe(false);
+});
+it("Master can grant and revoke Painéis for selected users", () => {
+  for (const enabled of [true, false, null]) expect(userFeatureInput.parse({ userId: "11111111-1111-4111-8111-111111111111", area: "paineis", enabled }).enabled).toBe(enabled);
+});
+it("Sigma and Koffice are cataloged without accepting unsupported logins", () => {
+  expect(PANEL_CATALOG.filter((p) => !p.available).map((p) => p.id)).toEqual(["sigma", "koffice"]);
+  expect(() => panelLoginInput.parse({ panelId: "sigma", username: "test", password: "test" })).toThrow();
+});
+it("encrypted sessions cannot be opened by another account", () => {
+  vi.stubEnv("PANEL_CREDENTIAL_SECRET", "synthetic-test-only-key");
+  const encrypted = sealSession("synthetic-session", "owner-a");
+  expect(encrypted).not.toContain("synthetic-session");
+  expect(openSession(encrypted, "owner-a")).toBe("synthetic-session");
+  expect(() => openSession(encrypted, "owner-b")).toThrow();
+});
+it("ProGestor uses native 25-row pages and returns no passwords or HTML action fields", async () => {
+  const mock = vi.fn().mockResolvedValue(new Response(JSON.stringify({ recordsFiltered: 51, data: [{ id: 1, display_username: "test-user", password: "synthetic-sensitive", action: "<button>edit</button>", exp_date: "2026-12-01", max_connections: 2, status: "active" }] })));
+  vi.stubGlobal("fetch", mock);
+  const result = await readProgestor("PHPSESSID=synthetic", 2, "test");
+  expect(result.pages).toBe(3);
+  const call = mock.mock.calls[0];
+  if (!call) throw new Error("Expected ProGestor request");
+  expect(new URL(call[0]).searchParams.get("start")).toBe("25");
+  expect(new URL(call[0]).searchParams.get("length")).toBe("25");
+  expect(result.customers[0]).toEqual({ id: "1", username: "test-user", expires: "2026-12-01", screens: "2", status: "active" });
+  expect(call[1].redirect).toBe("error");
+});
+it("login is not successful merely because a cookie was returned", async () => {
+  const mock = vi.fn().mockResolvedValueOnce(new Response('{}', { headers: { "set-cookie": "PHPSESSID=synthetic-session; HttpOnly" } })).mockResolvedValueOnce(new Response('{"ok":false}'));
+  vi.stubGlobal("fetch", mock);
+  await expect(loginProgestor("test", "test")).rejects.toThrow("Sessão não aceita");
+});

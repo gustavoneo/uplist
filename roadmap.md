@@ -1,4 +1,7 @@
 # Growth readiness
+- [x] Add Painéis with an account-owned encrypted ProGestor session, paginated customer reads, Sigma/Koffice catalog entries and individual Master grants; only Master has access initially. Sigma/Koffice remain unavailable pending verified login contracts.
+- [x] Pass 39 focused panel/admin/access tests for denial before provider calls, account-bound session encryption, safe metadata and native pagination; preview build OK and signed-out desktop/mobile access redirects without runtime errors.
+- [ ] Verify real signed-in ProGestor login/list and Master permission controls — blocked: no authorized preview session (--self has no matching app account); user must sign in inside the preview and enter their panel login. No real paid migration was attempted; migration/TV update and Sigma/Koffice login require further verified contracts.
 - [x] Add a shared per-tab browser portal queue (3 total, 1 per host, 350ms start spacing, 100 waiting), covering manual and batch calls without automatically replaying writes; 21 queue/adapter/driver regressions passed. This smooths per-tab traffic, not aggregate traffic across users.
 - [ ] Verify real signed-in queued portal login/send/readback — blocked: no authorized preview session or test device; no real TV playlists were changed.
 - [x] Replace whole-list client saves on all screens with field-level device/playlist changes in an owner-locked transaction; preserve the legacy backup mirror and surface failures.
