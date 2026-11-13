@@ -82,13 +82,13 @@ it("automatically loads destinations and plans when mount effects replay", async
   expect(m.packages).toHaveBeenCalledWith("https://painelx3.digital", "synthetic", "s1");
   expect(m.move).not.toHaveBeenCalled();
 });
-it("only exposes the exact playlist customer within the bound panel", async () => {
+it("finds and changes the exact username within the bound panel despite a different DNS", async () => {
   const initialUrl = "https://slim.example/get.php?username=one&password=test";
   m.authorize.mockResolvedValue({ origin: "https://painelplus.site" });
   m.servers.mockResolvedValue([{ id: "s1", name: "Principal", packages: [{ id: "p1", name: "Premium" }] }]);
   m.customers.mockResolvedValue({ customers: [
-    { id: "c1", username: "one", name: "Slim client", url: initialUrl, serverId: "s1" },
-    { id: "c2", username: "one", name: "Other panel", url: initialUrl.replace("slim.example", "x3.example"), serverId: "s1" },
+    { id: "c1", username: "one", name: "Slim client", url: initialUrl.replace("slim.example", "alternate.example"), serverId: "s1" },
+    { id: "c2", username: "one-other", name: "Other panel", url: initialUrl.replace("one", "one-other"), serverId: "s1" },
     { id: "c3", username: "other", name: "Unrelated client", url: initialUrl.replace("one", "other"), serverId: "s1" },
   ], lastPage: 1 });
   render(<PanelServerChange connectionId="slim" session={{ token: "synthetic", balance: "5" }} initialUrl={initialUrl} />);

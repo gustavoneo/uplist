@@ -10,7 +10,6 @@ import { prepareSigmaServerChange } from "@/lib/panels.functions";
 import { sigmaMigration, sigmaServerChange, type SigmaSession } from "@/lib/sigma-browser";
 import { canMoveCustomer } from "@/lib/panel-capabilities";
 import { playlistIdentity } from "@/lib/migration-targets";
-import { samePlaylistCustomer } from "@/lib/panel-playlist-origin";
 import type { X3Customer, X3Server } from "@/lib/x3";
 import { MigrationTVSend } from "@/components/MigrationTVSend";
 
@@ -48,8 +47,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
     if (initialUrl) {
       for (const customer of result.customers) {
         if (customer.username !== identity?.username) continue;
-        const url = customer.url ?? await sigmaServerChange.playlist(await authorize(), session.token, customer.id);
-        if (url && samePlaylistCustomer(initialUrl, url)) verified.push({ ...customer, url });
+        verified.push(customer);
       }
     }
     if (!isActive()) return;
@@ -144,11 +142,12 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
         <div className="flex flex-wrap gap-2"><Button variant="destructive" disabled={busy || !eligible} onClick={() => void run(async () => {
           setReview(false); setDone(0);
           for (const customer of selected) {
+            if (initialUrl && customer.username !== identity?.username) throw new Error("O cliente não pertence à lista atual; troca bloqueada.");
             try {
               const oldUrl = customer.url ?? await sigmaServerChange.playlist(await authorize(), session.token, customer.id);
-              if (initialUrl && (!oldUrl || !samePlaylistCustomer(initialUrl, oldUrl))) throw new Error("O cliente não pertence à lista atual; troca bloqueada.");
-              if (oldUrl) setOriginals((all) => ({ ...all, [customer.id]: oldUrl }));
-            } catch (error) { if (initialUrl) throw error; /* no confident origin match means no automatic TV target */ }
+              const targetUrl = initialUrl || oldUrl;
+              if (targetUrl) setOriginals((all) => ({ ...all, [customer.id]: targetUrl }));
+            } catch { /* Playlist reads are optional; never guess a TV target. */ }
             const origin = await authorize();
             setResults((all) => ({ ...all, [customer.id]: { state: "uncertain", message: "Solicitação enviada; aguarde a confirmação.", url: null } }));
             try {

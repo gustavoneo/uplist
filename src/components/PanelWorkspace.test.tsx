@@ -81,3 +81,12 @@ it("does not mount any change workspace when the playlist origin is unknown", as
   await screen.findByRole("alert");
   expect(screen.queryByTestId("change")).not.toBeInTheDocument();
 });
+it("binds the editor by exact username when its DNS differs from the panel playlist", async () => {
+  m.data = [{ id: "slim", name: "SlimPlus", engine: "sigma", panel_url: "https://painelplus.site", connected_at: null }];
+  m.sessions = { slim: { token: "synthetic", balance: "1" } };
+  m.authorize.mockResolvedValue({ origin: "slim" });
+  m.customers.mockResolvedValue({ customers: [{ id: "c", username: "153828", url: "https://alternate.example/get.php?username=153828" }], lastPage: 1 });
+  render(<PanelWorkspace userId="owner" mode="change" initialUrl="http://cinemaxhub.xyz/get.php?username=153828" />);
+  await waitFor(() => expect(screen.getByTestId("change")).toHaveTextContent("slim"));
+  expect(m.customers).toHaveBeenCalledWith("slim", "synthetic", 1, "153828", "");
+});
