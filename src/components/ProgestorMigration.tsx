@@ -7,7 +7,7 @@ import { checkPanelMigration, getPanelCustomers, importPanelMigration } from "@/
 import { MigrationTVSend, type MigratedPlaylist } from "@/components/MigrationTVSend";
 import type { PanelMigrationCheck } from "@/lib/panels";
 
-export function ProgestorMigration({ connectionId, initialUrls = "" }: { connectionId: string; initialUrls?: string }) {
+export function ProgestorMigration({ connectionId, initialUrls = "", onMigrated }: { connectionId: string; initialUrls?: string; onMigrated?: (url: string, name: string) => void }) {
   const check = useServerFn(checkPanelMigration);
   const importLine = useServerFn(importPanelMigration);
   const readCustomers = useServerFn(getPanelCustomers);
@@ -96,6 +96,7 @@ export function ProgestorMigration({ connectionId, initialUrls = "" }: { connect
       {uncertain && <p role="alert" className="text-sm text-destructive">Confira o resultado no painel antes de tentar novamente. A migração não será reenviada.</p>}
       {!!remaining.length && <p className="text-sm text-muted-foreground">{remaining.length} cliente(s) aguardando verificação.</p>}
       {!!migrated.length && <MigrationTVSend playlists={migrated} />}
+      {onMigrated && migrated.filter((row) => row.url).map((row) => <Button key={row.oldUrl} type="button" variant="outline" onClick={() => { if (row.url) onMigrated(row.url, row.name); }}>Usar nova lista · {row.label}</Button>)}
       {done.map((d) => (
         <div key={d} className="font-mono text-xs text-muted-foreground">
           {d}

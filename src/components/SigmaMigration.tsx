@@ -10,7 +10,7 @@ import type { X3Item, X3Server, X3MigrationItem } from "@/lib/x3";
 import { MigrationTVSend, type MigratedPlaylist } from "@/components/MigrationTVSend";
 import { playlistIdentity } from "@/lib/migration-targets";
 
-export function SigmaMigration({ connectionId, session, initialUrls = "" }: { connectionId: string; session: SigmaSession; initialUrls?: string }) {
+export function SigmaMigration({ connectionId, session, initialUrls = "", onMigrated }: { connectionId: string; session: SigmaSession; initialUrls?: string; onMigrated?: (url: string, name: string) => void }) {
   const preflight = useServerFn(prepareSigmaMigration);
   const [urls, setUrls] = useState(initialUrls);
   const [batch, setBatch] = useState("");
@@ -107,6 +107,7 @@ export function SigmaMigration({ connectionId, session, initialUrls = "" }: { co
       </div>}
       {completed && <p role="status" className="text-sm text-success">Aprovação aceita pelo Sigma. Confira os clientes no painel.</p>}
       {newUrl && <div className="space-y-2"><p className="break-all text-xs">{newUrl}</p><Button variant="outline" onClick={() => void run(() => navigator.clipboard.writeText(newUrl))}>Copiar nova lista</Button></div>}
+      {onMigrated && migrated.filter((row) => row.url).map((row) => <Button key={row.oldUrl} type="button" variant="outline" onClick={() => { if (row.url) onMigrated(row.url, row.name); }}>Usar nova lista · {row.label}</Button>)}
       {completed && (migrated.length ? <MigrationTVSend playlists={migrated} /> : <p className="text-sm text-muted-foreground">Não foi possível relacionar os clientes migrados às listas de origem; nenhum envio ao app foi feito.</p>)}
     </>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
