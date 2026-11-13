@@ -50,6 +50,7 @@ import {
   prepareSigmaConnection,
   prepareSigmaMigration,
   prepareSigmaServerChange,
+  saveSigmaCredentials,
 } from "./panels.functions";
 const id = "11111111-1111-4111-8111-111111111111";
 beforeEach(() => {
@@ -62,6 +63,7 @@ it("denies every operation before database/provider access", async () => {
     () => prepareSigmaServerChange({ data: { connectionId: id } }),
     () => prepareSigmaMigration({ data: { connectionId: id } }),
     () => prepareSigmaConnection({ data: { connectionId: id } }),
+    () => saveSigmaCredentials({ data: { connectionId: id, username: "test", password: "test" } }),
     () => getPanelConnection(),
     () => disconnectPanel({ data: { connectionId: id } }),
     () => removePanelServer({ data: { connectionId: id } }),
@@ -87,12 +89,13 @@ function query(data: unknown) {
     update: vi.fn(),
     delete: vi.fn(),
     insert: vi.fn(),
+    upsert: vi.fn(),
     single: vi.fn(),
     maybeSingle: vi.fn(),
     then: (resolve: (value: unknown) => unknown) =>
       Promise.resolve({ data, error: null }).then(resolve),
   };
-  for (const key of ["select", "eq", "update", "delete", "insert"] as const)
+  for (const key of ["select", "eq", "update", "delete", "insert", "upsert"] as const)
     q[key].mockReturnValue(q);
   for (const key of ["order", "single", "maybeSingle"] as const)
     q[key].mockResolvedValue({ data, error: null });
@@ -118,7 +121,7 @@ it("lists multiple named servers scoped to owner without ciphertext", async () =
     },
   ];
   const q = query(rows);
-  expect(await getPanelConnection()).toEqual(rows);
+  expect(await getPanelConnection()).toEqual(rows.map((row) => ({ ...row, saved_username: undefined, has_credentials: false })));
   expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
   expect(q.select).toHaveBeenCalledWith("id,name,engine,panel_url,connected_at");
 });
@@ -160,7 +163,9 @@ it("disconnect only clears the selected server", async () => {
   });
   expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
   expect(q.eq).toHaveBeenCalledWith("id", id);
-  expect(q.delete).not.toHaveBeenCalled();
+  expect(m.from).toHaveBeenCalledWith("panel_credentials");
+  expect(q.delete).toHaveBeenCalledTimes(1);
+  expect(q.eq).toHaveBeenCalledWith("connection_id", id);
 });
 it("adds repeated panel engines with separate insert records rather than a one-engine upsert", async () => {
   m.allowed = true;
@@ -222,4 +227,31 @@ it("revoked server-change permission denies preflight before connection reads de
   m.rpc.mockImplementation(async (_fn, args) => ({ data: args._area !== "painel-x3", error: null }));
   await expect(prepareSigmaServerChange({ data: { connectionId: id } })).rejects.toThrow("não está liberada");
   expect(m.from).not.toHaveBeenCalled();
+});
+it("stores Sigma password ciphertext for the authorized owner and connection without returning the password", async () => {
+  m.allowed = true;
+  const q = query({ id, engine: "sigma", panel_url: "https://painelx3.digital" });
+  m.seal.mockReturnValue("encrypted-value");
+  const result = await saveSigmaCredentials({ data: { connectionId: id, username: "recargaspro", password: "synthetic-password" } });
+  expect(result).toEqual({ saved: true });
+  expect(m.seal).toHaveBeenCalledWith("synthetic-password", "owner-a", `credentials:${id}:sigma:https://painelx3.digital`);
+  expect(q.upsert).toHaveBeenCalledWith(expect.objectContaining({ connection_id: id, user_id: "owner-a", username: "recargaspro", password_ciphertext: "encrypted-value" }), { onConflict: "connection_id" });
+  expect(JSON.stringify(q.upsert.mock.calls)).not.toContain("synthetic-password");
+});
+it("rejects missing owned connections before saving credentials", async () => {
+  m.allowed = true;
+  const q = query(null);
+  await expect(saveSigmaCredentials({ data: { connectionId: id, username: "test", password: "synthetic-password" } })).rejects.toThrow("não encontrado");
+  expect(q.upsert).not.toHaveBeenCalled();
+});
+it("saves ProGestor credentials only after the provider confirms login", async () => {
+  m.allowed = true;
+  const q = query({ id, engine: "progestor", panel_url: "https://progestor.net" });
+  m.login.mockRejectedValueOnce(new Error("rejected"));
+  await expect(connectPanel({ data: { connectionId: id, username: "test", password: "synthetic-password" } })).rejects.toThrow("rejected");
+  expect(q.upsert).not.toHaveBeenCalled();
+  m.login.mockResolvedValueOnce("session");
+  m.seal.mockReturnValue("encrypted-value");
+  expect(await connectPanel({ data: { connectionId: id, username: "test", password: "synthetic-password" } })).toEqual({ connected: true });
+  expect(q.upsert).toHaveBeenCalledTimes(1);
 });

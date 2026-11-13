@@ -298,6 +298,38 @@ export type Database = {
           },
         ]
       }
+      panel_credentials: {
+        Row: {
+          connection_id: string
+          password_ciphertext: string
+          updated_at: string
+          user_id: string
+          username: string
+        }
+        Insert: {
+          connection_id: string
+          password_ciphertext: string
+          updated_at?: string
+          user_id: string
+          username: string
+        }
+        Update: {
+          connection_id?: string
+          password_ciphertext?: string
+          updated_at?: string
+          user_id?: string
+          username?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "panel_credentials_connection_id_user_id_fkey"
+            columns: ["connection_id", "user_id"]
+            isOneToOne: false
+            referencedRelation: "panel_servers"
+            referencedColumns: ["id", "user_id"]
+          },
+        ]
+      }
       panel_servers: {
         Row: {
           connected_at: string | null

@@ -18,7 +18,7 @@ export function PanelServerCard({ server, session, health, busy, onConnect, onOp
   const [showPassword, setShowPassword] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState("");
-  const currentUsername = username ?? health?.username ?? "";
+  const currentUsername = username ?? server.saved_username ?? health?.username ?? "";
   const saved = !!session || !!server.connected_at;
   const checking = health?.status === "checking";
   const status = health?.status === "expired" ? "Sessão expirada" : !saved ? "Desconectado" : checking ? "Reconectando…" : health?.status === "active" ? "Ativo" : health?.status === "unavailable" ? "Sem comunicação" : "Conexão salva";
@@ -52,6 +52,7 @@ export function PanelServerCard({ server, session, health, busy, onConnect, onOp
           <div className="min-w-0 space-y-2"><Label className="text-xs font-semibold uppercase text-muted-foreground" htmlFor={`panel-user-${server.id}`}>Usuário</Label><Input id={`panel-user-${server.id}`} value={currentUsername} onChange={(event) => setUsername(event.target.value)} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={busy || connecting || checking || !ready} required /></div>
           <div className="min-w-0 space-y-2"><Label className="text-xs font-semibold uppercase text-muted-foreground" htmlFor={`panel-password-${server.id}`}>Senha</Label><div className="relative"><Input className="pr-10" id={`panel-password-${server.id}`} type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={busy || connecting || checking || !ready} required /><Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0 size-9 text-muted-foreground" aria-label={`${showPassword ? "Ocultar" : "Mostrar"} senha de ${server.name}`} title={showPassword ? "Ocultar senha" : "Mostrar senha"} disabled={busy || connecting || !ready} onClick={() => setShowPassword((shown) => !shown)}>{showPassword ? <EyeOff /> : <Eye />}</Button></div></div>
         </div>
+        {server.has_credentials && <p className="text-xs text-success">Senha salva com proteção</p>}
         {error && <p role="alert" className="break-words text-xs text-destructive">{error}</p>}
         <Button type="submit" variant="outline" className="w-full" disabled={busy || connecting || checking || !ready || !currentUsername.trim() || !password}><Cable />{connecting ? "Conectando…" : saved ? "Conectar novamente" : "Conectar conta"}</Button>
       </form>

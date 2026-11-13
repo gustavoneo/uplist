@@ -32,9 +32,14 @@ export const getPanelConnection = createServerFn({ method: "GET" })
       .eq("user_id", context.userId)
       .order("created_at");
     if (result.error) throw new Error("Não foi possível carregar as conexões.");
+    const credentials = await context.supabase.from("panel_credentials")
+      .select("connection_id,username").eq("user_id", context.userId);
+    if (credentials.error) throw new Error("Não foi possível carregar as credenciais salvas.");
     return (result.data ?? []).map((row) => ({
       ...row,
       engine: panelServerInput.shape.engine.parse(row.engine),
+      saved_username: credentials.data?.find((credential) => credential.connection_id === row.id)?.username,
+      has_credentials: credentials.data?.some((credential) => credential.connection_id === row.id) ?? false,
     }));
   });
 export const addPanelServer = createServerFn({ method: "POST" })
@@ -122,7 +127,30 @@ export const connectPanel = createServerFn({ method: "POST" })
       .eq("user_id", context.userId)
       .eq("id", server.id);
     if (result.error) throw new Error("Login confirmado, mas não foi possível salvar a conexão.");
+    await storeCredentials(context, server, data.username, data.password);
     return { connected: true };
+  });
+async function storeCredentials(context: Context, server: { id: string; engine: string; panel_url: string }, username: string, password: string) {
+  const result = await context.supabase.from("panel_credentials").upsert({
+    connection_id: server.id,
+    user_id: context.userId,
+    username,
+    password_ciphertext: sealSession(password, context.userId, `credentials:${server.id}:${server.engine}:${server.panel_url}`),
+    updated_at: new Date().toISOString(),
+  }, { onConflict: "connection_id" });
+  if (result.error) throw new Error("Conexão confirmada, mas não foi possível salvar a senha protegida.");
+}
+export const saveSigmaCredentials = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => panelConnectInput.parse(data))
+  .handler(async ({ context, data }) => {
+    await assertAnyFeature(context.supabase, ["paineis"]);
+    const result = await context.supabase.from("panel_servers").select("id,engine,panel_url")
+      .eq("user_id", context.userId).eq("id", data.connectionId).maybeSingle();
+    if (result.error || !result.data) throw new Error("Servidor não encontrado na sua conta.");
+    if (!panelCanTrySigma(result.data)) throw new Error("Conexão indisponível para este endereço.");
+    await storeCredentials(context, result.data, data.username, data.password);
+    return { saved: true };
   });
 export const disconnectPanel = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
@@ -135,6 +163,9 @@ export const disconnectPanel = createServerFn({ method: "POST" })
       .eq("user_id", context.userId)
       .eq("id", data.connectionId);
     if (result.error) throw new Error("Não foi possível desconectar.");
+    const credentials = await context.supabase.from("panel_credentials").delete()
+      .eq("user_id", context.userId).eq("connection_id", data.connectionId);
+    if (credentials.error) throw new Error("Conexão encerrada, mas não foi possível apagar a senha salva.");
     return { connected: false };
   });
 export const removePanelServer = createServerFn({ method: "POST" })

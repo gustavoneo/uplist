@@ -91,6 +91,8 @@ export type PanelServer = {
   engine: z.infer<typeof panelEngine>;
   panel_url: string;
   connected_at: string | null;
+  saved_username?: string | undefined;
+  has_credentials?: boolean;
 };
 // Saved addresses are configuration only. Never fetch an unverified address.
 export function panelCanConnect(server: { engine: string; panel_url: string }) {

@@ -32,6 +32,7 @@ import {
   getPanelConnection,
   getPanelCustomers,
   prepareSigmaConnection,
+  saveSigmaCredentials,
 } from "@/lib/panels.functions";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { SigmaMigration } from "@/components/SigmaMigration";
@@ -73,6 +74,7 @@ function Panels() {
   const connection = useSuspenseQuery(connectionOptions(user.id));
   const add = useServerFn(addPanelServer),
     login = useServerFn(connectPanel),
+    saveSigma = useServerFn(saveSigmaCredentials),
     disconnect = useServerFn(disconnectPanel),
     remove = useServerFn(removePanelServer),
     read = useServerFn(getPanelCustomers),
@@ -149,6 +151,8 @@ function Panels() {
                   const authorized = await prepareSigma({ data: { connectionId: server.id } });
                   const session = await loginSigma(authorized.origin, username, password);
                   setSigmaSessions((previous) => ({ ...previous, [server.id]: session }));
+                  await saveSigma({ data: { connectionId: server.id, username, password } });
+                  await connection.refetch();
                 } else {
                   await login({ data: { connectionId: server.id, username, password } });
                   await connection.refetch();
