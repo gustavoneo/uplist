@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Copy, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import { ArrowRightLeft, Copy, ChevronLeft, ChevronRight, RefreshCw, Search, Users, ShieldCheck } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -13,6 +13,7 @@ import { currentPanelServer } from "@/lib/panel-current-server";
 import { playlistIdentity } from "@/lib/migration-targets";
 import type { X3Customer, X3Server } from "@/lib/x3";
 import { MigrationTVSend } from "@/components/MigrationTVSend";
+import { TransferActivity, TransferSectionTitle, TransferSteps } from "@/components/PanelTransferVisuals";
 
 type Result = { state: "ok" | "uncertain"; message: string; url: string | null };
 export function PanelServerChange({ connectionId, session, initialUrl = "", onMigrated }: {
@@ -90,16 +91,19 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
   const plans = servers.find((server) => server.id === destination)?.packages ?? [];
   const shown = customers.filter((customer) => [customer.name, customer.username, customer.notes].join(" ").toLowerCase().includes(filter.toLowerCase()));
   const detectedSource = initialUrl ? currentPanelServer(customers, servers) : "";
-  return <section className="space-y-4">
+  return <section className="transfer-form space-y-5">
+    <TransferSteps labels={["Clientes", "Destino", "Confirmação"]} active={review ? 2 : picked.length ? 1 : 0} />
     <>
-      <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void run(() => search(1)); }}>
+      <TransferSectionTitle number="01" detail={`${picked.length} selecionado(s)`}>Clientes do painel</TransferSectionTitle>
+      <form className="flex flex-wrap gap-3" onSubmit={(e) => { e.preventDefault(); void run(() => search(1)); }}>
         <Input className="min-w-0 flex-1" aria-label="Usuário no painel" placeholder="Buscar usuário" value={username} disabled={busy || !!initialUrl} onChange={(e) => setUsername(e.target.value)} />
         <Select value={(initialUrl ? detectedSource : source) || "all"} disabled={busy || !!initialUrl} onValueChange={(id) => setSource(id === "all" ? "" : id)}>
           <SelectTrigger className="w-full sm:w-56" aria-label="Servidor atual"><SelectValue placeholder="Servidor atual" /></SelectTrigger>
           <SelectContent><SelectItem value="all">Todos os servidores</SelectItem>{servers.map((server) => <SelectItem key={server.id} value={server.id}>{server.name}</SelectItem>)}</SelectContent>
         </Select>
-        <Button type="submit" disabled={busy}>Buscar</Button>
+        <Button type="submit" disabled={busy}><Search className="size-4" />Buscar</Button>
       </form>
+      <TransferSectionTitle number="02">Destino da troca</TransferSectionTitle>
       <div className="grid gap-3 sm:grid-cols-2">
         <Select value={destination} disabled={busy || !servers.length} onValueChange={(id) => {
           setDestination(id); setPlan(""); setReview(false);
@@ -124,9 +128,9 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
         <div className="flex items-center gap-2"><Button size="icon" variant="outline" aria-label="Página anterior" disabled={busy || page <= 1} onClick={() => void run(() => search(page - 1))}><ChevronLeft className="h-4 w-4" /></Button><span className="text-sm">{page}/{pages}</span><Button size="icon" variant="outline" aria-label="Próxima página" disabled={busy || page >= pages} onClick={() => void run(() => search(page + 1))}><ChevronRight className="h-4 w-4" /></Button></div>
       </div>
       <Input aria-label="Filtrar clientes" placeholder="Nome, usuário ou observação" value={filter} disabled={busy} onChange={(e) => setFilter(e.target.value)} />
-      <ul className="divide-y">{shown.map((customer) => {
+      <ul className="grid gap-3 lg:grid-cols-2">{shown.map((customer) => {
         const result = results[customer.id];
-        return <li key={customer.id} className="min-w-0 space-y-2 py-3 text-sm">
+        return <li key={customer.id} className="transfer-customer min-w-0 space-y-2 text-sm">
           <label className="flex items-start gap-2"><Checkbox disabled={busy || !!result} checked={picked.includes(customer.id)} onCheckedChange={(checked) => { setPicked((ids) => checked ? [...ids, customer.id] : ids.filter((id) => id !== customer.id)); setReview(false); }} /><span className="min-w-0 break-words"><b>{customer.name || customer.username}</b> · {customer.username}<span className="block text-xs text-muted-foreground">{[customer.server, customer.status, customer.expiry, customer.notes].filter(Boolean).join(" · ")}</span></span></label>
           {result && <p className={result.state === "ok" ? "text-success" : "text-destructive"}>{result.message}</p>}
           {result?.url && (() => { const url = result.url; return <div className="space-y-2">
@@ -137,10 +141,10 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
           </div>; })()}
         </li>;
       })}</ul>
-      {!busy && !shown.length && <p className="text-sm text-muted-foreground">Nenhum cliente encontrado.</p>}
+      {!busy && !shown.length && <div className="flex flex-col items-center gap-3 border-y py-10 text-muted-foreground"><Users className="size-8" /><p className="text-sm">Nenhum cliente encontrado.</p></div>}
       {busy && <Progress value={done / Math.max(1, selected.length) * 100} />}
-      <Button disabled={busy || !eligible} onClick={() => setReview(true)}>Revisar troca · {picked.length}</Button>
-      {review && <div className="space-y-3 border-t pt-3"><p className="text-sm">Trocar {selected.length} cliente(s) para {destName} · {plans.find((item) => item.id === plan)?.name}. O painel pode debitar créditos conforme suas regras.</p>
+      <div className="transfer-action-bar"><span className="flex items-center gap-2 text-sm text-muted-foreground"><Users className="size-4" />{picked.length} cliente(s) selecionado(s)</span><Button disabled={busy || !eligible} onClick={() => setReview(true)}><ArrowRightLeft className="size-4" />Revisar troca · {picked.length}</Button></div>
+      {review && <div className="transfer-review space-y-4"><h3 className="flex items-center gap-2 font-bold tracking-normal"><ShieldCheck className="size-5 text-warning" />Confirmar alteração</h3><p className="text-sm">Trocar {selected.length} cliente(s) para {destName} · {plans.find((item) => item.id === plan)?.name}. O painel pode debitar créditos conforme suas regras.</p>
         <div className="flex flex-wrap gap-2"><Button variant="destructive" disabled={busy || !eligible} onClick={() => void run(async () => {
           setReview(false); setDone(0);
           for (const customer of selected) {
@@ -167,8 +171,8 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
         })}>Confirmar troca</Button><Button variant="outline" disabled={busy} onClick={() => setReview(false)}>Cancelar</Button></div>
       </div>}
     </>
-    {busy && <p className="text-sm text-muted-foreground">Processando…</p>}
-    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    {busy && <TransferActivity>Processando…</TransferActivity>}
+    {error && <p role="alert" className="transfer-arrive rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error}</p>}
     <MigrationTVSend playlists={Object.entries(results).flatMap(([id, result]) => result.state === "ok" && result.url && originals[id] ? [{ oldUrl: originals[id] ?? "", url: result.url, name: destName || "Lista nova" }] : [])} />
   </section>;
 }

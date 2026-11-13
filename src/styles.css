@@ -373,3 +373,38 @@
 .panel-server-card[data-status="expired"] .panel-server-status,
 .panel-server-card[data-status="unavailable"] .panel-server-status { background: color-mix(in oklab, var(--destructive) 8%, var(--card)); }
 .panel-server-metrics > div + div { border-inline-start: 1px solid var(--border); padding-inline-start: 12px; }
+
+/* Transfer workspace roles follow the active light/dark theme. */
+:root {
+  --transfer-emblem: color-mix(in oklab, var(--primary) 12%, var(--card));
+  --transfer-selected: color-mix(in oklab, var(--primary) 7%, var(--card));
+  --transfer-review: color-mix(in oklab, var(--warning) 9%, var(--card));
+  --transfer-review-border: color-mix(in oklab, var(--warning) 35%, var(--border));
+  --transfer-focus-shadow: 0 3px 12px color-mix(in oklab, var(--primary) 9%, transparent);
+}
+.transfer-heading, .transfer-arrive { animation: transfer-enter 380ms ease-out both; }
+.transfer-emblem, .transfer-number { background: var(--transfer-emblem); color: var(--primary); }
+.transfer-workspace { min-width: 0; }
+.transfer-workspace > section, .transfer-workspace > .transfer-destination { padding-block: 20px; }
+.transfer-choice { min-height: 64px; height: auto; justify-content: flex-start; white-space: normal; text-align: left; border-color: var(--border); background: var(--card); color: var(--foreground); }
+.transfer-choice[aria-pressed="true"] { background: var(--transfer-selected); border-color: var(--primary); color: var(--primary); box-shadow: var(--transfer-focus-shadow); }
+.transfer-choice:hover:not(:disabled) { background: var(--transfer-selected); border-color: var(--primary); transform: translateY(-2px); }
+.transfer-choice > span { min-width: 0; overflow-wrap: anywhere; }
+.transfer-connection { background: var(--transfer-selected); }
+.transfer-form { min-width: 0; padding-block: 20px; }
+.transfer-form input, .transfer-form textarea, .transfer-form [data-slot="select-trigger"], .transfer-form button[role="combobox"] { background: var(--card); }
+.transfer-form textarea { min-height: 140px; font-family: var(--font-mono); font-size: 12px; line-height: 1.8; }
+.transfer-steps { color: var(--muted-foreground); }
+.transfer-step-index { background: var(--muted); color: var(--muted-foreground); }
+.transfer-steps [data-active="true"] { color: var(--foreground); }
+.transfer-steps [data-active="true"] .transfer-step-index { background: var(--primary); color: var(--primary-foreground); }
+.transfer-customer { border-radius: 8px; border: 1px solid var(--border); padding: 14px; background: var(--card); transition: border-color 160ms, background 160ms; }
+.transfer-customer:has([data-state="checked"]) { border-color: var(--primary); background: var(--transfer-selected); }
+.transfer-review { background: var(--transfer-review); border: 1px solid var(--transfer-review-border); border-radius: 8px; padding: 20px; animation: transfer-enter 250ms ease-out both; }
+.transfer-action-bar { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; border-top: 1px solid var(--border); padding-top: 20px; }
+.transfer-form button:not([role="combobox"]):not([aria-label]):not([data-state]) { max-width: 100%; white-space: normal; height: auto; min-height: 36px; }
+@keyframes transfer-enter { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+@media (prefers-reduced-motion: reduce) {
+  .transfer-heading, .transfer-arrive, .transfer-review { animation: none; }
+  .transfer-choice:hover:not(:disabled) { transform: none; }
+}

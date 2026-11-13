@@ -9,6 +9,7 @@ import { readSigma, sigmaServerChange, type SigmaSession } from "@/lib/sigma-bro
 import { CLIENTS_KEY, type Client } from "@/lib/clients";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { savedSourceUrl } from "@/lib/migration-targets";
+import { TransferActivity } from "@/components/PanelTransferVisuals";
 
 export function PanelMigrationSource({ server, session, onSelected }: { server: PanelServer; session?: SigmaSession; onSelected: (urls: string) => void }) {
   const read = useServerFn(getPanelCustomers), prepare = useServerFn(prepareSigmaMigration);
@@ -54,9 +55,9 @@ export function PanelMigrationSource({ server, session, onSelected }: { server: 
   }, [server.id, session?.token, connected]);
   function changePage(next: number) { setPage(next); setPicked([]); onSelected(""); }
   if (!connected) return <p className="text-sm text-muted-foreground">Conecte o servidor de origem em Painéis.</p>;
-  return <section className="space-y-3">
+  return <section className="transfer-form space-y-4">
     <Input aria-label="Buscar cliente de origem" placeholder="Nome ou usuário" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); setPicked([]); onSelected(""); }} />
-    {rows.map((row) => <div key={row.id} className="space-y-2 border-b py-2">
+    {rows.map((row) => <div key={row.id} className="transfer-customer space-y-3">
       <label className="flex gap-2 text-sm"><Checkbox disabled={busy} checked={picked.includes(row.id)} onCheckedChange={(checked) => { setPicked((all) => checked ? [...all, row.id] : all.filter((id) => id !== row.id)); onSelected(""); }} /><span className="min-w-0 break-words">{row.name && <b className="block">{row.name}</b>}{row.username} · {row.expires || "—"} · {row.screens} telas</span></label>
       {picked.includes(row.id) && <Input aria-label={`Lista de origem de ${row.username}`} placeholder="Link M3U de origem" value={urls[row.id] ?? row.url ?? savedSourceUrl(clients, row.username) ?? ""} onChange={(e) => { setUrls((all) => ({ ...all, [row.id]: e.target.value })); onSelected(""); }} />}
     </div>)}
@@ -79,7 +80,7 @@ export function PanelMigrationSource({ server, session, onSelected }: { server: 
       })().catch((e) => setError(e instanceof Error ? e.message : "Não foi possível preparar as listas."))
         .finally(() => { lock.current = false; setBusy(false); });
     }}>Preparar clientes selecionados · {picked.length}</Button>
-    {busy && <p className="text-sm text-muted-foreground">Carregando…</p>}
+    {busy && <TransferActivity>Carregando…</TransferActivity>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </section>;
 }

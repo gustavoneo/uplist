@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { areaAvailable } from "@/lib/admin";
 import { PanelWorkspace } from "@/components/PanelWorkspace";
+import { PanelTransferHeading } from "@/components/PanelTransferVisuals";
 export const Route = createFileRoute("/_authenticated/troca-servidor")({
   beforeLoad: async () => {
     const access = await getAdminAccess();
@@ -18,5 +19,5 @@ export const Route = createFileRoute("/_authenticated/troca-servidor")({
 });
 function Change() {
   const { user } = Route.useRouteContext();
-  return <div className="space-y-6"><h1 className="text-2xl font-black">Troca de Servidor</h1><PanelWorkspace userId={user.id} mode="change" /></div>;
+  return <div className="space-y-6"><PanelTransferHeading mode="change" /><PanelWorkspace userId={user.id} mode="change" /></div>;
 }

@@ -11,6 +11,8 @@ import { MigrationTVSend, type MigratedPlaylist } from "@/components/MigrationTV
 import { playlistIdentity } from "@/lib/migration-targets";
 import { assertPlaylistUserAbsent } from "@/lib/playlist-migration";
 import { migrationPlaylistName } from "@/lib/migration-name";
+import { ArrowRight, FileCheck2, ShieldCheck } from "lucide-react";
+import { TransferActivity, TransferSectionTitle, TransferSteps } from "@/components/PanelTransferVisuals";
 
 export function SigmaMigration({ connectionId, connectionName = "", session, initialUrls = "", playlistOnly = false, onMigrated }: { connectionId: string; connectionName?: string; session: SigmaSession; initialUrls?: string; playlistOnly?: boolean; onMigrated?: (url: string, name: string) => void }) {
   const preflight = useServerFn(prepareSigmaMigration);
@@ -48,8 +50,9 @@ export function SigmaMigration({ connectionId, connectionName = "", session, ini
   };
   const total = items.filter((item) => picked.includes(item.id)).reduce((sum, item) => sum + Number(item.credits), 0);
   const costKnown = items.filter((item) => picked.includes(item.id)).every((item) => item.credits.trim() && Number.isFinite(Number(item.credits)) && Number(item.credits) >= 0);
-  return <section className="space-y-4 border-t pt-4">
-    <h2 className="font-bold">Listas M3U de origem</h2>
+  return <section className="transfer-form space-y-5">
+    <TransferSteps labels={["Listas M3U", "Destino e plano", "Confirmação"]} active={review || submitted ? 2 : batch ? 1 : 0} complete={completed} />
+    <TransferSectionTitle number="01">Listas M3U de origem</TransferSectionTitle>
     <Textarea aria-label="Listas de origem" placeholder="Cole o link M3U do cliente, um por linha" value={urls} readOnly={playlistOnly} disabled={busy || !!batch}
       onChange={(e) => setUrls(e.target.value)} />
     {!batch && <Button disabled={busy || !urls.trim()} onClick={() => void run(async () => {
@@ -61,20 +64,21 @@ export function SigmaMigration({ connectionId, connectionName = "", session, ini
       setBatch(created.batchId);
       const rows = created.items.length ? created.items : await sigmaMigration.list(await authorize(), session.token, created.batchId);
       setItems(rows); setPicked(rows.map((item) => item.id));
-    })}>{busy ? "Verificando…" : "Verificar listas"}</Button>}
+    })}><FileCheck2 className="size-4" />{busy ? "Verificando…" : "Verificar listas"}</Button>}
     {batch && <>
       <p className="text-xs text-muted-foreground">Lote {batch}</p>
       {!items.length && <Button variant="outline" disabled={busy || submitted} onClick={() => void run(async () => {
         const rows = await sigmaMigration.list(await authorize(), session.token, batch);
         setItems(rows); setPicked(rows.map((item) => item.id));
       })}>Atualizar lote</Button>}
-      {items.map((item) => <label key={item.id} className="flex min-w-0 items-center gap-2 text-sm">
+      {items.map((item) => <label key={item.id} className="transfer-customer flex min-w-0 items-center gap-3 text-sm">
         <Checkbox disabled={busy || submitted} checked={picked.includes(item.id)} onCheckedChange={(checked) => {
           setPicked((previous) => checked ? [...previous, item.id] : previous.filter((id) => id !== item.id)); setReview(false);
         }} />
         <span className="min-w-0 break-words">{item.username} · {item.expiry || "—"} · {item.credits || "Custo não informado"} créditos · {item.status}</span>
       </label>)}
-      <Select value={serverId} disabled={busy || submitted} onValueChange={(id) => {
+      <TransferSectionTitle number="02" detail={`${picked.length} cliente(s)`}>Servidor e plano de destino</TransferSectionTitle>
+      <div className="grid gap-3 sm:grid-cols-2"><Select value={serverId} disabled={busy || submitted} onValueChange={(id) => {
         setServerId(id); setPackageId(""); setPackages([]); setReview(false);
         void run(async () => {
           const destination = servers.find((server) => server.id === id);
@@ -87,8 +91,10 @@ export function SigmaMigration({ connectionId, connectionName = "", session, ini
         <SelectTrigger aria-label="Plano Sigma"><SelectValue placeholder="Plano" /></SelectTrigger>
         <SelectContent>{packages.map((plan) => <SelectItem key={plan.id} value={plan.id}>{plan.name}</SelectItem>)}</SelectContent>
       </Select>
-      {!submitted && <Button disabled={busy || !serverId || !packageId || !picked.length || !costKnown} onClick={() => setReview(true)}>Revisar migração</Button>}
-      {review && !submitted && <div className="space-y-3 border-t pt-3">
+      </div>
+      {!submitted && <div className="transfer-action-bar"><div><p className="text-xs text-muted-foreground">Créditos estimados</p><b className="text-2xl tabular-nums">{costKnown ? total.toFixed(2) : "—"}</b></div><Button disabled={busy || !serverId || !packageId || !picked.length || !costKnown} onClick={() => setReview(true)}>Revisar migração<ArrowRight className="size-4" /></Button></div>}
+      {review && !submitted && <div className="transfer-review space-y-4">
+        <h3 className="flex items-center gap-2 font-bold tracking-normal"><ShieldCheck className="size-5 text-warning" />Confirmar migração</h3>
         <p className="text-sm">{picked.length} cliente(s) → {servers.find((server) => server.id === serverId)?.name} · {packages.find((plan) => plan.id === packageId)?.name} · {total.toFixed(2)} créditos estimados.</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="destructive" disabled={busy} onClick={() => void run(async () => {
@@ -122,11 +128,12 @@ export function SigmaMigration({ connectionId, connectionName = "", session, ini
           <Button variant="outline" disabled={busy} onClick={() => setReview(false)}>Cancelar</Button>
         </div>
       </div>}
-      {completed && <p role="status" className="text-sm text-success">Aprovação aceita pelo Sigma. Confira os clientes no painel.</p>}
+      {completed && <TransferActivity success>Aprovação aceita pelo Sigma. Confira os clientes no painel.</TransferActivity>}
       {newUrl && <div className="space-y-2"><p className="break-all text-xs">{newUrl}</p><Button variant="outline" onClick={() => void run(() => navigator.clipboard.writeText(newUrl))}>Copiar nova lista</Button></div>}
       {!playlistOnly && onMigrated && migrated.filter((row) => row.url).map((row) => <Button key={row.oldUrl} type="button" variant="outline" onClick={() => { if (row.url) onMigrated(row.url, row.name); }}>Usar nova lista · {row.label}</Button>)}
       {completed && !(playlistOnly && onMigrated) && (migrated.length ? <MigrationTVSend playlists={migrated} /> : <p className="text-sm text-muted-foreground">Não foi possível relacionar os clientes migrados às listas de origem; nenhum envio ao app foi feito.</p>)}
     </>}
-    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    {busy && <TransferActivity>{submitted ? "Migrando clientes…" : "Verificando listas e destinos…"}</TransferActivity>}
+    {error && <p role="alert" className="transfer-arrive rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error}</p>}
   </section>;
 }

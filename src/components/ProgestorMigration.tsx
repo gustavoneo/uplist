@@ -7,6 +7,8 @@ import { checkPanelMigration, getPanelCustomers, importPanelMigration } from "@/
 import { MigrationTVSend, type MigratedPlaylist } from "@/components/MigrationTVSend";
 import type { PanelMigrationCheck } from "@/lib/panels";
 import { assertPlaylistUserAbsent } from "@/lib/playlist-migration";
+import { FileCheck2, ShieldCheck } from "lucide-react";
+import { TransferActivity, TransferSectionTitle, TransferSteps } from "@/components/PanelTransferVisuals";
 
 export function ProgestorMigration({ connectionId, connectionName = "", initialUrls = "", playlistOnly = false, onMigrated }: { connectionId: string; connectionName?: string; initialUrls?: string; playlistOnly?: boolean; onMigrated?: (url: string, name: string) => void }) {
   const check = useServerFn(checkPanelMigration);
@@ -41,7 +43,9 @@ export function ProgestorMigration({ connectionId, connectionName = "", initialU
     }
   };
   return (
-    <div className="max-w-2xl space-y-3">
+    <div className="transfer-form space-y-5">
+      <TransferSteps labels={["Lista M3U", "Verificação", "Confirmação"]} active={preview ? 2 : busy ? 1 : 0} complete={!!done.length && !url} />
+      <TransferSectionTitle number="01">Lista M3U de origem</TransferSectionTitle>
       <form
         className="flex flex-col gap-2 sm:flex-row"
         onSubmit={(e) => {
@@ -65,17 +69,19 @@ export function ProgestorMigration({ connectionId, connectionName = "", initialU
           disabled={busy}
         />
         <Button type="submit" disabled={busy || uncertain || !url.trim()}>
+          <FileCheck2 className="size-4" />
           {busy && !preview ? "Verificando…" : "Verificar"}
         </Button>
       </form>
       {preview && (
-        <div className="space-y-2 rounded-lg border p-3 text-sm">
+        <div className="transfer-review space-y-4 text-sm">
+          <h3 className="flex items-center gap-2 font-bold tracking-normal"><ShieldCheck className="size-5 text-warning" />Confirmar migração</h3>
           <p>
             Linha <b>{preview.user}</b> · origem <b>{preview.origin}</b> · {preview.screens} telas ·{" "}
             {preview.days} dias
           </p>
-          <p>
-            Custo: <b>{preview.cost} créditos</b>
+          <p className="border-y py-3">
+            Custo: <b className="text-xl tabular-nums">{preview.cost} créditos</b>
           </p>
           <Button
             disabled={busy || uncertain}
@@ -110,14 +116,13 @@ export function ProgestorMigration({ connectionId, connectionName = "", initialU
         </div>
       )}
       {uncertain && <p role="alert" className="text-sm text-destructive">Confira o resultado no painel antes de tentar novamente. A migração não será reenviada.</p>}
-      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {busy && <TransferActivity>{preview ? "Migrando cliente…" : "Verificando lista…"}</TransferActivity>}
+      {error && <p role="alert" className="transfer-arrive rounded-lg border border-destructive/30 bg-destructive/5 p-4 text-sm text-destructive">{error}</p>}
       {!!remaining.length && <p className="text-sm text-muted-foreground">{remaining.length} cliente(s) aguardando verificação.</p>}
       {!!migrated.length && !(playlistOnly && onMigrated) && <MigrationTVSend playlists={migrated} />}
       {!playlistOnly && onMigrated && migrated.filter((row) => row.url).map((row) => <Button key={row.oldUrl} type="button" variant="outline" onClick={() => { if (row.url) onMigrated(row.url, row.name); }}>Usar nova lista · {row.label}</Button>)}
       {done.map((d) => (
-        <div key={d} className="font-mono text-xs text-muted-foreground">
-          {d}
-        </div>
+        <TransferActivity key={d} success>{d}</TransferActivity>
       ))}
     </div>
   );

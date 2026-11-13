@@ -2,6 +2,7 @@ import { createFileRoute, redirect } from "@tanstack/react-router";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { areaAvailable } from "@/lib/admin";
 import { PanelWorkspace } from "@/components/PanelWorkspace";
+import { PanelTransferHeading } from "@/components/PanelTransferVisuals";
 
 export const Route = createFileRoute("/_authenticated/migracao")({
   beforeLoad: async () => {
@@ -19,5 +20,5 @@ export const Route = createFileRoute("/_authenticated/migracao")({
 });
 function Migration() {
   const { user } = Route.useRouteContext();
-  return <div className="space-y-6"><h1 className="text-2xl font-black">Migração (M3U)</h1><PanelWorkspace userId={user.id} mode="import" /></div>;
+  return <div className="space-y-6"><PanelTransferHeading mode="import" /><PanelWorkspace userId={user.id} mode="import" /></div>;
 }
