@@ -97,6 +97,7 @@ it("finds and changes the exact username within the bound panel despite a differ
   expect(screen.queryByText("Unrelated client")).not.toBeInTheDocument();
   expect(screen.getByRole("textbox", { name: "Usuário no painel" })).toBeDisabled();
   expect(m.customers).toHaveBeenCalledWith("https://painelplus.site", "synthetic", 1, "one", "");
+  fireEvent.change(screen.getAllByRole("combobox")[1] as HTMLElement, { target: { value: "s1" } });
   fireEvent.change(screen.getAllByRole("combobox")[2] as HTMLElement, { target: { value: "p1" } });
   fireEvent.click(screen.getAllByRole("checkbox")[1] as HTMLElement);
   fireEvent.click(screen.getByRole("button", { name: /Revisar troca/ }));
@@ -104,4 +105,20 @@ it("finds and changes the exact username within the bound panel despite a differ
   fireEvent.click(screen.getByRole("button", { name: "Confirmar troca" }));
   await waitFor(() => expect(m.move).toHaveBeenCalledTimes(1));
   expect(m.move).toHaveBeenCalledWith("https://painelplus.site", "synthetic", expect.objectContaining({ id: "c1" }), "s1", "p1", expect.any(Array));
+});
+it("marks Best Play as current without choosing a destination or moving the customer", async () => {
+  m.authorize.mockResolvedValue({ origin: "https://painelx3.digital" });
+  m.servers.mockResolvedValue([
+    { id: "best", name: "🟣 Best Play 🟣 (agora com 2 telas)", packages: [{ id: "p1", name: "Premium" }] },
+    { id: "orion", name: "Orion", packages: [{ id: "p2", name: "Premium" }] },
+  ]);
+  m.customers.mockResolvedValue({ customers: [{ id: "customer", username: "952323004", name: "Cliente", serverId: "best", server: "Best Play" }], lastPage: 1 });
+  render(<PanelServerChange connectionId="x3" session={{ token: "synthetic", balance: "5" }} initialUrl="https://example.test/get.php?username=952323004" />);
+  await waitFor(() => expect(screen.getAllByRole("combobox")[0]).toHaveValue("best"));
+  expect(screen.getAllByRole("combobox")[0]).toBeDisabled();
+  expect(screen.getAllByRole("combobox")[1]).toHaveValue("");
+  fireEvent.change(screen.getAllByRole("combobox")[1] as HTMLElement, { target: { value: "orion" } });
+  expect(screen.getAllByRole("combobox")[0]).toHaveValue("best");
+  expect(screen.getAllByRole("combobox")[1]).toHaveValue("orion");
+  expect(m.move).not.toHaveBeenCalled();
 });

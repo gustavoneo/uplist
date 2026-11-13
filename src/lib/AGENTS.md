@@ -1,4 +1,5 @@
 # Connected panels
+- Playlist-bound internal changes display the current server from the panel customer's ID, or a unique exact returned server name when ID is absent; derive it after either read completes, keep source read-only and destination user-selected, and never infer source from playlist DNS or title.
 - Playlist-origin scans isolate failures by connection and scan all pages for exact usernames; deduplicate customer IDs, discard incomplete scans, use returned DNS only to disambiguate successful matches, and name failed panels if none match, so an expired unrelated session cannot prevent finding a valid customer.
 - Playlist editing offers independently permission-gated internal change and cross-panel import with the current M3U prefilled; a completed editor import automatically replaces the draft URL/name, preserving its ID until Save, and skips separate TV sending to avoid duplicates. Standalone imports retain explicit use/send actions.
 - Pass the selected connection name to migration adapters and resolve playlist names through the shared migration-name helper so adapters never substitute engine or plan labels for connection identity.

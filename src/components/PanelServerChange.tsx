@@ -9,6 +9,7 @@ import { Progress } from "@/components/ui/progress";
 import { prepareSigmaServerChange } from "@/lib/panels.functions";
 import { sigmaMigration, sigmaServerChange, type SigmaSession } from "@/lib/sigma-browser";
 import { canMoveCustomer } from "@/lib/panel-capabilities";
+import { currentPanelServer } from "@/lib/panel-current-server";
 import { playlistIdentity } from "@/lib/migration-targets";
 import type { X3Customer, X3Server } from "@/lib/x3";
 import { MigrationTVSend } from "@/components/MigrationTVSend";
@@ -42,7 +43,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
     finally { lock.current = false; setBusy(false); }
   };
   const search = async (next: number, isActive: () => boolean = () => true) => {
-    const result = await sigmaServerChange.customers(await authorize(), session.token, next, identity?.username ?? username, source);
+    const result = await sigmaServerChange.customers(await authorize(), session.token, next, identity?.username ?? username, initialUrl ? "" : source);
     const verified: X3Customer[] = [];
     if (initialUrl) {
       for (const customer of result.customers) {
@@ -58,7 +59,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
     if (!isActive()) return;
     // Publish servers before looking up plans: a failed plan request must not erase valid destinations.
     setServers(list); setPlan(""); setReview(false);
-    const single = list.length === 1 ? list[0] : undefined;
+    const single = !initialUrl && list.length === 1 ? list[0] : undefined;
     setDestination(single?.id ?? "");
     if (single && !single.packages.length) {
       const packages = await sigmaMigration.packages(await authorize(), session.token, single.id);
@@ -70,7 +71,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
     // Initial reads own their lifecycle, not the action mutex: effect cleanup/replay
     // must not skip the replacement load or let an old connection publish data.
     lock.current = true; setBusy(true); setError("");
-    setServers([]); setCustomers([]); setDestination(""); setPlan("");
+    setServers([]); setCustomers([]); setSource(""); setDestination(""); setPlan("");
     setPicked([]); setReview(false); setResults({}); setOriginals({});
     void Promise.allSettled([
       search(1, () => alive),
@@ -88,11 +89,12 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
   const destName = servers.find((server) => server.id === destination)?.name ?? "";
   const plans = servers.find((server) => server.id === destination)?.packages ?? [];
   const shown = customers.filter((customer) => [customer.name, customer.username, customer.notes].join(" ").toLowerCase().includes(filter.toLowerCase()));
+  const detectedSource = initialUrl ? currentPanelServer(customers, servers) : "";
   return <section className="space-y-4">
     <>
       <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void run(() => search(1)); }}>
         <Input className="min-w-0 flex-1" aria-label="Usuário no painel" placeholder="Buscar usuário" value={username} disabled={busy || !!initialUrl} onChange={(e) => setUsername(e.target.value)} />
-        <Select value={source || "all"} disabled={busy} onValueChange={(id) => setSource(id === "all" ? "" : id)}>
+        <Select value={(initialUrl ? detectedSource : source) || "all"} disabled={busy || !!initialUrl} onValueChange={(id) => setSource(id === "all" ? "" : id)}>
           <SelectTrigger className="w-full sm:w-56" aria-label="Servidor atual"><SelectValue placeholder="Servidor atual" /></SelectTrigger>
           <SelectContent><SelectItem value="all">Todos os servidores</SelectItem>{servers.map((server) => <SelectItem key={server.id} value={server.id}>{server.name}</SelectItem>)}</SelectContent>
         </Select>
