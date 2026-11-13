@@ -9,6 +9,7 @@ import type { PanelMigrationCheck } from "@/lib/panels";
 import { assertPlaylistUserAbsent } from "@/lib/playlist-migration";
 import { FileCheck2, ShieldCheck } from "lucide-react";
 import { TransferActivity, TransferSectionTitle, TransferSteps } from "@/components/PanelTransferVisuals";
+import { useTransferScroll } from "@/hooks/use-transfer-scroll";
 
 export function ProgestorMigration({ connectionId, connectionName = "", initialUrls = "", playlistOnly = false, onMigrated }: { connectionId: string; connectionName?: string; initialUrls?: string; playlistOnly?: boolean; onMigrated?: (url: string, name: string) => void }) {
   const check = useServerFn(checkPanelMigration);
@@ -19,6 +20,7 @@ export function ProgestorMigration({ connectionId, connectionName = "", initialU
   const [remaining, setRemaining] = useState(initialUrls.split(/\r?\n/).slice(1).filter(Boolean));
   const [uncertain, setUncertain] = useState(false);
   const lock = useRef(false);
+  const flow = useTransferScroll();
   const [preview, setPreview] = useState<PanelMigrationCheck | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string[]>([]);
@@ -43,7 +45,7 @@ export function ProgestorMigration({ connectionId, connectionName = "", initialU
     }
   };
   return (
-    <div className="transfer-form space-y-5">
+    <div ref={flow.ref} className="transfer-form space-y-5">
       <TransferSteps labels={["Lista M3U", "Verificação", "Confirmação"]} active={preview ? 2 : busy ? 1 : 0} complete={!!done.length && !url} />
       <TransferSectionTitle number="01">Lista M3U de origem</TransferSectionTitle>
       <form
@@ -54,6 +56,7 @@ export function ProgestorMigration({ connectionId, connectionName = "", initialU
           void run(async () => {
             await checkDestination();
             setPreview(await check({ data: { connectionId, url: url.trim() } }));
+            flow.advance("review");
           });
         }}
       >
@@ -74,7 +77,7 @@ export function ProgestorMigration({ connectionId, connectionName = "", initialU
         </Button>
       </form>
       {preview && (
-        <div className="transfer-review space-y-4 text-sm">
+        <div data-transfer-target="review" className="transfer-review space-y-4 text-sm">
           <h3 className="flex items-center gap-2 font-bold tracking-normal"><ShieldCheck className="size-5 text-warning" />Confirmar migração</h3>
           <p>
             Linha <b>{preview.user}</b> · origem <b>{preview.origin}</b> · {preview.screens} telas ·{" "}

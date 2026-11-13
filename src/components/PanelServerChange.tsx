@@ -14,6 +14,7 @@ import { playlistIdentity } from "@/lib/migration-targets";
 import type { X3Customer, X3Server } from "@/lib/x3";
 import { MigrationTVSend } from "@/components/MigrationTVSend";
 import { TransferActivity, TransferSectionTitle, TransferSteps } from "@/components/PanelTransferVisuals";
+import { useTransferScroll } from "@/hooks/use-transfer-scroll";
 
 type Result = { state: "ok" | "uncertain"; message: string; url: string | null };
 export function PanelServerChange({ connectionId, session, initialUrl = "", onMigrated }: {
@@ -35,6 +36,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [review, setReview] = useState(false), [done, setDone] = useState(0);
   const lock = useRef(false);
+  const flow = useTransferScroll();
   const identity = playlistIdentity(initialUrl);
   const authorize = async () => (await preflight({ data: { connectionId } })).origin;
   const run = async (action: () => Promise<void>) => {
@@ -91,7 +93,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
   const plans = servers.find((server) => server.id === destination)?.packages ?? [];
   const shown = customers.filter((customer) => [customer.name, customer.username, customer.notes].join(" ").toLowerCase().includes(filter.toLowerCase()));
   const detectedSource = initialUrl ? currentPanelServer(customers, servers) : "";
-  return <section className="transfer-form space-y-5">
+  return <section ref={flow.ref} className="transfer-form space-y-5">
     <TransferSteps labels={["Clientes", "Destino", "Confirmação"]} active={review ? 2 : picked.length ? 1 : 0} />
     <>
       <TransferSectionTitle number="01" detail={`${picked.length} selecionado(s)`}>Clientes do painel</TransferSectionTitle>
@@ -115,7 +117,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
         }}><SelectTrigger aria-label="Servidor de destino"><SelectValue placeholder="Servidor de destino" /></SelectTrigger>
           <SelectContent>{servers.map((server) => <SelectItem key={server.id} value={server.id}>{server.name}</SelectItem>)}</SelectContent>
         </Select>
-        <Select value={plan} disabled={busy || !plans.length} onValueChange={(id) => { setPlan(id); setReview(false); }}>
+        <Select value={plan} disabled={busy || !plans.length} onValueChange={(id) => { setPlan(id); setReview(false); flow.advance("customers"); }}>
           <SelectTrigger aria-label="Plano de destino"><SelectValue placeholder="Plano / modalidade de destino" /></SelectTrigger>
           <SelectContent>{plans.map((item) => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent>
         </Select>
@@ -123,7 +125,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
       <Button variant="outline" size="sm" disabled={busy} onClick={() => void run(() => loadDestinations())}><RefreshCw className="h-4 w-4" />Atualizar destinos</Button>
       {!busy && !servers.length && <p className="text-sm text-muted-foreground">O painel não retornou destinos para troca.</p>}
       {!busy && destination && !plans.length && <p className="text-sm text-muted-foreground">O painel não retornou planos para este destino.</p>}
-      <div className="flex flex-wrap items-center justify-between gap-2">
+      <div data-transfer-target="customers" className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex items-center gap-2 text-sm"><Checkbox disabled={busy} checked={shown.length > 0 && shown.filter((c) => !results[c.id]).every((c) => picked.includes(c.id))} onCheckedChange={(checked) => { setPicked(checked ? shown.filter((c) => !results[c.id]).map((c) => c.id) : []); setReview(false); }} />Selecionar página</label>
         <div className="flex items-center gap-2"><Button size="icon" variant="outline" aria-label="Página anterior" disabled={busy || page <= 1} onClick={() => void run(() => search(page - 1))}><ChevronLeft className="h-4 w-4" /></Button><span className="text-sm">{page}/{pages}</span><Button size="icon" variant="outline" aria-label="Próxima página" disabled={busy || page >= pages} onClick={() => void run(() => search(page + 1))}><ChevronRight className="h-4 w-4" /></Button></div>
       </div>
@@ -143,8 +145,8 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
       })}</ul>
       {!busy && !shown.length && <div className="flex flex-col items-center gap-3 border-y py-10 text-muted-foreground"><Users className="size-8" /><p className="text-sm">Nenhum cliente encontrado.</p></div>}
       {busy && <Progress value={done / Math.max(1, selected.length) * 100} />}
-      <div className="transfer-action-bar"><span className="flex items-center gap-2 text-sm text-muted-foreground"><Users className="size-4" />{picked.length} cliente(s) selecionado(s)</span><Button disabled={busy || !eligible} onClick={() => setReview(true)}><ArrowRightLeft className="size-4" />Revisar troca · {picked.length}</Button></div>
-      {review && <div className="transfer-review space-y-4"><h3 className="flex items-center gap-2 font-bold tracking-normal"><ShieldCheck className="size-5 text-warning" />Confirmar alteração</h3><p className="text-sm">Trocar {selected.length} cliente(s) para {destName} · {plans.find((item) => item.id === plan)?.name}. O painel pode debitar créditos conforme suas regras.</p>
+      <div className="transfer-action-bar"><span className="flex items-center gap-2 text-sm text-muted-foreground"><Users className="size-4" />{picked.length} cliente(s) selecionado(s)</span><Button disabled={busy || !eligible} onClick={() => { setReview(true); flow.advance("review"); }}><ArrowRightLeft className="size-4" />Revisar troca · {picked.length}</Button></div>
+      {review && <div data-transfer-target="review" className="transfer-review space-y-4"><h3 className="flex items-center gap-2 font-bold tracking-normal"><ShieldCheck className="size-5 text-warning" />Confirmar alteração</h3><p className="text-sm">Trocar {selected.length} cliente(s) para {destName} · {plans.find((item) => item.id === plan)?.name}. O painel pode debitar créditos conforme suas regras.</p>
         <div className="flex flex-wrap gap-2"><Button variant="destructive" disabled={busy || !eligible} onClick={() => void run(async () => {
           setReview(false); setDone(0);
           for (const customer of selected) {

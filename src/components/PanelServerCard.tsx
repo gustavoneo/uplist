@@ -25,7 +25,7 @@ export function PanelServerCard({ server, session, health, busy, syncPaused = fa
   const checking = health?.status === "checking";
   const status = health?.status === "expired" ? "Sessão expirada" : !saved ? "Desconectado" : checking ? "Reconectando…" : health?.status === "active" ? "Ativo" : health?.status === "unavailable" ? "Sem comunicação" : "Conexão salva";
   const ready = panelCanConnect(server) || panelCanTrySigma(server);
-  return <article className="panel-server-card flex h-full min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-card-foreground" data-status={health?.status ?? (saved ? "saved" : "disconnected")}>
+  return <article className="panel-server-card flex min-w-0 flex-col overflow-hidden rounded-xl border bg-card text-card-foreground" data-status={health?.status ?? (saved ? "saved" : "disconnected")}>
     <header className="panel-server-heading flex flex-wrap items-center justify-between gap-3 px-5 pb-4 pt-5 sm:px-6 sm:pt-6">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <span className="panel-server-emblem grid size-12 shrink-0 place-items-center rounded-lg"><Server className="size-6" /></span>

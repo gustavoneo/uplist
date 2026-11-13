@@ -141,7 +141,7 @@ function Panels() {
       {!connection.data.length && (
         <p className="py-8 text-muted-foreground">Nenhum servidor cadastrado.</p>
       )}
-      <div className="grid auto-rows-fr items-stretch gap-6 lg:grid-cols-2">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         {connection.data.map((server) => (
           <PanelServerCard key={server.id} server={server} session={sigmaSessions[server.id]} health={health[server.id]} busy={busy}
             syncPaused={paused[server.id] ?? false} onToggleSync={() => togglePause(server.id)}

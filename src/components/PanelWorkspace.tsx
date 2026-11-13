@@ -14,6 +14,7 @@ import { PanelServerChange } from "@/components/PanelServerChange";
 import { PanelMigrationSource } from "@/components/PanelMigrationSource";
 import { ArrowUpRight, CheckCircle2, Link2, Server } from "lucide-react";
 import { TransferConnection, TransferSectionTitle } from "@/components/PanelTransferVisuals";
+import { useTransferScroll } from "@/hooks/use-transfer-scroll";
 
 export function PanelWorkspace({ userId, mode, initialUrl, playlistOnly = false, onMigrated }: {
   userId: string; mode: "import" | "change"; initialUrl?: string;
@@ -27,6 +28,7 @@ export function PanelWorkspace({ userId, mode, initialUrl, playlistOnly = false,
   const [id, setId] = useState("");
   const [sourceId, setSourceId] = useState("");
   const [sourceUrls, setSourceUrls] = useState("");
+  const flow = useTransferScroll();
   const available = query.data.filter((server) => mode === "change" ? server.engine === "sigma" : true);
   const defaultServer = available.find((server) => sessions[server.id] || (panelCanConnect(server) && server.connected_at)) ?? available[0];
   const boundChange = mode === "change" && !!initialUrl;
@@ -56,19 +58,19 @@ export function PanelWorkspace({ userId, mode, initialUrl, playlistOnly = false,
   const session = selected ? sessions[selected.id] : undefined;
   const source = playlistOnly ? undefined : query.data.find((server) => server.id === sourceId);
   const importUrls = playlistOnly ? initialUrl || "" : sourceUrls || initialUrl || "";
-  return <div className="transfer-workspace">
+  return <div ref={flow.ref} className="transfer-workspace">
     {mode === "import" && !playlistOnly && <section className="space-y-4 border-b">
       <TransferSectionTitle number="01">Servidor de origem</TransferSectionTitle>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="group" aria-label="Servidores de origem">
-        <Button className="transfer-choice" variant="outline" aria-pressed={!sourceId} onClick={() => { setSourceId(""); setSourceUrls(""); }}><Link2 className="text-primary" /><span>Link M3U</span>{!sourceId && <CheckCircle2 className="ml-auto" />}</Button>
-        {query.data.map((server) => <Button className="transfer-choice" key={server.id} disabled={server.id === selected?.id} aria-pressed={sourceId === server.id} variant="outline" onClick={() => { setSourceId(server.id); setSourceUrls(""); }}><Server className="text-muted-foreground" /><span>{server.name}</span>{sourceId === server.id && <CheckCircle2 className="ml-auto" />}</Button>)}
+        <Button className="transfer-choice" variant="outline" aria-pressed={!sourceId} onClick={() => { setSourceId(""); setSourceUrls(""); flow.advance("destination"); }}><Link2 className="text-primary" /><span>Link M3U</span>{!sourceId && <CheckCircle2 className="ml-auto" />}</Button>
+        {query.data.map((server) => <Button className="transfer-choice" key={server.id} disabled={server.id === selected?.id} aria-pressed={sourceId === server.id} variant="outline" onClick={() => { setSourceId(server.id); setSourceUrls(""); flow.advance("source"); }}><Server className="text-muted-foreground" /><span>{server.name}</span>{sourceId === server.id && <CheckCircle2 className="ml-auto" />}</Button>)}
       </div>
-      {source && <PanelMigrationSource key={source.id} server={source} {...(sessions[source.id] ? { session: sessions[source.id] } : {})} onSelected={setSourceUrls} />}
+      {source && <div data-transfer-target="source"><PanelMigrationSource key={source.id} server={source} {...(sessions[source.id] ? { session: sessions[source.id] } : {})} onSelected={(urls) => { setSourceUrls(urls); if (urls) flow.advance("destination"); }} /></div>}
     </section>}
-    <div className="transfer-destination space-y-4">
+    <div data-transfer-target="destination" className="transfer-destination space-y-4">
       <TransferSectionTitle number={mode === "change" || playlistOnly ? "01" : "02"}>{mode === "change" ? "Painel do cliente" : "Painel que receberá os clientes"}</TransferSectionTitle>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="group" aria-label="Painéis">
-        {(boundChange ? selected ? [selected] : [] : available).map((server) => <Button key={server.id} disabled={boundChange || mode === "import" && server.id === sourceId} variant="outline" aria-pressed={selected?.id === server.id} onClick={() => setId(server.id)} className="transfer-choice">
+        {(boundChange ? selected ? [selected] : [] : available).map((server) => <Button key={server.id} disabled={boundChange || mode === "import" && server.id === sourceId} variant="outline" aria-pressed={selected?.id === server.id} onClick={() => { setId(server.id); flow.advance("operation"); }} className="transfer-choice">
           <Server className="text-primary" /><span className="min-w-0 break-words">{server.name}<span className="block text-xs font-normal text-muted-foreground">{PANEL_CATALOG.find((engine) => engine.id === server.engine)?.name}</span></span>{selected?.id === server.id && <CheckCircle2 className="ml-auto" />}
         </Button>)}
       </div>
@@ -76,7 +78,7 @@ export function PanelWorkspace({ userId, mode, initialUrl, playlistOnly = false,
     {boundChange && !selected && <p role={origin?.error ? "alert" : "status"} className="text-sm text-muted-foreground">{origin?.url === initialUrl && origin.error ? origin.error : "Verificando o painel da lista atual…"}</p>}
     {!available.length && <p className="text-sm text-muted-foreground">{mode === "change" ? "Nenhum painel Sigma cadastrado para troca." : "Nenhum servidor cadastrado."}</p>}
     {selected && <>
-      <TransferConnection name={selected.name} engine={PANEL_CATALOG.find((engine) => engine.id === selected.engine)?.name} />
+      <div data-transfer-target="operation"><TransferConnection name={selected.name} engine={PANEL_CATALOG.find((engine) => engine.id === selected.engine)?.name} /></div>
       {panelCanTrySigma(selected) && session ? mode === "change"
         ? <PanelServerChange key={selected.id} connectionId={selected.id} session={session} {...(initialUrl ? { initialUrl } : {})} {...(onMigrated ? { onMigrated } : {})} />
         : sourceId && !sourceUrls ? <p className="text-sm text-muted-foreground">Selecione os clientes de origem e prepare as listas.</p>
