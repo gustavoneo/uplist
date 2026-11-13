@@ -48,9 +48,9 @@ export function PanelWorkspace({ userId, mode, initialUrl, playlistOnly = false,
       {panelCanTrySigma(selected) && session ? mode === "change"
         ? <PanelServerChange key={selected.id} connectionId={selected.id} session={session} {...(initialUrl ? { initialUrl } : {})} {...(onMigrated ? { onMigrated } : {})} />
         : sourceId && !sourceUrls ? <p className="text-sm text-muted-foreground">Selecione os clientes de origem e prepare as listas.</p>
-          : <SigmaMigration key={`${selected.id}:${importUrls}`} connectionId={selected.id} session={session} initialUrls={importUrls} playlistOnly={playlistOnly} {...(onMigrated ? { onMigrated } : {})} />
+          : <SigmaMigration key={`${selected.id}:${importUrls}`} connectionId={selected.id} connectionName={selected.name} session={session} initialUrls={importUrls} playlistOnly={playlistOnly} {...(onMigrated ? { onMigrated } : {})} />
         : panelCanConnect(selected) && selected.connected_at && mode === "import"
-          ? sourceId && !sourceUrls ? <p className="text-sm text-muted-foreground">Selecione os clientes de origem e prepare as listas.</p> : <ProgestorMigration key={`${selected.id}:${importUrls}`} connectionId={selected.id} initialUrls={importUrls} playlistOnly={playlistOnly} {...(onMigrated ? { onMigrated } : {})} />
+          ? sourceId && !sourceUrls ? <p className="text-sm text-muted-foreground">Selecione os clientes de origem e prepare as listas.</p> : <ProgestorMigration key={`${selected.id}:${importUrls}`} connectionId={selected.id} connectionName={selected.name} initialUrls={importUrls} playlistOnly={playlistOnly} {...(onMigrated ? { onMigrated } : {})} />
           : <p className="text-sm text-muted-foreground">{mode === "change" && selected.engine !== "sigma" ? "Troca interna indisponível neste painel; destinos e modalidades ainda não foram validados." : panelCanTrySigma(selected) || panelCanConnect(selected) ? "Conecte este servidor em Painéis com usuário e senha." : "As ações deste tipo de painel ainda não foram validadas."}</p>}
     </>}
     <Button variant="outline" asChild><Link to="/paineis">Gerenciar conexões</Link></Button>

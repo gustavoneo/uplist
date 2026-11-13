@@ -10,8 +10,9 @@ import type { X3Item, X3Server, X3MigrationItem } from "@/lib/x3";
 import { MigrationTVSend, type MigratedPlaylist } from "@/components/MigrationTVSend";
 import { playlistIdentity } from "@/lib/migration-targets";
 import { assertPlaylistUserAbsent } from "@/lib/playlist-migration";
+import { migrationPlaylistName } from "@/lib/migration-name";
 
-export function SigmaMigration({ connectionId, session, initialUrls = "", playlistOnly = false, onMigrated }: { connectionId: string; session: SigmaSession; initialUrls?: string; playlistOnly?: boolean; onMigrated?: (url: string, name: string) => void }) {
+export function SigmaMigration({ connectionId, connectionName = "", session, initialUrls = "", playlistOnly = false, onMigrated }: { connectionId: string; connectionName?: string; session: SigmaSession; initialUrls?: string; playlistOnly?: boolean; onMigrated?: (url: string, name: string) => void }) {
   const preflight = useServerFn(prepareSigmaMigration);
   const [urls, setUrls] = useState(initialUrls);
   const [batch, setBatch] = useState("");
@@ -103,7 +104,7 @@ export function SigmaMigration({ connectionId, session, initialUrls = "", playli
                 const oldMatches = originUrls.filter((url) => playlistIdentity(url)?.username === item.username);
                 const oldUrl = oldMatches.length === 1 ? oldMatches[0] : undefined;
                 if (!oldUrl) continue;
-                const name = servers.find((row) => row.id === serverId)?.name ?? "Lista nova";
+                const name = migrationPlaylistName(connectionName, servers, serverId);
                 let url: string | null = null;
                 try {
                   url = await readSigmaMigratedPlaylist(await authorize(), session.token, item.username, serverId, result.reply);

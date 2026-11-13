@@ -30,11 +30,11 @@ it("automatically replaces the editor draft after Sigma returns the migrated pla
   const newUrl = "https://new.example/get.php?username=marcelino&password=new";
   m.authorize.mockResolvedValue({ origin: "https://painelx3.digital" });
   m.customers.mockResolvedValue({ customers: [], lastPage: 1 });
-  m.servers.mockResolvedValue([{ id: "s1", name: "Destino", packages: [{ id: "p1", name: "Plano" }] }]);
+  m.servers.mockResolvedValue([{ id: "s1", name: "Destino", packages: [{ id: "p1", name: "Plano" }] }, { id: "s2", name: "Outro", packages: [] }]);
   m.create.mockResolvedValue({ batchId: "b1", items: [{ id: "i1", username: "marcelino", credits: "1", status: "ready" }] });
   m.approve.mockResolvedValue({ url: newUrl, reply: {} });
   m.readback.mockResolvedValue(newUrl);
-  render(<SigmaMigration connectionId="x3" session={{ token: "synthetic", balance: "5" }} initialUrls={url} playlistOnly onMigrated={onMigrated} />);
+  render(<SigmaMigration connectionId="x3" connectionName="X3" session={{ token: "synthetic", balance: "5" }} initialUrls={url} playlistOnly onMigrated={onMigrated} />);
   expect(onMigrated).not.toHaveBeenCalled();
   await confirmSigma();
   await waitFor(() => expect(onMigrated).toHaveBeenCalledWith(newUrl, "Destino"));
@@ -49,15 +49,29 @@ it("automatically replaces the editor draft after ProGestor import without a sep
   m.customers.mockResolvedValue({ customers: [], pages: 1 });
   m.check.mockResolvedValue({ user: "marcelino", origin: "Antigo", screens: 1, days: 30, cost: 1, message: "" });
   m.importLine.mockResolvedValue({ id: "new", user: "marcelino", cost: 1, balance: 4, url: newUrl });
-  render(<ProgestorMigration connectionId="pro" initialUrls={url} playlistOnly onMigrated={onMigrated} />);
+  render(<ProgestorMigration connectionId="pro" connectionName="ProStreaming" initialUrls={url} playlistOnly onMigrated={onMigrated} />);
   fireEvent.click(screen.getByRole("button", { name: "Verificar" }));
   await screen.findByRole("button", { name: "Confirmar migração" });
   expect(onMigrated).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Confirmar migração" }));
-  await waitFor(() => expect(onMigrated).toHaveBeenCalledWith(newUrl, "ProGestor"));
+  await waitFor(() => expect(onMigrated).toHaveBeenCalledWith(newUrl, "ProStreaming"));
   expect(onMigrated).toHaveBeenCalledTimes(1);
   expect(m.importLine).toHaveBeenCalledTimes(1);
   expect(m.tvSend).not.toHaveBeenCalled();
+});
+
+it("names a SlimPlus migration after its connection instead of its single IPTV destination", async () => {
+  const onMigrated = vi.fn();
+  const newUrl = "https://new.example/get.php?username=marcelino&password=new";
+  m.authorize.mockResolvedValue({ origin: "https://painelplus.site" });
+  m.customers.mockResolvedValue({ customers: [], lastPage: 1 });
+  m.servers.mockResolvedValue([{ id: "s1", name: "IPTV", packages: [{ id: "p1", name: "1 mês" }] }]);
+  m.create.mockResolvedValue({ batchId: "b1", items: [{ id: "i1", username: "marcelino", credits: "1", status: "ready" }] });
+  m.approve.mockResolvedValue({ url: newUrl, reply: {} });
+  m.readback.mockResolvedValue(newUrl);
+  render(<SigmaMigration connectionId="slim" connectionName="SlimPlus" session={{ token: "synthetic", balance: "5" }} initialUrls={url} playlistOnly onMigrated={onMigrated} />);
+  await confirmSigma();
+  await waitFor(() => expect(onMigrated).toHaveBeenCalledWith(newUrl, "SlimPlus"));
 });
 
 it("keeps standalone migration results explicit instead of automatically updating an editor", async () => {
@@ -65,7 +79,7 @@ it("keeps standalone migration results explicit instead of automatically updatin
   const newUrl = "https://new.example/get.php?username=marcelino&password=new";
   m.check.mockResolvedValue({ user: "marcelino", origin: "Antigo", screens: 1, days: 30, cost: 1, message: "" });
   m.importLine.mockResolvedValue({ id: "new", user: "marcelino", cost: 1, balance: 4, url: newUrl });
-  render(<ProgestorMigration connectionId="pro" initialUrls={url} onMigrated={onMigrated} />);
+  render(<ProgestorMigration connectionId="pro" connectionName="ProStreaming" initialUrls={url} onMigrated={onMigrated} />);
   fireEvent.click(screen.getByRole("button", { name: "Verificar" }));
   await screen.findByRole("button", { name: "Confirmar migração" });
   fireEvent.click(screen.getByRole("button", { name: "Confirmar migração" }));
@@ -73,7 +87,7 @@ it("keeps standalone migration results explicit instead of automatically updatin
   expect(onMigrated).not.toHaveBeenCalled();
   expect(m.tvSend).toHaveBeenCalled();
   fireEvent.click(use);
-  expect(onMigrated).toHaveBeenCalledWith(newUrl, "ProGestor");
+  expect(onMigrated).toHaveBeenCalledWith(newUrl, "ProStreaming");
 });
 
 it("retains the old editor draft when Sigma accepts approval but does not return a new playlist", async () => {

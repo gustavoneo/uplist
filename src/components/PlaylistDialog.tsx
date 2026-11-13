@@ -75,7 +75,7 @@ export function PlaylistDialog({ open, initial, siblings, chooseDevices = false,
               </div>
             </div>
           )}
-          {mode === "m3u" && <X3MigrateBox url={url} contact={contact ?? siblings[0]} onMigrated={(u, n) => { setUrl(u); if (!initial && n) setName(n); setDnsId(""); }} />}
+          {mode === "m3u" && <X3MigrateBox url={url} contact={contact ?? siblings[0]} onMigrated={(u, n) => { setUrl(u); if (n) setName(n); setDnsId(""); }} />}
           <Input placeholder="PIN de proteção (opcional, 4 dígitos)" maxLength={4} inputMode="numeric" value={pin} onChange={(e) => setPin(e.target.value.replace(/\D/g, ""))} />
           {!initial && siblings.length > 0 && (
             <div className="space-y-2 rounded-xl border bg-muted/40 p-3">

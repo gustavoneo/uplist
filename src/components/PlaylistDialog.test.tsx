@@ -17,7 +17,7 @@ describe("client playlist destinations", () => {
     expect(save).not.toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: "Salvar" }));
     expect(save).toHaveBeenCalledTimes(1);
-    expect(save).toHaveBeenCalledWith({ ...initial, url: "https://new.example/get.php?username=marcelino&password=new" }, []);
+    expect(save).toHaveBeenCalledWith({ ...initial, name: "Destino", url: "https://new.example/get.php?username=marcelino&password=new" }, []);
   });
   it("sends only to selected devices, without automatically including the first app", () => {
     const save = vi.fn();

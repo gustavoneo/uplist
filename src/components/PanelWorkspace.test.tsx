@@ -20,10 +20,10 @@ it("never mounts a customer source directory in playlist-only import, including 
   const initialUrl = "https://old.example/get.php?username=one&password=test";
   render(<PanelWorkspace userId="owner" mode="import" initialUrl={initialUrl} playlistOnly />);
   expect(m.source).not.toHaveBeenCalled();
-  expect(m.migration).toHaveBeenLastCalledWith(expect.objectContaining({ connectionId: "slim", initialUrls: initialUrl, playlistOnly: true }));
+  expect(m.migration).toHaveBeenLastCalledWith(expect.objectContaining({ connectionId: "slim", connectionName: "SlimPlus", initialUrls: initialUrl, playlistOnly: true }));
   fireEvent.click(screen.getByRole("button", { name: /X3/ }));
   expect(m.source).not.toHaveBeenCalled();
-  expect(m.migration).toHaveBeenLastCalledWith(expect.objectContaining({ connectionId: "x3", initialUrls: initialUrl, playlistOnly: true }));
+  expect(m.migration).toHaveBeenLastCalledWith(expect.objectContaining({ connectionId: "x3", connectionName: "X3", initialUrls: initialUrl, playlistOnly: true }));
 });
 it("defaults to a connected panel and switches each client's workspace by connection ID", () => {
   m.data = [

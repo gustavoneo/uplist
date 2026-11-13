@@ -470,7 +470,7 @@ function Panels() {
                   )}
                   {selected.engine === "sigma" && canMigrate && sigmaMigrationId === selected.id && (() => {
                     const session = sigmaSessions[selected.id];
-                    return session ? <SigmaMigration key={`${user.id}:${selected.id}`} connectionId={selected.id} session={session} /> : null;
+                    return session ? <SigmaMigration key={`${user.id}:${selected.id}`} connectionId={selected.id} connectionName={selected.name} session={session} /> : null;
                   })()}
                 </>
               )}

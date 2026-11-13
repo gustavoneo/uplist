@@ -8,7 +8,7 @@ import { MigrationTVSend, type MigratedPlaylist } from "@/components/MigrationTV
 import type { PanelMigrationCheck } from "@/lib/panels";
 import { assertPlaylistUserAbsent } from "@/lib/playlist-migration";
 
-export function ProgestorMigration({ connectionId, initialUrls = "", playlistOnly = false, onMigrated }: { connectionId: string; initialUrls?: string; playlistOnly?: boolean; onMigrated?: (url: string, name: string) => void }) {
+export function ProgestorMigration({ connectionId, connectionName = "", initialUrls = "", playlistOnly = false, onMigrated }: { connectionId: string; connectionName?: string; initialUrls?: string; playlistOnly?: boolean; onMigrated?: (url: string, name: string) => void }) {
   const check = useServerFn(checkPanelMigration);
   const importLine = useServerFn(importPanelMigration);
   const readCustomers = useServerFn(getPanelCustomers);
@@ -94,12 +94,12 @@ export function ProgestorMigration({ connectionId, initialUrls = "", playlistOnl
                     newUrl = found.length === 1 ? found[0]?.url : undefined;
                   }
                 } catch { /* readback failure never replays the import */ }
-                setMigrated((all) => [...all.filter((row) => row.oldUrl !== oldUrl), { oldUrl, name: "ProGestor", label: r.user, ...(newUrl ? { url: newUrl } : {}) }]);
+                setMigrated((all) => [...all.filter((row) => row.oldUrl !== oldUrl), { oldUrl, name: connectionName, label: r.user, ...(newUrl ? { url: newUrl } : {}) }]);
                 setDone((d) => [`${r.user} · custo ${r.cost} · saldo ${r.balance}`, ...d]);
                 setPreview(null);
                 setUrl(remaining[0] ?? ""); setRemaining((all) => all.slice(1)); setUncertain(false);
                 if (playlistOnly && onMigrated) {
-                  if (newUrl) onMigrated(newUrl, "ProGestor");
+                  if (newUrl) onMigrated(newUrl, connectionName);
                   else setError("A migração foi concluída, mas o painel não retornou a nova lista. A playlist atual não foi substituída.");
                 }
               })
