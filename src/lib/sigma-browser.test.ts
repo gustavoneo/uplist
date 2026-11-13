@@ -3,6 +3,36 @@ import { loginSigma, readSigma, sigmaMigration, sigmaServerChange, SigmaSessionE
 import { panelCanTrySigma } from "./panels";
 afterEach(() => vi.unstubAllGlobals());
 const json = (body: unknown) => new Response(JSON.stringify(body));
+it("reads returned Sigma servers with their embedded plans", async () => {
+  const fetcher = vi.fn().mockResolvedValue(json({ data: [{ id: "s1", name: "Principal", packages: [{ id: "p1", name: "Premium" }] }] }));
+  vi.stubGlobal("fetch", fetcher);
+  expect(await sigmaMigration.servers("https://painelx3.digital", "synthetic")).toEqual([{ id: "s1", name: "Principal", packages: [{ id: "p1", name: "Premium" }] }]);
+  expect(fetcher.mock.calls[0]?.[0]).toBe("https://painelx3.digital/api/servers");
+});
+it("uses the documented X3 plan query when the nested endpoint is absent", async () => {
+  const fetcher = vi.fn().mockResolvedValueOnce(new Response("missing", { status: 404 })).mockResolvedValueOnce(json({ data: [{ id: "p1", name: "Premium" }] }));
+  vi.stubGlobal("fetch", fetcher);
+  expect(await sigmaMigration.packages("https://painelx3.digital", "synthetic", "s1")).toEqual([{ id: "p1", name: "Premium" }]);
+  expect(fetcher.mock.calls.map((args) => args[0])).toEqual(["https://painelx3.digital/api/servers/s1/packages", "https://painelx3.digital/api/packages?serverId=s1"]);
+});
+it("uses the final documented plan query only after empty read results", async () => {
+  const fetcher = vi.fn().mockResolvedValueOnce(json({ data: [] })).mockResolvedValueOnce(json({ data: [] })).mockResolvedValueOnce(json({ data: [{ id: "p2", name: "P2P" }] }));
+  vi.stubGlobal("fetch", fetcher);
+  expect(await sigmaMigration.packages("https://painelplus.site", "synthetic", "s1")).toEqual([{ id: "p2", name: "P2P" }]);
+  expect(fetcher).toHaveBeenCalledTimes(3);
+});
+it("does not try alternative plan endpoints on session or protection refusals", async () => {
+  for (const status of [401, 403, 419]) {
+    const fetcher = vi.fn().mockResolvedValue(new Response("denied", { status }));
+    vi.stubGlobal("fetch", fetcher);
+    await expect(sigmaMigration.packages("https://painelx3.digital", "synthetic", "s1")).rejects.toThrow();
+    expect(fetcher).toHaveBeenCalledTimes(1);
+  }
+});
+it("reports an unrecognized server response instead of a successful empty list", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ unexpected: true })));
+  await expect(sigmaMigration.servers("https://painelplus.site", "synthetic")).rejects.toThrow("/api/servers");
+});
 it("allows only the three fixed Sigma origins, not arbitrary hosts or lookalikes", () => {
   for (const panel_url of ["https://painelplus.site", "https://painelvellaris.top", "https://painelx3.digital"])
     expect(panelCanTrySigma({ engine: "sigma", panel_url })).toBe(true);

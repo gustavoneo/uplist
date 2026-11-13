@@ -1,9 +1,9 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ authorize: vi.fn(), servers: vi.fn(), customers: vi.fn(), move: vi.fn(), playlist: vi.fn() }));
+const m = vi.hoisted(() => ({ authorize: vi.fn(), servers: vi.fn(), packages: vi.fn(), customers: vi.fn(), move: vi.fn(), playlist: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/panels.functions", () => ({ prepareSigmaMigration: m.authorize }));
-vi.mock("@/lib/sigma-browser", () => ({ sigmaMigration: { servers: m.servers, packages: vi.fn() }, sigmaServerChange: { customers: m.customers, move: m.move, playlist: m.playlist } }));
+vi.mock("@/lib/sigma-browser", () => ({ sigmaMigration: { servers: m.servers, packages: m.packages }, sigmaServerChange: { customers: m.customers, move: m.move, playlist: m.playlist } }));
 vi.mock("@/hooks/use-cloud-store", () => ({ useCloudStore: () => [[], vi.fn(), true] }));
 vi.mock("@/lib/device-session", () => ({ sendPlaylistTo: vi.fn() }));
 vi.mock("@/components/ui/select", () => ({
@@ -43,6 +43,20 @@ it("loads clients immediately with one server and commercial plan names", async 
   fireEvent.change(selects[2] as HTMLElement, { target: { value: "premium" } });
   fireEvent.click(screen.getAllByRole("checkbox")[1] as HTMLElement);
   expect(screen.getByRole("button", { name: /Revisar troca/ })).toBeEnabled();
+  expect(m.move).not.toHaveBeenCalled();
+});
+it("keeps a returned server when plans fail and recovers on explicit refresh", async () => {
+  m.authorize.mockResolvedValue({ origin: "https://painelx3.digital" });
+  m.servers.mockResolvedValue([{ id: "s1", name: "Principal", packages: [] }]);
+  m.packages.mockRejectedValueOnce(new Error("Planos indisponíveis")).mockResolvedValueOnce([{ id: "p1", name: "Premium" }]);
+  m.customers.mockResolvedValue({ customers: [], lastPage: 1 });
+  render(<PanelServerChange connectionId="connection" session={{ token: "synthetic", balance: "5" }} />);
+  await screen.findByRole("alert");
+  expect(screen.getAllByRole("combobox")[1]).toHaveValue("s1");
+  fireEvent.click(screen.getByRole("button", { name: "Atualizar destinos" }));
+  await waitFor(() => expect(screen.getAllByRole("combobox")[2]).toBeEnabled());
+  expect(m.servers).toHaveBeenCalledTimes(2);
+  expect(m.packages).toHaveBeenCalledTimes(2);
   expect(m.move).not.toHaveBeenCalled();
 });
 it("still reads clients if destination metadata fails", async () => {

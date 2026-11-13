@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Copy, Send, ChevronLeft, ChevronRight } from "lucide-react";
+import { Copy, Send, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -48,22 +48,24 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
     const result = await sigmaServerChange.customers(await authorize(), session.token, next, username, source);
     setCustomers(result.customers); setPage(next); setPages(result.lastPage); setPicked([]); setReview(false);
   };
+  const loadDestinations = async (isActive: () => boolean = () => true) => {
+    const list = await sigmaMigration.servers(await authorize(), session.token);
+    if (!isActive()) return;
+    // Publish servers before looking up plans: a failed plan request must not erase valid destinations.
+    setServers(list); setPlan(""); setReview(false);
+    const single = list.length === 1 ? list[0] : undefined;
+    setDestination(single?.id ?? "");
+    if (single && !single.packages.length) {
+      const packages = await sigmaMigration.packages(await authorize(), session.token, single.id);
+      if (isActive()) setServers((all) => all.map((server) => server.id === single.id ? { ...server, packages } : server));
+    }
+  };
   useEffect(() => {
     let alive = true;
     void run(async () => {
       const reads = await Promise.allSettled([
         search(1),
-        (async () => {
-          let list = await sigmaMigration.servers(await authorize(), session.token);
-          if (list.length === 1 && list[0] && !list[0].packages.length) {
-            const single = list[0];
-            list = [{ ...single, packages: await sigmaMigration.packages(await authorize(), session.token, single.id) }];
-          }
-          if (alive) {
-            setServers(list);
-            if (list.length === 1 && list[0]) setDestination(list[0].id);
-          }
-        })(),
+        loadDestinations(() => alive),
       ]);
       const failed = reads.find((read) => read.status === "rejected");
       if (alive && failed?.status === "rejected") throw failed.reason;
@@ -104,6 +106,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
           <SelectContent>{plans.map((item) => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent>
         </Select>
       </div>
+      <Button variant="outline" size="sm" disabled={busy} onClick={() => void run(() => loadDestinations())}><RefreshCw className="h-4 w-4" />Atualizar destinos</Button>
       {!busy && !servers.length && <p className="text-sm text-muted-foreground">O painel não retornou destinos para troca.</p>}
       {!busy && destination && !plans.length && <p className="text-sm text-muted-foreground">O painel não retornou planos para este destino.</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">

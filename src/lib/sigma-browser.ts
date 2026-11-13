@@ -9,6 +9,9 @@ const text = (value: unknown) => value == null ? "" : String(value);
 export type SigmaSession = { token: string; balance: string };
 export type SigmaDirectory = { customers: PanelCustomer[]; total: number; page: number; pages: number };
 export class SigmaSessionExpiredError extends Error {}
+class SigmaHttpError extends Error {
+  constructor(message: string, readonly status: number) { super(message); }
+}
 
 async function callRaw(origin: string, path: string, token?: string, body?: Record<string, unknown>, method = body ? "POST" : "GET") {
   if (!panelCanTrySigma({ engine: "sigma", panel_url: origin }))
@@ -37,7 +40,7 @@ async function callRaw(origin: string, path: string, token?: string, body?: Reco
   }
   if (response.status === 422)
     throw new Error(`O painel não aceitou os dados enviados na etapa de ${step} (HTTP 422). Confira usuário e senha; o painel também pode exigir um código de verificação.`);
-  if (!response.ok) throw new Error("O painel não concluiu a solicitação. Tente novamente mais tarde.");
+  if (!response.ok) throw new SigmaHttpError(`O painel não concluiu a consulta ${path.split("?")[0]} (HTTP ${response.status}).`, response.status);
   try { return await response.json() as unknown; }
   catch { throw new Error("O painel não retornou uma resposta de conexão válida."); }
 }
@@ -51,9 +54,25 @@ export const sigmaMigrationInput = z.object({
   ids: z.array(identifier).min(1).refine((ids) => new Set(ids).size === ids.length),
 });
 export const sigmaMigration = {
-  servers: async (origin: string, token: string) => parseServers(await callRaw(origin, "/servers", token)),
-  packages: async (origin: string, token: string, serverId: string) =>
-    parsePackages(await callRaw(origin, `/servers/${identifier.parse(serverId)}/packages`, token)),
+  servers: async (origin: string, token: string) => {
+    const reply = await callRaw(origin, "/servers", token);
+    const servers = parseServers(reply);
+    if (!servers.length) throw new Error("A consulta /api/servers não retornou destinos reconhecidos. Confira se sua conta tem servidores disponíveis no painel.");
+    return servers;
+  },
+  packages: async (origin: string, token: string, serverId: string) => {
+    const id = identifier.parse(serverId);
+    // Read-only alternatives already used by the original X3 adapter; never retry writes or auth failures.
+    for (const path of [`/servers/${id}/packages`, `/packages?serverId=${id}`, "/packages"]) {
+      try {
+        const packages = parsePackages(await callRaw(origin, path, token));
+        if (packages.length) return packages;
+      } catch (error) {
+        if (!(error instanceof SigmaHttpError) || ![404, 405].includes(error.status)) throw error;
+      }
+    }
+    throw new Error("O painel não retornou planos nas consultas disponíveis para este servidor.");
+  },
   create: async (origin: string, token: string, urls: string) => {
     const lines = urls.trim().split(/\r?\n/).map((line) => z.string().url().max(2000).parse(line.trim()));
     if (!lines.length || lines.some((line) => !/^https?:\/\//i.test(line))) throw new Error("Informe listas HTTP ou HTTPS válidas.");
