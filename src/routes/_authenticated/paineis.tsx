@@ -25,7 +25,8 @@ import {
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
-import { PANEL_CATALOG, panelCanConnect, panelServerInput, type PanelServer } from "@/lib/panels";
+import { PANEL_CATALOG, panelCanConnect, panelCanTrySigma, panelServerInput, type PanelServer } from "@/lib/panels";
+import { loginSigma, readSigma, type SigmaSession } from "@/lib/sigma-browser";
 import {
   addPanelServer,
   connectPanel,
@@ -33,6 +34,7 @@ import {
   removePanelServer,
   getPanelConnection,
   getPanelCustomers,
+  prepareSigmaConnection,
 } from "@/lib/panels.functions";
 import { getAdminAccess } from "@/lib/admin.functions";
 const connectionOptions = (userId: string) =>
@@ -57,8 +59,9 @@ export const Route = createFileRoute("/_authenticated/paineis")({
 });
 function PanelsPage() {
   const { master, permissions } = useAdministrativeAccess();
+  const { user } = Route.useRouteContext();
   if (!master && !permissions.some((p) => p.area === "paineis" && p.enabled)) return null;
-  return <Panels />;
+  return <Panels key={user.id} />;
 }
 function Panels() {
   const { user } = Route.useRouteContext();
@@ -67,7 +70,9 @@ function Panels() {
     login = useServerFn(connectPanel),
     disconnect = useServerFn(disconnectPanel),
     remove = useServerFn(removePanelServer),
-    read = useServerFn(getPanelCustomers);
+    read = useServerFn(getPanelCustomers),
+    prepareSigma = useServerFn(prepareSigmaConnection);
+  const [sigmaSessions, setSigmaSessions] = useState<Record<string, SigmaSession>>({});
   const [adding, setAdding] = useState(false),
     [selected, setSelected] = useState<PanelServer | null>(null),
     [removing, setRemoving] = useState<PanelServer | null>(null);
@@ -96,7 +101,17 @@ function Panels() {
   const load = (page: number) => {
     if (selected)
       void run(async () => {
-        setDirectory(await read({ data: { connectionId: selected.id, page, search } }));
+        if (selected.engine === "sigma") {
+          const session = sigmaSessions[selected.id];
+          if (!session) throw new Error("Conecte sua conta neste servidor.");
+          const authorized = await prepareSigma({ data: { connectionId: selected.id } });
+          try { setDirectory(await readSigma(authorized.origin, session.token, page, search)); }
+          catch (error) {
+            setSigmaSessions((previous) => { const next = { ...previous }; delete next[selected.id]; return next; });
+            setDirectory(null);
+            throw error;
+          }
+        } else setDirectory(await read({ data: { connectionId: selected.id, page, search } }));
       });
   };
   return (
@@ -135,16 +150,16 @@ function Panels() {
             <p
               className={`text-sm ${server.connected_at ? "text-success" : "text-muted-foreground"}`}
             >
-              {server.connected_at
+              {sigmaSessions[server.id] ? "Conectado nesta aba" : server.connected_at
                 ? `Conectado · ${new Date(server.connected_at).toLocaleDateString("pt-BR")}`
                 : panelCanConnect(server)
                   ? "Desconectado"
-                  : "Conexão em preparação"}
+                  : panelCanTrySigma(server) ? "Login experimental" : "Conexão em preparação"}
             </p>
             <div className="flex flex-wrap gap-2">
               <Button
                 variant="outline"
-                disabled={busy || !panelCanConnect(server)}
+                disabled={busy || (!panelCanConnect(server) && !panelCanTrySigma(server))}
                 onClick={() => {
                   setSelected(server);
                   setUsername("");
@@ -159,9 +174,9 @@ function Panels() {
                 ) : (
                   <Cable className="h-4 w-4" />
                 )}
-                {server.connected_at ? "Clientes" : "Conectar"}
+                {server.connected_at || sigmaSessions[server.id] ? "Clientes" : "Conectar"}
               </Button>
-              {server.connected_at && (
+              {(server.connected_at || sigmaSessions[server.id]) && (
                 <Button
                   size="icon"
                   variant="outline"
@@ -170,6 +185,7 @@ function Panels() {
                   onClick={() =>
                     void run(async () => {
                       await disconnect({ data: { connectionId: server.id } });
+                      setSigmaSessions((previous) => { const next = { ...previous }; delete next[server.id]; return next; });
                       await connection.refetch();
                     })
                   }
@@ -269,11 +285,12 @@ function Panels() {
                 disabled={busy}
               />
             </div>
-            {engine !== "progestor" && (
+            {engine === "koffice" && (
               <p className="text-sm text-muted-foreground">
                 Cadastro disponível; conexão em preparação.
               </p>
             )}
+            {engine === "sigma" && <p className="text-sm text-muted-foreground">Login experimental para os endereços cadastrados de SlimPlus, Vellaris e X3; outros endereços aguardam validação.</p>}
             {error && (
               <p role="alert" className="text-sm text-destructive">
                 {error}
@@ -300,16 +317,26 @@ function Panels() {
           </DialogHeader>
           {selected && (
             <div className="space-y-4">
-              {(!selected.connected_at || error) && (
+              {selected.engine === "sigma" && <p className="text-sm text-muted-foreground">Conexão experimental, válida somente nesta aba. A proteção do painel pode impedir o login; nenhuma senha será salva.</p>}
+              {(!selected.connected_at && !sigmaSessions[selected.id] || error) && (
                 <form
                   className="grid gap-3 sm:grid-cols-2"
                   onSubmit={(e) => {
                     e.preventDefault();
                     void run(async () => {
-                      await login({ data: { connectionId: selected.id, username, password } });
-                      setPassword("");
-                      const refreshed = await connection.refetch();
-                      setSelected(refreshed.data?.find((s) => s.id === selected.id) ?? null);
+                      try {
+                        if (selected.engine === "sigma") {
+                          const authorized = await prepareSigma({ data: { connectionId: selected.id } });
+                          const session = await loginSigma(authorized.origin, username, password);
+                          const customers = await readSigma(authorized.origin, session.token, 1, "");
+                          setSigmaSessions((previous) => ({ ...previous, [selected.id]: session }));
+                          setDirectory(customers);
+                          return;
+                        }
+                        await login({ data: { connectionId: selected.id, username, password } });
+                        const refreshed = await connection.refetch();
+                        setSelected(refreshed.data?.find((s) => s.id === selected.id) ?? null);
+                      } finally { setPassword(""); }
                     });
                   }}
                 >
@@ -341,13 +368,13 @@ function Panels() {
                   </Button>
                 </form>
               )}
-              {selected.connected_at && (
+              {(selected.connected_at || sigmaSessions[selected.id]) && (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm text-success">Conta conectada</span>
-                    <Button variant="outline" asChild>
+                    <span className="text-sm text-success">{selected.engine === "sigma" ? `Conectado nesta aba${sigmaSessions[selected.id]?.balance ? ` · ${sigmaSessions[selected.id]?.balance} créditos` : ""}` : "Conta conectada"}</span>
+                    {selected.engine === "progestor" && <Button variant="outline" asChild>
                       <Link to="/migracao">Migração</Link>
-                    </Button>
+                    </Button>}
                   </div>
                   <form
                     className="flex gap-2"
@@ -471,6 +498,7 @@ function Panels() {
                 if (removing)
                   void run(async () => {
                     await remove({ data: { connectionId: removing.id } });
+                    setSigmaSessions((previous) => { const next = { ...previous }; delete next[removing.id]; return next; });
                     await connection.refetch();
                     setRemoving(null);
                   });

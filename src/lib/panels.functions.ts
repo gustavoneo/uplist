@@ -10,6 +10,7 @@ import {
   panelCustomersInput,
   panelServerMigrationInput,
   panelCanConnect,
+  panelCanTrySigma,
   type PanelServer,
 } from "./panels";
 import {
@@ -53,6 +54,19 @@ export const addPanelServer = createServerFn({ method: "POST" })
       .single();
     if (result.error) throw new Error("Não foi possível cadastrar o servidor.");
     return result.data;
+  });
+// Return only an authorized fixed origin; browser credentials never enter this function.
+export const prepareSigmaConnection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => panelConnectionInput.parse(data))
+  .handler(async ({ context, data }) => {
+    await assertAnyFeature(context.supabase, ["paineis"]);
+    const result = await context.supabase.from("panel_servers")
+      .select("id,engine,panel_url")
+      .eq("user_id", context.userId).eq("id", data.connectionId).maybeSingle();
+    if (result.error || !result.data) throw new Error("Servidor não encontrado na sua conta.");
+    if (!panelCanTrySigma(result.data)) throw new Error("Este endereço Sigma ainda não foi habilitado para tentativa de conexão.");
+    return { connectionId: result.data.id, origin: result.data.panel_url };
   });
 async function ownedServer(context: Context, id: string) {
   await assertAnyFeature(context.supabase, ["paineis"]);

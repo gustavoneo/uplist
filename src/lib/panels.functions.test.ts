@@ -47,6 +47,7 @@ import {
   removePanelServer,
   checkPanelMigration,
   importPanelMigration,
+  prepareSigmaConnection,
 } from "./panels.functions";
 const id = "11111111-1111-4111-8111-111111111111";
 beforeEach(() => {
@@ -56,6 +57,7 @@ beforeEach(() => {
 });
 it("denies every operation before database/provider access", async () => {
   const calls = [
+    () => prepareSigmaConnection({ data: { connectionId: id } }),
     () => getPanelConnection(),
     () => disconnectPanel({ data: { connectionId: id } }),
     () => removePanelServer({ data: { connectionId: id } }),
@@ -174,4 +176,20 @@ it("adds repeated panel engines with separate insert records rather than a one-e
     engine: "sigma",
     panel_url: "https://painelplus.site",
   });
+});
+it("Sigma preparation checks the owner and connection ID and never reads credentials", async () => {
+  m.allowed = true;
+  const q = query({ id, engine: "sigma", panel_url: "https://painelplus.site" });
+  expect(await prepareSigmaConnection({ data: { connectionId: id } })).toEqual({ connectionId: id, origin: "https://painelplus.site" });
+  expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
+  expect(q.eq).toHaveBeenCalledWith("id", id);
+  expect(q.select).toHaveBeenCalledWith("id,engine,panel_url");
+  expect(q.update).not.toHaveBeenCalled();
+});
+it("Sigma preparation rejects unverified domains and missing owner rows", async () => {
+  m.allowed = true;
+  query({ id, engine: "sigma", panel_url: "https://unverified.example.com" });
+  await expect(prepareSigmaConnection({ data: { connectionId: id } })).rejects.toThrow("não foi habilitado");
+  query(null);
+  await expect(prepareSigmaConnection({ data: { connectionId: id } })).rejects.toThrow("não encontrado");
 });

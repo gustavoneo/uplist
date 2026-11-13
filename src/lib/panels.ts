@@ -89,3 +89,13 @@ export type PanelServer = {
 export function panelCanConnect(server: { engine: string; panel_url: string }) {
   return server.engine === "progestor" && server.panel_url === "https://progestor.net";
 }
+
+// Experimental browser login is separate from verified server-side adapters.
+export const SIGMA_LOGIN_ORIGINS = [
+  "https://painelplus.site",
+  "https://painelvellaris.top",
+  "https://painelx3.digital",
+] as const;
+export function panelCanTrySigma(server: { engine: string; panel_url: string }) {
+  return server.engine === "sigma" && SIGMA_LOGIN_ORIGINS.some((origin) => origin === server.panel_url);
+}
