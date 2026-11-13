@@ -345,3 +345,23 @@
     border-color: transparent !important;
   }
 }
+
+/* Named panel cards share reference styling in both appearance modes. */
+:root {
+  --panel-server-heading: linear-gradient(155deg, #1b48bf, #102575);
+  --panel-server-ink: #ffffff;
+  --panel-server-online: #50ffc3;
+  --panel-server-icon: #ffffff22;
+  --panel-server-icon-border: #ffffff38;
+  --panel-server-surface: #ffffff;
+  --panel-server-shadow: 0 2px 8px #1424540d;
+}
+.dark {
+  --panel-server-surface: #232b33;
+  --panel-server-shadow: 0 4px 14px #00000033;
+}
+.panel-server-card { background: var(--panel-server-surface); box-shadow: var(--panel-server-shadow); }
+.panel-server-heading { background: var(--panel-server-heading); color: var(--panel-server-ink); }
+.panel-server-emblem, .panel-server-icon { background: var(--panel-server-icon); border: 1px solid var(--panel-server-icon-border); color: var(--panel-server-ink); }
+.panel-server-icon:hover { background: var(--panel-server-icon-border); color: var(--panel-server-ink); }
+.panel-server-online { color: var(--panel-server-online); }

@@ -136,12 +136,17 @@ export async function loginSigma(origin: string, username: string, password: str
   const token = reply["token"] ?? (nested.success ? nested.data["token"] : undefined);
   if (typeof token !== "string" || !token.trim() || /[\r\n]/.test(token))
     throw new Error("Login não confirmado pelo Sigma. O servidor pode exigir verificação de segurança.");
+  const account = await readSigmaAccount(origin, token);
+  return { token, balance: account.balance };
+}
+
+export async function readSigmaAccount(origin: string, token: string): Promise<{ username: string; balance: string }> {
   const me = await call(origin, "/auth/me", token);
   const inner = object.safeParse(me["data"]);
   const profile = object.safeParse(me["user"] ?? (inner.success ? inner.data["user"] ?? inner.data : me));
   if (!profile.success || !(profile.data["id"] || profile.data["username"] || profile.data["email"]))
     throw new Error("O Sigma não confirmou a conta conectada.");
-  return { token, balance: text(profile.data["credits"]) };
+  return { username: text(profile.data["username"]), balance: text(profile.data["credits"]) };
 }
 
 export async function readSigma(origin: string, token: string, page: number, search: string, mode: "username" | "name" = "username"): Promise<SigmaDirectory> {

@@ -4,11 +4,8 @@ import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
   Cable,
-  Server,
   Plus,
   Search,
-  Unplug,
-  Trash2,
   ChevronLeft,
   ChevronRight,
   RefreshCw,
@@ -40,6 +37,8 @@ import { getAdminAccess } from "@/lib/admin.functions";
 import { SigmaMigration } from "@/components/SigmaMigration";
 import { areaAvailable } from "@/lib/admin";
 import { usePanelSessions } from "@/components/PanelSessions";
+import { usePanelRecovery } from "@/components/PanelConnectionRecovery";
+import { PanelServerCard } from "@/components/PanelServerCard";
 const connectionOptions = (userId: string) =>
   queryOptions({ queryKey: ["panel-connection", userId], queryFn: () => getPanelConnection() });
 export const Route = createFileRoute("/_authenticated/paineis")({
@@ -79,6 +78,7 @@ function Panels() {
     read = useServerFn(getPanelCustomers),
     prepareSigma = useServerFn(prepareSigmaConnection);
   const { sessions: sigmaSessions, setSessions: setSigmaSessions } = usePanelSessions();
+  const { health, refresh } = usePanelRecovery();
   const [adding, setAdding] = useState(false),
     [selected, setSelected] = useState<PanelServer | null>(null),
     [removing, setRemoving] = useState<PanelServer | null>(null);
@@ -141,80 +141,21 @@ function Panels() {
       {!connection.data.length && (
         <p className="py-8 text-muted-foreground">Nenhum servidor cadastrado.</p>
       )}
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid items-start gap-6 lg:grid-cols-2">
         {connection.data.map((server) => (
-          <article key={server.id} className="min-w-0 space-y-4 rounded-lg border bg-card p-5">
-            <div className="flex items-start gap-3">
-              <Server className="h-6 w-6 shrink-0 text-primary" />
-              <div className="min-w-0">
-                <h2 className="break-words text-lg font-bold">{server.name}</h2>
-                <span className="text-xs text-muted-foreground">
-                  {PANEL_CATALOG.find((p) => p.id === server.engine)?.name}
-                </span>
-              </div>
-            </div>
-            <p className="break-all text-sm text-muted-foreground">{server.panel_url}</p>
-            <p
-              className={`text-sm ${server.connected_at || sigmaSessions[server.id] ? "text-success" : "text-muted-foreground"}`}
-            >
-              {sigmaSessions[server.id] ? "Conexão salva" : server.connected_at
-                ? `Conectado · ${new Date(server.connected_at).toLocaleDateString("pt-BR")}`
-                : panelCanConnect(server)
-                  ? "Desconectado"
-                  : panelCanTrySigma(server) ? "Login experimental" : "Conexão em preparação"}
-            </p>
-            <div className="flex flex-wrap gap-2">
-              <Button
-                variant="outline"
-                disabled={busy || (!panelCanConnect(server) && !panelCanTrySigma(server))}
-                onClick={() => {
-                  setSelected(server);
-                  setSigmaMigrationId("");
-                  setUsername("");
-                  setPassword("");
-                  setDirectory(null);
-                  setSearch("");
-                  setError("");
-                }}
-              >
-                {server.connected_at ? (
-                  <Search className="h-4 w-4" />
-                ) : (
-                  <Cable className="h-4 w-4" />
-                )}
-                {server.connected_at || sigmaSessions[server.id] ? "Clientes" : "Conectar"}
-              </Button>
-              {(server.connected_at || sigmaSessions[server.id]) && (
-                <Button
-                  size="icon"
-                  variant="outline"
-                  aria-label={`Desconectar ${server.name}`}
-                  disabled={busy}
-                  onClick={() =>
-                    void run(async () => {
-                      await disconnect({ data: { connectionId: server.id } });
-                      setSigmaSessions((previous) => { const next = { ...previous }; delete next[server.id]; return next; });
-                      await connection.refetch();
-                    })
-                  }
-                >
-                  <Unplug className="h-4 w-4" />
-                </Button>
-              )}
-              <Button
-                size="icon"
-                variant="ghost"
-                aria-label={`Remover ${server.name}`}
-                disabled={busy}
-                onClick={() => {
-                  setRemoving(server);
-                  setError("");
-                }}
-              >
-                <Trash2 className="h-4 w-4" />
-              </Button>
-            </div>
-          </article>
+          <PanelServerCard key={server.id} server={server} session={sigmaSessions[server.id]} health={health[server.id]} busy={busy}
+            onRefresh={() => { void refresh(server.id); }}
+            onOpen={() => {
+              setSelected(server); setSigmaMigrationId(""); setUsername(""); setPassword("");
+              setDirectory(null); setSearch(""); setError("");
+            }}
+            onDisconnect={() => void run(async () => {
+              await disconnect({ data: { connectionId: server.id } });
+              setSigmaSessions((previous) => { const next = { ...previous }; delete next[server.id]; return next; });
+              await connection.refetch();
+            })}
+            onRemove={() => { setRemoving(server); setError(""); }}
+          />
         ))}
       </div>
       {error && !adding && !selected && !removing && (
@@ -325,7 +266,7 @@ function Panels() {
           </DialogHeader>
           {selected && (
             <div className="space-y-4">
-              {(!selected.connected_at && !sigmaSessions[selected.id]) && (
+              {((!selected.connected_at && !sigmaSessions[selected.id]) || health[selected.id]?.status === "expired") && (
                 <form
                   className="grid gap-3 sm:grid-cols-2"
                   onSubmit={(e) => {
@@ -356,6 +297,9 @@ function Panels() {
                     <Input
                       id="panel-user"
                       autoComplete="off"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
                       value={username}
                       onChange={(e) => setUsername(e.target.value)}
                       disabled={busy}
@@ -368,6 +312,9 @@ function Panels() {
                       id="panel-password"
                       type="password"
                       autoComplete="off"
+                      autoCapitalize="none"
+                      autoCorrect="off"
+                      spellCheck={false}
                       value={password}
                       onChange={(e) => setPassword(e.target.value)}
                       disabled={busy}
@@ -379,7 +326,7 @@ function Panels() {
                   </Button>
                 </form>
               )}
-              {(selected.connected_at || sigmaSessions[selected.id]) && (
+              {(selected.connected_at || sigmaSessions[selected.id]) && health[selected.id]?.status !== "expired" && (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm text-success">{selected.engine === "sigma" ? `Conexão salva${sigmaSessions[selected.id]?.balance ? ` · ${sigmaSessions[selected.id]?.balance} créditos` : ""}` : "Conta conectada"}</span>

@@ -1,0 +1,38 @@
+import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+import { StrictMode } from "react";
+import { PanelConnectionRecovery, usePanelRecovery } from "./PanelConnectionRecovery";
+const m = vi.hoisted(() => ({ sessions: { vellaris: { token: "synthetic", balance: "5" } } as Record<string, { token: string; balance: string }>, setSessions: vi.fn(), recover: vi.fn(), servers: [{ id: "vellaris", name: "Vellaris", engine: "sigma", panel_url: "https://painelvellaris.top", connected_at: null }] }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: m.servers }) }));
+vi.mock("@/lib/panels.functions", () => ({ getPanelConnection: vi.fn(), getPanelCustomers: vi.fn(), prepareSigmaConnection: vi.fn() }));
+vi.mock("./PanelSessions", () => ({ usePanelSessions: () => ({ sessions: m.sessions, setSessions: m.setSessions }) }));
+vi.mock("@/lib/panel-recovery", () => ({ recoverPanelConnection: m.recover }));
+function State() { const { health } = usePanelRecovery(); return <output>{health["vellaris"]?.status ?? "idle"}</output>; }
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
+it("checks a saved connection only once even when startup effects replay", async () => {
+  m.recover.mockResolvedValue({ status: "active", total: 42 });
+  const view = render(<StrictMode><PanelConnectionRecovery userId="a" allowed><State /></PanelConnectionRecovery></StrictMode>);
+  await screen.findByText("active");
+  view.rerender(<StrictMode><PanelConnectionRecovery userId="a" allowed><State /></PanelConnectionRecovery></StrictMode>);
+  expect(m.recover).toHaveBeenCalledTimes(1);
+});
+it("does not check panel sessions when panel permission is unavailable", async () => {
+  render(<PanelConnectionRecovery userId="a" allowed={false}><State /></PanelConnectionRecovery>);
+  await waitFor(() => expect(screen.getByText("idle")).toBeInTheDocument());
+  expect(m.recover).not.toHaveBeenCalled();
+});
+it("retains saved sessions after a transient failure", async () => {
+  m.recover.mockResolvedValue({ status: "unavailable", message: "network" });
+  render(<PanelConnectionRecovery userId="a" allowed><State /></PanelConnectionRecovery>);
+  await screen.findByText("unavailable");
+  expect(m.setSessions).not.toHaveBeenCalled();
+});
+it("removes only the rejected token while retaining other connections", async () => {
+  m.recover.mockResolvedValue({ status: "expired" });
+  render(<PanelConnectionRecovery userId="a" allowed><State /></PanelConnectionRecovery>);
+  await screen.findByText("expired");
+  const action = m.setSessions.mock.calls[0]?.[0];
+  expect(action({ vellaris: { token: "synthetic" }, x3: { token: "other" } })).toEqual({ x3: { token: "other" } });
+  expect(action({ vellaris: { token: "new-login" } })).toEqual({ vellaris: { token: "new-login" } });
+});
