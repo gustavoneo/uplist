@@ -69,7 +69,9 @@ function AuthPage() {
       }
     } catch (err) {
       const m = err instanceof Error ? err.message : "";
-      toast.error(m.includes("Invalid login") ? "E-mail ou senha incorretos." : m.includes("not confirmed") ? "Confirme seu e-mail antes de entrar." : m || "Não foi possível continuar.");
+      const weakPassword = (typeof err === "object" && err !== null && "code" in err && err.code === "weak_password")
+        || /weak password|password.*(?:weak|at least|should contain|too short|pwned|breach)/i.test(m);
+      toast.error(weakPassword ? "Senha fraca. Escolha uma senha mais forte e evite senhas comuns ou fáceis de adivinhar." : m.includes("Invalid login") ? "E-mail ou senha incorretos." : m.includes("not confirmed") ? "Confirme seu e-mail antes de entrar." : m || "Não foi possível continuar.");
     } finally { setBusy(false); }
   };
 
