@@ -1,18 +1,19 @@
 import { panelCanTrySigma, panelPageInput, PANEL_PAGE_SIZE, type PanelCustomer } from "./panels";
 import { z } from "zod";
+import { parseServers, parsePackages, parseMigrationItems, findM3u } from "./x3";
 
 const object = z.record(z.unknown());
 const text = (value: unknown) => value == null ? "" : String(value);
 export type SigmaSession = { token: string; balance: string };
 export type SigmaDirectory = { customers: PanelCustomer[]; total: number; page: number; pages: number };
 
-async function call(origin: string, path: string, token?: string, body?: Record<string, string>) {
+async function callRaw(origin: string, path: string, token?: string, body?: Record<string, unknown>, method = body ? "POST" : "GET") {
   if (!panelCanTrySigma({ engine: "sigma", panel_url: origin }))
     throw new Error("Este endereço Sigma ainda não foi habilitado para tentativa de conexão.");
   let response: Response;
   try {
     response = await fetch(`${origin}/api${path}`, {
-      method: body ? "POST" : "GET",
+      method,
       mode: "cors",
       credentials: "omit",
       redirect: "error",
@@ -27,9 +28,41 @@ async function call(origin: string, path: string, token?: string, body?: Record<
   if ([403, 419, 422].includes(response.status))
     throw new Error("O painel recusou a conexão ou exige uma verificação de segurança no próprio site. O UpLIST não realiza essa verificação automaticamente.");
   if (!response.ok) throw new Error("O painel não concluiu a solicitação. Tente novamente mais tarde.");
-  try { return object.parse(await response.json()); }
+  try { return await response.json() as unknown; }
   catch { throw new Error("O painel não retornou uma resposta de conexão válida."); }
 }
+async function call(origin: string, path: string, token?: string, body?: Record<string, string>) {
+  return object.parse(await callRaw(origin, path, token, body));
+}
+
+const identifier = z.string().min(1).max(160).regex(/^[a-zA-Z0-9_-]+$/);
+export const sigmaMigrationInput = z.object({
+  batchId: identifier, serverId: identifier, packageId: identifier,
+  ids: z.array(identifier).min(1).refine((ids) => new Set(ids).size === ids.length),
+});
+export const sigmaMigration = {
+  servers: async (origin: string, token: string) => parseServers(await callRaw(origin, "/servers", token)),
+  packages: async (origin: string, token: string, serverId: string) =>
+    parsePackages(await callRaw(origin, `/servers/${identifier.parse(serverId)}/packages`, token)),
+  create: async (origin: string, token: string, urls: string) => {
+    const lines = urls.trim().split(/\r?\n/).map((line) => z.string().url().max(2000).parse(line.trim()));
+    if (!lines.length || lines.some((line) => !/^https?:\/\//i.test(line))) throw new Error("Informe listas HTTP ou HTTPS válidas.");
+    const reply = object.parse(await callRaw(origin, "/customermigrations", token, { urls: lines.join("\n") }));
+    const inner = object.safeParse(reply["data"]);
+    const batchId = identifier.parse(reply["id"] ?? (inner.success ? inner.data["id"] : undefined));
+    return { batchId, items: parseMigrationItems(reply) };
+  },
+  list: async (origin: string, token: string, batchId: string) =>
+    parseMigrationItems(await callRaw(origin, `/customermigrations/${identifier.parse(batchId)}/list`, token)),
+  approve: async (origin: string, token: string, input: z.infer<typeof sigmaMigrationInput>) => {
+    const data = sigmaMigrationInput.parse(input);
+    const reply = object.parse(await callRaw(origin, `/customermigrations/${data.batchId}/approve`, token,
+      { server_id: data.serverId, package_id: data.packageId, ids: data.ids }, "PUT"));
+    if (reply["success"] === false || reply["ok"] === false || reply["error"])
+      throw new Error("O Sigma recusou a aprovação. Confira o lote no próprio painel antes de tentar novamente.");
+    return { url: findM3u(reply) };
+  },
+};
 
 export async function loginSigma(origin: string, username: string, password: string): Promise<SigmaSession> {
   const reply = await call(origin, "/auth/login", undefined, { username: username.trim(), password, "cap-token": "" });

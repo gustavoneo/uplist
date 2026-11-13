@@ -68,6 +68,18 @@ export const prepareSigmaConnection = createServerFn({ method: "POST" })
     if (!panelCanTrySigma(result.data)) throw new Error("Este endereço Sigma ainda não foi habilitado para tentativa de conexão.");
     return { connectionId: result.data.id, origin: result.data.panel_url };
   });
+export const prepareSigmaMigration = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => panelConnectionInput.parse(data))
+  .handler(async ({ context, data }) => {
+    await assertAnyFeature(context.supabase, ["paineis"]);
+    await assertAnyFeature(context.supabase, ["migracao"]);
+    const result = await context.supabase.from("panel_servers").select("id,engine,panel_url")
+      .eq("user_id", context.userId).eq("id", data.connectionId).maybeSingle();
+    if (result.error || !result.data) throw new Error("Servidor não encontrado na sua conta.");
+    if (!panelCanTrySigma(result.data)) throw new Error("Migração indisponível para este endereço Sigma.");
+    return { connectionId: result.data.id, origin: result.data.panel_url };
+  });
 async function ownedServer(context: Context, id: string) {
   await assertAnyFeature(context.supabase, ["paineis"]);
   const result = await context.supabase

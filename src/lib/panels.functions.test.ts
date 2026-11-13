@@ -48,6 +48,7 @@ import {
   checkPanelMigration,
   importPanelMigration,
   prepareSigmaConnection,
+  prepareSigmaMigration,
 } from "./panels.functions";
 const id = "11111111-1111-4111-8111-111111111111";
 beforeEach(() => {
@@ -57,6 +58,7 @@ beforeEach(() => {
 });
 it("denies every operation before database/provider access", async () => {
   const calls = [
+    () => prepareSigmaMigration({ data: { connectionId: id } }),
     () => prepareSigmaConnection({ data: { connectionId: id } }),
     () => getPanelConnection(),
     () => disconnectPanel({ data: { connectionId: id } }),
@@ -192,4 +194,17 @@ it("Sigma preparation rejects unverified domains and missing owner rows", async 
   await expect(prepareSigmaConnection({ data: { connectionId: id } })).rejects.toThrow("não foi habilitado");
   query(null);
   await expect(prepareSigmaConnection({ data: { connectionId: id } })).rejects.toThrow("não encontrado");
+});
+it("Sigma migration requires both feature grants and an owner-bound connection", async () => {
+  m.allowed = true;
+  const q = query({ id, engine: "sigma", panel_url: "https://painelvellaris.top" });
+  expect(await prepareSigmaMigration({ data: { connectionId: id } })).toEqual({ connectionId: id, origin: "https://painelvellaris.top" });
+  expect(m.rpc).toHaveBeenCalledWith("uplist_feature_enabled", { _area: "paineis" });
+  expect(m.rpc).toHaveBeenCalledWith("uplist_feature_enabled", { _area: "migracao" });
+  expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
+  expect(q.eq).toHaveBeenCalledWith("id", id);
+  m.rpc.mockResolvedValueOnce({ data: true, error: null }).mockResolvedValueOnce({ data: false, error: null });
+  q.maybeSingle.mockClear();
+  await expect(prepareSigmaMigration({ data: { connectionId: id } })).rejects.toThrow("não está liberada");
+  expect(q.maybeSingle).not.toHaveBeenCalled();
 });

@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { loginSigma, readSigma } from "./sigma-browser";
+import { loginSigma, readSigma, sigmaMigration } from "./sigma-browser";
 import { panelCanTrySigma } from "./panels";
 afterEach(() => vi.unstubAllGlobals());
 const json = (body: unknown) => new Response(JSON.stringify(body));
@@ -51,4 +51,32 @@ it("reports cross-origin or network failure without a second login attempt", asy
   vi.stubGlobal("fetch", fetcher);
   await expect(loginSigma("https://painelplus.site", "test", "test")).rejects.toThrow("não transfere a sessão");
   expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it("uses the selected Sigma origin and token for migration cost preview", async () => {
+  const fetcher = vi.fn().mockResolvedValue(json({ data: { id: "batch-7", items: [{ id: "line-1", username: "old", credits: 0.71 }] } }));
+  vi.stubGlobal("fetch", fetcher);
+  const result = await sigmaMigration.create("https://painelvellaris.top", "synthetic-vellaris", "https://example.com/get.php?username=old&password=test");
+  expect(result.batchId).toBe("batch-7");
+  expect(result.items[0]?.credits).toBe("0.71");
+  expect(fetcher.mock.calls[0]?.[0]).toBe("https://painelvellaris.top/api/customermigrations");
+  expect(fetcher.mock.calls[0]?.[1].headers.Authorization).toBe("Bearer synthetic-vellaris");
+});
+it("submits exactly the reviewed server, plan and selected IDs with no paid-write retry", async () => {
+  const fetcher = vi.fn().mockRejectedValue(new TypeError("uncertain delivery"));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(sigmaMigration.approve("https://painelplus.site", "synthetic", { batchId: "batch-7", serverId: "server-2", packageId: "plan-3", ids: ["line-1"] })).rejects.toThrow();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(fetcher.mock.calls[0]?.[0]).toBe("https://painelplus.site/api/customermigrations/batch-7/approve");
+  expect(fetcher.mock.calls[0]?.[1].method).toBe("PUT");
+  expect(JSON.parse(fetcher.mock.calls[0]?.[1].body)).toEqual({ server_id: "server-2", package_id: "plan-3", ids: ["line-1"] });
+});
+it("rejects empty selections and path injection before sending a paid write", async () => {
+  const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+  for (const input of [{ batchId: "../auth", serverId: "s", packageId: "p", ids: ["1"] }, { batchId: "b", serverId: "s", packageId: "p", ids: [] }])
+    await expect(sigmaMigration.approve("https://painelplus.site", "synthetic", input)).rejects.toThrow();
+  expect(fetcher).not.toHaveBeenCalled();
+});
+it("does not report a provider rejection as approval", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ success: false })));
+  await expect(sigmaMigration.approve("https://painelx3.digital", "synthetic", { batchId: "b", serverId: "s", packageId: "p", ids: ["1"] })).rejects.toThrow("recusou");
 });

@@ -1,0 +1,96 @@
+import { useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { Textarea } from "@/components/ui/textarea";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { prepareSigmaMigration } from "@/lib/panels.functions";
+import { sigmaMigration, type SigmaSession } from "@/lib/sigma-browser";
+import type { X3Item, X3Server, X3MigrationItem } from "@/lib/x3";
+
+export function SigmaMigration({ connectionId, session }: { connectionId: string; session: SigmaSession }) {
+  const preflight = useServerFn(prepareSigmaMigration);
+  const [urls, setUrls] = useState("");
+  const [batch, setBatch] = useState("");
+  const [items, setItems] = useState<X3MigrationItem[]>([]);
+  const [servers, setServers] = useState<X3Server[]>([]);
+  const [packages, setPackages] = useState<X3Item[]>([]);
+  const [serverId, setServerId] = useState("");
+  const [packageId, setPackageId] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const [review, setReview] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+  const [completed, setCompleted] = useState(false);
+  const [newUrl, setNewUrl] = useState<string | null>(null);
+  const lock = useRef(false);
+  const authorize = async () => (await preflight({ data: { connectionId } })).origin;
+  const run = async (action: () => Promise<void>) => {
+    if (lock.current) return;
+    lock.current = true; setBusy(true); setError("");
+    try { await action(); }
+    catch (e) { setError(e instanceof Error ? e.message : "Não foi possível concluir."); }
+    finally { lock.current = false; setBusy(false); }
+  };
+  const total = items.filter((item) => picked.includes(item.id)).reduce((sum, item) => sum + Number(item.credits), 0);
+  const costKnown = items.filter((item) => picked.includes(item.id)).every((item) => item.credits.trim() && Number.isFinite(Number(item.credits)) && Number(item.credits) >= 0);
+  return <section className="space-y-4 border-t pt-4">
+    <h2 className="font-bold">Migração Sigma · experimental</h2>
+    <Textarea aria-label="Listas de origem" placeholder="Listas de origem, uma por linha" value={urls} disabled={busy || !!batch}
+      onChange={(e) => setUrls(e.target.value)} />
+    {!batch && <Button disabled={busy || !urls.trim()} onClick={() => void run(async () => {
+      const destinations = await sigmaMigration.servers(await authorize(), session.token);
+      setServers(destinations);
+      if (!destinations.length) throw new Error("O painel não disponibilizou servidores de destino.");
+      const created = await sigmaMigration.create(await authorize(), session.token, urls);
+      setBatch(created.batchId);
+      const rows = created.items.length ? created.items : await sigmaMigration.list(await authorize(), session.token, created.batchId);
+      setItems(rows); setPicked(rows.map((item) => item.id));
+    })}>{busy ? "Consultando…" : "Consultar listas"}</Button>}
+    {batch && <>
+      <p className="text-xs text-muted-foreground">Lote {batch}</p>
+      {!items.length && <Button variant="outline" disabled={busy || submitted} onClick={() => void run(async () => {
+        const rows = await sigmaMigration.list(await authorize(), session.token, batch);
+        setItems(rows); setPicked(rows.map((item) => item.id));
+      })}>Atualizar lote</Button>}
+      {items.map((item) => <label key={item.id} className="flex min-w-0 items-center gap-2 text-sm">
+        <Checkbox disabled={busy || submitted} checked={picked.includes(item.id)} onCheckedChange={(checked) => {
+          setPicked((previous) => checked ? [...previous, item.id] : previous.filter((id) => id !== item.id)); setReview(false);
+        }} />
+        <span className="min-w-0 break-words">{item.username} · {item.expiry || "—"} · {item.credits || "Custo não informado"} créditos · {item.status}</span>
+      </label>)}
+      <Select value={serverId} disabled={busy || submitted} onValueChange={(id) => {
+        setServerId(id); setPackageId(""); setPackages([]); setReview(false);
+        void run(async () => {
+          const destination = servers.find((server) => server.id === id);
+          setPackages(destination?.packages.length ? destination.packages : await sigmaMigration.packages(await authorize(), session.token, id));
+        });
+      }}><SelectTrigger aria-label="Servidor Sigma de destino"><SelectValue placeholder="Servidor de destino" /></SelectTrigger>
+        <SelectContent>{servers.map((server) => <SelectItem key={server.id} value={server.id}>{server.name}</SelectItem>)}</SelectContent>
+      </Select>
+      <Select value={packageId} disabled={busy || submitted || !packages.length} onValueChange={(id) => { setPackageId(id); setReview(false); }}>
+        <SelectTrigger aria-label="Plano Sigma"><SelectValue placeholder="Plano" /></SelectTrigger>
+        <SelectContent>{packages.map((plan) => <SelectItem key={plan.id} value={plan.id}>{plan.name}</SelectItem>)}</SelectContent>
+      </Select>
+      {!submitted && <Button disabled={busy || !serverId || !packageId || !picked.length || !costKnown} onClick={() => setReview(true)}>Revisar migração</Button>}
+      {review && !submitted && <div className="space-y-3 border-t pt-3">
+        <p className="text-sm">{picked.length} cliente(s) → {servers.find((server) => server.id === serverId)?.name} · {packages.find((plan) => plan.id === packageId)?.name} · {total.toFixed(2)} créditos estimados.</p>
+        <div className="flex flex-wrap gap-2">
+          <Button variant="destructive" disabled={busy} onClick={() => void run(async () => {
+            const origin = await authorize();
+            setSubmitted(true); setReview(false);
+            try {
+              const result = await sigmaMigration.approve(origin, session.token, { batchId: batch, serverId, packageId, ids: picked });
+              setCompleted(true); setNewUrl(result.url);
+            } catch { throw new Error("A confirmação pode ter sido recebida pelo painel. Confira este lote no Sigma antes de qualquer nova tentativa; não reenviamos a migração."); }
+          })}>Confirmar e migrar</Button>
+          <Button variant="outline" disabled={busy} onClick={() => setReview(false)}>Cancelar</Button>
+        </div>
+      </div>}
+      {completed && <p role="status" className="text-sm text-success">Aprovação aceita pelo Sigma. Confira os clientes no painel.</p>}
+      {newUrl && <div className="space-y-2"><p className="break-all text-xs">{newUrl}</p><Button variant="outline" onClick={() => void run(() => navigator.clipboard.writeText(newUrl))}>Copiar nova lista</Button></div>}
+    </>}
+    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+  </section>;
+}

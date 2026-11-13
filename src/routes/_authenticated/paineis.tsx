@@ -37,6 +37,8 @@ import {
   prepareSigmaConnection,
 } from "@/lib/panels.functions";
 import { getAdminAccess } from "@/lib/admin.functions";
+import { SigmaMigration } from "@/components/SigmaMigration";
+import { areaAvailable } from "@/lib/admin";
 const connectionOptions = (userId: string) =>
   queryOptions({ queryKey: ["panel-connection", userId], queryFn: () => getPanelConnection() });
 export const Route = createFileRoute("/_authenticated/paineis")({
@@ -65,6 +67,9 @@ function PanelsPage() {
 }
 function Panels() {
   const { user } = Route.useRouteContext();
+  const access = useAdministrativeAccess();
+  const canMigrate = areaAvailable("/migracao", access.settings, access.master, access.permissions);
+  const [sigmaMigrationId, setSigmaMigrationId] = useState("");
   const connection = useSuspenseQuery(connectionOptions(user.id));
   const add = useServerFn(addPanelServer),
     login = useServerFn(connectPanel),
@@ -78,7 +83,7 @@ function Panels() {
     [removing, setRemoving] = useState<PanelServer | null>(null);
   const [name, setName] = useState(""),
     [engine, setEngine] = useState<PanelServer["engine"]>("progestor"),
-    [panelUrl, setPanelUrl] = useState("https://progestor.net");
+    [panelUrl, setPanelUrl] = useState("");
   const [username, setUsername] = useState(""),
     [password, setPassword] = useState(""),
     [search, setSearch] = useState("");
@@ -124,6 +129,7 @@ function Panels() {
         <Button
           onClick={() => {
             setAdding(true);
+            setPanelUrl("");
             setError("");
           }}
         >
@@ -162,6 +168,7 @@ function Panels() {
                 disabled={busy || (!panelCanConnect(server) && !panelCanTrySigma(server))}
                 onClick={() => {
                   setSelected(server);
+                  setSigmaMigrationId("");
                   setUsername("");
                   setPassword("");
                   setDirectory(null);
@@ -256,7 +263,7 @@ function Panels() {
                 value={engine}
                 onValueChange={(value) => {
                   setEngine(panelServerInput.shape.engine.parse(value));
-                  setPanelUrl(value === "progestor" ? "https://progestor.net" : "");
+                  setPanelUrl("");
                 }}
                 disabled={busy}
               >
@@ -375,6 +382,7 @@ function Panels() {
                     {selected.engine === "progestor" && <Button variant="outline" asChild>
                       <Link to="/migracao">Migração</Link>
                     </Button>}
+                    {selected.engine === "sigma" && canMigrate && <Button variant="outline" disabled={busy} onClick={() => setSigmaMigrationId(selected.id)}>Migração</Button>}
                   </div>
                   <form
                     className="flex gap-2"
@@ -460,6 +468,10 @@ function Panels() {
                       </div>
                     </>
                   )}
+                  {selected.engine === "sigma" && canMigrate && sigmaMigrationId === selected.id && (() => {
+                    const session = sigmaSessions[selected.id];
+                    return session ? <SigmaMigration key={`${user.id}:${selected.id}`} connectionId={selected.id} session={session} /> : null;
+                  })()}
                 </>
               )}
               {error && (
