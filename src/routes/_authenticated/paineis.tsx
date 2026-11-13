@@ -335,9 +335,13 @@ function Panels() {
                         if (selected.engine === "sigma") {
                           const authorized = await prepareSigma({ data: { connectionId: selected.id } });
                           const session = await loginSigma(authorized.origin, username, password);
-                          const customers = await readSigma(authorized.origin, session.token, 1, "");
                           setSigmaSessions((previous) => ({ ...previous, [selected.id]: session }));
-                          setDirectory(customers);
+                          try { setDirectory(await readSigma(authorized.origin, session.token, 1, "")); }
+                          catch (error) {
+                            if (error instanceof SigmaSessionExpiredError) setSigmaSessions((previous) => { const next = { ...previous }; delete next[selected.id]; return next; });
+                            setDirectory(null);
+                            throw error;
+                          }
                           return;
                         }
                         await login({ data: { connectionId: selected.id, username, password } });
