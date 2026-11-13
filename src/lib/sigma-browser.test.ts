@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { loginSigma, readSigma, sigmaMigration, sigmaServerChange } from "./sigma-browser";
+import { loginSigma, readSigma, sigmaMigration, sigmaServerChange, SigmaSessionExpiredError } from "./sigma-browser";
 import { panelCanTrySigma } from "./panels";
 afterEach(() => vi.unstubAllGlobals());
 const json = (body: unknown) => new Response(JSON.stringify(body));
@@ -24,6 +24,25 @@ it("never marks a rejected login as connected or retries a challenge", async () 
   vi.stubGlobal("fetch", fetcher);
   await expect(loginSigma("https://painelplus.site", "test", "test")).rejects.toThrow("verificação de segurança");
   expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it("distinguishes HTTP 422 validation from HTTP 403 access denial without retrying", async () => {
+  const fetcher = vi.fn().mockResolvedValue(new Response("invalid", { status: 422 }));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(loginSigma("https://painelx3.digital", "test", "test")).rejects.toThrow("dados enviados na etapa de login (HTTP 422)");
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it("identifies a refused profile check rather than blaming the login request", async () => {
+  const fetcher = vi.fn().mockResolvedValueOnce(json({ token: "synthetic" })).mockResolvedValueOnce(new Response("blocked", { status: 403 }));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(loginSigma("https://painelx3.digital", "test", "test")).rejects.toThrow("confirmação da conta (HTTP 403)");
+  expect(fetcher).toHaveBeenCalledTimes(2);
+});
+it("invalidates authenticated HTTP 419 sessions but not access-denied HTTP 403 sessions", async () => {
+  const fetcher = vi.fn().mockResolvedValueOnce(new Response("expired", { status: 419 })).mockResolvedValueOnce(new Response("blocked", { status: 403 }));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(readSigma("https://painelx3.digital", "synthetic", 1, "")).rejects.toBeInstanceOf(SigmaSessionExpiredError);
+  await expect(readSigma("https://painelx3.digital", "synthetic", 1, "")).rejects.not.toBeInstanceOf(SigmaSessionExpiredError);
+  expect(fetcher).toHaveBeenCalledTimes(2);
 });
 it("rejects malformed login and profile responses", async () => {
   const fetcher = vi.fn().mockResolvedValueOnce(json({ success: true })).mockResolvedValueOnce(json({ token: "synthetic" })).mockResolvedValueOnce(json({}));

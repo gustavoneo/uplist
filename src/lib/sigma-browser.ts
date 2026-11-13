@@ -28,8 +28,15 @@ async function callRaw(origin: string, path: string, token?: string, body?: Reco
     throw new Error("O navegador não conseguiu acessar o painel. A proteção do servidor, a permissão de acesso entre sites ou a rede pode impedir o login; abrir o painel não transfere a sessão para o UpLIST.");
   }
   if (response.status === 401) throw new SigmaSessionExpiredError("Usuário, senha ou sessão não aceitos pelo painel. Conecte novamente.");
-  if ([403, 419, 422].includes(response.status))
-    throw new Error("O painel recusou a conexão ou exige uma verificação de segurança no próprio site. O UpLIST não realiza essa verificação automaticamente.");
+  const step = path === "/auth/login" ? "login" : path === "/auth/me" ? "confirmação da conta" : "consulta ou ação";
+  if (response.status === 403)
+    throw new Error(`O painel recusou o acesso na etapa de ${step} (HTTP 403). Pode ser uma restrição de acesso ou verificação de segurança; a conexão não foi confirmada.`);
+  if (response.status === 419) {
+    if (token) throw new SigmaSessionExpiredError(`O painel recusou a sessão na etapa de ${step} (HTTP 419). Conecte novamente.`);
+    throw new Error("O painel exige uma sessão ou verificação de segurança para aceitar o login (HTTP 419). A conexão não foi confirmada.");
+  }
+  if (response.status === 422)
+    throw new Error(`O painel não aceitou os dados enviados na etapa de ${step} (HTTP 422). Confira usuário e senha; o painel também pode exigir um código de verificação.`);
   if (!response.ok) throw new Error("O painel não concluiu a solicitação. Tente novamente mais tarde.");
   try { return await response.json() as unknown; }
   catch { throw new Error("O painel não retornou uma resposta de conexão válida."); }
