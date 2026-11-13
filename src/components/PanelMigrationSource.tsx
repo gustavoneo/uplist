@@ -16,6 +16,7 @@ export function PanelMigrationSource({ server, session, onSelected }: { server: 
   const [rows, setRows] = useState<PanelCustomer[]>([]);
   const [page, setPage] = useState(1), [pages, setPages] = useState(1);
   const [search, setSearch] = useState(""), [query, setQuery] = useState("");
+  const [searchMode, setSearchMode] = useState<"name" | "username">("name");
   const [picked, setPicked] = useState<string[]>([]);
   const [urls, setUrls] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
@@ -27,18 +28,19 @@ export function PanelMigrationSource({ server, session, onSelected }: { server: 
     setBusy(true); setError(""); setPicked([]); setUrls({}); onSelected("");
     void (async () => {
       const result = session && panelCanTrySigma(server)
-        ? await readSigma((await prepare({ data: { connectionId: server.id } })).origin, session.token, page, query)
+        ? await readSigma((await prepare({ data: { connectionId: server.id } })).origin, session.token, page, query, searchMode)
         : await read({ data: { connectionId: server.id, page, search: query } });
       if (alive) { setRows(result.customers); setPages(result.pages); }
     })().catch((e) => { if (alive) setError(e instanceof Error ? e.message : "Não foi possível carregar os clientes."); })
       .finally(() => { if (alive) setBusy(false); });
     return () => { alive = false; };
-  }, [server.id, session?.token, connected, page, query]);
+  }, [server.id, session?.token, connected, page, query, searchMode]);
   if (!connected) return <p className="text-sm text-muted-foreground">Conecte o servidor de origem em Painéis.</p>;
   return <section className="space-y-3">
-    <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setPage(1); setQuery(search); }}><Input aria-label="Buscar cliente de origem" placeholder="Buscar cliente" value={search} onChange={(e) => setSearch(e.target.value)} /><Button disabled={busy}>Buscar</Button></form>
+    {session && <div className="flex gap-2" role="group" aria-label="Buscar por"><Button variant={searchMode === "name" ? "default" : "outline"} disabled={busy} onClick={() => { setSearchMode("name"); setPage(1); }}>Nome</Button><Button variant={searchMode === "username" ? "default" : "outline"} disabled={busy} onClick={() => { setSearchMode("username"); setPage(1); }}>Usuário</Button></div>}
+    <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setPage(1); setQuery(search); }}><Input aria-label="Buscar cliente de origem" placeholder={searchMode === "name" ? "Nome do cliente" : "Código do usuário"} value={search} onChange={(e) => setSearch(e.target.value)} /><Button disabled={busy}>Buscar</Button></form>
     {rows.map((row) => <div key={row.id} className="space-y-2 border-b py-2">
-      <label className="flex gap-2 text-sm"><Checkbox disabled={busy} checked={picked.includes(row.id)} onCheckedChange={(checked) => { setPicked((all) => checked ? [...all, row.id] : all.filter((id) => id !== row.id)); onSelected(""); }} />{row.username} · {row.expires || "—"} · {row.screens} telas</label>
+      <label className="flex gap-2 text-sm"><Checkbox disabled={busy} checked={picked.includes(row.id)} onCheckedChange={(checked) => { setPicked((all) => checked ? [...all, row.id] : all.filter((id) => id !== row.id)); onSelected(""); }} /><span className="min-w-0 break-words">{row.name && <b className="block">{row.name}</b>}{row.username} · {row.expires || "—"} · {row.screens} telas</span></label>
       {picked.includes(row.id) && <Input aria-label={`Lista de origem de ${row.username}`} placeholder="Link M3U de origem" value={urls[row.id] ?? row.url ?? savedSourceUrl(clients, row.username) ?? ""} onChange={(e) => { setUrls((all) => ({ ...all, [row.id]: e.target.value })); onSelected(""); }} />}
     </div>)}
     <div className="flex items-center gap-2"><Button variant="outline" disabled={busy || page <= 1} onClick={() => setPage((p) => p - 1)}>Anterior</Button><span>{page}/{pages}</span><Button variant="outline" disabled={busy || page >= pages} onClick={() => setPage((p) => p + 1)}>Próxima</Button></div>

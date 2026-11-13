@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PANEL_PAGE_SIZE, type PanelCustomer, type PanelMigrationCheck, type PanelMigrationResult } from "./panels";
+import { PANEL_PAGE_SIZE, panelCustomerName, type PanelCustomer, type PanelMigrationCheck, type PanelMigrationResult } from "./panels";
 import { findM3u } from "./x3";
 
 const endpoint = "https://progestor.net/core/api.php";
@@ -26,7 +26,8 @@ export async function readProgestor(session: string, page: number, search: strin
   catch { throw new Error("Sessão não aceita ou expirada. Conecte sua conta novamente."); }
   const customers: PanelCustomer[] = parsed.data.map((row) => {
     const url = findM3u(row);
-    return { id: row.id, username: row.display_username || row.username, expires: row.exp_date, screens: row.max_connections, status: row.status, ...(url ? { url } : {}) };
+    const name = panelCustomerName(row);
+    return { id: row.id, username: row.display_username || row.username, expires: row.exp_date, screens: row.max_connections, status: row.status, ...(name ? { name } : {}), ...(url ? { url } : {}) };
   });
   return { customers, total: parsed.recordsFiltered, page, pages: Math.max(1, Math.ceil(parsed.recordsFiltered / PANEL_PAGE_SIZE)) };
 }

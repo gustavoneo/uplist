@@ -19,11 +19,16 @@ export const PANEL_PAGE_SIZE = 25;
 export type PanelCustomer = {
   id: string;
   username: string;
+  name?: string;
   expires: string;
   screens: string;
   status: string;
   url?: string;
 };
+export function panelCustomerName(row: Record<string, unknown>): string {
+  return ["name", "full_name", "client_name", "customer_name", "nome"].map((key) => row[key])
+    .find((value): value is string => typeof value === "string" && !!value.trim())?.trim() ?? "";
+}
 export const panelMigrationInput = z.object({ url: z.string().trim().url().max(2000) }).strict();
 export type PanelMigrationCheck = {
   user: string;

@@ -1,4 +1,4 @@
-import { panelCanTrySigma, panelPageInput, PANEL_PAGE_SIZE, type PanelCustomer } from "./panels";
+import { panelCanTrySigma, panelPageInput, panelCustomerName, PANEL_PAGE_SIZE, type PanelCustomer } from "./panels";
 import { z } from "zod";
 import { parseServers, parsePackages, parseMigrationItems, parseCustomers, findM3u } from "./x3";
 import { canMoveCustomer } from "./panel-capabilities";
@@ -124,8 +124,20 @@ export async function loginSigma(origin: string, username: string, password: str
   return { token, balance: text(profile.data["credits"]) };
 }
 
-export async function readSigma(origin: string, token: string, page: number, search: string): Promise<SigmaDirectory> {
+export async function readSigma(origin: string, token: string, page: number, search: string, mode: "username" | "name" = "username"): Promise<SigmaDirectory> {
   const input = panelPageInput.parse({ page, search });
+  if (mode === "name" && search.trim()) {
+    const matches: PanelCustomer[] = [];
+    let next = 1, pages = 1;
+    const term = search.trim().normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR");
+    do {
+      const result = await readSigma(origin, token, next, "");
+      pages = result.pages;
+      matches.push(...result.customers.filter((customer) => (customer.name ?? "").normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR").includes(term)));
+      next++;
+    } while (next <= pages);
+    return { customers: matches.slice((page - 1) * PANEL_PAGE_SIZE, page * PANEL_PAGE_SIZE), total: matches.length, page, pages: Math.max(1, Math.ceil(matches.length / PANEL_PAGE_SIZE)) };
+  }
   const params = new URLSearchParams({ page: String(input.page), perPage: String(PANEL_PAGE_SIZE), username: input.search, serverId: "" });
   const reply = await call(origin, `/customers?${params}`, token);
   const inner = object.safeParse(reply["data"]);
@@ -142,7 +154,8 @@ export async function readSigma(origin: string, token: string, page: number, sea
     page: input.page, total, pages,
     customers: rows.map((row) => {
       const customer = object.parse(row);
-      return { id: text(customer["id"]), username: text(customer["username"]), expires: text(customer["expiry_date"] ?? customer["expiry"] ?? customer["expires_at"] ?? customer["exp_date"]), screens: text(customer["connections"] ?? customer["max_connections"]), status: text(customer["status"]) };
+      const name = panelCustomerName(customer);
+      return { id: text(customer["id"]), username: text(customer["username"]), expires: text(customer["expiry_date"] ?? customer["expiry"] ?? customer["expires_at"] ?? customer["exp_date"]), screens: text(customer["connections"] ?? customer["max_connections"]), status: text(customer["status"]), ...(name ? { name } : {}) };
     }).filter((customer) => customer["id"]),
   };
 }

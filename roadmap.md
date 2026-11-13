@@ -1,4 +1,5 @@
 # Growth readiness
+- [x] Preserve names supplied by Sigma/ProGestor and enable explicit Sigma name search across owner-token pages, keeping username lookup available and migration IDs unchanged. Thirty-five focused tests pass; preview build OK. Actual account readback remains blocked by unavailable requester/panel session.
 - [x] Diagnose Bob Player verification failure as an upstream origin outage; public Bob/IBO captcha reads currently return 200 with SVG. Translate outage messages and stop repeated failed captcha requests; no device login or TV write performed.
 - [x] Add automatic paginated source customer loading and source/destination selection for panel migration, using returned or reviewed saved M3U URLs only; Sigma readback connects confirmed new lists to owner-scoped TV targets.
 - [x] Offer TV sending after confirmed internal changes and Sigma migration, with selected matching devices, explicit send confirmation, separate send/save failures and uncertain-send locks; paid writes are not replayed.

@@ -101,6 +101,15 @@ it("reports cross-origin or network failure without a second login attempt", asy
   await expect(loginSigma("https://painelplus.site", "test", "test")).rejects.toThrow("não transfere a sessão");
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
+it("finds a supplied customer name on later pages without sending it as a username", async () => {
+  const fetcher = vi.fn().mockResolvedValueOnce(json({ data: [{ id: 1, username: "111", name: "Outro" }], total: 26, last_page: 2 }))
+    .mockResolvedValueOnce(json({ data: [{ id: 2, username: "222", full_name: "José Silva" }], total: 26, last_page: 2 }));
+  vi.stubGlobal("fetch", fetcher);
+  const result = await readSigma("https://painelx3.digital", "synthetic", 1, "Jose", "name");
+  expect(result.customers).toEqual([{ id: "2", username: "222", name: "José Silva", expires: "", screens: "", status: "" }]);
+  expect(result.total).toBe(1);
+  expect(fetcher.mock.calls.map((args) => new URL(args[0]).searchParams.get("username"))).toEqual(["", ""]);
+});
 it("uses the selected Sigma origin and token for migration cost preview", async () => {
   const fetcher = vi.fn().mockResolvedValue(json({ data: { id: "batch-7", items: [{ id: "line-1", username: "old", credits: 0.71 }] } }));
   vi.stubGlobal("fetch", fetcher);
