@@ -1,14 +1,24 @@
-import { Cable, Check, Clock3, Coins, ExternalLink, RefreshCw, Search, Server, Trash2, Unplug, Users } from "lucide-react";
+import { useState } from "react";
+import { Cable, Check, Clock3, Coins, ExternalLink, Eye, EyeOff, RefreshCw, Search, Server, Trash2, Unplug, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { PANEL_CATALOG, panelCanConnect, panelCanTrySigma, type PanelServer } from "@/lib/panels";
 import type { PanelHealth } from "@/lib/panel-recovery";
 import type { SigmaSession } from "@/lib/sigma-browser";
 
-export function PanelServerCard({ server, session, health, busy, onOpen, onRefresh, onDisconnect, onRemove }: {
+export function PanelServerCard({ server, session, health, busy, onConnect, onOpen, onRefresh, onDisconnect, onRemove }: {
   server: PanelServer; session?: SigmaSession | undefined; health?: PanelHealth | undefined; busy: boolean;
+  onConnect: (username: string, password: string) => Promise<void>;
   onOpen: () => void; onRefresh: () => void; onDisconnect: () => void; onRemove: () => void;
 }) {
+  const [username, setUsername] = useState<string | null>(null);
+  const [password, setPassword] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const [error, setError] = useState("");
+  const currentUsername = username ?? health?.username ?? "";
   const saved = !!session || !!server.connected_at;
   const checking = health?.status === "checking";
   const status = health?.status === "expired" ? "Sessão expirada" : !saved ? "Desconectado" : checking ? "Reconectando…" : health?.status === "active" ? "Ativo" : health?.status === "unavailable" ? "Sem comunicação" : "Conexão salva";
@@ -30,14 +40,28 @@ export function PanelServerCard({ server, session, health, busy, onOpen, onRefre
     </header>
     <div className="space-y-5 px-5 pb-5 pt-4">
       <div className="space-y-2 border-b pb-4"><p className="text-xs font-semibold uppercase text-muted-foreground">URL principal</p><a className="block break-all rounded-xl border bg-field px-3 py-2 font-mono text-xs text-primary" href={server.panel_url} target="_blank" rel="noopener noreferrer">{server.panel_url}</a></div>
-      <div className="grid grid-cols-2 gap-4 border-b pb-4 text-sm"><div className="min-w-0"><p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Usuário</p><p className="break-all font-mono text-xs">{health?.username || "—"}</p></div><div><p className="mb-2 text-xs font-semibold uppercase text-muted-foreground">Senha</p><p className="text-xs text-muted-foreground">Não armazenada</p></div></div>
+      <form className="space-y-3 border-b pb-4" onSubmit={async (event) => {
+        event.preventDefault();
+        if (busy || connecting || checking || !ready || !currentUsername.trim() || !password) return;
+        setConnecting(true); setError("");
+        try { await onConnect(currentUsername.trim(), password); }
+        catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível conectar."); }
+        finally { setPassword(""); setShowPassword(false); setConnecting(false); }
+      }}>
+        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+          <div className="min-w-0 space-y-2"><Label className="text-xs font-semibold uppercase text-muted-foreground" htmlFor={`panel-user-${server.id}`}>Usuário</Label><Input id={`panel-user-${server.id}`} value={currentUsername} onChange={(event) => setUsername(event.target.value)} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={busy || connecting || checking || !ready} required /></div>
+          <div className="min-w-0 space-y-2"><Label className="text-xs font-semibold uppercase text-muted-foreground" htmlFor={`panel-password-${server.id}`}>Senha</Label><div className="relative"><Input className="pr-10" id={`panel-password-${server.id}`} type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={busy || connecting || checking || !ready} required /><Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0 size-9 text-muted-foreground" aria-label={`${showPassword ? "Ocultar" : "Mostrar"} senha de ${server.name}`} title={showPassword ? "Ocultar senha" : "Mostrar senha"} disabled={busy || connecting || !ready} onClick={() => setShowPassword((shown) => !shown)}>{showPassword ? <EyeOff /> : <Eye />}</Button></div></div>
+        </div>
+        {error && <p role="alert" className="break-words text-xs text-destructive">{error}</p>}
+        <Button type="submit" variant="outline" className="w-full" disabled={busy || connecting || checking || !ready || !currentUsername.trim() || !password}><Cable />{connecting ? "Conectando…" : saved ? "Conectar novamente" : "Conectar conta"}</Button>
+      </form>
       <dl className="grid grid-cols-3 gap-3 py-1">
         <div><dt className="flex items-center gap-1 text-[10px] uppercase text-muted-foreground"><Users className="size-3" />Clientes</dt><dd className="mt-2 font-bold text-primary">{health?.total ?? "—"}</dd></div>
         <div><dt className="flex items-center gap-1 text-[10px] uppercase text-muted-foreground"><Coins className="size-3" />Créditos</dt><dd className="mt-2 break-all font-bold text-success">{(health?.balance ?? session?.balance) || "—"}</dd></div>
         <div><dt className="flex items-center gap-1 text-[10px] uppercase text-muted-foreground"><Clock3 className="size-3" />Última sync</dt><dd className="mt-2 text-[10px]">{health?.checkedAt ? <><span className="block">{new Date(health.checkedAt).toLocaleDateString("pt-BR")}</span><span className="text-muted-foreground">{new Date(health.checkedAt).toLocaleTimeString("pt-BR")}</span></> : "—"}</dd></div>
       </dl>
       {health?.message && <p role="alert" className="break-words text-xs text-destructive">{health.message}</p>}
-      <footer className="border-t pt-3"><Button variant="outline" className="w-full border-primary/20 bg-primary/5 text-primary" disabled={busy || !ready || checking} onClick={onOpen}>{saved && health?.status !== "expired" ? <Search /> : <Cable />}{saved && health?.status !== "expired" ? "Linhas / Clientes" : "Conectar conta"}</Button></footer>
+      {saved && health?.status !== "expired" && <footer className="border-t pt-3"><Button variant="outline" className="w-full border-primary/20 bg-primary/5 text-primary" disabled={busy || connecting || !ready || checking} onClick={onOpen}><Search />Linhas / Clientes</Button></footer>}
     </div>
   </article>;
 }

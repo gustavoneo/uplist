@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
-import { PANEL_CATALOG, panelCanConnect, panelCanTrySigma, panelServerInput, type PanelServer } from "@/lib/panels";
+import { PANEL_CATALOG, panelServerInput, type PanelServer } from "@/lib/panels";
 import { loginSigma, readSigma, SigmaSessionExpiredError } from "@/lib/sigma-browser";
 import {
   addPanelServer,
@@ -85,9 +85,7 @@ function Panels() {
   const [name, setName] = useState(""),
     [engine, setEngine] = useState<PanelServer["engine"]>("progestor"),
     [panelUrl, setPanelUrl] = useState("");
-  const [username, setUsername] = useState(""),
-    [password, setPassword] = useState(""),
-    [search, setSearch] = useState("");
+  const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
   const [directory, setDirectory] = useState<Awaited<ReturnType<typeof getPanelCustomers>> | null>(
@@ -144,9 +142,23 @@ function Panels() {
       <div className="grid items-start gap-6 lg:grid-cols-2">
         {connection.data.map((server) => (
           <PanelServerCard key={server.id} server={server} session={sigmaSessions[server.id]} health={health[server.id]} busy={busy}
+            onConnect={async (username, password) => {
+              setBusy(true); setError("");
+              try {
+                if (server.engine === "sigma") {
+                  const authorized = await prepareSigma({ data: { connectionId: server.id } });
+                  const session = await loginSigma(authorized.origin, username, password);
+                  setSigmaSessions((previous) => ({ ...previous, [server.id]: session }));
+                } else {
+                  await login({ data: { connectionId: server.id, username, password } });
+                  await connection.refetch();
+                }
+              } finally { setBusy(false); }
+              await refresh(server.id);
+            }}
             onRefresh={() => { void refresh(server.id); }}
             onOpen={() => {
-              setSelected(server); setSigmaMigrationId(""); setUsername(""); setPassword("");
+              setSelected(server); setSigmaMigrationId("");
               setDirectory(null); setSearch(""); setError("");
             }}
             onDisconnect={() => void run(async () => {
@@ -256,7 +268,6 @@ function Panels() {
         onOpenChange={(open) => {
           if (!open && !busy) {
             setSelected(null);
-            setPassword("");
           }
         }}
       >
@@ -266,66 +277,6 @@ function Panels() {
           </DialogHeader>
           {selected && (
             <div className="space-y-4">
-              {((!selected.connected_at && !sigmaSessions[selected.id]) || health[selected.id]?.status === "expired") && (
-                <form
-                  className="grid gap-3 sm:grid-cols-2"
-                  onSubmit={(e) => {
-                    e.preventDefault();
-                    void run(async () => {
-                      try {
-                        if (selected.engine === "sigma") {
-                          const authorized = await prepareSigma({ data: { connectionId: selected.id } });
-                          const session = await loginSigma(authorized.origin, username, password);
-                          setSigmaSessions((previous) => ({ ...previous, [selected.id]: session }));
-                          try { setDirectory(await readSigma(authorized.origin, session.token, 1, "")); }
-                          catch (error) {
-                            if (error instanceof SigmaSessionExpiredError) setSigmaSessions((previous) => { const next = { ...previous }; delete next[selected.id]; return next; });
-                            setDirectory(null);
-                            throw error;
-                          }
-                          return;
-                        }
-                        await login({ data: { connectionId: selected.id, username, password } });
-                        const refreshed = await connection.refetch();
-                        setSelected(refreshed.data?.find((s) => s.id === selected.id) ?? null);
-                      } finally { setPassword(""); }
-                    });
-                  }}
-                >
-                  <div className="space-y-2">
-                    <Label htmlFor="panel-user">Usuário do painel</Label>
-                    <Input
-                      id="panel-user"
-                      autoComplete="off"
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      value={username}
-                      onChange={(e) => setUsername(e.target.value)}
-                      disabled={busy}
-                      required
-                    />
-                  </div>
-                  <div className="space-y-2">
-                    <Label htmlFor="panel-password">Senha do painel</Label>
-                    <Input
-                      id="panel-password"
-                      type="password"
-                      autoComplete="off"
-                      autoCapitalize="none"
-                      autoCorrect="off"
-                      spellCheck={false}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      disabled={busy}
-                      required
-                    />
-                  </div>
-                  <Button type="submit" disabled={busy || !username.trim() || !password}>
-                    {busy ? "Conectando…" : "Conectar conta"}
-                  </Button>
-                </form>
-              )}
               {(selected.connected_at || sigmaSessions[selected.id]) && health[selected.id]?.status !== "expired" && (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">
