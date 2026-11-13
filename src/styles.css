@@ -346,26 +346,30 @@
   }
 }
 
-/* Named panel cards share reference styling in both appearance modes. */
+/* Panel surfaces derive from the active appearance rather than a separate palette. */
 :root {
-  --panel-server-heading: linear-gradient(155deg, #1b48bf, #102575);
-  --panel-server-ink: #ffffff;
-  --panel-server-online: #50ffc3;
-  --panel-server-icon: #ffffff22;
-  --panel-server-icon-border: #ffffff38;
-  --panel-server-surface: #ffffff;
-  --panel-server-shadow: 0 2px 8px #1424540d;
+  --panel-server-heading: var(--card);
+  --panel-server-ink: var(--card-foreground);
+  --panel-server-icon: color-mix(in oklab, var(--primary) 10%, var(--card));
+  --panel-server-icon-border: color-mix(in oklab, var(--primary) 20%, var(--border));
+  --panel-server-surface: var(--card);
+  --panel-server-shadow: 0 2px 4px color-mix(in oklab, var(--foreground) 3%, transparent), 0 12px 28px -14px color-mix(in oklab, var(--foreground) 12%, transparent);
+  --panel-server-shadow-hover: 0 12px 32px -14px color-mix(in oklab, var(--primary) 22%, transparent);
+  --panel-server-status: color-mix(in oklab, var(--muted) 75%, var(--card));
 }
 .dark {
-  --panel-server-heading: linear-gradient(155deg, #203050, #242b4c);
-  --panel-server-surface: #1e293b;
-  --panel-server-ink: #e8edf7;
-  --panel-server-icon: #33466740;
-  --panel-server-icon-border: #51638345;
-  --panel-server-shadow: 0 4px 14px #00000033;
+  --panel-server-shadow: 0 2px 8px color-mix(in oklab, var(--background) 65%, transparent), 0 12px 28px -14px color-mix(in oklab, var(--background) 90%, transparent);
 }
-.panel-server-card { background: var(--panel-server-surface); box-shadow: var(--panel-server-shadow); }
+.panel-server-card { position: relative; background: var(--panel-server-surface); box-shadow: var(--panel-server-shadow); transition: border-color 180ms, box-shadow 180ms; }
+.panel-server-card:hover { border-color: var(--panel-server-icon-border); box-shadow: var(--panel-server-shadow-hover); }
 .panel-server-heading { background: var(--panel-server-heading); color: var(--panel-server-ink); }
-.panel-server-emblem, .panel-server-icon { background: var(--panel-server-icon); border: 1px solid var(--panel-server-icon-border); color: var(--panel-server-ink); }
-.panel-server-icon:hover { background: var(--panel-server-icon-border); color: var(--panel-server-ink); }
-.panel-server-online { color: var(--panel-server-online); }
+.panel-server-card a.font-mono { color: var(--card-foreground); }
+.panel-server-card a.font-mono:hover { color: var(--primary); }
+.panel-server-emblem { background: var(--panel-server-icon); border: 1px solid var(--panel-server-icon-border); color: var(--primary); }
+.panel-server-icon { color: var(--muted-foreground); }
+.panel-server-icon:hover { background: var(--panel-server-icon); color: var(--primary); }
+.panel-server-status { background: var(--panel-server-status); }
+.panel-server-card[data-status="active"] .panel-server-status { background: color-mix(in oklab, var(--success) 10%, var(--card)); }
+.panel-server-card[data-status="expired"] .panel-server-status,
+.panel-server-card[data-status="unavailable"] .panel-server-status { background: color-mix(in oklab, var(--destructive) 8%, var(--card)); }
+.panel-server-metrics > div + div { border-inline-start: 1px solid var(--border); padding-inline-start: 12px; }
