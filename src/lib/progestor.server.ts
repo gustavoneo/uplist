@@ -9,7 +9,8 @@ const directorySchema = z.object({ recordsFiltered: z.coerce.number().int().nonn
 async function request(url: string, init: RequestInit, stage: "login" | "customers" | "mig_verificar" | "mig_importar") {
   let response: Response;
   try {
-    response = await fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(20000) });
+    // Cloudflare Workers reject redirect: "error"; use "manual" and refuse any redirect below.
+    response = await fetch(url, { ...init, redirect: "manual", signal: AbortSignal.timeout(20000) });
   } catch (error) {
     const timeout = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
     // Never log the URL/query, request body, cookies or provider response: they may contain credentials.
@@ -17,6 +18,10 @@ async function request(url: string, init: RequestInit, stage: "login" | "custome
     throw new Error(timeout
       ? "O ProGestor demorou demais para responder. A conexão não foi confirmada."
       : "Não foi possível estabelecer comunicação com o ProGestor. A conexão não foi confirmada.");
+  }
+  if (response.type === "opaqueredirect" || (response.status >= 300 && response.status < 400)) {
+    console.error("ProGestor request failed", { stage, category: "redirect", status: response.status });
+    throw new Error("O ProGestor redirecionou a solicitação para outro endereço. A conexão não foi confirmada.");
   }
   if (!response.ok) {
     console.error("ProGestor request failed", { stage, category: "http", status: response.status });

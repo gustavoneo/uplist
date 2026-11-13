@@ -115,3 +115,4 @@
 - [ ] Retire the legacy JSON copy after signed-in validation and observation without issues — user chose to retain the safety copy and validate first; removal is not authorized now.
 
 - [x] Oferecer envio da nova lista ao app do cliente ao concluir migração (Sigma e ProGestor)
+- [x] Corrigir conexão ProGestor no site publicado (servidor recusava o modo de redirecionamento)

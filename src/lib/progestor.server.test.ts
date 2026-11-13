@@ -38,4 +38,17 @@ it("identifies customer validation failures after accepted login without retryin
   await expect(loginProgestor("private-user", "private-password")).rejects.toThrow();
   expect(log).toHaveBeenCalledExactlyOnceWith("ProGestor request failed", { stage: "customers", category: "http", status: 403 });
   expect(fetcher).toHaveBeenCalledTimes(2);
+});it("uses a redirect mode accepted by the published server runtime", async () => {
+  const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ success: false })));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(loginProgestor("private-user", "private-password")).rejects.toThrow("Login não confirmado");
+  expect(fetcher.mock.calls[0]?.[1]).toMatchObject({ redirect: "manual" });
+});
+it("refuses provider redirects without following or retrying them", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const fetcher = vi.fn().mockResolvedValue(new Response(null, { status: 302, headers: { Location: "https://elsewhere.example/" } }));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(loginProgestor("private-user", "private-password")).rejects.toThrow("redirecionou");
+  expect(log).toHaveBeenCalledExactlyOnceWith("ProGestor request failed", { stage: "login", category: "redirect", status: 302 });
+  expect(fetcher).toHaveBeenCalledTimes(1);
 });
