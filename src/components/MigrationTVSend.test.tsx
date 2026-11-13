@@ -15,4 +15,14 @@ it("sends only after selecting a matching TV and confirming, without replay on u
   await screen.findByText(/Envio não confirmado/);
   expect(screen.getByRole("checkbox")).toBeDisabled();
   expect(m.save).not.toHaveBeenCalled();
+});it("asks for the new link when the panel did not return it and sends only that reviewed link", async () => {
+  m.send.mockResolvedValue([]); m.save.mockResolvedValue(true);
+  render(<MigrationTVSend playlists={[{ oldUrl: "https://old.example/get.php?username=one&password=test", name: "ProGestor", label: "153828" }]} />);
+  expect(screen.getByRole("checkbox")).toBeDisabled();
+  fireEvent.change(screen.getByLabelText(/Nova lista de 153828/), { target: { value: "https://new.example/get.php?username=153828&password=new" } });
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(screen.getByRole("button", { name: /Confirmar envio/ }));
+  await waitFor(() => expect(m.send).toHaveBeenCalledTimes(1));
+  expect(m.send.mock.calls[0]?.[1]).toMatchObject({ url: "https://new.example/get.php?username=153828&password=new" });
+  await screen.findByText(/Lista enviada e salva/);
 });

@@ -3,12 +3,15 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { checkPanelMigration, importPanelMigration } from "@/lib/panels.functions";
+import { checkPanelMigration, getPanelCustomers, importPanelMigration } from "@/lib/panels.functions";
+import { MigrationTVSend, type MigratedPlaylist } from "@/components/MigrationTVSend";
 import type { PanelMigrationCheck } from "@/lib/panels";
 
 export function ProgestorMigration({ connectionId, initialUrls = "" }: { connectionId: string; initialUrls?: string }) {
   const check = useServerFn(checkPanelMigration);
   const importLine = useServerFn(importPanelMigration);
+  const readCustomers = useServerFn(getPanelCustomers);
+  const [migrated, setMigrated] = useState<MigratedPlaylist[]>([]);
   const [url, setUrl] = useState(initialUrls.split(/\r?\n/)[0] ?? "");
   const [remaining, setRemaining] = useState(initialUrls.split(/\r?\n/).slice(1).filter(Boolean));
   const [uncertain, setUncertain] = useState(false);
@@ -68,8 +71,15 @@ export function ProgestorMigration({ connectionId, initialUrls = "" }: { connect
             onClick={() =>
               void run(async () => {
                 setUncertain(true);
-                const r = await importLine({ data: { connectionId, url: url.trim() } });
+                const oldUrl = url.trim();
+                const r = await importLine({ data: { connectionId, url: oldUrl } });
                 toast.success(`Criado: ${r.user}`);
+                let newUrl: string | undefined;
+                try {
+                  const found = (await readCustomers({ data: { connectionId, page: 1, search: r.user } })).customers.filter((row) => row.username === r.user && row.url);
+                  newUrl = found.length === 1 ? found[0]?.url : undefined;
+                } catch { /* readback failure never replays the import */ }
+                setMigrated((all) => [...all.filter((row) => row.oldUrl !== oldUrl), { oldUrl, name: "ProGestor", label: r.user, ...(newUrl ? { url: newUrl } : {}) }]);
                 setDone((d) => [`${r.user} · custo ${r.cost} · saldo ${r.balance}`, ...d]);
                 setPreview(null);
                 setUrl(remaining[0] ?? ""); setRemaining((all) => all.slice(1)); setUncertain(false);
@@ -82,7 +92,7 @@ export function ProgestorMigration({ connectionId, initialUrls = "" }: { connect
       )}
       {uncertain && <p role="alert" className="text-sm text-destructive">Confira o resultado no painel antes de tentar novamente. A migração não será reenviada.</p>}
       {!!remaining.length && <p className="text-sm text-muted-foreground">{remaining.length} cliente(s) aguardando verificação.</p>}
-      {!!done.length && <p className="text-sm text-muted-foreground">O ProGestor não devolve a nova lista nesta resposta; nenhum envio automático à TV foi feito.</p>}
+      {!!migrated.length && <MigrationTVSend playlists={migrated} />}
       {done.map((d) => (
         <div key={d} className="font-mono text-xs text-muted-foreground">
           {d}

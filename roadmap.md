@@ -103,3 +103,5 @@
 # Relational cutover completion
 - [x] Confirm every account holding clients/DNS is on the new storage; switch empty accounts and make new accounts start there (9/9 accounts, default on).
 - [ ] Retire the legacy JSON copy after signed-in validation and observation without issues — user chose to retain the safety copy and validate first; removal is not authorized now.
+
+- [x] Oferecer envio da nova lista ao app do cliente ao concluir migração (Sigma e ProGestor)

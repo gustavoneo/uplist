@@ -92,13 +92,15 @@ export function SigmaMigration({ connectionId, session, initialUrls = "" }: { co
                 const oldMatches = originUrls.filter((url) => playlistIdentity(url)?.username === item.username);
                 const oldUrl = oldMatches.length === 1 ? oldMatches[0] : undefined;
                 if (!oldUrl) continue;
+                const name = servers.find((row) => row.id === serverId)?.name ?? "Lista nova";
+                let url: string | null = null;
                 try {
                   const customers = await sigmaServerChange.customers(await authorize(), session.token, 1, item.username, serverId);
                   const matching = customers.customers.filter((row) => row.username === item.username && row.serverId === serverId);
                   const customer = matching.length === 1 ? matching[0] : undefined;
-                  const url = customer ? await sigmaServerChange.playlist(await authorize(), session.token, customer.id) : null;
-                  if (url) outputs.push({ oldUrl, url, name: servers.find((row) => row.id === serverId)?.name ?? "Lista nova" });
+                  url = customer ? await sigmaServerChange.playlist(await authorize(), session.token, customer.id) : null;
                 } catch { /* readback failure never replays approval */ }
+                outputs.push({ oldUrl, name, label: item.username, ...(url ? { url } : {}) });
               }
               setMigrated(outputs);
             } catch { throw new Error("A confirmação pode ter sido recebida pelo painel. Confira este lote no Sigma antes de qualquer nova tentativa; não reenviamos a migração."); }
@@ -108,7 +110,7 @@ export function SigmaMigration({ connectionId, session, initialUrls = "" }: { co
       </div>}
       {completed && <p role="status" className="text-sm text-success">Aprovação aceita pelo Sigma. Confira os clientes no painel.</p>}
       {newUrl && <div className="space-y-2"><p className="break-all text-xs">{newUrl}</p><Button variant="outline" onClick={() => void run(() => navigator.clipboard.writeText(newUrl))}>Copiar nova lista</Button></div>}
-      {completed && (migrated.length ? <MigrationTVSend playlists={migrated} /> : <p className="text-sm text-muted-foreground">A nova lista não foi confirmada por cliente; nenhum envio à TV foi feito.</p>)}
+      {completed && (migrated.length ? <MigrationTVSend playlists={migrated} /> : <p className="text-sm text-muted-foreground">Não foi possível relacionar os clientes migrados às listas de origem; nenhum envio ao app foi feito.</p>)}
     </>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </section>;
