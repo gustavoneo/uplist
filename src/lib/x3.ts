@@ -12,7 +12,7 @@ export const isX3Owner = (email?: string | null) => (email ?? "").trim().toLower
 
 export interface X3Item { id: string; name: string }
 export interface X3Server extends X3Item { packages: X3Item[] }
-export interface X3Customer { id: string; username: string; name: string; notes: string; server: string; serverId: string; status: string; expiry: string; owner: string }
+export interface X3Customer { id: string; username: string; name: string; notes: string; server: string; serverId: string; status: string; expiry: string; owner: string; url?: string }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 type Obj = any;
@@ -37,6 +37,7 @@ export function parseCustomers(j: unknown): { customers: X3Customer[]; lastPage:
   const o = (j ?? {}) as Obj, meta = (o.meta ?? o) as Obj;
   const customers = list(j).map((c) => {
     const srv = (c.server ?? {}) as Obj;
+    const url = findM3u(c);
     return {
       id: s(c.id), username: s(c.username ?? c.login ?? c.name),
       name: s(c.name ?? c.full_name ?? c.client_name ?? c.customer_name ?? c.nome ?? ""),
@@ -46,6 +47,7 @@ export function parseCustomers(j: unknown): { customers: X3Customer[]; lastPage:
       status: s(c.status ?? (c.enabled === false ? "inativo" : "")),
       owner: s([c.reseller, c.owner, c.user, c.created_by, c.createdBy, c.parent].map((r: Obj) => typeof r === "string" ? r : r?.username ?? r?.name ?? r?.email).find(Boolean) ?? c.reseller_name ?? c.owner_name ?? c.reseller_username ?? ""),
       expiry: s(c.expiry ?? c.expires_at ?? c.exp_date ?? c.expiry_date),
+      ...(url ? { url } : {}),
     };
   }).filter((c) => c.id);
   return { customers, lastPage: Number(meta.last_page ?? meta.lastPage ?? 1) || 1 };

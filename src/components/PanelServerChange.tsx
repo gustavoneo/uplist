@@ -134,7 +134,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
           setReview(false); setDone(0);
           for (const customer of selected) {
             try {
-              const oldUrl = await sigmaServerChange.playlist(await authorize(), session.token, customer.id);
+              const oldUrl = customer.url ?? await sigmaServerChange.playlist(await authorize(), session.token, customer.id);
               if (oldUrl) setOriginals((all) => ({ ...all, [customer.id]: oldUrl }));
             } catch { /* no confident origin match means no automatic TV target */ }
             const origin = await authorize();

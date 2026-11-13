@@ -44,6 +44,7 @@ export type PanelMigrationResult = {
   cost: number;
   balance: number;
   message: string;
+  url?: string;
 };
 
 export const panelEngine = z.enum(["sigma", "progestor", "koffice"]);

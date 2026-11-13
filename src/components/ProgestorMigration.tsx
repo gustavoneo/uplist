@@ -74,10 +74,13 @@ export function ProgestorMigration({ connectionId, initialUrls = "" }: { connect
                 const oldUrl = url.trim();
                 const r = await importLine({ data: { connectionId, url: oldUrl } });
                 toast.success(`Criado: ${r.user}`);
-                let newUrl: string | undefined;
+                let newUrl: string | undefined = r.url;
                 try {
-                  const found = (await readCustomers({ data: { connectionId, page: 1, search: r.user } })).customers.filter((row) => row.username === r.user && row.url);
-                  newUrl = found.length === 1 ? found[0]?.url : undefined;
+                  for (let attempt = 0; attempt < 4 && !newUrl; attempt++) {
+                    if (attempt) await new Promise((resolve) => setTimeout(resolve, 1500));
+                    const found = (await readCustomers({ data: { connectionId, page: 1, search: r.user } })).customers.filter((row) => row.id === r.id && row.username === r.user && row.url);
+                    newUrl = found.length === 1 ? found[0]?.url : undefined;
+                  }
                 } catch { /* readback failure never replays the import */ }
                 setMigrated((all) => [...all.filter((row) => row.oldUrl !== oldUrl), { oldUrl, name: "ProGestor", label: r.user, ...(newUrl ? { url: newUrl } : {}) }]);
                 setDone((d) => [`${r.user} · custo ${r.cost} · saldo ${r.balance}`, ...d]);

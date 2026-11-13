@@ -57,5 +57,6 @@ export async function checkProgestorMigration(session: string, url: string): Pro
 }
 export async function importProgestorMigration(session: string, url: string): Promise<PanelMigrationResult> {
   const r = await migrationCall(session, "mig_importar", url);
-  return { id: r.id, user: r.usuario, cost: r.custo ?? 0, balance: r.saldo ?? 0, message: r.msg };
+  const newUrl = findM3u(r);
+  return { id: r.id, user: r.usuario, cost: r.custo ?? 0, balance: r.saldo ?? 0, message: r.msg, ...(newUrl ? { url: newUrl } : {}) };
 }

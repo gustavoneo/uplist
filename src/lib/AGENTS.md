@@ -1,4 +1,5 @@
 # Connected panels
+- Post-migration list lookup uses returned M3U fields in approval/customer rows and bounded GET polling for publication delay; never replay imports or fabricate DNS/passwords, and keep TV sending explicitly confirmed.
 - Cross-panel migration uses returned M3U links or explicitly reviewed saved/pasted links, never guessed DNS/passwords; every completed migration offers the shared confirmed app send; shared TV sending matches old origin+username, requires selected devices and confirmation, and locks uncertain sends to prevent replay.
 - Use separate named server instances with a panel engine; enforce authenticated feature checks and owner+connection IDs on every operation, store only owner+instance-bound encrypted sessions (legacy bindings only for backfilled sessions), never passwords, to keep connections isolated.
 - Painéis requires an individual grant except for Master; leave unverified adapters unavailable, prohibit arbitrary hosts and redirects, and never automatically retry paid writes.

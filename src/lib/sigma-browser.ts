@@ -89,7 +89,7 @@ export const sigmaMigration = {
       { server_id: data.serverId, package_id: data.packageId, ids: data.ids }, "PUT"));
     if (reply["success"] === false || reply["ok"] === false || reply["error"])
       throw new Error("O Sigma recusou a aprovação. Confira o lote no próprio painel antes de tentar novamente.");
-    return { url: findM3u(reply) };
+    return { url: findM3u(reply), reply };
   },
 };
 
@@ -109,6 +109,26 @@ export const sigmaServerChange = {
   playlist: async (origin: string, token: string, customerId: string) =>
     findM3u(await callRaw(origin, `/customers/${identifier.parse(customerId)}`, token)),
 };
+
+/** Only repeat read-only lookups while the panel publishes the completed import. */
+export async function readSigmaMigratedPlaylist(origin: string, token: string, username: string, serverId: string, reply?: unknown): Promise<string | null> {
+  const direct = findM3u(reply);
+  if (direct) {
+    try { if (new URL(direct).searchParams.get("username") === username) return direct; } catch { /* require an exact link identity */ }
+  }
+  for (let attempt = 0; attempt < 4; attempt++) {
+    if (attempt) await new Promise((resolve) => setTimeout(resolve, 1500));
+    // No server filter: some Sigma accounts omit server_id or publish it later.
+    const result = await sigmaServerChange.customers(origin, token, 1, username, "");
+    const matches = result.customers.filter((row) => row.username === username && (!row.serverId || row.serverId === serverId));
+    const customer = matches.length === 1 ? matches[0] : undefined;
+    if (!customer) continue;
+    if (customer.url) return customer.url;
+    const url = await sigmaServerChange.playlist(origin, token, customer.id);
+    if (url) return url;
+  }
+  return null;
+}
 
 export async function loginSigma(origin: string, username: string, password: string): Promise<SigmaSession> {
   const reply = await call(origin, "/auth/login", undefined, { username: username.trim(), password, "cap-token": "" });

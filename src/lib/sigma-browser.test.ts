@@ -1,7 +1,7 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { loginSigma, readSigma, sigmaMigration, sigmaServerChange, SigmaSessionExpiredError } from "./sigma-browser";
+import { loginSigma, readSigma, sigmaMigration, sigmaServerChange, readSigmaMigratedPlaylist, SigmaSessionExpiredError } from "./sigma-browser";
 import { panelCanTrySigma } from "./panels";
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 const json = (body: unknown) => new Response(JSON.stringify(body));
 it("reads returned Sigma servers with their embedded plans", async () => {
   const fetcher = vi.fn().mockResolvedValue(json({ data: [{ id: "s1", name: "Principal", packages: [{ id: "p1", name: "Premium" }] }] }));
@@ -146,4 +146,31 @@ it("moves the selected customer's server once without replaying failed delivery"
   expect(fetcher).toHaveBeenCalledTimes(1);
   expect(fetcher.mock.calls[0]?.[0]).toBe("https://painelvellaris.top/api/customers/c1/server-migration");
   expect(JSON.parse(fetcher.mock.calls[0]?.[1].body)).toEqual({ server_id: "s2", package_id: "p2" });
+});
+it("uses the new M3U supplied in the customer row even when server_id is absent", async () => {
+  const url = "https://destination.example/get.php?username=123&password=new";
+  const fetcher = vi.fn().mockResolvedValue(json({ data: [{ id: "c1", username: "123", m3u_url: url }] }));
+  vi.stubGlobal("fetch", fetcher);
+  expect(await readSigmaMigratedPlaylist("https://painelx3.digital", "synthetic", "123", "s1")).toBe(url);
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(new URL(fetcher.mock.calls[0]?.[0]).searchParams.get("serverId")).toBe("");
+});
+it("waits for the migrated customer to appear with GET reads only", async () => {
+  vi.useFakeTimers();
+  const url = "https://destination.example/get.php?username=123&password=new";
+  const fetcher = vi.fn().mockResolvedValueOnce(json({ data: [] })).mockResolvedValueOnce(json({ data: [{ id: "c1", username: "123", server_id: "s1", m3u_url: url }] }));
+  vi.stubGlobal("fetch", fetcher);
+  const result = readSigmaMigratedPlaylist("https://painelx3.digital", "synthetic", "123", "s1");
+  await vi.runAllTimersAsync();
+  expect(await result).toBe(url);
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(fetcher.mock.calls.every((args) => args[1].method === "GET")).toBe(true);
+});
+it("never assigns the first approval link to a different customer's TV", async () => {
+  const fetcher = vi.fn().mockImplementation(async () => json({ data: [{ id: "c1", username: "123", server_id: "other", m3u_url: "https://destination.example/get.php?username=123" }] }));
+  vi.stubGlobal("fetch", fetcher);
+  vi.useFakeTimers();
+  const result = readSigmaMigratedPlaylist("https://painelx3.digital", "synthetic", "123", "s1", { url: "https://destination.example/get.php?username=456" });
+  await vi.runAllTimersAsync();
+  expect(await result).toBeNull();
 });
