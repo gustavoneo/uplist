@@ -292,26 +292,26 @@ function PlaylistsPage() {
             <p className="mt-1 text-sm text-primary-foreground/75">Cadastre o cliente com o app, MAC e Device Key dele e gerencie as listas M3U ou Xtream Codes.</p>
           </div>
         </div>
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs font-bold uppercase tracking-wide text-muted-foreground">Selecione o aplicativo alvo ({ACTIVE_APPS.length} disponíveis):</span>
-          <div className="relative w-full sm:w-64">
+        <div className="mt-5 grid min-w-0 items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <span className="min-w-0 text-xs font-bold uppercase tracking-wide text-muted-foreground">Selecione o aplicativo alvo ({ACTIVE_APPS.length} disponíveis):</span>
+          <div className="relative w-full min-w-0 sm:w-64">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input className="h-9 rounded-xl bg-card pl-9" placeholder="Pesquisar aplicativo..." value={appQuery} onChange={(e) => setAppQuery(e.target.value)} />
           </div>
         </div>
-        <div className="mt-4 grid max-h-[17rem] grid-cols-1 gap-2.5 overflow-y-auto pr-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-6">
+        <div aria-label="Aplicativos disponíveis" className="mt-4 grid max-h-[20rem] grid-cols-1 auto-rows-[minmax(80px,auto)] gap-3 overflow-y-auto p-1 sm:grid-cols-2 md:max-h-none md:grid-cols-3 md:overflow-visible lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
           {apps.map((a) => {
             const active = a.id === appId;
             return (
-              <button key={a.id} onClick={() => setAppId(a.id)} title={a.name} aria-pressed={active}
-                className={`relative flex min-h-[64px] items-center gap-3 rounded-xl border p-2.5 text-left transition-all hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-md ${active ? "border-highlight bg-highlight-soft shadow-sm ring-2 ring-highlight/25" : "bg-card"}`}>
-                <AppLogo app={a} size={38} />
-                <div className="min-w-0">
-                  <div className="line-clamp-2 pr-2 text-[12.5px] font-extrabold uppercase leading-tight">{a.name}</div>
-                  <div className={`text-[11px] font-semibold ${a.direct ? "text-success" : "text-muted-foreground"}`}>{a.direct ? "API Direta Ativa" : "Gerenciador Web"}</div>
+              <Button key={a.id} variant="ghost" type="button" onClick={() => setAppId(a.id)} title={a.name} aria-label={a.name} aria-pressed={active}
+                className={`relative grid h-auto min-h-20 w-full min-w-0 grid-cols-[48px_minmax(0,1fr)] items-center justify-start gap-3 whitespace-normal rounded-lg border p-3 text-left transition-colors hover:border-primary/40 ${active ? "border-highlight bg-highlight-soft shadow-sm ring-2 ring-highlight/25 hover:bg-highlight-soft" : "border-border bg-card hover:bg-accent/40"}`}>
+                <AppLogo app={a} size={48} />
+                <div className="min-w-0 space-y-1">
+                  <div className="flex min-h-8 items-center pr-1 text-xs font-extrabold uppercase leading-4 tracking-normal [overflow-wrap:anywhere]">{a.name}</div>
+                  <div className={`text-[11px] font-semibold leading-4 ${a.direct ? "text-success" : "text-muted-foreground"}`}>{a.direct ? "API Direta Ativa" : "Gerenciador Web"}</div>
                 </div>
                 {active && <span className="absolute right-2 top-2 h-2 w-2 rounded-full bg-highlight" />}
-              </button>
+              </Button>
             );
           })}
           {apps.length === 0 && <p className="col-span-full py-6 text-center text-sm text-muted-foreground">Nenhum aplicativo encontrado.</p>}
