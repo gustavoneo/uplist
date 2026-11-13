@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { readProgestor, importProgestorMigration } from "./progestor.server";
-afterEach(() => vi.unstubAllGlobals());
+import { readProgestor, importProgestorMigration, loginProgestor } from "./progestor.server";
+afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
 it("keeps the supplied customer name without returning raw credentials", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ recordsFiltered: 1, data: [{ id: 1, username: "123", name: "Ana Souza", password: "private" }] }))));
   const result = await readProgestor("synthetic", 1, "Ana");
@@ -12,4 +12,30 @@ it("returns an actual new M3U from import without repeating the paid write", asy
   vi.stubGlobal("fetch", fetcher);
   expect((await importProgestorMigration("synthetic", "https://source.example/get.php?username=old")).url).toBe(url);
   expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it.each([401, 403, 419, 429, 500])("records the login HTTP %s without exposing credentials or retrying", async (status) => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const fetcher = vi.fn().mockResolvedValue(new Response("private provider body", { status }));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(loginProgestor("private-user", "private-password")).rejects.toThrow();
+  expect(log).toHaveBeenCalledExactlyOnceWith("ProGestor request failed", { stage: "login", category: "http", status });
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it.each(["TimeoutError", "TypeError"])("records %s separately without logging the transport error or retrying", async (name) => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const fetcher = vi.fn().mockRejectedValue(Object.assign(new Error("private transport details"), { name }));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(loginProgestor("private-user", "private-password")).rejects.toThrow();
+  expect(log).toHaveBeenCalledExactlyOnceWith("ProGestor request failed", { stage: "login", category: name === "TimeoutError" ? "timeout" : "transport" });
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it("identifies customer validation failures after accepted login without retrying login", async () => {
+  const log = vi.spyOn(console, "error").mockImplementation(() => {});
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ success: true }), { headers: { "Set-Cookie": "PHPSESSID=synthetic12345; Path=/; HttpOnly" } }))
+    .mockResolvedValueOnce(new Response(null, { status: 403 }));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(loginProgestor("private-user", "private-password")).rejects.toThrow();
+  expect(log).toHaveBeenCalledExactlyOnceWith("ProGestor request failed", { stage: "customers", category: "http", status: 403 });
+  expect(fetcher).toHaveBeenCalledTimes(2);
 });

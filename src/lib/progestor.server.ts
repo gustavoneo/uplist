@@ -6,12 +6,29 @@ const endpoint = "https://progestor.net/core/api.php";
 const scalar = z.union([z.string(), z.number(), z.null()]).optional().transform((value) => value == null ? "" : String(value));
 const directorySchema = z.object({ recordsFiltered: z.coerce.number().int().nonnegative(), data: z.array(z.object({ id: scalar, display_username: scalar, username: scalar, exp_date: scalar, max_connections: scalar, status: scalar }).passthrough()) });
 
-async function request(url: string, init: RequestInit) {
+async function request(url: string, init: RequestInit, stage: "login" | "customers" | "mig_verificar" | "mig_importar") {
+  let response: Response;
   try {
-    const response = await fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(20000) });
-    if (!response.ok) throw new Error();
-    return response;
-  } catch { throw new Error("Não foi possível acessar o ProGestor. Tente novamente mais tarde."); }
+    response = await fetch(url, { ...init, redirect: "error", signal: AbortSignal.timeout(20000) });
+  } catch (error) {
+    const timeout = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
+    // Never log the URL/query, request body, cookies or provider response: they may contain credentials.
+    console.error("ProGestor request failed", { stage, category: timeout ? "timeout" : "transport" });
+    throw new Error(timeout
+      ? "O ProGestor demorou demais para responder. A conexão não foi confirmada."
+      : "Não foi possível estabelecer comunicação com o ProGestor. A conexão não foi confirmada.");
+  }
+  if (!response.ok) {
+    console.error("ProGestor request failed", { stage, category: "http", status: response.status });
+    if (response.status === 401 || response.status === 419)
+      throw new Error(`O ProGestor recusou o acesso ou a sessão (HTTP ${response.status}). Conecte sua conta novamente.`);
+    if (response.status === 403)
+      throw new Error("O ProGestor bloqueou o acesso do UpLIST (HTTP 403). A conexão não foi confirmada.");
+    if (response.status === 429)
+      throw new Error("O ProGestor limitou as solicitações (HTTP 429). Aguarde antes de tentar novamente.");
+    throw new Error(`O ProGestor respondeu com uma falha (HTTP ${response.status}). A operação não foi confirmada.`);
+  }
+  return response;
 }
 export async function readProgestor(session: string, page: number, search: string) {
   const params = new URLSearchParams({ action: "get_clients", draw: "1", start: String((page - 1) * PANEL_PAGE_SIZE), length: String(PANEL_PAGE_SIZE), "search[value]": search, "search[regex]": "false", "order[0][column]": "0", "order[0][dir]": "desc" });
@@ -20,7 +37,7 @@ export async function readProgestor(session: string, page: number, search: strin
     params.set(`columns[${i}][searchable]`, "true");
     params.set(`columns[${i}][orderable]`, "true");
   });
-  const response = await request(`${endpoint}?${params}`, { headers: { Cookie: session, Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } });
+  const response = await request(`${endpoint}?${params}`, { headers: { Cookie: session, Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } }, "customers");
   let parsed: z.infer<typeof directorySchema>;
   try { parsed = directorySchema.parse(await response.json()); }
   catch { throw new Error("Sessão não aceita ou expirada. Conecte sua conta novamente."); }
@@ -32,7 +49,7 @@ export async function readProgestor(session: string, page: number, search: strin
   return { customers, total: parsed.recordsFiltered, page, pages: Math.max(1, Math.ceil(parsed.recordsFiltered / PANEL_PAGE_SIZE)) };
 }
 export async function loginProgestor(username: string, password: string) {
-  const response = await request(endpoint, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", "X-Requested-With": "XMLHttpRequest" }, body: new URLSearchParams({ action: "login", username, password }) });
+  const response = await request(endpoint, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", "X-Requested-With": "XMLHttpRequest" }, body: new URLSearchParams({ action: "login", username, password }) }, "login");
   const body = await response.clone().json().catch(() => null) as { success?: boolean } | null;
   if (body?.success !== true) throw new Error("Login não confirmado. Confira usuário e senha.");
   const cookies = response.headers.getSetCookie?.() ?? [response.headers.get("set-cookie") ?? ""];
@@ -44,7 +61,7 @@ export async function loginProgestor(username: string, password: string) {
 }
 const migrationSchema = z.object({ ok: z.boolean(), msg: scalar, usuario: scalar, origem: scalar, telas: z.coerce.number().optional(), dias: z.coerce.number().optional(), custo: z.coerce.number().optional(), id: scalar, saldo: z.coerce.number().optional() }).passthrough();
 async function migrationCall(session: string, action: "mig_verificar" | "mig_importar", url: string) {
-  const response = await request(endpoint, { method: "POST", headers: { Cookie: session, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", "X-Requested-With": "XMLHttpRequest" }, body: new URLSearchParams({ action, url }) });
+  const response = await request(endpoint, { method: "POST", headers: { Cookie: session, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", "X-Requested-With": "XMLHttpRequest" }, body: new URLSearchParams({ action, url }) }, action);
   let parsed: z.infer<typeof migrationSchema>;
   try { parsed = migrationSchema.parse(await response.json()); }
   catch { throw new Error("Sessão não aceita ou expirada. Conecte sua conta novamente."); }
