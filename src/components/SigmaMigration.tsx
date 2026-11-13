@@ -111,6 +111,11 @@ export function SigmaMigration({ connectionId, session, initialUrls = "", playli
                 outputs.push({ oldUrl, name, label: item.username, ...(url ? { url } : {}) });
               }
               setMigrated(outputs);
+              if (playlistOnly && onMigrated) {
+                const output = outputs.find((row) => row.oldUrl === initialUrls.trim() && row.url);
+                if (output?.url) onMigrated(output.url, output.name);
+                else setError("A migração foi concluída, mas o painel não retornou a nova lista. A playlist atual não foi substituída.");
+              }
             } catch { throw new Error("A confirmação pode ter sido recebida pelo painel. Confira este lote no Sigma antes de qualquer nova tentativa; não reenviamos a migração."); }
           })}>Confirmar e migrar</Button>
           <Button variant="outline" disabled={busy} onClick={() => setReview(false)}>Cancelar</Button>
@@ -118,8 +123,8 @@ export function SigmaMigration({ connectionId, session, initialUrls = "", playli
       </div>}
       {completed && <p role="status" className="text-sm text-success">Aprovação aceita pelo Sigma. Confira os clientes no painel.</p>}
       {newUrl && <div className="space-y-2"><p className="break-all text-xs">{newUrl}</p><Button variant="outline" onClick={() => void run(() => navigator.clipboard.writeText(newUrl))}>Copiar nova lista</Button></div>}
-      {onMigrated && migrated.filter((row) => row.url).map((row) => <Button key={row.oldUrl} type="button" variant="outline" onClick={() => { if (row.url) onMigrated(row.url, row.name); }}>Usar nova lista · {row.label}</Button>)}
-      {completed && (migrated.length ? <MigrationTVSend playlists={migrated} /> : <p className="text-sm text-muted-foreground">Não foi possível relacionar os clientes migrados às listas de origem; nenhum envio ao app foi feito.</p>)}
+      {!playlistOnly && onMigrated && migrated.filter((row) => row.url).map((row) => <Button key={row.oldUrl} type="button" variant="outline" onClick={() => { if (row.url) onMigrated(row.url, row.name); }}>Usar nova lista · {row.label}</Button>)}
+      {completed && !(playlistOnly && onMigrated) && (migrated.length ? <MigrationTVSend playlists={migrated} /> : <p className="text-sm text-muted-foreground">Não foi possível relacionar os clientes migrados às listas de origem; nenhum envio ao app foi feito.</p>)}
     </>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </section>;

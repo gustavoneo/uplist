@@ -98,6 +98,10 @@ export function ProgestorMigration({ connectionId, initialUrls = "", playlistOnl
                 setDone((d) => [`${r.user} · custo ${r.cost} · saldo ${r.balance}`, ...d]);
                 setPreview(null);
                 setUrl(remaining[0] ?? ""); setRemaining((all) => all.slice(1)); setUncertain(false);
+                if (playlistOnly && onMigrated) {
+                  if (newUrl) onMigrated(newUrl, "ProGestor");
+                  else setError("A migração foi concluída, mas o painel não retornou a nova lista. A playlist atual não foi substituída.");
+                }
               })
             }
           >
@@ -108,8 +112,8 @@ export function ProgestorMigration({ connectionId, initialUrls = "", playlistOnl
       {uncertain && <p role="alert" className="text-sm text-destructive">Confira o resultado no painel antes de tentar novamente. A migração não será reenviada.</p>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {!!remaining.length && <p className="text-sm text-muted-foreground">{remaining.length} cliente(s) aguardando verificação.</p>}
-      {!!migrated.length && <MigrationTVSend playlists={migrated} />}
-      {onMigrated && migrated.filter((row) => row.url).map((row) => <Button key={row.oldUrl} type="button" variant="outline" onClick={() => { if (row.url) onMigrated(row.url, row.name); }}>Usar nova lista · {row.label}</Button>)}
+      {!!migrated.length && !(playlistOnly && onMigrated) && <MigrationTVSend playlists={migrated} />}
+      {!playlistOnly && onMigrated && migrated.filter((row) => row.url).map((row) => <Button key={row.oldUrl} type="button" variant="outline" onClick={() => { if (row.url) onMigrated(row.url, row.name); }}>Usar nova lista · {row.label}</Button>)}
       {done.map((d) => (
         <div key={d} className="font-mono text-xs text-muted-foreground">
           {d}

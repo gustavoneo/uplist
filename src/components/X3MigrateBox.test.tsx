@@ -20,6 +20,7 @@ it("opens cross-panel import with the current playlist without requiring server-
   expect(onMigrated).not.toHaveBeenCalled();
   fireEvent.click(screen.getByRole("button", { name: "Usar resultado" }));
   expect(onMigrated).toHaveBeenCalledWith("https://new.example/get.php?username=new", "Destino");
+  expect(screen.queryByRole("button", { name: "Usar resultado" })).not.toBeInTheDocument();
 });
 it("does not expose imports to an account granted only internal changes", () => {
   m.permissions = [{ area: "painel-x3", enabled: true }, { area: "paineis", enabled: true }];

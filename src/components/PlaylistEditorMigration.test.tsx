@@ -1,10 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ authorize: vi.fn(), customers: vi.fn(), servers: vi.fn(), create: vi.fn(), approve: vi.fn(), check: vi.fn(), importLine: vi.fn() }));
+const m = vi.hoisted(() => ({ readback: vi.fn(), tvSend: vi.fn(), authorize: vi.fn(), customers: vi.fn(), servers: vi.fn(), create: vi.fn(), approve: vi.fn(), check: vi.fn(), importLine: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/panels.functions", () => ({ prepareSigmaMigration: m.authorize, getPanelCustomers: m.customers, checkPanelMigration: m.check, importPanelMigration: m.importLine }));
-vi.mock("@/lib/sigma-browser", () => ({ sigmaMigration: { servers: m.servers, create: m.create, approve: m.approve }, sigmaServerChange: { customers: m.customers }, readSigmaMigratedPlaylist: vi.fn() }));
-vi.mock("@/components/MigrationTVSend", () => ({ MigrationTVSend: () => null }));
+vi.mock("@/lib/sigma-browser", () => ({ sigmaMigration: { servers: m.servers, create: m.create, approve: m.approve }, sigmaServerChange: { customers: m.customers }, readSigmaMigratedPlaylist: m.readback }));
+vi.mock("@/components/MigrationTVSend", () => ({ MigrationTVSend: (props: unknown) => { m.tvSend(props); return null; } }));
 vi.mock("@/components/ui/select", () => ({
   Select: ({ children, value, onValueChange, disabled }: { children: React.ReactNode; value: string; onValueChange: (value: string) => void; disabled: boolean }) => <select value={value} disabled={disabled} onChange={(e) => onValueChange(e.target.value)}>{children}</select>,
   SelectContent: ({ children }: { children: React.ReactNode }) => <>{children}</>, SelectTrigger: () => <option value="">Choose</option>, SelectValue: () => null,
@@ -14,6 +14,82 @@ import { SigmaMigration } from "./SigmaMigration";
 import { ProgestorMigration } from "./ProgestorMigration";
 const url = "https://old.example/get.php?username=marcelino&password=test";
 afterEach(() => { cleanup(); vi.resetAllMocks(); });
+
+async function confirmSigma() {
+  fireEvent.click(screen.getByRole("button", { name: "Verificar listas" }));
+  await screen.findByRole("button", { name: "Revisar migração" });
+  fireEvent.change(screen.getAllByRole("combobox")[0] as HTMLElement, { target: { value: "s1" } });
+  await waitFor(() => expect(screen.getAllByRole("combobox")[1]).toBeEnabled());
+  fireEvent.change(screen.getAllByRole("combobox")[1] as HTMLElement, { target: { value: "p1" } });
+  fireEvent.click(screen.getByRole("button", { name: "Revisar migração" }));
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar e migrar" }));
+}
+
+it("automatically replaces the editor draft after Sigma returns the migrated playlist without a second TV send", async () => {
+  const onMigrated = vi.fn();
+  const newUrl = "https://new.example/get.php?username=marcelino&password=new";
+  m.authorize.mockResolvedValue({ origin: "https://painelx3.digital" });
+  m.customers.mockResolvedValue({ customers: [], lastPage: 1 });
+  m.servers.mockResolvedValue([{ id: "s1", name: "Destino", packages: [{ id: "p1", name: "Plano" }] }]);
+  m.create.mockResolvedValue({ batchId: "b1", items: [{ id: "i1", username: "marcelino", credits: "1", status: "ready" }] });
+  m.approve.mockResolvedValue({ url: newUrl, reply: {} });
+  m.readback.mockResolvedValue(newUrl);
+  render(<SigmaMigration connectionId="x3" session={{ token: "synthetic", balance: "5" }} initialUrls={url} playlistOnly onMigrated={onMigrated} />);
+  expect(onMigrated).not.toHaveBeenCalled();
+  await confirmSigma();
+  await waitFor(() => expect(onMigrated).toHaveBeenCalledWith(newUrl, "Destino"));
+  expect(onMigrated).toHaveBeenCalledTimes(1);
+  expect(m.approve).toHaveBeenCalledTimes(1);
+  expect(m.tvSend).not.toHaveBeenCalled();
+});
+
+it("automatically replaces the editor draft after ProGestor import without a separate TV send", async () => {
+  const onMigrated = vi.fn();
+  const newUrl = "https://new.example/get.php?username=marcelino&password=new";
+  m.customers.mockResolvedValue({ customers: [], pages: 1 });
+  m.check.mockResolvedValue({ user: "marcelino", origin: "Antigo", screens: 1, days: 30, cost: 1, message: "" });
+  m.importLine.mockResolvedValue({ id: "new", user: "marcelino", cost: 1, balance: 4, url: newUrl });
+  render(<ProgestorMigration connectionId="pro" initialUrls={url} playlistOnly onMigrated={onMigrated} />);
+  fireEvent.click(screen.getByRole("button", { name: "Verificar" }));
+  await screen.findByRole("button", { name: "Confirmar migração" });
+  expect(onMigrated).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar migração" }));
+  await waitFor(() => expect(onMigrated).toHaveBeenCalledWith(newUrl, "ProGestor"));
+  expect(onMigrated).toHaveBeenCalledTimes(1);
+  expect(m.importLine).toHaveBeenCalledTimes(1);
+  expect(m.tvSend).not.toHaveBeenCalled();
+});
+
+it("keeps standalone migration results explicit instead of automatically updating an editor", async () => {
+  const onMigrated = vi.fn();
+  const newUrl = "https://new.example/get.php?username=marcelino&password=new";
+  m.check.mockResolvedValue({ user: "marcelino", origin: "Antigo", screens: 1, days: 30, cost: 1, message: "" });
+  m.importLine.mockResolvedValue({ id: "new", user: "marcelino", cost: 1, balance: 4, url: newUrl });
+  render(<ProgestorMigration connectionId="pro" initialUrls={url} onMigrated={onMigrated} />);
+  fireEvent.click(screen.getByRole("button", { name: "Verificar" }));
+  await screen.findByRole("button", { name: "Confirmar migração" });
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar migração" }));
+  const use = await screen.findByRole("button", { name: /Usar nova lista/ });
+  expect(onMigrated).not.toHaveBeenCalled();
+  expect(m.tvSend).toHaveBeenCalled();
+  fireEvent.click(use);
+  expect(onMigrated).toHaveBeenCalledWith(newUrl, "ProGestor");
+});
+
+it("retains the old editor draft when Sigma accepts approval but does not return a new playlist", async () => {
+  const onMigrated = vi.fn();
+  m.authorize.mockResolvedValue({ origin: "https://painelx3.digital" });
+  m.customers.mockResolvedValue({ customers: [], lastPage: 1 });
+  m.servers.mockResolvedValue([{ id: "s1", name: "Destino", packages: [{ id: "p1", name: "Plano" }] }]);
+  m.create.mockResolvedValue({ batchId: "b1", items: [{ id: "i1", username: "marcelino", credits: "1", status: "ready" }] });
+  m.approve.mockResolvedValue({ url: null, reply: {} });
+  m.readback.mockResolvedValue(null);
+  render(<SigmaMigration connectionId="x3" session={{ token: "synthetic", balance: "5" }} initialUrls={url} playlistOnly onMigrated={onMigrated} />);
+  await confirmSigma();
+  await screen.findByRole("alert");
+  expect(onMigrated).not.toHaveBeenCalled();
+  expect(m.approve).toHaveBeenCalledTimes(1);
+});
 
 it("blocks Sigma preparation for a destination duplicate without creating a migration", async () => {
   m.authorize.mockResolvedValue({ origin: "https://painelx3.digital" });
