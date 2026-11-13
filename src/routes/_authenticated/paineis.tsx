@@ -39,6 +39,7 @@ import {
 import { getAdminAccess } from "@/lib/admin.functions";
 import { SigmaMigration } from "@/components/SigmaMigration";
 import { areaAvailable } from "@/lib/admin";
+import { usePanelSessions } from "@/components/PanelSessions";
 const connectionOptions = (userId: string) =>
   queryOptions({ queryKey: ["panel-connection", userId], queryFn: () => getPanelConnection() });
 export const Route = createFileRoute("/_authenticated/paineis")({
@@ -77,7 +78,7 @@ function Panels() {
     remove = useServerFn(removePanelServer),
     read = useServerFn(getPanelCustomers),
     prepareSigma = useServerFn(prepareSigmaConnection);
-  const [sigmaSessions, setSigmaSessions] = useState<Record<string, SigmaSession>>({});
+  const { sessions: sigmaSessions, setSessions: setSigmaSessions } = usePanelSessions();
   const [adding, setAdding] = useState(false),
     [selected, setSelected] = useState<PanelServer | null>(null),
     [removing, setRemoving] = useState<PanelServer | null>(null);

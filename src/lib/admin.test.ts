@@ -51,3 +51,10 @@ it("Personalização can be released only to selected accounts while blocked glo
   expect(areaAvailable("/personalizacao", settings, false, [{ area: "personalizacao", enabled: true }])).toBe(true);
   expect(areaAvailable("/personalizacao", settings, false)).toBe(false);
 });
+it("generic server changes require migration and panel grants, not X3 owner identity", () => {
+  const permissions = [{ area: "migracao", enabled: true }, { area: "paineis", enabled: true }];
+  expect(areaAvailable("/troca-servidor", [], false, permissions)).toBe(true);
+  expect(areaAvailable("/troca-servidor", [], false, permissions.slice(0, 1))).toBe(false);
+  expect(areaAvailable("/troca-servidor", [], false, permissions.slice(1))).toBe(false);
+  expect(areaAvailable("/troca-servidor", [], true)).toBe(true);
+});

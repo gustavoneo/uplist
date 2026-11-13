@@ -2,3 +2,4 @@
 - Use separate named server instances with a panel engine; enforce authenticated feature checks and owner+connection IDs on every operation, store only owner+instance-bound encrypted sessions (legacy bindings only for backfilled sessions), never passwords, to keep connections isolated.
 - Painéis requires an individual grant except for Master; leave unverified adapters unavailable, prohibit arbitrary hosts and redirects, and never automatically retry paid writes.
 - Experimental Sigma login uses fixed origins and permission/owner/instance preflight before browser requests; keep tokens in account-keyed page memory and never claim Cloudflare verification is solved, because cross-origin login remains panel-controlled.
+- Internal server changes require multiple actual server IDs or distinct IPTV/P2P/hybrid destinations; never infer support from a panel's name, and match TV targets by old playlist origin plus username.

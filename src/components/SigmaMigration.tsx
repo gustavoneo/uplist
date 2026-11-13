@@ -8,9 +8,9 @@ import { prepareSigmaMigration } from "@/lib/panels.functions";
 import { sigmaMigration, type SigmaSession } from "@/lib/sigma-browser";
 import type { X3Item, X3Server, X3MigrationItem } from "@/lib/x3";
 
-export function SigmaMigration({ connectionId, session }: { connectionId: string; session: SigmaSession }) {
+export function SigmaMigration({ connectionId, session, initialUrls = "" }: { connectionId: string; session: SigmaSession; initialUrls?: string }) {
   const preflight = useServerFn(prepareSigmaMigration);
-  const [urls, setUrls] = useState("");
+  const [urls, setUrls] = useState(initialUrls);
   const [batch, setBatch] = useState("");
   const [items, setItems] = useState<X3MigrationItem[]>([]);
   const [servers, setServers] = useState<X3Server[]>([]);

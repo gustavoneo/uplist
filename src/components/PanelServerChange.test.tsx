@@ -1,0 +1,34 @@
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { afterEach, expect, it, vi } from "vitest";
+const m = vi.hoisted(() => ({ authorize: vi.fn(), servers: vi.fn(), customers: vi.fn(), move: vi.fn(), playlist: vi.fn() }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/panels.functions", () => ({ prepareSigmaMigration: m.authorize }));
+vi.mock("@/lib/sigma-browser", () => ({ sigmaMigration: { servers: m.servers, packages: vi.fn() }, sigmaServerChange: { customers: m.customers, move: m.move, playlist: m.playlist } }));
+vi.mock("@/hooks/use-cloud-store", () => ({ useCloudStore: () => [[], vi.fn(), true] }));
+vi.mock("@/lib/device-session", () => ({ sendPlaylistTo: vi.fn() }));
+vi.mock("@/components/ui/select", () => ({
+  Select: ({ children, value, onValueChange, disabled }: { children: React.ReactNode; value: string; onValueChange: (value: string) => void; disabled: boolean }) => <select value={value} disabled={disabled} onChange={(e) => onValueChange(e.target.value)}>{children}</select>,
+  SelectContent: ({ children }: { children: React.ReactNode }) => <>{children}</>, SelectTrigger: () => <option value="">Choose</option>, SelectValue: () => null,
+  SelectItem: ({ children, value }: { children: React.ReactNode; value: string }) => <option value={value}>{children}</option>,
+}));
+import { PanelServerChange } from "./PanelServerChange";
+afterEach(() => { cleanup(); vi.clearAllMocks(); });
+it("does not change a server before review and explicit confirmation and locks an uncertain result", async () => {
+  m.authorize.mockResolvedValue({ origin: "https://painelvellaris.top" });
+  m.servers.mockResolvedValue([{ id: "s1", name: "A", packages: [{ id: "p1", name: "IPTV" }] }, { id: "s2", name: "B", packages: [{ id: "p2", name: "IPTV" }] }]);
+  m.customers.mockResolvedValue({ customers: [{ id: "c1", username: "test", serverId: "s1", server: "A", name: "", notes: "", expiry: "", status: "", owner: "" }], lastPage: 1 });
+  m.playlist.mockResolvedValue(null);
+  m.move.mockRejectedValue(new Error("uncertain"));
+  render(<PanelServerChange connectionId="connection" session={{ token: "synthetic", balance: "5" }} />);
+  await screen.findByText("test");
+  const selects = screen.getAllByRole("combobox");
+  fireEvent.change(selects[1] as HTMLElement, { target: { value: "s2" } });
+  fireEvent.change(selects[2] as HTMLElement, { target: { value: "p2" } });
+  fireEvent.click(screen.getAllByRole("checkbox")[1] as HTMLElement);
+  fireEvent.click(screen.getByRole("button", { name: /Revisar troca/ }));
+  expect(m.move).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar troca" }));
+  await waitFor(() => expect(m.move).toHaveBeenCalledTimes(1));
+  await screen.findByText(/Resultado não confirmado/);
+  expect(screen.getByRole("button", { name: /Revisar troca/ })).toBeDisabled();
+});

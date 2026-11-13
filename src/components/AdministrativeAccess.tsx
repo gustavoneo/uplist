@@ -7,6 +7,7 @@ import { ADMIN_AREAS, areaAvailable } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import { useCloudStore } from "@/hooks/use-cloud-store";
+import { PanelSessions } from "@/components/PanelSessions";
 
 const AdministrativeContext = createContext({ master: false, settings: [] as { area: string; enabled: boolean }[], permissions: [] as { area: string; enabled: boolean }[] });
 export const useAdministrativeAccess = () => useContext(AdministrativeContext);
@@ -16,7 +17,7 @@ export function AdministrativeAccess({ userId, children }: { userId: string; chi
   const q = useQuery({ queryKey: ["admin-access", userId], queryFn: () => read(), refetchInterval: 30000 });
   if (q.isPending) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
   if (q.isError || !q.data) return <div className="grid min-h-screen place-items-center"><div className="space-y-3 text-center"><p role="alert">Não foi possível verificar as permissões.</p><Button onClick={() => q.refetch()}>Tentar novamente</Button></div></div>;
-  return <AdministrativeContext.Provider value={q.data}>{children}</AdministrativeContext.Provider>;
+  return <AdministrativeContext.Provider value={q.data}><PanelSessions key={userId}>{children}</PanelSessions></AdministrativeContext.Provider>;
 }
 
 export function CommonAreaContent({ children }: { children: ReactNode }) {

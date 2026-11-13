@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { loginSigma, readSigma, sigmaMigration } from "./sigma-browser";
+import { loginSigma, readSigma, sigmaMigration, sigmaServerChange } from "./sigma-browser";
 import { panelCanTrySigma } from "./panels";
 afterEach(() => vi.unstubAllGlobals());
 const json = (body: unknown) => new Response(JSON.stringify(body));
@@ -79,4 +79,13 @@ it("rejects empty selections and path injection before sending a paid write", as
 it("does not report a provider rejection as approval", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ success: false })));
   await expect(sigmaMigration.approve("https://painelx3.digital", "synthetic", { batchId: "b", serverId: "s", packageId: "p", ids: ["1"] })).rejects.toThrow("recusou");
+});
+it("moves the selected customer's server once without replaying failed delivery", async () => {
+  const fetcher = vi.fn().mockRejectedValue(new Error("uncertain")); vi.stubGlobal("fetch", fetcher);
+  const customer = { id: "c1", serverId: "s1", username: "test", name: "", notes: "", server: "", expiry: "", status: "", owner: "" };
+  const servers = [{ id: "s1", name: "A", packages: [] }, { id: "s2", name: "B", packages: [{ id: "p2", name: "IPTV" }] }];
+  await expect(sigmaServerChange.move("https://painelvellaris.top", "synthetic", customer, "s2", "p2", servers)).rejects.toThrow();
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(fetcher.mock.calls[0]?.[0]).toBe("https://painelvellaris.top/api/customers/c1/server-migration");
+  expect(JSON.parse(fetcher.mock.calls[0]?.[1].body)).toEqual({ server_id: "s2", package_id: "p2" });
 });

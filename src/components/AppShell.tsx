@@ -1,6 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
 import { ListVideo, Radar, Menu, X, Users, Sparkles, Repeat, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut, ExternalLink, Globe, DatabaseBackup, Palette, ArrowRightLeft } from "lucide-react";
-import { isX3Owner } from "@/lib/x3";
 import { supabase } from "@/integrations/supabase/client";
 import type { Access } from "@/lib/subscription";
 import { useEffect, useState, type ReactNode } from "react";
@@ -19,8 +18,8 @@ const NAV = [
   { to: "/manual-apps", label: "Ativação Manual", hint: "Apps com envio pelo site", icon: ExternalLink },
   { to: "/backups", label: "Backups", hint: "Nuvem e restauração", icon: DatabaseBackup },
   { to: "/personalizacao", label: "Personalização", hint: "Logo, nome e cores", icon: Palette },
-  { to: "/painel-x3", label: "Painel X3", hint: "Migração de servidores", icon: ArrowRightLeft, ownerOnly: true },
-  { to: "/migracao", label: "Migração", hint: "Trazer clientes para o X3", icon: ArrowRightLeft },
+  { to: "/troca-servidor", label: "Troca de Servidor", hint: "Servidores e modalidades", icon: ArrowRightLeft },
+  { to: "/migracao", label: "Migração", hint: "Transferir clientes entre painéis", icon: ArrowRightLeft },
   { to: "/paineis", label: "Painéis", hint: "Conexões de servidores", icon: DatabaseBackup },
 ] as const;
 
@@ -71,7 +70,7 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
   const nav = (mini: boolean) => (
     <nav className="flex min-h-0 flex-1 flex-col gap-1.5 overflow-y-auto overscroll-contain -mx-4 px-4">
       {!mini && <div className="px-3 pb-1 text-[10px] font-bold uppercase tracking-[0.2em] text-sidebar-foreground/40">Menu</div>}
-      {NAV.filter((n) => (!("ownerOnly" in n) || isX3Owner(email)) && areaAvailable(n.to, settings, master, permissions)).map((n) => (
+      {NAV.filter((n) => areaAvailable(n.to, settings, master, permissions)).map((n) => (
         <Link
           key={n.to}
           to={n.to}

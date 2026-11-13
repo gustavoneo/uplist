@@ -23,6 +23,7 @@ import { Route as AuthenticatedPaineisRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedPainelX3RouteImport } from './routes/_authenticated/painel-x3'
 import { Route as AuthenticatedPersonalizacaoRouteImport } from './routes/_authenticated/personalizacao'
 import { Route as AuthenticatedTrocaDnsRouteImport } from './routes/_authenticated/troca-dns'
+import { Route as AuthenticatedTrocaServidorRouteImport } from './routes/_authenticated/troca-servidor'
 import { Route as ApiPublicCentralBackupRouteImport } from './routes/api/public/central/backup'
 import { Route as ApiPublicJobsDailyBackupRouteImport } from './routes/api/public/jobs/daily-backup'
 
@@ -96,6 +97,12 @@ const AuthenticatedTrocaDnsRoute = AuthenticatedTrocaDnsRouteImport.update({
   path: '/troca-dns',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedTrocaServidorRoute =
+  AuthenticatedTrocaServidorRouteImport.update({
+    id: '/troca-servidor',
+    path: '/troca-servidor',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const ApiPublicCentralBackupRoute = ApiPublicCentralBackupRouteImport.update({
   id: '/api/public/central/backup',
   path: '/api/public/central/backup',
@@ -122,6 +129,7 @@ export interface FileRoutesByFullPath {
   '/painel-x3': typeof AuthenticatedPainelX3Route
   '/personalizacao': typeof AuthenticatedPersonalizacaoRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
+  '/troca-servidor': typeof AuthenticatedTrocaServidorRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
   '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
 }
@@ -138,6 +146,7 @@ export interface FileRoutesByTo {
   '/painel-x3': typeof AuthenticatedPainelX3Route
   '/personalizacao': typeof AuthenticatedPersonalizacaoRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
+  '/troca-servidor': typeof AuthenticatedTrocaServidorRoute
   '/': typeof AuthenticatedIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
   '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
@@ -157,6 +166,7 @@ export interface FileRoutesById {
   '/_authenticated/painel-x3': typeof AuthenticatedPainelX3Route
   '/_authenticated/personalizacao': typeof AuthenticatedPersonalizacaoRoute
   '/_authenticated/troca-dns': typeof AuthenticatedTrocaDnsRoute
+  '/_authenticated/troca-servidor': typeof AuthenticatedTrocaServidorRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
   '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
@@ -177,6 +187,7 @@ export interface FileRouteTypes {
     | '/painel-x3'
     | '/personalizacao'
     | '/troca-dns'
+    | '/troca-servidor'
     | '/api/public/central/backup'
     | '/api/public/jobs/daily-backup'
   fileRoutesByTo: FileRoutesByTo
@@ -193,6 +204,7 @@ export interface FileRouteTypes {
     | '/painel-x3'
     | '/personalizacao'
     | '/troca-dns'
+    | '/troca-servidor'
     | '/'
     | '/api/public/central/backup'
     | '/api/public/jobs/daily-backup'
@@ -211,6 +223,7 @@ export interface FileRouteTypes {
     | '/_authenticated/painel-x3'
     | '/_authenticated/personalizacao'
     | '/_authenticated/troca-dns'
+    | '/_authenticated/troca-servidor'
     | '/_authenticated/'
     | '/api/public/central/backup'
     | '/api/public/jobs/daily-backup'
@@ -323,6 +336,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedTrocaDnsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/troca-servidor': {
+      id: '/_authenticated/troca-servidor'
+      path: '/troca-servidor'
+      fullPath: '/troca-servidor'
+      preLoaderRoute: typeof AuthenticatedTrocaServidorRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/api/public/central/backup': {
       id: '/api/public/central/backup'
       path: '/api/public/central/backup'
@@ -352,6 +372,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPainelX3Route: typeof AuthenticatedPainelX3Route
   AuthenticatedPersonalizacaoRoute: typeof AuthenticatedPersonalizacaoRoute
   AuthenticatedTrocaDnsRoute: typeof AuthenticatedTrocaDnsRoute
+  AuthenticatedTrocaServidorRoute: typeof AuthenticatedTrocaServidorRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
 }
 
@@ -367,6 +388,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPainelX3Route: AuthenticatedPainelX3Route,
   AuthenticatedPersonalizacaoRoute: AuthenticatedPersonalizacaoRoute,
   AuthenticatedTrocaDnsRoute: AuthenticatedTrocaDnsRoute,
+  AuthenticatedTrocaServidorRoute: AuthenticatedTrocaServidorRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,
 }
 

@@ -1,6 +1,8 @@
 import { panelCanTrySigma, panelPageInput, PANEL_PAGE_SIZE, type PanelCustomer } from "./panels";
 import { z } from "zod";
-import { parseServers, parsePackages, parseMigrationItems, findM3u } from "./x3";
+import { parseServers, parsePackages, parseMigrationItems, parseCustomers, findM3u } from "./x3";
+import { canMoveCustomer } from "./panel-capabilities";
+import type { X3Customer, X3Server } from "./x3";
 
 const object = z.record(z.unknown());
 const text = (value: unknown) => value == null ? "" : String(value);
@@ -62,6 +64,23 @@ export const sigmaMigration = {
       throw new Error("O Sigma recusou a aprovação. Confira o lote no próprio painel antes de tentar novamente.");
     return { url: findM3u(reply) };
   },
+};
+
+export const sigmaServerChange = {
+  customers: async (origin: string, token: string, page: number, username: string, serverId: string) => {
+    const input = panelPageInput.parse({ page, search: username });
+    const params = new URLSearchParams({ page: String(input.page), perPage: "25", username: input.search, serverId });
+    return parseCustomers(await callRaw(origin, `/customers?${params}`, token));
+  },
+  move: async (origin: string, token: string, customer: X3Customer, serverId: string, packageId: string, servers: X3Server[]) => {
+    if (!canMoveCustomer(customer, serverId, packageId, servers)) throw new Error("Este cliente não tem outro destino disponível.");
+    const reply = object.parse(await callRaw(origin, `/customers/${identifier.parse(customer.id)}/server-migration`, token,
+      { server_id: identifier.parse(serverId), package_id: identifier.parse(packageId) }, "PUT"));
+    if (reply["success"] === false || reply["ok"] === false || reply["error"]) throw new Error("O painel recusou a troca.");
+    return { url: findM3u(reply) };
+  },
+  playlist: async (origin: string, token: string, customerId: string) =>
+    findM3u(await callRaw(origin, `/customers/${identifier.parse(customerId)}`, token)),
 };
 
 export async function loginSigma(origin: string, username: string, password: string): Promise<SigmaSession> {

@@ -9,7 +9,7 @@ export const ADMIN_AREAS = [
   { id: "manual-apps", path: "/manual-apps", label: "Ativação Manual" },
   { id: "backups", path: "/backups", label: "Backups" },
   { id: "personalizacao", path: "/personalizacao", label: "Personalização" },
-  { id: "painel-x3", path: "/painel-x3", label: "Painel X3" },
+  { id: "painel-x3", path: "/painel-x3", label: "Troca de Servidor (legado)" },
   { id: "migracao", path: "/migracao", label: "Migração" },
   { id: "paineis", path: "/paineis", label: "Painéis" },
 ] as const;
@@ -29,8 +29,9 @@ export function assertMaster(role: { role: string } | null, error?: unknown) {
   if (error || role?.role !== "master") throw new Error("Acesso exclusivo do Master.");
 }
 
-export function areaAvailable(path: string, settings: { area: string; enabled: boolean }[], master: boolean, permissions: { area: string; enabled: boolean }[] = []) {
+export function areaAvailable(path: string, settings: { area: string; enabled: boolean }[], master: boolean, permissions: { area: string; enabled: boolean }[] = []): boolean {
   if (master) return true;
+  if (path === "/troca-servidor") return areaAvailable("/migracao", settings, false, permissions) && areaAvailable("/paineis", settings, false, permissions);
   const area = ADMIN_AREAS.find((item) => item.path === path);
   if (area?.id === "paineis") return permissions.find((item) => item.area === "paineis")?.enabled === true;
   return !area || (permissions.find((item) => item.area === area.id)?.enabled ?? settings.find((item) => item.area === area.id)?.enabled ?? !["migracao", "painel-x3"].includes(area.id));
