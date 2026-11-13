@@ -8,18 +8,20 @@ import { X3ImportMigration } from "@/components/X3ImportMigration";
 import { x3, X3_TOKEN_KEY } from "@/lib/x3";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { areaAvailable } from "@/lib/admin";
+import { ProgestorMigration } from "@/components/ProgestorMigration";
 
 export const Route = createFileRoute("/_authenticated/migracao")({
   beforeLoad: async () => {
     const access = await getAdminAccess();
     if (!areaAvailable("/migracao", access.settings, access.master, access.permissions)) throw redirect({ to: "/" });
+    return { progestor: areaAvailable("/paineis", access.settings, access.master, access.permissions) };
   },
   head: () => ({
     meta: [
-      { title: "Migração para o X3 | UpLIST" },
-      { name: "description", content: "Traga clientes de outros servidores para o Painel X3." },
-      { property: "og:title", content: "Migração para o X3 — UpLIST" },
-      { property: "og:description", content: "Importe listas antigas e migre para o X3." },
+      { title: "Migração entre painéis | UpLIST" },
+      { name: "description", content: "Traga clientes de outros servidores para o X3 ou ProGestor." },
+      { property: "og:title", content: "Migração entre painéis — UpLIST" },
+      { property: "og:description", content: "Importe listas antigas e migre para o painel escolhido." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -28,6 +30,21 @@ export const Route = createFileRoute("/_authenticated/migracao")({
 });
 
 function Migracao() {
+  const { progestor } = Route.useRouteContext();
+  const [panel, setPanel] = useState<"x3" | "progestor">("x3");
+  return (
+    <div className="space-y-4">
+      <div><h1 className="text-2xl font-black">Migração</h1><p className="text-sm text-muted-foreground">Escolha o painel de destino. Créditos só são gastos ao confirmar.</p></div>
+      <div className="flex flex-wrap gap-2">
+        <Button variant={panel === "x3" ? "secondary" : "outline"} onClick={() => setPanel("x3")}>Painel X3</Button>
+        {progestor && <Button variant={panel === "progestor" ? "secondary" : "outline"} onClick={() => setPanel("progestor")}>ProGestor</Button>}
+      </div>
+      {panel === "progestor" && progestor ? <ProgestorMigration /> : <X3Migration />}
+    </div>
+  );
+}
+
+function X3Migration() {
   const [token, setToken, ready] = useCloudStore<string>(X3_TOKEN_KEY, "");
   const [draft, setDraft] = useState("");
   const [connecting, setConnecting] = useState(false);
@@ -41,7 +58,7 @@ function Migracao() {
   const [done, setDone] = useState<string[]>([]);
   return (
     <div className="space-y-4">
-      <div><h1 className="text-2xl font-black">Migração</h1><p className="text-sm text-muted-foreground">Cole as listas antigas (uma por linha), escolha servidor e plano. Créditos só são gastos ao confirmar.</p></div>
+      <p className="text-sm text-muted-foreground">Cole as listas antigas (uma por linha), escolha servidor e plano.</p>
       <form className="flex max-w-2xl flex-col gap-2 sm:flex-row" onSubmit={(event) => { event.preventDefault(); void connect(); }}><Input aria-label="Seu token de acesso do X3" type="password" autoComplete="off" placeholder="Seu token de acesso do X3" value={draft} onChange={(event) => setDraft(event.target.value)} disabled={!ready || connecting} /><Button type="submit" disabled={!ready || connecting || !draft.trim()}>{connecting ? "Conectando…" : token ? "Alterar token" : "Conectar token"}</Button></form>
       {token && (
         <div className="max-w-2xl space-y-3 rounded-xl border bg-card p-4">

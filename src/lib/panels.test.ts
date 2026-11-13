@@ -39,5 +39,5 @@ it("ProGestor uses native 25-row pages and returns no passwords or HTML action f
 it("login is not successful merely because a cookie was returned", async () => {
   const mock = vi.fn().mockResolvedValueOnce(new Response('{}', { headers: { "set-cookie": "PHPSESSID=synthetic-session; HttpOnly" } })).mockResolvedValueOnce(new Response('{"ok":false}'));
   vi.stubGlobal("fetch", mock);
-  await expect(loginProgestor("test", "test")).rejects.toThrow("Sessão não aceita");
+  await expect(loginProgestor("test", "test")).rejects.toThrow("Login não confirmado");
 });

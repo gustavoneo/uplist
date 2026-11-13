@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { PANEL_PAGE_SIZE, type PanelCustomer } from "./panels";
+import { PANEL_PAGE_SIZE, type PanelCustomer, type PanelMigrationCheck, type PanelMigrationResult } from "./panels";
 
 const endpoint = "https://progestor.net/core/api.php";
 const scalar = z.union([z.string(), z.number(), z.null()]).optional().transform((value) => value == null ? "" : String(value));
@@ -28,10 +28,29 @@ export async function readProgestor(session: string, page: number, search: strin
 }
 export async function loginProgestor(username: string, password: string) {
   const response = await request(endpoint, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", "X-Requested-With": "XMLHttpRequest" }, body: new URLSearchParams({ action: "login", username, password }) });
+  const body = await response.clone().json().catch(() => null) as { success?: boolean } | null;
+  if (body?.success !== true) throw new Error("Login não confirmado. Confira usuário e senha.");
   const cookies = response.headers.getSetCookie?.() ?? [response.headers.get("set-cookie") ?? ""];
   const match = cookies.join(";").match(/(?:^|[;,]\s*)PHPSESSID=([a-zA-Z0-9,-]{8,128})(?:;|,|$)/);
   if (!match?.[1]) throw new Error("Login não confirmado. Confira usuário e senha.");
   const session = `PHPSESSID=${match[1]}`;
   await readProgestor(session, 1, "");
   return session;
+}
+const migrationSchema = z.object({ ok: z.boolean(), msg: scalar, usuario: scalar, origem: scalar, telas: z.coerce.number().optional(), dias: z.coerce.number().optional(), custo: z.coerce.number().optional(), id: scalar, saldo: z.coerce.number().optional() }).passthrough();
+async function migrationCall(session: string, action: "mig_verificar" | "mig_importar", url: string) {
+  const response = await request(endpoint, { method: "POST", headers: { Cookie: session, "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", "X-Requested-With": "XMLHttpRequest" }, body: new URLSearchParams({ action, url }) });
+  let parsed: z.infer<typeof migrationSchema>;
+  try { parsed = migrationSchema.parse(await response.json()); }
+  catch { throw new Error("Sessão não aceita ou expirada. Conecte sua conta novamente."); }
+  if (!parsed.ok) throw new Error(parsed.msg || "O ProGestor recusou esta lista.");
+  return parsed;
+}
+export async function checkProgestorMigration(session: string, url: string): Promise<PanelMigrationCheck> {
+  const r = await migrationCall(session, "mig_verificar", url);
+  return { user: r.usuario, origin: r.origem, screens: r.telas ?? 0, days: r.dias ?? 0, cost: r.custo ?? 0, message: r.msg };
+}
+export async function importProgestorMigration(session: string, url: string): Promise<PanelMigrationResult> {
+  const r = await migrationCall(session, "mig_importar", url);
+  return { id: r.id, user: r.usuario, cost: r.custo ?? 0, balance: r.saldo ?? 0, message: r.msg };
 }
