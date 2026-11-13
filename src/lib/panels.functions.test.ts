@@ -1,27 +1,177 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ allowed: false, from: vi.fn(), rpc: vi.fn(), login: vi.fn(), read: vi.fn() }));
-vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
-  let validate = (input: unknown) => input;
-  const builder = { middleware: () => builder, inputValidator: (fn: typeof validate) => { validate = fn; return builder; }, handler: (fn: (args: unknown) => unknown) => (args: { data?: unknown } = {}) => fn({ data: validate(args.data), context: { userId: "owner-a", supabase: { from: m.from, rpc: m.rpc } } }) };
-  return builder;
-} }));
+const m = vi.hoisted(() => ({
+  allowed: false,
+  from: vi.fn(),
+  rpc: vi.fn(),
+  login: vi.fn(),
+  read: vi.fn(),
+  check: vi.fn(),
+  migrate: vi.fn(),
+  open: vi.fn(),
+  seal: vi.fn(),
+}));
+vi.mock("@tanstack/react-start", () => ({
+  createServerFn: () => {
+    let validate = (input: unknown) => input;
+    const builder = {
+      middleware: () => builder,
+      inputValidator: (fn: typeof validate) => {
+        validate = fn;
+        return builder;
+      },
+      handler:
+        (fn: (args: unknown) => unknown) =>
+        (args: { data?: unknown } = {}) =>
+          fn({
+            data: validate(args.data),
+            context: { userId: "owner-a", supabase: { from: m.from, rpc: m.rpc } },
+          }),
+    };
+    return builder;
+  },
+}));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
-vi.mock("./progestor.server", () => ({ loginProgestor: m.login, readProgestor: m.read }));
-import { connectPanel, disconnectPanel, getPanelConnection, getPanelCustomers } from "./panels.functions";
-beforeEach(() => { vi.clearAllMocks(); m.allowed = false; m.rpc.mockImplementation(async () => ({ data: m.allowed, error: null })); });
-it("denies every panel operation before reading credentials or contacting a provider", async () => {
-  await expect(getPanelConnection()).rejects.toThrow("não está liberada");
-  await expect(disconnectPanel()).rejects.toThrow("não está liberada");
-  await expect(getPanelCustomers({ data: { page: 1, search: "" } })).rejects.toThrow("não está liberada");
-  await expect(connectPanel({ data: { panelId: "progestor", username: "test", password: "test" } })).rejects.toThrow("não está liberada");
-  expect(m.from).not.toHaveBeenCalled(); expect(m.login).not.toHaveBeenCalled(); expect(m.read).not.toHaveBeenCalled();
+vi.mock("./progestor.server", () => ({
+  loginProgestor: m.login,
+  readProgestor: m.read,
+  checkProgestorMigration: m.check,
+  importProgestorMigration: m.migrate,
+}));
+vi.mock("./panel-session.server", () => ({ openSession: m.open, sealSession: m.seal }));
+import {
+  connectPanel,
+  disconnectPanel,
+  getPanelConnection,
+  getPanelCustomers,
+  addPanelServer,
+  removePanelServer,
+  checkPanelMigration,
+  importPanelMigration,
+} from "./panels.functions";
+const id = "11111111-1111-4111-8111-111111111111";
+beforeEach(() => {
+  vi.clearAllMocks();
+  m.allowed = false;
+  m.rpc.mockImplementation(async () => ({ data: m.allowed, error: null }));
 });
-it("connection metadata is scoped to the authenticated account and excludes ciphertext", async () => {
+it("denies every operation before database/provider access", async () => {
+  const calls = [
+    () => getPanelConnection(),
+    () => disconnectPanel({ data: { connectionId: id } }),
+    () => removePanelServer({ data: { connectionId: id } }),
+    () => getPanelCustomers({ data: { connectionId: id, page: 1, search: "" } }),
+    () => connectPanel({ data: { connectionId: id, username: "test", password: "test" } }),
+    () =>
+      addPanelServer({
+        data: { name: "SlimPlus", engine: "sigma", panelUrl: "https://painelplus.site" },
+      }),
+    () => checkPanelMigration({ data: { connectionId: id, url: "https://example.com/get.php" } }),
+    () => importPanelMigration({ data: { connectionId: id, url: "https://example.com/get.php" } }),
+  ];
+  for (const call of calls) await expect(call()).rejects.toThrow("não está liberada");
+  expect(m.from).not.toHaveBeenCalled();
+  expect(m.login).not.toHaveBeenCalled();
+  expect(m.migrate).not.toHaveBeenCalled();
+});
+function query(data: unknown) {
+  const q = {
+    select: vi.fn(),
+    eq: vi.fn(),
+    order: vi.fn(),
+    update: vi.fn(),
+    delete: vi.fn(),
+    insert: vi.fn(),
+    single: vi.fn(),
+    maybeSingle: vi.fn(),
+    then: (resolve: (value: unknown) => unknown) =>
+      Promise.resolve({ data, error: null }).then(resolve),
+  };
+  for (const key of ["select", "eq", "update", "delete", "insert"] as const)
+    q[key].mockReturnValue(q);
+  for (const key of ["order", "single", "maybeSingle"] as const)
+    q[key].mockResolvedValue({ data, error: null });
+  m.from.mockReturnValue(q);
+  return q;
+}
+it("lists multiple named servers scoped to owner without ciphertext", async () => {
   m.allowed = true;
-  const select = vi.fn(), eq = vi.fn();
-  const q = { select, eq, maybeSingle: async () => ({ data: { panel_id: "progestor", connected_at: "2026-11-13" }, error: null }) };
-  select.mockReturnValue(q); eq.mockReturnValue(q); m.from.mockReturnValue(q);
-  expect(await getPanelConnection()).toEqual({ panel_id: "progestor", connected_at: "2026-11-13" });
-  expect(eq).toHaveBeenCalledWith("user_id", "owner-a");
-  expect(select).toHaveBeenCalledWith("panel_id,connected_at");
+  const rows = [
+    {
+      id,
+      name: "SlimPlus",
+      engine: "sigma",
+      panel_url: "https://painelplus.site",
+      connected_at: null,
+    },
+    {
+      id: "22222222-2222-4222-8222-222222222222",
+      name: "X3",
+      engine: "sigma",
+      panel_url: "https://painelx3.digital",
+      connected_at: null,
+    },
+  ];
+  const q = query(rows);
+  expect(await getPanelConnection()).toEqual(rows);
+  expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
+  expect(q.select).toHaveBeenCalledWith("id,name,engine,panel_url,connected_at");
+});
+it("rejects unavailable adapters before any provider login", async () => {
+  m.allowed = true;
+  query({ id, engine: "sigma", panel_url: "https://painelplus.site" });
+  await expect(
+    connectPanel({ data: { connectionId: id, username: "test", password: "test" } }),
+  ).rejects.toThrow("ainda não está disponível");
+  expect(m.login).not.toHaveBeenCalled();
+});
+it("checks both owner and selected ID before a paid migration and never retries", async () => {
+  m.allowed = true;
+  const q = query({
+    id,
+    engine: "progestor",
+    panel_url: "https://progestor.net",
+    session_ciphertext: "cipher",
+    session_binding: "progestor",
+  });
+  m.open.mockReturnValue("session");
+  m.migrate.mockRejectedValue(new Error("uncertain delivery"));
+  await expect(
+    importPanelMigration({ data: { connectionId: id, url: "https://example.com/get.php" } }),
+  ).rejects.toThrow("uncertain delivery");
+  expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
+  expect(q.eq).toHaveBeenCalledWith("id", id);
+  expect(m.migrate).toHaveBeenCalledTimes(1);
+  expect(m.migrate).toHaveBeenCalledWith("session", "https://example.com/get.php");
+});
+it("disconnect only clears the selected server", async () => {
+  m.allowed = true;
+  const q = query(null);
+  await disconnectPanel({ data: { connectionId: id } });
+  expect(q.update).toHaveBeenCalledWith({
+    session_ciphertext: null,
+    session_binding: null,
+    connected_at: null,
+  });
+  expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
+  expect(q.eq).toHaveBeenCalledWith("id", id);
+  expect(q.delete).not.toHaveBeenCalled();
+});
+it("adds repeated panel engines with separate insert records rather than a one-engine upsert", async () => {
+  m.allowed = true;
+  const q = query({ id });
+  for (const name of ["SlimPlus", "Vellaris"])
+    await addPanelServer({ data: { name, engine: "sigma", panelUrl: "https://painelplus.site" } });
+  expect(q.insert).toHaveBeenCalledTimes(2);
+  expect(q.insert).toHaveBeenCalledWith({
+    user_id: "owner-a",
+    name: "SlimPlus",
+    engine: "sigma",
+    panel_url: "https://painelplus.site",
+  });
+  expect(q.insert).toHaveBeenCalledWith({
+    user_id: "owner-a",
+    name: "Vellaris",
+    engine: "sigma",
+    panel_url: "https://painelplus.site",
+  });
 });

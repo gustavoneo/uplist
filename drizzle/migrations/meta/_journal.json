@@ -141,6 +141,13 @@
       "when": 1794560945504,
       "tag": "0019_connected_panels_access",
       "breakpoints": true
+    },
+    {
+      "idx": 20,
+      "version": "7",
+      "when": 1794563105475,
+      "tag": "0020_multiple_panel_servers",
+      "breakpoints": true
     }
   ]
 }

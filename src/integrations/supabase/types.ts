@@ -298,6 +298,50 @@ export type Database = {
           },
         ]
       }
+      panel_servers: {
+        Row: {
+          connected_at: string | null
+          created_at: string
+          engine: string
+          id: string
+          name: string
+          panel_url: string
+          session_binding: string | null
+          session_ciphertext: string | null
+          user_id: string
+        }
+        Insert: {
+          connected_at?: string | null
+          created_at?: string
+          engine: string
+          id?: string
+          name: string
+          panel_url: string
+          session_binding?: string | null
+          session_ciphertext?: string | null
+          user_id: string
+        }
+        Update: {
+          connected_at?: string | null
+          created_at?: string
+          engine?: string
+          id?: string
+          name?: string
+          panel_url?: string
+          session_binding?: string | null
+          session_ciphertext?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "panel_servers_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       playlists: {
         Row: {
           created_at: string
