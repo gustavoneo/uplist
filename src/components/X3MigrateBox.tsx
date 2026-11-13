@@ -20,6 +20,6 @@ export function X3MigrateBox({ url, onMigrated }: {
       {canChange && <Button variant={mode === "change" ? "default" : "outline"} type="button" aria-pressed={mode === "change"} onClick={() => setMode((value) => value === "change" ? null : "change")}>Troca de Servidor</Button>}
       {canImport && <Button variant={mode === "import" ? "default" : "outline"} type="button" aria-pressed={mode === "import"} onClick={() => setMode((value) => value === "import" ? null : "import")}>Migração entre painéis</Button>}
     </div>
-    {mode && (mode === "change" ? canChange : canImport) && <Suspense fallback={<p className="text-sm text-muted-foreground">Carregando conexões…</p>}><PanelWorkspace key={`${mode}:${url}`} userId={user.id} mode={mode} initialUrl={url} onMigrated={onMigrated} /></Suspense>}
+    {mode && (mode === "change" ? canChange : canImport) && <Suspense fallback={<p className="text-sm text-muted-foreground">Carregando conexões…</p>}><PanelWorkspace key={`${mode}:${url}`} userId={user.id} mode={mode} initialUrl={url} playlistOnly={mode === "import"} onMigrated={onMigrated} /></Suspense>}
   </section>;
 }

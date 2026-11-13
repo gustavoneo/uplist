@@ -5,12 +5,13 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { prepareSigmaMigration } from "@/lib/panels.functions";
-import { sigmaMigration, readSigmaMigratedPlaylist, type SigmaSession } from "@/lib/sigma-browser";
+import { sigmaMigration, sigmaServerChange, readSigmaMigratedPlaylist, type SigmaSession } from "@/lib/sigma-browser";
 import type { X3Item, X3Server, X3MigrationItem } from "@/lib/x3";
 import { MigrationTVSend, type MigratedPlaylist } from "@/components/MigrationTVSend";
 import { playlistIdentity } from "@/lib/migration-targets";
+import { assertPlaylistUserAbsent } from "@/lib/playlist-migration";
 
-export function SigmaMigration({ connectionId, session, initialUrls = "", onMigrated }: { connectionId: string; session: SigmaSession; initialUrls?: string; onMigrated?: (url: string, name: string) => void }) {
+export function SigmaMigration({ connectionId, session, initialUrls = "", playlistOnly = false, onMigrated }: { connectionId: string; session: SigmaSession; initialUrls?: string; playlistOnly?: boolean; onMigrated?: (url: string, name: string) => void }) {
   const preflight = useServerFn(prepareSigmaMigration);
   const [urls, setUrls] = useState(initialUrls);
   const [batch, setBatch] = useState("");
@@ -29,6 +30,14 @@ export function SigmaMigration({ connectionId, session, initialUrls = "", onMigr
   const [migrated, setMigrated] = useState<MigratedPlaylist[]>([]);
   const lock = useRef(false);
   const authorize = async () => (await preflight({ data: { connectionId } })).origin;
+  const checkDestination = async () => {
+    if (!playlistOnly) return;
+    const origin = await authorize();
+    await assertPlaylistUserAbsent(initialUrls, async (page, username) => {
+      const result = await sigmaServerChange.customers(origin, session.token, page, username, "");
+      return { customers: result.customers, pages: result.lastPage };
+    });
+  };
   const run = async (action: () => Promise<void>) => {
     if (lock.current) return;
     lock.current = true; setBusy(true); setError("");
@@ -40,9 +49,10 @@ export function SigmaMigration({ connectionId, session, initialUrls = "", onMigr
   const costKnown = items.filter((item) => picked.includes(item.id)).every((item) => item.credits.trim() && Number.isFinite(Number(item.credits)) && Number(item.credits) >= 0);
   return <section className="space-y-4 border-t pt-4">
     <h2 className="font-bold">Listas M3U de origem</h2>
-    <Textarea aria-label="Listas de origem" placeholder="Cole o link M3U do cliente, um por linha" value={urls} disabled={busy || !!batch}
+    <Textarea aria-label="Listas de origem" placeholder="Cole o link M3U do cliente, um por linha" value={urls} readOnly={playlistOnly} disabled={busy || !!batch}
       onChange={(e) => setUrls(e.target.value)} />
     {!batch && <Button disabled={busy || !urls.trim()} onClick={() => void run(async () => {
+      await checkDestination();
       const destinations = await sigmaMigration.servers(await authorize(), session.token);
       setServers(destinations);
       if (!destinations.length) throw new Error("O painel não disponibilizou servidores de destino.");
@@ -81,6 +91,7 @@ export function SigmaMigration({ connectionId, session, initialUrls = "", onMigr
         <p className="text-sm">{picked.length} cliente(s) → {servers.find((server) => server.id === serverId)?.name} · {packages.find((plan) => plan.id === packageId)?.name} · {total.toFixed(2)} créditos estimados.</p>
         <div className="flex flex-wrap gap-2">
           <Button variant="destructive" disabled={busy} onClick={() => void run(async () => {
+            await checkDestination();
             const origin = await authorize();
             setSubmitted(true); setReview(false);
             try {

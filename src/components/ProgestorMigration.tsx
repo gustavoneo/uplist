@@ -6,8 +6,9 @@ import { Input } from "@/components/ui/input";
 import { checkPanelMigration, getPanelCustomers, importPanelMigration } from "@/lib/panels.functions";
 import { MigrationTVSend, type MigratedPlaylist } from "@/components/MigrationTVSend";
 import type { PanelMigrationCheck } from "@/lib/panels";
+import { assertPlaylistUserAbsent } from "@/lib/playlist-migration";
 
-export function ProgestorMigration({ connectionId, initialUrls = "", onMigrated }: { connectionId: string; initialUrls?: string; onMigrated?: (url: string, name: string) => void }) {
+export function ProgestorMigration({ connectionId, initialUrls = "", playlistOnly = false, onMigrated }: { connectionId: string; initialUrls?: string; playlistOnly?: boolean; onMigrated?: (url: string, name: string) => void }) {
   const check = useServerFn(checkPanelMigration);
   const importLine = useServerFn(importPanelMigration);
   const readCustomers = useServerFn(getPanelCustomers);
@@ -19,14 +20,21 @@ export function ProgestorMigration({ connectionId, initialUrls = "", onMigrated 
   const [preview, setPreview] = useState<PanelMigrationCheck | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string[]>([]);
+  const [error, setError] = useState("");
+  const checkDestination = async () => {
+    if (!playlistOnly) return;
+    await assertPlaylistUserAbsent(initialUrls, (page, search) => readCustomers({ data: { connectionId, page, search } }));
+  };
   const run = async (fn: () => Promise<void>) => {
     if (lock.current) return;
     lock.current = true;
     setBusy(true);
+    setError("");
     try {
       await fn();
     } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Falha na migração.");
+      const message = e instanceof Error ? e.message : "Falha na migração.";
+      setError(message); toast.error(message);
     } finally {
       setBusy(false);
       lock.current = false;
@@ -38,15 +46,18 @@ export function ProgestorMigration({ connectionId, initialUrls = "", onMigrated 
         className="flex flex-col gap-2 sm:flex-row"
         onSubmit={(e) => {
           e.preventDefault();
-          void run(async () =>
-            setPreview(await check({ data: { connectionId, url: url.trim() } })),
-          );
+          setPreview(null);
+          void run(async () => {
+            await checkDestination();
+            setPreview(await check({ data: { connectionId, url: url.trim() } }));
+          });
         }}
       >
         <Input
           aria-label="Lista antiga"
           placeholder="http://servidor/get.php?username=...&password=..."
           value={url}
+          readOnly={playlistOnly}
           onChange={(e) => {
             setUrl(e.target.value);
             setPreview(null);
@@ -70,6 +81,7 @@ export function ProgestorMigration({ connectionId, initialUrls = "", onMigrated 
             disabled={busy || uncertain}
             onClick={() =>
               void run(async () => {
+                await checkDestination();
                 setUncertain(true);
                 const oldUrl = url.trim();
                 const r = await importLine({ data: { connectionId, url: oldUrl } });
@@ -94,6 +106,7 @@ export function ProgestorMigration({ connectionId, initialUrls = "", onMigrated 
         </div>
       )}
       {uncertain && <p role="alert" className="text-sm text-destructive">Confira o resultado no painel antes de tentar novamente. A migração não será reenviada.</p>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
       {!!remaining.length && <p className="text-sm text-muted-foreground">{remaining.length} cliente(s) aguardando verificação.</p>}
       {!!migrated.length && <MigrationTVSend playlists={migrated} />}
       {onMigrated && migrated.filter((row) => row.url).map((row) => <Button key={row.oldUrl} type="button" variant="outline" onClick={() => { if (row.url) onMigrated(row.url, row.name); }}>Usar nova lista · {row.label}</Button>)}

@@ -10,8 +10,9 @@ import { ProgestorMigration } from "@/components/ProgestorMigration";
 import { PanelServerChange } from "@/components/PanelServerChange";
 import { PanelMigrationSource } from "@/components/PanelMigrationSource";
 
-export function PanelWorkspace({ userId, mode, initialUrl, onMigrated }: {
+export function PanelWorkspace({ userId, mode, initialUrl, playlistOnly = false, onMigrated }: {
   userId: string; mode: "import" | "change"; initialUrl?: string;
+  playlistOnly?: boolean;
   onMigrated?: (url: string, name: string) => void;
 }) {
   const query = useSuspenseQuery(queryOptions({ queryKey: ["panel-connection", userId], queryFn: () => getPanelConnection() }));
@@ -23,10 +24,10 @@ export function PanelWorkspace({ userId, mode, initialUrl, onMigrated }: {
   const defaultServer = available.find((server) => sessions[server.id] || (panelCanConnect(server) && server.connected_at)) ?? available[0];
   const selected = available.find((server) => server.id === id) ?? defaultServer;
   const session = selected ? sessions[selected.id] : undefined;
-  const source = query.data.find((server) => server.id === sourceId);
-  const importUrls = sourceUrls || initialUrl || "";
+  const source = playlistOnly ? undefined : query.data.find((server) => server.id === sourceId);
+  const importUrls = playlistOnly ? initialUrl || "" : sourceUrls || initialUrl || "";
   return <div className="space-y-4">
-    {mode === "import" && <section className="space-y-3">
+    {mode === "import" && !playlistOnly && <section className="space-y-3">
       <h2 className="text-sm font-semibold">Servidor de origem</h2>
       <div className="flex flex-wrap gap-2" role="group" aria-label="Servidores de origem">
         <Button variant={!sourceId ? "default" : "outline"} onClick={() => { setSourceId(""); setSourceUrls(""); }}>Link M3U</Button>
@@ -47,9 +48,9 @@ export function PanelWorkspace({ userId, mode, initialUrl, onMigrated }: {
       {panelCanTrySigma(selected) && session ? mode === "change"
         ? <PanelServerChange key={selected.id} connectionId={selected.id} session={session} {...(initialUrl ? { initialUrl } : {})} {...(onMigrated ? { onMigrated } : {})} />
         : sourceId && !sourceUrls ? <p className="text-sm text-muted-foreground">Selecione os clientes de origem e prepare as listas.</p>
-          : <SigmaMigration key={`${selected.id}:${importUrls}`} connectionId={selected.id} session={session} initialUrls={importUrls} {...(onMigrated ? { onMigrated } : {})} />
+          : <SigmaMigration key={`${selected.id}:${importUrls}`} connectionId={selected.id} session={session} initialUrls={importUrls} playlistOnly={playlistOnly} {...(onMigrated ? { onMigrated } : {})} />
         : panelCanConnect(selected) && selected.connected_at && mode === "import"
-          ? sourceId && !sourceUrls ? <p className="text-sm text-muted-foreground">Selecione os clientes de origem e prepare as listas.</p> : <ProgestorMigration key={`${selected.id}:${importUrls}`} connectionId={selected.id} initialUrls={importUrls} {...(onMigrated ? { onMigrated } : {})} />
+          ? sourceId && !sourceUrls ? <p className="text-sm text-muted-foreground">Selecione os clientes de origem e prepare as listas.</p> : <ProgestorMigration key={`${selected.id}:${importUrls}`} connectionId={selected.id} initialUrls={importUrls} playlistOnly={playlistOnly} {...(onMigrated ? { onMigrated } : {})} />
           : <p className="text-sm text-muted-foreground">{mode === "change" && selected.engine !== "sigma" ? "Troca interna indisponível neste painel; destinos e modalidades ainda não foram validados." : panelCanTrySigma(selected) || panelCanConnect(selected) ? "Conecte este servidor em Painéis com usuário e senha." : "As ações deste tipo de painel ainda não foram validadas."}</p>}
     </>}
     <Button variant="outline" asChild><Link to="/paineis">Gerenciar conexões</Link></Button>

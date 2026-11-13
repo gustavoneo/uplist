@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Lock editor imports to one M3U to prevent unrelated migrations.
 - Use owner-scoped panel_servers IDs for each named connection; fixed adapters prevent arbitrary-host requests.
 - Browser portal calls use queuedPortalAction: bound total/host concurrency and start spacing in one per-tab queue; never put cross-request promise queues in Worker module state, and never automatically retry writes because delivery may already have occurred. This is load smoothing, not a distributed rate-limit/security boundary.
 - Initialize appearance before first paint through the tested script in src/lib/theme.ts; this prevents flashes while respecting saved theme choices.
