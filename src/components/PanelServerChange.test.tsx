@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
+import { StrictMode } from "react";
 const m = vi.hoisted(() => ({ authorize: vi.fn(), servers: vi.fn(), packages: vi.fn(), customers: vi.fn(), move: vi.fn(), playlist: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/panels.functions", () => ({ prepareSigmaMigration: m.authorize }));
@@ -68,5 +69,16 @@ it("still reads clients if destination metadata fails", async () => {
   await screen.findByRole("alert");
   expect(m.customers).toHaveBeenCalledTimes(1);
   expect(screen.getByRole("button", { name: /Revisar troca/ })).toBeDisabled();
+  expect(m.move).not.toHaveBeenCalled();
+});
+it("automatically loads destinations and plans when mount effects replay", async () => {
+  m.authorize.mockResolvedValue({ origin: "https://painelx3.digital" });
+  m.servers.mockResolvedValue([{ id: "s1", name: "Principal", packages: [] }]);
+  m.packages.mockResolvedValue([{ id: "p1", name: "Premium" }]);
+  m.customers.mockResolvedValue({ customers: [], lastPage: 1 });
+  render(<StrictMode><PanelServerChange connectionId="connection" session={{ token: "synthetic", balance: "5" }} /></StrictMode>);
+  await waitFor(() => expect(screen.getAllByRole("combobox")[1]).toHaveValue("s1"));
+  await waitFor(() => expect(screen.getAllByRole("combobox")[2]).toBeEnabled());
+  expect(m.packages).toHaveBeenCalledWith("https://painelx3.digital", "synthetic", "s1");
   expect(m.move).not.toHaveBeenCalled();
 });

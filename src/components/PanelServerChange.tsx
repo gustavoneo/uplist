@@ -44,8 +44,9 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
     try { await action(); } catch (e) { setError(e instanceof Error ? e.message : "Não foi possível concluir."); }
     finally { lock.current = false; setBusy(false); }
   };
-  const search = async (next: number) => {
+  const search = async (next: number, isActive: () => boolean = () => true) => {
     const result = await sigmaServerChange.customers(await authorize(), session.token, next, username, source);
+    if (!isActive()) return;
     setCustomers(result.customers); setPage(next); setPages(result.lastPage); setPicked([]); setReview(false);
   };
   const loadDestinations = async (isActive: () => boolean = () => true) => {
@@ -62,15 +63,21 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
   };
   useEffect(() => {
     let alive = true;
-    void run(async () => {
-      const reads = await Promise.allSettled([
-        search(1),
-        loadDestinations(() => alive),
-      ]);
+    // Initial reads own their lifecycle, not the action mutex: effect cleanup/replay
+    // must not skip the replacement load or let an old connection publish data.
+    lock.current = true; setBusy(true); setError("");
+    setServers([]); setCustomers([]); setDestination(""); setPlan("");
+    setPicked([]); setReview(false); setResults({}); setOriginals({});
+    void Promise.allSettled([
+      search(1, () => alive),
+      loadDestinations(() => alive),
+    ]).then((reads) => {
+      if (!alive) return;
       const failed = reads.find((read) => read.status === "rejected");
-      if (alive && failed?.status === "rejected") throw failed.reason;
+      if (failed?.status === "rejected") setError(failed.reason instanceof Error ? failed.reason.message : "Não foi possível carregar os destinos.");
+      lock.current = false; setBusy(false);
     });
-    return () => { alive = false; };
+    return () => { alive = false; lock.current = false; };
   }, [connectionId, session.token]);
   const selected = customers.filter((customer) => picked.includes(customer.id));
   const eligible = selected.length > 0 && selected.every((customer) => !results[customer.id] && canMoveCustomer(customer, destination, plan, servers));
