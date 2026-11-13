@@ -82,3 +82,26 @@ it("automatically loads destinations and plans when mount effects replay", async
   expect(m.packages).toHaveBeenCalledWith("https://painelx3.digital", "synthetic", "s1");
   expect(m.move).not.toHaveBeenCalled();
 });
+it("only exposes the exact playlist customer within the bound panel", async () => {
+  const initialUrl = "https://slim.example/get.php?username=one&password=test";
+  m.authorize.mockResolvedValue({ origin: "https://painelplus.site" });
+  m.servers.mockResolvedValue([{ id: "s1", name: "Principal", packages: [{ id: "p1", name: "Premium" }] }]);
+  m.customers.mockResolvedValue({ customers: [
+    { id: "c1", username: "one", name: "Slim client", url: initialUrl, serverId: "s1" },
+    { id: "c2", username: "one", name: "Other panel", url: initialUrl.replace("slim.example", "x3.example"), serverId: "s1" },
+    { id: "c3", username: "other", name: "Unrelated client", url: initialUrl.replace("one", "other"), serverId: "s1" },
+  ], lastPage: 1 });
+  render(<PanelServerChange connectionId="slim" session={{ token: "synthetic", balance: "5" }} initialUrl={initialUrl} />);
+  await screen.findByText("Slim client");
+  expect(screen.queryByText("Other panel")).not.toBeInTheDocument();
+  expect(screen.queryByText("Unrelated client")).not.toBeInTheDocument();
+  expect(screen.getByRole("textbox", { name: "Usuário no painel" })).toBeDisabled();
+  expect(m.customers).toHaveBeenCalledWith("https://painelplus.site", "synthetic", 1, "one", "");
+  fireEvent.change(screen.getAllByRole("combobox")[2] as HTMLElement, { target: { value: "p1" } });
+  fireEvent.click(screen.getAllByRole("checkbox")[1] as HTMLElement);
+  fireEvent.click(screen.getByRole("button", { name: /Revisar troca/ }));
+  m.move.mockResolvedValue({ url: initialUrl });
+  fireEvent.click(screen.getByRole("button", { name: "Confirmar troca" }));
+  await waitFor(() => expect(m.move).toHaveBeenCalledTimes(1));
+  expect(m.move).toHaveBeenCalledWith("https://painelplus.site", "synthetic", expect.objectContaining({ id: "c1" }), "s1", "p1", expect.any(Array));
+});

@@ -1,9 +1,11 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ migration: vi.fn(), source: vi.fn(), data: [] as { id: string; name: string; engine: string; panel_url: string; connected_at: string | null }[], sessions: {} as Record<string, { token: string; balance: string }> }));
+const m = vi.hoisted(() => ({ authorize: vi.fn(), customers: vi.fn(), playlist: vi.fn(), migration: vi.fn(), source: vi.fn(), data: [] as { id: string; name: string; engine: string; panel_url: string; connected_at: string | null }[], sessions: {} as Record<string, { token: string; balance: string }> }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/sigma-browser", () => ({ sigmaServerChange: { customers: m.customers, playlist: m.playlist } }));
 vi.mock("@tanstack/react-query", () => ({ queryOptions: (options: unknown) => options, useSuspenseQuery: () => ({ data: m.data }) }));
 vi.mock("@tanstack/react-router", () => ({ Link: ({ children }: { children: React.ReactNode }) => <a>{children}</a> }));
-vi.mock("@/lib/panels.functions", () => ({ getPanelConnection: vi.fn() }));
+vi.mock("@/lib/panels.functions", () => ({ getPanelConnection: vi.fn(), prepareSigmaServerChange: m.authorize }));
 vi.mock("@/components/PanelSessions", () => ({ usePanelSessions: () => ({ sessions: m.sessions }) }));
 vi.mock("@/components/PanelServerChange", () => ({ PanelServerChange: ({ connectionId }: { connectionId: string }) => <output data-testid="change">{connectionId}</output> }));
 vi.mock("@/components/SigmaMigration", () => ({ SigmaMigration: (props: { connectionId: string }) => { m.migration(props); return <output data-testid="migration">{props.connectionId}</output>; } }));
@@ -53,5 +55,29 @@ it("uses migration instead of internal changes in import mode", () => {
   m.sessions = { slim: { token: "synthetic", balance: "1" } };
   render(<PanelWorkspace userId="owner" mode="import" />);
   expect(screen.getByTestId("migration")).toHaveTextContent("slim");
+  expect(screen.queryByTestId("change")).not.toBeInTheDocument();
+});
+it("locks the editor to SlimPlus and never offers X3 for internal changes", async () => {
+  m.data = [
+    { id: "slim", name: "SlimPlus", engine: "sigma", panel_url: "https://painelplus.site", connected_at: null },
+    { id: "x3", name: "X3", engine: "sigma", panel_url: "https://painelx3.digital", connected_at: null },
+  ];
+  m.sessions = { slim: { token: "synthetic-a", balance: "1" }, x3: { token: "synthetic-b", balance: "2" } };
+  const initialUrl = "https://slim.example/get.php?username=one&password=test";
+  m.authorize.mockImplementation(async ({ data }: { data: { connectionId: string } }) => ({ origin: data.connectionId }));
+  m.customers.mockImplementation(async (origin: string) => ({ customers: [{ id: "c", username: "one", url: origin === "slim" ? initialUrl : initialUrl.replace("slim.example", "x3.example") }], lastPage: 1 }));
+  render(<PanelWorkspace userId="owner" mode="change" initialUrl={initialUrl} />);
+  expect(screen.queryByTestId("change")).not.toBeInTheDocument();
+  await waitFor(() => expect(screen.getByTestId("change")).toHaveTextContent("slim"));
+  expect(screen.getByRole("button", { name: /SlimPlus/ })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: /X3/ })).not.toBeInTheDocument();
+});
+it("does not mount any change workspace when the playlist origin is unknown", async () => {
+  m.data = [{ id: "slim", name: "SlimPlus", engine: "sigma", panel_url: "https://painelplus.site", connected_at: null }];
+  m.sessions = { slim: { token: "synthetic", balance: "1" } };
+  m.authorize.mockResolvedValue({ origin: "slim" });
+  m.customers.mockResolvedValue({ customers: [], lastPage: 1 });
+  render(<PanelWorkspace userId="owner" mode="change" initialUrl="https://unknown.example/get.php?username=one" />);
+  await screen.findByRole("alert");
   expect(screen.queryByTestId("change")).not.toBeInTheDocument();
 });

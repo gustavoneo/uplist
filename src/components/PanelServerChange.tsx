@@ -9,6 +9,8 @@ import { Progress } from "@/components/ui/progress";
 import { prepareSigmaServerChange } from "@/lib/panels.functions";
 import { sigmaMigration, sigmaServerChange, type SigmaSession } from "@/lib/sigma-browser";
 import { canMoveCustomer } from "@/lib/panel-capabilities";
+import { playlistIdentity } from "@/lib/migration-targets";
+import { samePlaylistCustomer } from "@/lib/panel-playlist-origin";
 import type { X3Customer, X3Server } from "@/lib/x3";
 import { MigrationTVSend } from "@/components/MigrationTVSend";
 
@@ -32,6 +34,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [review, setReview] = useState(false), [done, setDone] = useState(0);
   const lock = useRef(false);
+  const identity = playlistIdentity(initialUrl);
   const authorize = async () => (await preflight({ data: { connectionId } })).origin;
   const run = async (action: () => Promise<void>) => {
     if (lock.current) return;
@@ -40,9 +43,17 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
     finally { lock.current = false; setBusy(false); }
   };
   const search = async (next: number, isActive: () => boolean = () => true) => {
-    const result = await sigmaServerChange.customers(await authorize(), session.token, next, username, source);
+    const result = await sigmaServerChange.customers(await authorize(), session.token, next, identity?.username ?? username, source);
+    const verified: X3Customer[] = [];
+    if (initialUrl) {
+      for (const customer of result.customers) {
+        if (customer.username !== identity?.username) continue;
+        const url = customer.url ?? await sigmaServerChange.playlist(await authorize(), session.token, customer.id);
+        if (url && samePlaylistCustomer(initialUrl, url)) verified.push({ ...customer, url });
+      }
+    }
     if (!isActive()) return;
-    setCustomers(result.customers); setPage(next); setPages(result.lastPage); setPicked([]); setReview(false);
+    setCustomers(initialUrl ? verified : result.customers); setPage(next); setPages(result.lastPage); setPicked([]); setReview(false);
   };
   const loadDestinations = async (isActive: () => boolean = () => true) => {
     const list = await sigmaMigration.servers(await authorize(), session.token);
@@ -73,7 +84,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
       lock.current = false; setBusy(false);
     });
     return () => { alive = false; lock.current = false; };
-  }, [connectionId, session.token]);
+  }, [connectionId, session.token, initialUrl]);
   const selected = customers.filter((customer) => picked.includes(customer.id));
   const eligible = selected.length > 0 && selected.every((customer) => !results[customer.id] && canMoveCustomer(customer, destination, plan, servers));
   const destName = servers.find((server) => server.id === destination)?.name ?? "";
@@ -82,7 +93,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
   return <section className="space-y-4">
     <>
       <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void run(() => search(1)); }}>
-        <Input className="min-w-0 flex-1" aria-label="Usuário no painel" placeholder="Buscar usuário" value={username} disabled={busy} onChange={(e) => setUsername(e.target.value)} />
+        <Input className="min-w-0 flex-1" aria-label="Usuário no painel" placeholder="Buscar usuário" value={username} disabled={busy || !!initialUrl} onChange={(e) => setUsername(e.target.value)} />
         <Select value={source || "all"} disabled={busy} onValueChange={(id) => setSource(id === "all" ? "" : id)}>
           <SelectTrigger className="w-full sm:w-56" aria-label="Servidor atual"><SelectValue placeholder="Servidor atual" /></SelectTrigger>
           <SelectContent><SelectItem value="all">Todos os servidores</SelectItem>{servers.map((server) => <SelectItem key={server.id} value={server.id}>{server.name}</SelectItem>)}</SelectContent>
@@ -135,8 +146,9 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
           for (const customer of selected) {
             try {
               const oldUrl = customer.url ?? await sigmaServerChange.playlist(await authorize(), session.token, customer.id);
+              if (initialUrl && (!oldUrl || !samePlaylistCustomer(initialUrl, oldUrl))) throw new Error("O cliente não pertence à lista atual; troca bloqueada.");
               if (oldUrl) setOriginals((all) => ({ ...all, [customer.id]: oldUrl }));
-            } catch { /* no confident origin match means no automatic TV target */ }
+            } catch (error) { if (initialUrl) throw error; /* no confident origin match means no automatic TV target */ }
             const origin = await authorize();
             setResults((all) => ({ ...all, [customer.id]: { state: "uncertain", message: "Solicitação enviada; aguarde a confirmação.", url: null } }));
             try {
