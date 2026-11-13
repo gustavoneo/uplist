@@ -5,8 +5,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { prepareSigmaMigration } from "@/lib/panels.functions";
-import { sigmaMigration, type SigmaSession } from "@/lib/sigma-browser";
+import { sigmaMigration, sigmaServerChange, type SigmaSession } from "@/lib/sigma-browser";
 import type { X3Item, X3Server, X3MigrationItem } from "@/lib/x3";
+import { MigrationTVSend, type MigratedPlaylist } from "@/components/MigrationTVSend";
+import { playlistIdentity } from "@/lib/migration-targets";
 
 export function SigmaMigration({ connectionId, session, initialUrls = "" }: { connectionId: string; session: SigmaSession; initialUrls?: string }) {
   const preflight = useServerFn(prepareSigmaMigration);
@@ -24,6 +26,7 @@ export function SigmaMigration({ connectionId, session, initialUrls = "" }: { co
   const [submitted, setSubmitted] = useState(false);
   const [completed, setCompleted] = useState(false);
   const [newUrl, setNewUrl] = useState<string | null>(null);
+  const [migrated, setMigrated] = useState<MigratedPlaylist[]>([]);
   const lock = useRef(false);
   const authorize = async () => (await preflight({ data: { connectionId } })).origin;
   const run = async (action: () => Promise<void>) => {
@@ -83,6 +86,21 @@ export function SigmaMigration({ connectionId, session, initialUrls = "" }: { co
             try {
               const result = await sigmaMigration.approve(origin, session.token, { batchId: batch, serverId, packageId, ids: picked });
               setCompleted(true); setNewUrl(result.url);
+              const originUrls = urls.trim().split(/\r?\n/);
+              const outputs: MigratedPlaylist[] = [];
+              for (const item of items.filter((row) => picked.includes(row.id))) {
+                const oldMatches = originUrls.filter((url) => playlistIdentity(url)?.username === item.username);
+                const oldUrl = oldMatches.length === 1 ? oldMatches[0] : undefined;
+                if (!oldUrl) continue;
+                try {
+                  const customers = await sigmaServerChange.customers(await authorize(), session.token, 1, item.username, serverId);
+                  const matching = customers.customers.filter((row) => row.username === item.username && row.serverId === serverId);
+                  const customer = matching.length === 1 ? matching[0] : undefined;
+                  const url = customer ? await sigmaServerChange.playlist(await authorize(), session.token, customer.id) : null;
+                  if (url) outputs.push({ oldUrl, url, name: servers.find((row) => row.id === serverId)?.name ?? "Lista nova" });
+                } catch { /* readback failure never replays approval */ }
+              }
+              setMigrated(outputs);
             } catch { throw new Error("A confirmação pode ter sido recebida pelo painel. Confira este lote no Sigma antes de qualquer nova tentativa; não reenviamos a migração."); }
           })}>Confirmar e migrar</Button>
           <Button variant="outline" disabled={busy} onClick={() => setReview(false)}>Cancelar</Button>
@@ -90,6 +108,7 @@ export function SigmaMigration({ connectionId, session, initialUrls = "" }: { co
       </div>}
       {completed && <p role="status" className="text-sm text-success">Aprovação aceita pelo Sigma. Confira os clientes no painel.</p>}
       {newUrl && <div className="space-y-2"><p className="break-all text-xs">{newUrl}</p><Button variant="outline" onClick={() => void run(() => navigator.clipboard.writeText(newUrl))}>Copiar nova lista</Button></div>}
+      {completed && (migrated.length ? <MigrationTVSend playlists={migrated} /> : <p className="text-sm text-muted-foreground">A nova lista não foi confirmada por cliente; nenhum envio à TV foi feito.</p>)}
     </>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </section>;

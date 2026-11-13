@@ -9,6 +9,9 @@ describe("portal error and external portals", () => {
   it("keeps normal messages", () => {
     expect(fpe("Captcha is incorrect or expired")).toBe("Captcha is incorrect or expired");
   });
+  it("classifies origin failures as portal outages, not bad device credentials", () => {
+    expect(fpe("The origin web server returned an invalid or incomplete response to Cloudflare. This typically indicates the origin is overloaded or misconfigured.")).toMatch(/temporariamente indisponível/);
+  });
   it("IBOSOL opens the official web portal", () => {
     expect(ext("ibo-player-pro-ibosol")).toBe("https://iboproapp.com");
     expect(ext("ibo-player")).toBeUndefined();

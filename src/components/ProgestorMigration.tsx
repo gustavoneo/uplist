@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -6,14 +6,19 @@ import { Input } from "@/components/ui/input";
 import { checkPanelMigration, importPanelMigration } from "@/lib/panels.functions";
 import type { PanelMigrationCheck } from "@/lib/panels";
 
-export function ProgestorMigration({ connectionId }: { connectionId: string }) {
+export function ProgestorMigration({ connectionId, initialUrls = "" }: { connectionId: string; initialUrls?: string }) {
   const check = useServerFn(checkPanelMigration);
   const importLine = useServerFn(importPanelMigration);
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(initialUrls.split(/\r?\n/)[0] ?? "");
+  const [remaining, setRemaining] = useState(initialUrls.split(/\r?\n/).slice(1).filter(Boolean));
+  const [uncertain, setUncertain] = useState(false);
+  const lock = useRef(false);
   const [preview, setPreview] = useState<PanelMigrationCheck | null>(null);
   const [busy, setBusy] = useState(false);
   const [done, setDone] = useState<string[]>([]);
   const run = async (fn: () => Promise<void>) => {
+    if (lock.current) return;
+    lock.current = true;
     setBusy(true);
     try {
       await fn();
@@ -21,6 +26,7 @@ export function ProgestorMigration({ connectionId }: { connectionId: string }) {
       toast.error(e instanceof Error ? e.message : "Falha na migração.");
     } finally {
       setBusy(false);
+      lock.current = false;
     }
   };
   return (
@@ -44,7 +50,7 @@ export function ProgestorMigration({ connectionId }: { connectionId: string }) {
           }}
           disabled={busy}
         />
-        <Button type="submit" disabled={busy || !url.trim()}>
+        <Button type="submit" disabled={busy || uncertain || !url.trim()}>
           {busy && !preview ? "Verificando…" : "Verificar"}
         </Button>
       </form>
@@ -58,14 +64,15 @@ export function ProgestorMigration({ connectionId }: { connectionId: string }) {
             Custo: <b>{preview.cost} créditos</b>
           </p>
           <Button
-            disabled={busy}
+            disabled={busy || uncertain}
             onClick={() =>
               void run(async () => {
+                setUncertain(true);
                 const r = await importLine({ data: { connectionId, url: url.trim() } });
                 toast.success(`Criado: ${r.user}`);
                 setDone((d) => [`${r.user} · custo ${r.cost} · saldo ${r.balance}`, ...d]);
                 setPreview(null);
-                setUrl("");
+                setUrl(remaining[0] ?? ""); setRemaining((all) => all.slice(1)); setUncertain(false);
               })
             }
           >
@@ -73,6 +80,9 @@ export function ProgestorMigration({ connectionId }: { connectionId: string }) {
           </Button>
         </div>
       )}
+      {uncertain && <p role="alert" className="text-sm text-destructive">Confira o resultado no painel antes de tentar novamente. A migração não será reenviada.</p>}
+      {!!remaining.length && <p className="text-sm text-muted-foreground">{remaining.length} cliente(s) aguardando verificação.</p>}
+      {!!done.length && <p className="text-sm text-muted-foreground">O ProGestor não devolve a nova lista nesta resposta; nenhum envio automático à TV foi feito.</p>}
       {done.map((d) => (
         <div key={d} className="font-mono text-xs text-muted-foreground">
           {d}

@@ -45,6 +45,8 @@ export const externalPortal = (appId: string): string | undefined => EXTERNAL_PO
 /** Hides raw anti-bot/WAF strings (e.g. "w5568177.1793980236.Md...") behind a readable message. */
 export function friendlyPortalError(raw: unknown): string {
   const msg = (typeof raw === "string" ? raw : raw instanceof Error ? raw.message : "") || "Erro desconhecido";
+  if (/origin web server returned an invalid or incomplete response|web server is down|bad gateway|error (?:code[: ]*)?52[0-6]/i.test(msg))
+    return "O portal do aplicativo está temporariamente indisponível. A verificação não pôde ser aberta; tente novamente mais tarde.";
   if (/^w\d+\.\d+\.\S+$/.test(msg.trim()) || (msg.startsWith("w") && msg.includes(".") && !msg.includes(" ") && msg.length > 25))
     return "O servidor do aplicativo bloqueou a conexão temporariamente. Tente novamente em instantes.";
   return msg;

@@ -1,9 +1,10 @@
 import { z } from "zod";
 import { PANEL_PAGE_SIZE, type PanelCustomer, type PanelMigrationCheck, type PanelMigrationResult } from "./panels";
+import { findM3u } from "./x3";
 
 const endpoint = "https://progestor.net/core/api.php";
 const scalar = z.union([z.string(), z.number(), z.null()]).optional().transform((value) => value == null ? "" : String(value));
-const directorySchema = z.object({ recordsFiltered: z.coerce.number().int().nonnegative(), data: z.array(z.object({ id: scalar, display_username: scalar, username: scalar, exp_date: scalar, max_connections: scalar, status: scalar })) });
+const directorySchema = z.object({ recordsFiltered: z.coerce.number().int().nonnegative(), data: z.array(z.object({ id: scalar, display_username: scalar, username: scalar, exp_date: scalar, max_connections: scalar, status: scalar }).passthrough()) });
 
 async function request(url: string, init: RequestInit) {
   try {
@@ -23,7 +24,10 @@ export async function readProgestor(session: string, page: number, search: strin
   let parsed: z.infer<typeof directorySchema>;
   try { parsed = directorySchema.parse(await response.json()); }
   catch { throw new Error("Sessão não aceita ou expirada. Conecte sua conta novamente."); }
-  const customers: PanelCustomer[] = parsed.data.map((row) => ({ id: row.id, username: row.display_username || row.username, expires: row.exp_date, screens: row.max_connections, status: row.status }));
+  const customers: PanelCustomer[] = parsed.data.map((row) => {
+    const url = findM3u(row);
+    return { id: row.id, username: row.display_username || row.username, expires: row.exp_date, screens: row.max_connections, status: row.status, ...(url ? { url } : {}) };
+  });
   return { customers, total: parsed.recordsFiltered, page, pages: Math.max(1, Math.ceil(parsed.recordsFiltered / PANEL_PAGE_SIZE)) };
 }
 export async function loginProgestor(username: string, password: string) {

@@ -1,4 +1,5 @@
 # Connected panels
+- Cross-panel migration uses returned M3U links or explicitly reviewed saved links, never guessed DNS/passwords; shared TV sending matches old origin+username, requires selected devices and confirmation, and locks uncertain sends to prevent replay.
 - Use separate named server instances with a panel engine; enforce authenticated feature checks and owner+connection IDs on every operation, store only owner+instance-bound encrypted sessions (legacy bindings only for backfilled sessions), never passwords, to keep connections isolated.
 - Painéis requires an individual grant except for Master; leave unverified adapters unavailable, prohibit arbitrary hosts and redirects, and never automatically retry paid writes.
 - Experimental Sigma login uses fixed origins and permission/owner/instance preflight before browser requests; persist only validated session fields in account-keyed browser storage after hydration, clear rejected sessions on 401 but retain them on transient failures, and never claim Cloudflare verification is solved because cross-origin login remains panel-controlled.

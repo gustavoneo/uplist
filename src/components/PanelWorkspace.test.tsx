@@ -8,6 +8,7 @@ vi.mock("@/components/PanelSessions", () => ({ usePanelSessions: () => ({ sessio
 vi.mock("@/components/PanelServerChange", () => ({ PanelServerChange: ({ connectionId }: { connectionId: string }) => <output data-testid="change">{connectionId}</output> }));
 vi.mock("@/components/SigmaMigration", () => ({ SigmaMigration: ({ connectionId }: { connectionId: string }) => <output data-testid="migration">{connectionId}</output> }));
 vi.mock("@/components/ProgestorMigration", () => ({ ProgestorMigration: () => null }));
+vi.mock("@/components/PanelMigrationSource", () => ({ PanelMigrationSource: ({ server, onSelected }: { server: { id: string }; onSelected: (urls: string) => void }) => <button onClick={() => onSelected("https://old.example/get.php?username=one&password=test")}>{server.id} preparar</button> }));
 import { PanelWorkspace } from "./PanelWorkspace";
 afterEach(() => { cleanup(); m.data = []; m.sessions = {}; });
 it("defaults to a connected panel and switches each client's workspace by connection ID", () => {
@@ -20,6 +21,18 @@ it("defaults to a connected panel and switches each client's workspace by connec
   expect(screen.getByTestId("change")).toHaveTextContent("slim");
   fireEvent.click(screen.getByRole("button", { name: /X3/ }));
   expect(screen.getByTestId("change")).toHaveTextContent("x3");
+});
+it("selects ProGestor as source and X3 as destination without sharing their connection IDs", () => {
+  m.data = [
+    { id: "x3", name: "X3", engine: "sigma", panel_url: "https://painelx3.digital", connected_at: null },
+    { id: "pro", name: "ProGestor", engine: "progestor", panel_url: "https://progestor.net", connected_at: "2026-11-13" },
+  ];
+  m.sessions = { x3: { token: "synthetic", balance: "1" } };
+  render(<PanelWorkspace userId="owner" mode="import" />);
+  fireEvent.click(screen.getByRole("group", { name: "Servidores de origem" }).querySelectorAll("button")[2] as HTMLElement);
+  expect(screen.queryByTestId("migration")).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "pro preparar" }));
+  expect(screen.getByTestId("migration")).toHaveTextContent("x3");
 });
 it("uses migration instead of internal changes in import mode", () => {
   m.data = [{ id: "slim", name: "SlimPlus", engine: "sigma", panel_url: "https://painelplus.site", connected_at: null }];

@@ -3,7 +3,7 @@ import { z } from "zod";
 import { epicPortal } from "@/lib/epic-portal";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAnyFeature } from "@/lib/feature-access";
-import { extractExpiry, extractMessage, extractPlaylists, extractToken, getDriver, parseAbeExpiry, parseAbeList, isUploadSession, macFor, UPLOAD_SESSION, type PortalDriver } from "@/lib/portal-drivers";
+import { extractExpiry, extractMessage, extractPlaylists, extractToken, friendlyPortalError, getDriver, parseAbeExpiry, parseAbeList, isUploadSession, macFor, UPLOAD_SESSION, type PortalDriver } from "@/lib/portal-drivers";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
 
@@ -60,10 +60,12 @@ function failed(r: Res) {
 }
 
 function fail(r: Res, fallback: string) {
+  if ([502, 503, 504, 520, 521, 522, 523, 524, 525, 526].includes(r.status))
+    return { ok: false as const, error: "O portal do aplicativo está temporariamente indisponível. Tente novamente mais tarde." };
   if (typeof r.body === "string" && /^w\d+\.\d+\.[A-Za-z0-9]+$/.test(r.body.trim()))
     return { ok: false as const, error: `O portal bloqueou a conexão (proteção anti-robô, código ${r.status}). Tente novamente em instantes.` };
   const msg = extractMessage(r.body);
-  return { ok: false as const, error: msg && msg.length < 200 ? msg : `${fallback} (código ${r.status})` };
+  return { ok: false as const, error: friendlyPortalError(msg && msg.length < 200 ? msg : `${fallback} (código ${r.status})`) };
 }
 
 // ---------- MKAS (9xTream) ----------

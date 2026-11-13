@@ -22,6 +22,7 @@ export type PanelCustomer = {
   expires: string;
   screens: string;
   status: string;
+  url?: string;
 };
 export const panelMigrationInput = z.object({ url: z.string().trim().url().max(2000) }).strict();
 export type PanelMigrationCheck = {

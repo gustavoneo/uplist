@@ -1,0 +1,65 @@
+import { useEffect, useRef, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Checkbox } from "@/components/ui/checkbox";
+import { getPanelCustomers, prepareSigmaMigration } from "@/lib/panels.functions";
+import { panelCanConnect, panelCanTrySigma, type PanelCustomer, type PanelServer } from "@/lib/panels";
+import { readSigma, sigmaServerChange, type SigmaSession } from "@/lib/sigma-browser";
+import { CLIENTS_KEY, type Client } from "@/lib/clients";
+import { useCloudStore } from "@/hooks/use-cloud-store";
+import { savedSourceUrl } from "@/lib/migration-targets";
+
+export function PanelMigrationSource({ server, session, onSelected }: { server: PanelServer; session?: SigmaSession; onSelected: (urls: string) => void }) {
+  const read = useServerFn(getPanelCustomers), prepare = useServerFn(prepareSigmaMigration);
+  const [clients, , ready] = useCloudStore<Client[]>(CLIENTS_KEY, []);
+  const [rows, setRows] = useState<PanelCustomer[]>([]);
+  const [page, setPage] = useState(1), [pages, setPages] = useState(1);
+  const [search, setSearch] = useState(""), [query, setQuery] = useState("");
+  const [picked, setPicked] = useState<string[]>([]);
+  const [urls, setUrls] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false), [error, setError] = useState("");
+  const lock = useRef(false);
+  const connected = panelCanTrySigma(server) ? !!session : panelCanConnect(server) && !!server.connected_at;
+  useEffect(() => {
+    let alive = true;
+    if (!connected) return;
+    setBusy(true); setError(""); setPicked([]); setUrls({}); onSelected("");
+    void (async () => {
+      const result = session && panelCanTrySigma(server)
+        ? await readSigma((await prepare({ data: { connectionId: server.id } })).origin, session.token, page, query)
+        : await read({ data: { connectionId: server.id, page, search: query } });
+      if (alive) { setRows(result.customers); setPages(result.pages); }
+    })().catch((e) => { if (alive) setError(e instanceof Error ? e.message : "Não foi possível carregar os clientes."); })
+      .finally(() => { if (alive) setBusy(false); });
+    return () => { alive = false; };
+  }, [server.id, session?.token, connected, page, query]);
+  if (!connected) return <p className="text-sm text-muted-foreground">Conecte o servidor de origem em Painéis.</p>;
+  return <section className="space-y-3">
+    <form className="flex gap-2" onSubmit={(e) => { e.preventDefault(); setPage(1); setQuery(search); }}><Input aria-label="Buscar cliente de origem" placeholder="Buscar cliente" value={search} onChange={(e) => setSearch(e.target.value)} /><Button disabled={busy}>Buscar</Button></form>
+    {rows.map((row) => <div key={row.id} className="space-y-2 border-b py-2">
+      <label className="flex gap-2 text-sm"><Checkbox disabled={busy} checked={picked.includes(row.id)} onCheckedChange={(checked) => { setPicked((all) => checked ? [...all, row.id] : all.filter((id) => id !== row.id)); onSelected(""); }} />{row.username} · {row.expires || "—"} · {row.screens} telas</label>
+      {picked.includes(row.id) && <Input aria-label={`Lista de origem de ${row.username}`} placeholder="Link M3U de origem" value={urls[row.id] ?? row.url ?? savedSourceUrl(clients, row.username) ?? ""} onChange={(e) => { setUrls((all) => ({ ...all, [row.id]: e.target.value })); onSelected(""); }} />}
+    </div>)}
+    <div className="flex items-center gap-2"><Button variant="outline" disabled={busy || page <= 1} onClick={() => setPage((p) => p - 1)}>Anterior</Button><span>{page}/{pages}</span><Button variant="outline" disabled={busy || page >= pages} onClick={() => setPage((p) => p + 1)}>Próxima</Button></div>
+    <Button disabled={busy || !ready || !picked.length} onClick={() => {
+      if (lock.current) return;
+      lock.current = true; setBusy(true); setError("");
+      void (async () => {
+        const selected: string[] = [];
+        for (const row of rows.filter((item) => picked.includes(item.id))) {
+          let url = urls[row.id] ?? row.url ?? savedSourceUrl(clients, row.username);
+          if (!url && session && panelCanTrySigma(server)) url = await sigmaServerChange.playlist((await prepare({ data: { connectionId: server.id } })).origin, session.token, row.id);
+          if (!url) throw new Error(`O painel não devolveu a lista de ${row.username}. Cole o link M3U desse cliente para continuar.`);
+          const parsed = new URL(url);
+          if (!/^https?:$/.test(parsed.protocol)) throw new Error("Use listas HTTP ou HTTPS.");
+          selected.push(url);
+        }
+        onSelected(selected.join("\n"));
+      })().catch((e) => setError(e instanceof Error ? e.message : "Não foi possível preparar as listas."))
+        .finally(() => { lock.current = false; setBusy(false); });
+    }}>Preparar clientes selecionados · {picked.length}</Button>
+    {busy && <p className="text-sm text-muted-foreground">Carregando…</p>}
+    {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+  </section>;
+}

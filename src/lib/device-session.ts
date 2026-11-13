@@ -22,7 +22,7 @@ export async function autoLogin(c: Client, tries = 5): Promise<string> {
   let last = "";
   for (let i = 0; i < tries; i++) {
     const cap = await deviceCall(c, { action: "captcha" });
-    if (!cap.ok || !cap.svg) { last = cap.ok ? "" : cap.error; continue; }
+    if (!cap.ok || !cap.svg) throw new Error(cap.ok ? "O portal não devolveu a verificação." : cap.error);
     const solved = await solveCaptcha({ data: { image: await captchaPng(cap.svg) } }).catch(() => ({ ok: false, code: "" }));
     if (!solved.ok) { last = "Não consegui ler o código"; continue; }
     const r = await deviceCall(c, { action: "login", key: c.key, captcha: solved.code, captchaToken: cap.captchaToken ?? "", cookie: cap.cookie ?? "" });

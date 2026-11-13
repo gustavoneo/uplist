@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { toast } from "sonner";
-import { Copy, Send, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
+import { Copy, ChevronLeft, ChevronRight, RefreshCw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -11,10 +10,7 @@ import { prepareSigmaMigration } from "@/lib/panels.functions";
 import { sigmaMigration, sigmaServerChange, type SigmaSession } from "@/lib/sigma-browser";
 import { canMoveCustomer } from "@/lib/panel-capabilities";
 import type { X3Customer, X3Server } from "@/lib/x3";
-import { useCloudStore } from "@/hooks/use-cloud-store";
-import { CLIENTS_KEY, type Client } from "@/lib/clients";
-import { sendPlaylistTo } from "@/lib/device-session";
-import { findApp } from "@/lib/app-catalog";
+import { MigrationTVSend } from "@/components/MigrationTVSend";
 
 type Result = { state: "ok" | "uncertain"; message: string; url: string | null };
 export function PanelServerChange({ connectionId, session, initialUrl = "", onMigrated }: {
@@ -35,7 +31,6 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
   const [originals, setOriginals] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false), [error, setError] = useState("");
   const [review, setReview] = useState(false), [done, setDone] = useState(0);
-  const [clients, setClients, clientsReady] = useCloudStore<Client[]>(CLIENTS_KEY, []);
   const lock = useRef(false);
   const authorize = async () => (await preflight({ data: { connectionId } })).origin;
   const run = async (action: () => Promise<void>) => {
@@ -84,9 +79,6 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
   const destName = servers.find((server) => server.id === destination)?.name ?? "";
   const plans = servers.find((server) => server.id === destination)?.packages ?? [];
   const shown = customers.filter((customer) => [customer.name, customer.username, customer.notes].join(" ").toLowerCase().includes(filter.toLowerCase()));
-  const matches = (url: string) => clients.filter((client) => client.playlists.some((playlist) => {
-    try { const a = new URL(playlist.url), b = new URL(url); return a.origin === b.origin && a.searchParams.get("username") === b.searchParams.get("username"); } catch { return false; }
-  }));
   return <section className="space-y-4">
     <>
       <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void run(() => search(1)); }}>
@@ -123,7 +115,6 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
       <Input aria-label="Filtrar clientes" placeholder="Nome, usuário ou observação" value={filter} disabled={busy} onChange={(e) => setFilter(e.target.value)} />
       <ul className="divide-y">{shown.map((customer) => {
         const result = results[customer.id];
-        const oldUrl = originals[customer.id] ?? (initialUrl && username === customer.username ? initialUrl : "");
         return <li key={customer.id} className="min-w-0 space-y-2 py-3 text-sm">
           <label className="flex items-start gap-2"><Checkbox disabled={busy || !!result} checked={picked.includes(customer.id)} onCheckedChange={(checked) => { setPicked((ids) => checked ? [...ids, customer.id] : ids.filter((id) => id !== customer.id)); setReview(false); }} /><span className="min-w-0 break-words"><b>{customer.name || customer.username}</b> · {customer.username}<span className="block text-xs text-muted-foreground">{[customer.server, customer.status, customer.expiry, customer.notes].filter(Boolean).join(" · ")}</span></span></label>
           {result && <p className={result.state === "ok" ? "text-success" : "text-destructive"}>{result.message}</p>}
@@ -131,11 +122,6 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
             <p className="break-all font-mono text-xs">{url}</p>
             <div className="flex flex-wrap gap-2"><Button size="sm" variant="outline" onClick={() => void navigator.clipboard.writeText(url)}><Copy className="h-4 w-4" />Copiar lista</Button>
               {onMigrated && <Button size="sm" onClick={() => onMigrated(url, destName)}>Usar nova lista</Button>}
-              {(oldUrl ? matches(oldUrl) : []).map((client) => <Button key={client.id} size="sm" disabled={busy || !clientsReady} onClick={() => void run(async () => {
-                const playlists = await sendPlaylistTo(client, { id: "", name: destName || "Lista nova", url, status: "active" });
-                if (!await setClients((all) => all.map((item) => item.id === client.id ? { ...item, playlists } : item))) throw new Error("Lista enviada à TV, mas não salva na conta.");
-                toast.success("Lista enviada e salva.");
-              })}><Send className="h-4 w-4" />{findApp(client.appId)?.name ?? client.appId} · {client.mac}</Button>)}
             </div>
           </div>; })()}
         </li>;
@@ -170,5 +156,6 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
     </>
     {busy && <p className="text-sm text-muted-foreground">Processando…</p>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+    <MigrationTVSend playlists={Object.entries(results).flatMap(([id, result]) => result.state === "ok" && result.url && originals[id] ? [{ oldUrl: originals[id] ?? "", url: result.url, name: destName || "Lista nova" }] : [])} />
   </section>;
 }

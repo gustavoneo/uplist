@@ -171,7 +171,10 @@ function PlaylistsPage() {
         // Read the portal code automatically; only show the manual box if every try fails.
         for (let i = 0; i < 4; i++) {
           const cap = await portal(c, { action: "captcha" });
-          if (!cap.ok || !cap.svg) break;
+          if (!cap.ok || !cap.svg) {
+            toast.error("Não foi possível abrir a verificação do portal", { description: cap.ok ? "O portal não devolveu o código." : cap.error });
+            return;
+          }
           const solved = await solveCaptcha({ data: { image: await captchaPng(cap.svg) } }).catch(() => ({ ok: false, code: "" }));
           if (!solved.ok) continue;
           const r = await portal(c, { action: "login", key: c.key, captcha: solved.code, captchaToken: cap.captchaToken ?? "", cookie: cap.cookie ?? "" });
