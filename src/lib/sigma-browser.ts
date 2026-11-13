@@ -8,6 +8,7 @@ const object = z.record(z.unknown());
 const text = (value: unknown) => value == null ? "" : String(value);
 export type SigmaSession = { token: string; balance: string };
 export type SigmaDirectory = { customers: PanelCustomer[]; total: number; page: number; pages: number };
+export class SigmaSessionExpiredError extends Error {}
 
 async function callRaw(origin: string, path: string, token?: string, body?: Record<string, unknown>, method = body ? "POST" : "GET") {
   if (!panelCanTrySigma({ engine: "sigma", panel_url: origin }))
@@ -26,7 +27,7 @@ async function callRaw(origin: string, path: string, token?: string, body?: Reco
   } catch {
     throw new Error("O navegador não conseguiu acessar o painel. A proteção do servidor, a permissão de acesso entre sites ou a rede pode impedir o login; abrir o painel não transfere a sessão para o UpLIST.");
   }
-  if (response.status === 401) throw new Error("Usuário, senha ou sessão não aceitos pelo painel.");
+  if (response.status === 401) throw new SigmaSessionExpiredError("Usuário, senha ou sessão não aceitos pelo painel. Conecte novamente.");
   if ([403, 419, 422].includes(response.status))
     throw new Error("O painel recusou a conexão ou exige uma verificação de segurança no próprio site. O UpLIST não realiza essa verificação automaticamente.");
   if (!response.ok) throw new Error("O painel não concluiu a solicitação. Tente novamente mais tarde.");

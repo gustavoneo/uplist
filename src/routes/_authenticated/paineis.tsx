@@ -26,7 +26,7 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
 import { PANEL_CATALOG, panelCanConnect, panelCanTrySigma, panelServerInput, type PanelServer } from "@/lib/panels";
-import { loginSigma, readSigma, type SigmaSession } from "@/lib/sigma-browser";
+import { loginSigma, readSigma, SigmaSessionExpiredError } from "@/lib/sigma-browser";
 import {
   addPanelServer,
   connectPanel,
@@ -113,7 +113,7 @@ function Panels() {
           const authorized = await prepareSigma({ data: { connectionId: selected.id } });
           try { setDirectory(await readSigma(authorized.origin, session.token, page, search)); }
           catch (error) {
-            setSigmaSessions((previous) => { const next = { ...previous }; delete next[selected.id]; return next; });
+            if (error instanceof SigmaSessionExpiredError) setSigmaSessions((previous) => { const next = { ...previous }; delete next[selected.id]; return next; });
             setDirectory(null);
             throw error;
           }
@@ -155,9 +155,9 @@ function Panels() {
             </div>
             <p className="break-all text-sm text-muted-foreground">{server.panel_url}</p>
             <p
-              className={`text-sm ${server.connected_at ? "text-success" : "text-muted-foreground"}`}
+              className={`text-sm ${server.connected_at || sigmaSessions[server.id] ? "text-success" : "text-muted-foreground"}`}
             >
-              {sigmaSessions[server.id] ? "Conectado nesta aba" : server.connected_at
+              {sigmaSessions[server.id] ? "Conexão salva" : server.connected_at
                 ? `Conectado · ${new Date(server.connected_at).toLocaleDateString("pt-BR")}`
                 : panelCanConnect(server)
                   ? "Desconectado"
@@ -325,8 +325,7 @@ function Panels() {
           </DialogHeader>
           {selected && (
             <div className="space-y-4">
-              {selected.engine === "sigma" && <p className="text-sm text-muted-foreground">Conexão experimental, válida somente nesta aba. A proteção do painel pode impedir o login; nenhuma senha será salva.</p>}
-              {(!selected.connected_at && !sigmaSessions[selected.id] || error) && (
+              {(!selected.connected_at && !sigmaSessions[selected.id]) && (
                 <form
                   className="grid gap-3 sm:grid-cols-2"
                   onSubmit={(e) => {
@@ -379,7 +378,7 @@ function Panels() {
               {(selected.connected_at || sigmaSessions[selected.id]) && (
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm text-success">{selected.engine === "sigma" ? `Conectado nesta aba${sigmaSessions[selected.id]?.balance ? ` · ${sigmaSessions[selected.id]?.balance} créditos` : ""}` : "Conta conectada"}</span>
+                    <span className="text-sm text-success">{selected.engine === "sigma" ? `Conexão salva${sigmaSessions[selected.id]?.balance ? ` · ${sigmaSessions[selected.id]?.balance} créditos` : ""}` : "Conta conectada"}</span>
                     {selected.engine === "progestor" && <Button variant="outline" asChild>
                       <Link to="/migracao">Migração</Link>
                     </Button>}
