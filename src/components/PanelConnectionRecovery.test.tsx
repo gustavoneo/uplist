@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
 import { StrictMode } from "react";
 import { PanelConnectionRecovery, usePanelRecovery } from "./PanelConnectionRecovery";
@@ -7,9 +7,9 @@ vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: m.servers }) }));
 vi.mock("@/lib/panels.functions", () => ({ getPanelConnection: vi.fn(), getPanelCustomers: vi.fn(), prepareSigmaConnection: vi.fn() }));
 vi.mock("./PanelSessions", () => ({ usePanelSessions: () => ({ sessions: m.sessions, setSessions: m.setSessions }) }));
-vi.mock("@/lib/panel-recovery", () => ({ recoverPanelConnection: m.recover }));
-function State() { const { health } = usePanelRecovery(); return <output>{health["vellaris"]?.status ?? "idle"}</output>; }
-afterEach(() => { cleanup(); vi.clearAllMocks(); });
+vi.mock("@/lib/panel-recovery", () => ({ recoverPanelConnection: m.recover, PANEL_SYNC_INTERVAL_MS: 30 * 60 * 1000 }));
+function State() { const { health, togglePause } = usePanelRecovery(); return <><output>{health["vellaris"]?.status ?? "idle"}</output><button onClick={() => togglePause("vellaris")}>pause</button></>; }
+afterEach(() => { cleanup(); vi.clearAllMocks(); vi.useRealTimers(); });
 it("checks a saved connection only once even when startup effects replay", async () => {
   m.recover.mockResolvedValue({ status: "active", total: 42 });
   const view = render(<StrictMode><PanelConnectionRecovery userId="a" allowed><State /></PanelConnectionRecovery></StrictMode>);
@@ -35,4 +35,24 @@ it("removes only the rejected token while retaining other connections", async ()
   const action = m.setSessions.mock.calls[0]?.[0];
   expect(action({ vellaris: { token: "synthetic" }, x3: { token: "other" } })).toEqual({ x3: { token: "other" } });
   expect(action({ vellaris: { token: "new-login" } })).toEqual({ vellaris: { token: "new-login" } });
+});
+it("refreshes saved panel reads at 30 minutes, never earlier", async () => {
+  vi.useFakeTimers();
+  m.recover.mockResolvedValue({ status: "active" });
+  render(<PanelConnectionRecovery userId="a" allowed><State /></PanelConnectionRecovery>);
+  await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+  expect(m.recover).toHaveBeenCalledTimes(1);
+  await act(async () => { await vi.advanceTimersByTimeAsync(30 * 60 * 1000 - 1); });
+  expect(m.recover).toHaveBeenCalledTimes(1);
+  await act(async () => { await vi.advanceTimersByTimeAsync(1); });
+  expect(m.recover).toHaveBeenCalledTimes(2);
+});
+it("does not perform scheduled reads while panel synchronization is paused", async () => {
+  vi.useFakeTimers();
+  m.recover.mockResolvedValue({ status: "active" });
+  render(<PanelConnectionRecovery userId="a" allowed><State /></PanelConnectionRecovery>);
+  await act(async () => { await vi.advanceTimersByTimeAsync(0); });
+  await act(async () => { screen.getByText("pause").click(); });
+  await act(async () => { await vi.advanceTimersByTimeAsync(30 * 60 * 1000); });
+  expect(m.recover).toHaveBeenCalledTimes(1);
 });

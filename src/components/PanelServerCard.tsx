@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Cable, Check, Clock3, Coins, ExternalLink, Eye, EyeOff, RefreshCw, Search, Server, Trash2, Unplug, Users } from "lucide-react";
+import { Cable, Check, Clock3, Coins, ExternalLink, Eye, EyeOff, Pause, Play, Pencil, RefreshCw, Search, Server, Trash2, Unplug, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -8,9 +8,10 @@ import { PANEL_CATALOG, panelCanConnect, panelCanTrySigma, type PanelServer } fr
 import type { PanelHealth } from "@/lib/panel-recovery";
 import type { SigmaSession } from "@/lib/sigma-browser";
 
-export function PanelServerCard({ server, session, health, busy, onConnect, onOpen, onRefresh, onDisconnect, onRemove }: {
+export function PanelServerCard({ server, session, health, busy, syncPaused = false, onToggleSync, onConnect, onOpen, onRefresh, onDisconnect, onRemove }: {
   server: PanelServer; session?: SigmaSession | undefined; health?: PanelHealth | undefined; busy: boolean;
   onConnect: (username: string, password: string) => Promise<void>;
+  syncPaused?: boolean; onToggleSync?: () => void;
   onOpen: () => void; onRefresh: () => void; onDisconnect: () => void; onRemove: () => void;
 }) {
   const [username, setUsername] = useState<string | null>(null);
@@ -18,6 +19,7 @@ export function PanelServerCard({ server, session, health, busy, onConnect, onOp
   const [showPassword, setShowPassword] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState("");
+  const [editing, setEditing] = useState(false);
   const currentUsername = username ?? server.saved_username ?? health?.username ?? "";
   const saved = !!session || !!server.connected_at;
   const checking = health?.status === "checking";
@@ -25,26 +27,28 @@ export function PanelServerCard({ server, session, health, busy, onConnect, onOp
   const ready = panelCanConnect(server) || panelCanTrySigma(server);
   return <article className="panel-server-card flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground">
     <header className="panel-server-heading flex flex-wrap items-center justify-between gap-3 px-5 py-5">
-      <div className="flex min-w-0 flex-1 items-center gap-3">
+      <div className="flex min-w-0 basis-full items-center gap-3 sm:basis-auto sm:flex-1">
         <span className="panel-server-emblem grid size-11 shrink-0 place-items-center rounded-xl border"><Server className="size-5" /></span>
         <div className="min-w-0"><h2 className="break-words text-base font-extrabold tracking-normal">{server.name}</h2>
           <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs"><span>{PANEL_CATALOG.find((p) => p.id === server.engine)?.name}</span><span className={health?.status === "active" ? "panel-server-online flex items-center gap-1" : "flex items-center gap-1"}>{health?.status === "active" && <Check className="size-3" />}{status}</span></div>
         </div>
       </div>
       <TooltipProvider delayDuration={150}><div className="flex shrink-0 gap-1">
+        {saved && onToggleSync && <Tooltip><TooltipTrigger asChild><Button className="size-8 text-warning" size="icon" variant="ghost" aria-label={`${syncPaused ? "Retomar" : "Pausar"} sincronização de ${server.name}`} onClick={onToggleSync}>{syncPaused ? <Play /> : <Pause />}</Button></TooltipTrigger><TooltipContent>{syncPaused ? "Retomar sincronização" : "Pausar sincronização"}</TooltipContent></Tooltip>}
+        {saved && <Tooltip><TooltipTrigger asChild><Button className="panel-server-icon size-8" size="icon" variant="ghost" aria-label={`Editar acesso de ${server.name}`} disabled={busy} onClick={() => setEditing((value) => !value)}><Pencil /></Button></TooltipTrigger><TooltipContent>Editar acesso</TooltipContent></Tooltip>}
         {saved && <Tooltip><TooltipTrigger asChild><Button className="panel-server-icon size-8 rounded-full" size="icon" variant="ghost" aria-label={`Reconectar ${server.name}`} disabled={busy || checking} onClick={onRefresh}><RefreshCw className={checking ? "animate-spin motion-reduce:animate-none" : ""} /></Button></TooltipTrigger><TooltipContent>Reconectar</TooltipContent></Tooltip>}
         <Tooltip><TooltipTrigger asChild><Button className="panel-server-icon size-8 rounded-full" size="icon" variant="ghost" asChild><a href={server.panel_url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir painel ${server.name}`}><ExternalLink /></a></Button></TooltipTrigger><TooltipContent>Abrir painel</TooltipContent></Tooltip>
         {saved && <Tooltip><TooltipTrigger asChild><Button className="panel-server-icon size-8 rounded-full" size="icon" variant="ghost" aria-label={`Desconectar ${server.name}`} disabled={busy || checking} onClick={onDisconnect}><Unplug /></Button></TooltipTrigger><TooltipContent>Desconectar</TooltipContent></Tooltip>}
-        <Tooltip><TooltipTrigger asChild><Button className="panel-server-icon size-8 rounded-full" size="icon" variant="ghost" aria-label={`Remover ${server.name}`} disabled={busy} onClick={onRemove}><Trash2 /></Button></TooltipTrigger><TooltipContent>Remover servidor</TooltipContent></Tooltip>
+        <Tooltip><TooltipTrigger asChild><Button className="size-8 text-destructive" size="icon" variant="ghost" aria-label={`Remover ${server.name}`} disabled={busy} onClick={onRemove}><Trash2 /></Button></TooltipTrigger><TooltipContent>Remover servidor</TooltipContent></Tooltip>
       </div></TooltipProvider>
     </header>
     <div className="flex flex-1 flex-col gap-5 px-5 pb-5 pt-4">
-      <div className="space-y-2 border-b pb-4"><p className="text-xs font-semibold uppercase text-muted-foreground">URL principal</p><a className="block break-all rounded-xl border bg-field px-3 py-2 font-mono text-xs text-primary" href={server.panel_url} target="_blank" rel="noopener noreferrer">{server.panel_url}</a></div>
-      <form className="space-y-3 border-b pb-4" onSubmit={async (event) => {
+      <div className="space-y-2"><p className="text-xs font-semibold uppercase text-muted-foreground">URL principal</p><a className="block break-all font-mono text-xs font-semibold" href={server.panel_url} target="_blank" rel="noopener noreferrer">{server.panel_url}</a></div>
+      {saved && !editing ? <div className="grid grid-cols-2 gap-4 border-b pb-5"><div><p className="mb-2 text-xs uppercase text-muted-foreground">Usuário</p><p className="break-all text-sm font-semibold">{currentUsername || "—"}</p></div><div><p className="mb-2 text-xs uppercase text-muted-foreground">Senha</p><p className="text-sm">{server.has_credentials ? "••••••••" : "Não armazenada"}</p></div></div> : <form className="space-y-3 border-b pb-4" onSubmit={async (event) => {
         event.preventDefault();
         if (busy || connecting || checking || !ready || !currentUsername.trim() || !password) return;
         setConnecting(true); setError("");
-        try { await onConnect(currentUsername.trim(), password); }
+        try { await onConnect(currentUsername.trim(), password); setEditing(false); }
         catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível conectar."); }
         finally { setPassword(""); setShowPassword(false); setConnecting(false); }
       }}>
@@ -55,13 +59,14 @@ export function PanelServerCard({ server, session, health, busy, onConnect, onOp
         {server.has_credentials && <p className="text-xs text-success">Senha salva com proteção</p>}
         {error && <p role="alert" className="break-words text-xs text-destructive">{error}</p>}
         <Button type="submit" variant="outline" className="w-full" disabled={busy || connecting || checking || !ready || !currentUsername.trim() || !password}><Cable />{connecting ? "Conectando…" : saved ? "Conectar novamente" : "Conectar conta"}</Button>
-      </form>
+      </form>}
       <dl className="grid grid-cols-3 gap-3 py-1">
         <div><dt className="flex items-center gap-1 text-[10px] uppercase text-muted-foreground"><Users className="size-3" />Clientes</dt><dd className="mt-2 font-bold text-primary">{health?.total ?? "—"}</dd></div>
         <div><dt className="flex items-center gap-1 text-[10px] uppercase text-muted-foreground"><Coins className="size-3" />Créditos</dt><dd className="mt-2 break-all font-bold text-success">{(health?.balance ?? session?.balance) || "—"}</dd></div>
         <div><dt className="flex items-center gap-1 text-[10px] uppercase text-muted-foreground"><Clock3 className="size-3" />Última sync</dt><dd className="mt-2 text-[10px]">{health?.checkedAt ? <><span className="block">{new Date(health.checkedAt).toLocaleDateString("pt-BR")}</span><span className="text-muted-foreground">{new Date(health.checkedAt).toLocaleTimeString("pt-BR")}</span></> : "—"}</dd></div>
       </dl>
       {health?.message && <p role="alert" className="break-words text-xs text-destructive">{health.message}</p>}
+      {saved && onToggleSync && <Button variant="outline" className="mt-auto w-full justify-start border-primary/40 bg-primary/5 text-primary" onClick={onToggleSync}>{syncPaused ? <Pause /> : <RefreshCw />}{syncPaused ? "Sync automática pausada" : checking ? "Sincronizando…" : "Sync automática ativa"}</Button>}
       {saved && health?.status !== "expired" && <footer className="mt-auto border-t pt-3"><Button variant="outline" className="w-full border-primary/20 bg-primary/5 text-primary" disabled={busy || connecting || !ready || checking} onClick={onOpen}><Search />Linhas / Clientes</Button></footer>}
     </div>
   </article>;

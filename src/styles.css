@@ -357,7 +357,11 @@
   --panel-server-shadow: 0 2px 8px #1424540d;
 }
 .dark {
-  --panel-server-surface: #232b33;
+  --panel-server-heading: linear-gradient(155deg, #203050, #242b4c);
+  --panel-server-surface: #1e293b;
+  --panel-server-ink: #e8edf7;
+  --panel-server-icon: #33466740;
+  --panel-server-icon-border: #51638345;
   --panel-server-shadow: 0 4px 14px #00000033;
 }
 .panel-server-card { background: var(--panel-server-surface); box-shadow: var(--panel-server-shadow); }

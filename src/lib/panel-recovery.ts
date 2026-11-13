@@ -1,6 +1,8 @@
 import { SigmaSessionExpiredError, type SigmaSession, type SigmaDirectory } from "./sigma-browser";
 import { panelCanConnect, panelCanTrySigma, type PanelServer } from "./panels";
 
+export const PANEL_SYNC_INTERVAL_MS = 30 * 60 * 1000;
+
 export type PanelHealth = {
   status: "checking" | "active" | "expired" | "unavailable";
   total?: number;

@@ -80,7 +80,7 @@ function Panels() {
     read = useServerFn(getPanelCustomers),
     prepareSigma = useServerFn(prepareSigmaConnection);
   const { sessions: sigmaSessions, setSessions: setSigmaSessions } = usePanelSessions();
-  const { health, refresh } = usePanelRecovery();
+  const { health, refresh, paused, togglePause } = usePanelRecovery();
   const [adding, setAdding] = useState(false),
     [selected, setSelected] = useState<PanelServer | null>(null),
     [removing, setRemoving] = useState<PanelServer | null>(null);
@@ -144,6 +144,7 @@ function Panels() {
       <div className="grid auto-rows-fr items-stretch gap-6 lg:grid-cols-2">
         {connection.data.map((server) => (
           <PanelServerCard key={server.id} server={server} session={sigmaSessions[server.id]} health={health[server.id]} busy={busy}
+            syncPaused={paused[server.id] ?? false} onToggleSync={() => togglePause(server.id)}
             onConnect={async (username, password) => {
               setBusy(true); setError("");
               try {
