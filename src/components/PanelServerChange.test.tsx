@@ -3,7 +3,7 @@ import { afterEach, expect, it, vi } from "vitest";
 import { StrictMode } from "react";
 const m = vi.hoisted(() => ({ authorize: vi.fn(), servers: vi.fn(), packages: vi.fn(), customers: vi.fn(), move: vi.fn(), playlist: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
-vi.mock("@/lib/panels.functions", () => ({ prepareSigmaMigration: m.authorize }));
+vi.mock("@/lib/panels.functions", () => ({ prepareSigmaServerChange: m.authorize }));
 vi.mock("@/lib/sigma-browser", () => ({ sigmaMigration: { servers: m.servers, packages: m.packages }, sigmaServerChange: { customers: m.customers, move: m.move, playlist: m.playlist } }));
 vi.mock("@/hooks/use-cloud-store", () => ({ useCloudStore: () => [[], vi.fn(), true] }));
 vi.mock("@/lib/device-session", () => ({ sendPlaylistTo: vi.fn() }));

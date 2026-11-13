@@ -49,6 +49,7 @@ import {
   importPanelMigration,
   prepareSigmaConnection,
   prepareSigmaMigration,
+  prepareSigmaServerChange,
 } from "./panels.functions";
 const id = "11111111-1111-4111-8111-111111111111";
 beforeEach(() => {
@@ -58,6 +59,7 @@ beforeEach(() => {
 });
 it("denies every operation before database/provider access", async () => {
   const calls = [
+    () => prepareSigmaServerChange({ data: { connectionId: id } }),
     () => prepareSigmaMigration({ data: { connectionId: id } }),
     () => prepareSigmaConnection({ data: { connectionId: id } }),
     () => getPanelConnection(),
@@ -207,4 +209,17 @@ it("Sigma migration requires both feature grants and an owner-bound connection",
   q.maybeSingle.mockClear();
   await expect(prepareSigmaMigration({ data: { connectionId: id } })).rejects.toThrow("não está liberada");
   expect(q.maybeSingle).not.toHaveBeenCalled();
+});
+it("server change preflight uses its separate permission and owner-bound connection", async () => {
+  m.rpc.mockImplementation(async (_fn, args) => ({ data: ["paineis", "painel-x3"].includes(args._area), error: null }));
+  const q = query({ id, engine: "sigma", panel_url: "https://painelplus.site" });
+  expect(await prepareSigmaServerChange({ data: { connectionId: id } })).toEqual({ connectionId: id, origin: "https://painelplus.site" });
+  expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
+  expect(q.eq).toHaveBeenCalledWith("id", id);
+  expect(m.rpc).not.toHaveBeenCalledWith("uplist_feature_enabled", { _area: "migracao" });
+});
+it("revoked server-change permission denies preflight before connection reads despite migration access", async () => {
+  m.rpc.mockImplementation(async (_fn, args) => ({ data: args._area !== "painel-x3", error: null }));
+  await expect(prepareSigmaServerChange({ data: { connectionId: id } })).rejects.toThrow("não está liberada");
+  expect(m.from).not.toHaveBeenCalled();
 });

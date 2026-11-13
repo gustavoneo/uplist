@@ -35,8 +35,8 @@ it("restoring the default follows general availability", () => {
 it("individual permissions never restrict Master", () => {
   expect(areaAvailable("/clientes", [], true, [{ area: "clientes", enabled: false }])).toBe(true);
 });
-it("user controls cannot grant Master or the private X3 panel", () => {
-  for (const area of ["master", "painel-x3"]) expect(() => userFeatureInput.parse({ userId: "11111111-1111-4111-8111-111111111111", area, enabled: true })).toThrow();
+it("user controls cannot grant Master", () => {
+  expect(() => userFeatureInput.parse({ userId: "11111111-1111-4111-8111-111111111111", area: "master", enabled: true })).toThrow();
 });
 it("allows individual Personalização and Migração grants", () => {
   for (const area of ["personalizacao", "migracao"]) expect(userFeatureInput.parse({ userId: "11111111-1111-4111-8111-111111111111", area, enabled: true }).enabled).toBe(true);
@@ -51,10 +51,21 @@ it("Personalização can be released only to selected accounts while blocked glo
   expect(areaAvailable("/personalizacao", settings, false, [{ area: "personalizacao", enabled: true }])).toBe(true);
   expect(areaAvailable("/personalizacao", settings, false)).toBe(false);
 });
-it("generic server changes require migration and panel grants, not X3 owner identity", () => {
-  const permissions = [{ area: "migracao", enabled: true }, { area: "paineis", enabled: true }];
+it("server changes require their own permission plus panel access, independently of migration", () => {
+  const permissions = [{ area: "painel-x3", enabled: true }, { area: "paineis", enabled: true }];
   expect(areaAvailable("/troca-servidor", [], false, permissions)).toBe(true);
   expect(areaAvailable("/troca-servidor", [], false, permissions.slice(0, 1))).toBe(false);
   expect(areaAvailable("/troca-servidor", [], false, permissions.slice(1))).toBe(false);
   expect(areaAvailable("/troca-servidor", [], true)).toBe(true);
+  expect(areaAvailable("/troca-servidor", [], false, [{ area: "migracao", enabled: true }, { area: "paineis", enabled: true }])).toBe(false);
+  expect(areaAvailable("/migracao", [], false, permissions)).toBe(false);
+});
+it("Master can enable, disable or reset server change permission for a selected user", () => {
+  for (const enabled of [true, false, null]) {
+    expect(userFeatureInput.parse({ userId: "11111111-1111-4111-8111-111111111111", area: "painel-x3", enabled }).enabled).toBe(enabled);
+  }
+});
+it("individual revocation blocks server changes and the legacy entry even when globally enabled", () => {
+  const permissions = [{ area: "painel-x3", enabled: false }, { area: "paineis", enabled: true }];
+  for (const path of ["/troca-servidor", "/painel-x3"]) expect(areaAvailable(path, [{ area: "painel-x3", enabled: true }], false, permissions)).toBe(false);
 });

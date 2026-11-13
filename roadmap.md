@@ -38,6 +38,7 @@
 - [ ] Verify signed-in cloud upload/export and authorized restore readback — blocked: the designated Master session cannot be minted by this workspace member and --self has no matching app account; sign in as gustavoneo@gmail.com in the preview. Latest backup/storage regression run: 32 tests passed; no production backup or restore was triggered.
 
 # Master administration
+- [x] Expose Troca de Servidor individual grant/block/reset in Master using the existing protected painel-x3 permission, separate from Migração; menu and authenticated owner/instance preflight require this permission plus Painéis. Real Master UI save/readback remains blocked by unavailable requester session as below.
 - [x] Allow Master to grant Migração to selected accounts alongside Personalização, preserving account-owned X3 tokens and default denial for unselected accounts; verify 31 focused permission tests and applied database rules. Signed-in UI confirmation remains blocked by unavailable authorized session below.
 - [x] Expand Master overview with active-user/access indicators, individual feature overrides and reset-to-default, per-account counts/activity, ranking and daily access reporting; preserve Forgent subscriptions and server-side protection. Pass 44 tests, verify protected grants/RLS and signed-out desktop/mobile redirects.
 - [x] Approve the exclusive internal panel scope; subscriptions remain in Forgent.

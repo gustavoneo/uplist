@@ -6,7 +6,7 @@ import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Progress } from "@/components/ui/progress";
-import { prepareSigmaMigration } from "@/lib/panels.functions";
+import { prepareSigmaServerChange } from "@/lib/panels.functions";
 import { sigmaMigration, sigmaServerChange, type SigmaSession } from "@/lib/sigma-browser";
 import { canMoveCustomer } from "@/lib/panel-capabilities";
 import type { X3Customer, X3Server } from "@/lib/x3";
@@ -17,7 +17,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
   connectionId: string; session: SigmaSession; initialUrl?: string;
   onMigrated?: (url: string, name: string) => void;
 }) {
-  const preflight = useServerFn(prepareSigmaMigration);
+  const preflight = useServerFn(prepareSigmaServerChange);
   const [servers, setServers] = useState<X3Server[]>([]);
   const [customers, setCustomers] = useState<X3Customer[]>([]);
   const [page, setPage] = useState(1), [pages, setPages] = useState(1);
