@@ -9,7 +9,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Progress } from "@/components/ui/progress";
 import { prepareSigmaMigration } from "@/lib/panels.functions";
 import { sigmaMigration, sigmaServerChange, type SigmaSession } from "@/lib/sigma-browser";
-import { canChangeServer, canMoveCustomer } from "@/lib/panel-capabilities";
+import { canMoveCustomer } from "@/lib/panel-capabilities";
 import type { X3Customer, X3Server } from "@/lib/x3";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { CLIENTS_KEY, type Client } from "@/lib/clients";
@@ -51,13 +51,22 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
   useEffect(() => {
     let alive = true;
     void run(async () => {
-      let list = await sigmaMigration.servers(await authorize(), session.token);
-      if (list.length === 1 && list[0] && !list[0].packages.length) {
-        const single = list[0];
-        list = [{ ...single, packages: await sigmaMigration.packages(await authorize(), session.token, single.id) }];
-      }
-      if (alive) setServers(list);
-      if (alive && canChangeServer(list)) await search(1);
+      const reads = await Promise.allSettled([
+        search(1),
+        (async () => {
+          let list = await sigmaMigration.servers(await authorize(), session.token);
+          if (list.length === 1 && list[0] && !list[0].packages.length) {
+            const single = list[0];
+            list = [{ ...single, packages: await sigmaMigration.packages(await authorize(), session.token, single.id) }];
+          }
+          if (alive) {
+            setServers(list);
+            if (list.length === 1 && list[0]) setDestination(list[0].id);
+          }
+        })(),
+      ]);
+      const failed = reads.find((read) => read.status === "rejected");
+      if (alive && failed?.status === "rejected") throw failed.reason;
     });
     return () => { alive = false; };
   }, [connectionId, session.token]);
@@ -70,8 +79,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
     try { const a = new URL(playlist.url), b = new URL(url); return a.origin === b.origin && a.searchParams.get("username") === b.searchParams.get("username"); } catch { return false; }
   }));
   return <section className="space-y-4">
-    {!busy && !canChangeServer(servers) && !error && <p className="text-sm text-muted-foreground">Este painel não oferece outro servidor ou modalidade IPTV/P2P/híbrida para troca.</p>}
-    {canChangeServer(servers) && <>
+    <>
       <form className="flex flex-wrap gap-2" onSubmit={(e) => { e.preventDefault(); void run(() => search(1)); }}>
         <Input className="min-w-0 flex-1" aria-label="Usuário no painel" placeholder="Buscar usuário" value={username} disabled={busy} onChange={(e) => setUsername(e.target.value)} />
         <Select value={source || "all"} disabled={busy} onValueChange={(id) => setSource(id === "all" ? "" : id)}>
@@ -81,21 +89,23 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
         <Button type="submit" disabled={busy}>Buscar</Button>
       </form>
       <div className="grid gap-3 sm:grid-cols-2">
-        <Select value={destination} disabled={busy} onValueChange={(id) => {
+        <Select value={destination} disabled={busy || !servers.length} onValueChange={(id) => {
           setDestination(id); setPlan(""); setReview(false);
           const server = servers.find((item) => item.id === id);
           if (server && !server.packages.length) void run(async () => {
             const packages = await sigmaMigration.packages(await authorize(), session.token, id);
             setServers((all) => all.map((item) => item.id === id ? { ...item, packages } : item));
           });
-        }}><SelectTrigger aria-label="Novo servidor"><SelectValue placeholder="Novo servidor" /></SelectTrigger>
+        }}><SelectTrigger aria-label="Servidor de destino"><SelectValue placeholder="Servidor de destino" /></SelectTrigger>
           <SelectContent>{servers.map((server) => <SelectItem key={server.id} value={server.id}>{server.name}</SelectItem>)}</SelectContent>
         </Select>
         <Select value={plan} disabled={busy || !plans.length} onValueChange={(id) => { setPlan(id); setReview(false); }}>
-          <SelectTrigger aria-label="Novo plano"><SelectValue placeholder="Plano / modalidade" /></SelectTrigger>
+          <SelectTrigger aria-label="Plano de destino"><SelectValue placeholder="Plano / modalidade de destino" /></SelectTrigger>
           <SelectContent>{plans.map((item) => <SelectItem key={item.id} value={item.id}>{item.name}</SelectItem>)}</SelectContent>
         </Select>
       </div>
+      {!busy && !servers.length && <p className="text-sm text-muted-foreground">O painel não retornou destinos para troca.</p>}
+      {!busy && destination && !plans.length && <p className="text-sm text-muted-foreground">O painel não retornou planos para este destino.</p>}
       <div className="flex flex-wrap items-center justify-between gap-2">
         <label className="flex items-center gap-2 text-sm"><Checkbox disabled={busy} checked={shown.length > 0 && shown.filter((c) => !results[c.id]).every((c) => picked.includes(c.id))} onCheckedChange={(checked) => { setPicked(checked ? shown.filter((c) => !results[c.id]).map((c) => c.id) : []); setReview(false); }} />Selecionar página</label>
         <div className="flex items-center gap-2"><Button size="icon" variant="outline" aria-label="Página anterior" disabled={busy || page <= 1} onClick={() => void run(() => search(page - 1))}><ChevronLeft className="h-4 w-4" /></Button><span className="text-sm">{page}/{pages}</span><Button size="icon" variant="outline" aria-label="Próxima página" disabled={busy || page >= pages} onClick={() => void run(() => search(page + 1))}><ChevronRight className="h-4 w-4" /></Button></div>
@@ -120,7 +130,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
           </div>; })()}
         </li>;
       })}</ul>
-      {!shown.length && <p className="text-sm text-muted-foreground">Nenhum cliente encontrado.</p>}
+      {!busy && !shown.length && <p className="text-sm text-muted-foreground">Nenhum cliente encontrado.</p>}
       {busy && <Progress value={done / Math.max(1, selected.length) * 100} />}
       <Button disabled={busy || !eligible} onClick={() => setReview(true)}>Revisar troca · {picked.length}</Button>
       {review && <div className="space-y-3 border-t pt-3"><p className="text-sm">Trocar {selected.length} cliente(s) para {destName} · {plans.find((item) => item.id === plan)?.name}. O painel pode debitar créditos conforme suas regras.</p>
@@ -147,7 +157,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
           setPicked([]);
         })}>Confirmar troca</Button><Button variant="outline" disabled={busy} onClick={() => setReview(false)}>Cancelar</Button></div>
       </div>}
-    </>}
+    </>
     {busy && <p className="text-sm text-muted-foreground">Processando…</p>}
     {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
   </section>;

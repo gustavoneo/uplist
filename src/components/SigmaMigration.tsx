@@ -36,8 +36,8 @@ export function SigmaMigration({ connectionId, session, initialUrls = "" }: { co
   const total = items.filter((item) => picked.includes(item.id)).reduce((sum, item) => sum + Number(item.credits), 0);
   const costKnown = items.filter((item) => picked.includes(item.id)).every((item) => item.credits.trim() && Number.isFinite(Number(item.credits)) && Number(item.credits) >= 0);
   return <section className="space-y-4 border-t pt-4">
-    <h2 className="font-bold">Migração Sigma · experimental</h2>
-    <Textarea aria-label="Listas de origem" placeholder="Listas de origem, uma por linha" value={urls} disabled={busy || !!batch}
+    <h2 className="font-bold">Listas M3U de origem</h2>
+    <Textarea aria-label="Listas de origem" placeholder="Cole o link M3U do cliente, um por linha" value={urls} disabled={busy || !!batch}
       onChange={(e) => setUrls(e.target.value)} />
     {!batch && <Button disabled={busy || !urls.trim()} onClick={() => void run(async () => {
       const destinations = await sigmaMigration.servers(await authorize(), session.token);
@@ -47,7 +47,7 @@ export function SigmaMigration({ connectionId, session, initialUrls = "" }: { co
       setBatch(created.batchId);
       const rows = created.items.length ? created.items : await sigmaMigration.list(await authorize(), session.token, created.batchId);
       setItems(rows); setPicked(rows.map((item) => item.id));
-    })}>{busy ? "Consultando…" : "Consultar listas"}</Button>}
+    })}>{busy ? "Verificando…" : "Verificar listas"}</Button>}
     {batch && <>
       <p className="text-xs text-muted-foreground">Lote {batch}</p>
       {!items.length && <Button variant="outline" disabled={busy || submitted} onClick={() => void run(async () => {

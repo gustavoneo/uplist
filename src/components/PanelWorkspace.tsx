@@ -2,7 +2,6 @@ import { Link } from "@tanstack/react-router";
 import { useState } from "react";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { getPanelConnection } from "@/lib/panels.functions";
 import { panelCanConnect, panelCanTrySigma, PANEL_CATALOG } from "@/lib/panels";
 import { usePanelSessions } from "@/components/PanelSessions";
@@ -17,14 +16,20 @@ export function PanelWorkspace({ userId, mode, initialUrl, onMigrated }: {
   const query = useSuspenseQuery(queryOptions({ queryKey: ["panel-connection", userId], queryFn: () => getPanelConnection() }));
   const { sessions } = usePanelSessions();
   const [id, setId] = useState("");
-  const selected = query.data.find((server) => server.id === id);
+  const available = query.data.filter((server) => mode === "change" ? server.engine === "sigma" : true);
+  const defaultServer = available.find((server) => sessions[server.id] || (panelCanConnect(server) && server.connected_at)) ?? available[0];
+  const selected = available.find((server) => server.id === id) ?? defaultServer;
   const session = selected ? sessions[selected.id] : undefined;
   return <div className="space-y-4">
-    <Select value={id} onValueChange={setId}>
-      <SelectTrigger className="max-w-xl" aria-label="Painel / servidor"><SelectValue placeholder="Escolha o painel / servidor" /></SelectTrigger>
-      <SelectContent>{query.data.map((server) => <SelectItem key={server.id} value={server.id}>{server.name} · {PANEL_CATALOG.find((engine) => engine.id === server.engine)?.name}</SelectItem>)}</SelectContent>
-    </Select>
-    {!query.data.length && <p className="text-sm text-muted-foreground">Nenhum servidor cadastrado.</p>}
+    <div className="space-y-2">
+      <h2 className="text-sm font-semibold">{mode === "change" ? "Painel do cliente" : "Painel que receberá os clientes"}</h2>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Painéis">
+        {available.map((server) => <Button key={server.id} variant={selected?.id === server.id ? "default" : "outline"} aria-pressed={selected?.id === server.id} onClick={() => setId(server.id)} className="h-auto min-h-10 max-w-full whitespace-normal text-left">
+          <span className="min-w-0 break-words">{server.name}<span className="ml-2 text-xs opacity-70">{PANEL_CATALOG.find((engine) => engine.id === server.engine)?.name}</span></span>
+        </Button>)}
+      </div>
+    </div>
+    {!available.length && <p className="text-sm text-muted-foreground">{mode === "change" ? "Nenhum painel Sigma cadastrado para troca." : "Nenhum servidor cadastrado."}</p>}
     {selected && <>
       {panelCanTrySigma(selected) && session ? mode === "change"
         ? <PanelServerChange key={selected.id} connectionId={selected.id} session={session} {...(initialUrl ? { initialUrl } : {})} {...(onMigrated ? { onMigrated } : {})} />

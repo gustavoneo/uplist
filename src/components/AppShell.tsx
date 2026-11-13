@@ -18,8 +18,8 @@ const NAV = [
   { to: "/manual-apps", label: "Ativação Manual", hint: "Apps com envio pelo site", icon: ExternalLink },
   { to: "/backups", label: "Backups", hint: "Nuvem e restauração", icon: DatabaseBackup },
   { to: "/personalizacao", label: "Personalização", hint: "Logo, nome e cores", icon: Palette },
-  { to: "/troca-servidor", label: "Troca de Servidor", hint: "Servidores e modalidades", icon: ArrowRightLeft },
-  { to: "/migracao", label: "Migração", hint: "Transferir clientes entre painéis", icon: ArrowRightLeft },
+  { to: "/troca-servidor", label: "Troca de Servidor", hint: "Clientes do seu painel", icon: ArrowRightLeft },
+  { to: "/migracao", label: "Migração (M3U)", hint: "Importar listas de outro painel", icon: ArrowRightLeft },
   { to: "/paineis", label: "Painéis", hint: "Conexões de servidores", icon: DatabaseBackup },
 ] as const;
 

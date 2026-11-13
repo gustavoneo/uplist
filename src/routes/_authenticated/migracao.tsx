@@ -9,9 +9,9 @@ export const Route = createFileRoute("/_authenticated/migracao")({
     if (!areaAvailable("/troca-servidor", access.settings, access.master, access.permissions)) throw redirect({ to: "/" });
   },
   head: () => ({ meta: [
-    { title: "Migração entre painéis — UpLIST" },
+    { title: "Migração (M3U) — UpLIST" },
     { name: "description", content: "Transfira listas e clientes para seus painéis conectados." },
-    { property: "og:title", content: "Migração entre painéis — UpLIST" },
+    { property: "og:title", content: "Migração (M3U) — UpLIST" },
     { property: "og:description", content: "Escolha sua conexão de destino e revise a transferência de clientes." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" },
   ] }),
@@ -19,5 +19,5 @@ export const Route = createFileRoute("/_authenticated/migracao")({
 });
 function Migration() {
   const { user } = Route.useRouteContext();
-  return <div className="space-y-6"><h1 className="text-2xl font-black">Migração entre painéis</h1><PanelWorkspace userId={user.id} mode="import" /></div>;
+  return <div className="space-y-6"><h1 className="text-2xl font-black">Migração (M3U)</h1><PanelWorkspace userId={user.id} mode="import" /></div>;
 }

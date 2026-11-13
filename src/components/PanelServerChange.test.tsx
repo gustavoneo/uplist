@@ -32,3 +32,27 @@ it("does not change a server before review and explicit confirmation and locks a
   await screen.findByText(/Resultado não confirmado/);
   expect(screen.getByRole("button", { name: /Revisar troca/ })).toBeDisabled();
 });
+it("loads clients immediately with one server and commercial plan names", async () => {
+  m.authorize.mockResolvedValue({ origin: "https://painelvellaris.top" });
+  m.servers.mockResolvedValue([{ id: "s1", name: "Principal", packages: [{ id: "premium", name: "Premium" }] }]);
+  m.customers.mockResolvedValue({ customers: [{ id: "c1", username: "single-client", serverId: "s1", server: "Principal", name: "", notes: "", expiry: "", status: "", owner: "" }], lastPage: 1 });
+  render(<PanelServerChange connectionId="connection" session={{ token: "synthetic", balance: "5" }} />);
+  await screen.findByText("single-client");
+  expect(m.customers).toHaveBeenCalledWith("https://painelvellaris.top", "synthetic", 1, "", "");
+  const selects = screen.getAllByRole("combobox");
+  fireEvent.change(selects[2] as HTMLElement, { target: { value: "premium" } });
+  fireEvent.click(screen.getAllByRole("checkbox")[1] as HTMLElement);
+  expect(screen.getByRole("button", { name: /Revisar troca/ })).toBeEnabled();
+  expect(m.move).not.toHaveBeenCalled();
+});
+it("still reads clients if destination metadata fails", async () => {
+  m.authorize.mockResolvedValue({ origin: "https://painelvellaris.top" });
+  m.servers.mockRejectedValue(new Error("Destinos indisponíveis"));
+  m.customers.mockResolvedValue({ customers: [{ id: "c2", username: "visible-client", serverId: "s1", server: "", name: "", notes: "", expiry: "", status: "", owner: "" }], lastPage: 1 });
+  render(<PanelServerChange connectionId="connection" session={{ token: "synthetic", balance: "5" }} />);
+  await screen.findByText("visible-client");
+  await screen.findByRole("alert");
+  expect(m.customers).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("button", { name: /Revisar troca/ })).toBeDisabled();
+  expect(m.move).not.toHaveBeenCalled();
+});
