@@ -121,7 +121,7 @@ function Panels() {
       });
   };
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="w-full min-w-0 space-y-6">
       <header className="flex flex-wrap items-center justify-between gap-4 border-b pb-6">
         <div className="flex items-center gap-3">
           <Cable className="h-8 w-8 text-primary" />
@@ -141,7 +141,7 @@ function Panels() {
       {!connection.data.length && (
         <p className="py-8 text-muted-foreground">Nenhum servidor cadastrado.</p>
       )}
-      <div className="grid items-start gap-6 lg:grid-cols-2">
+      <div className="grid auto-rows-fr items-stretch gap-6 lg:grid-cols-2">
         {connection.data.map((server) => (
           <PanelServerCard key={server.id} server={server} session={sigmaSessions[server.id]} health={health[server.id]} busy={busy}
             onConnect={async (username, password) => {

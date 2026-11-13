@@ -23,7 +23,7 @@ export function PanelServerCard({ server, session, health, busy, onConnect, onOp
   const checking = health?.status === "checking";
   const status = health?.status === "expired" ? "Sessão expirada" : !saved ? "Desconectado" : checking ? "Reconectando…" : health?.status === "active" ? "Ativo" : health?.status === "unavailable" ? "Sem comunicação" : "Conexão salva";
   const ready = panelCanConnect(server) || panelCanTrySigma(server);
-  return <article className="panel-server-card min-w-0 overflow-hidden rounded-3xl border bg-card text-card-foreground">
+  return <article className="panel-server-card flex h-full min-w-0 flex-col overflow-hidden rounded-3xl border bg-card text-card-foreground">
     <header className="panel-server-heading flex flex-wrap items-center justify-between gap-3 px-5 py-5">
       <div className="flex min-w-0 flex-1 items-center gap-3">
         <span className="panel-server-emblem grid size-11 shrink-0 place-items-center rounded-xl border"><Server className="size-5" /></span>
@@ -38,7 +38,7 @@ export function PanelServerCard({ server, session, health, busy, onConnect, onOp
         <Tooltip><TooltipTrigger asChild><Button className="panel-server-icon size-8 rounded-full" size="icon" variant="ghost" aria-label={`Remover ${server.name}`} disabled={busy} onClick={onRemove}><Trash2 /></Button></TooltipTrigger><TooltipContent>Remover servidor</TooltipContent></Tooltip>
       </div></TooltipProvider>
     </header>
-    <div className="space-y-5 px-5 pb-5 pt-4">
+    <div className="flex flex-1 flex-col gap-5 px-5 pb-5 pt-4">
       <div className="space-y-2 border-b pb-4"><p className="text-xs font-semibold uppercase text-muted-foreground">URL principal</p><a className="block break-all rounded-xl border bg-field px-3 py-2 font-mono text-xs text-primary" href={server.panel_url} target="_blank" rel="noopener noreferrer">{server.panel_url}</a></div>
       <form className="space-y-3 border-b pb-4" onSubmit={async (event) => {
         event.preventDefault();
@@ -62,7 +62,7 @@ export function PanelServerCard({ server, session, health, busy, onConnect, onOp
         <div><dt className="flex items-center gap-1 text-[10px] uppercase text-muted-foreground"><Clock3 className="size-3" />Última sync</dt><dd className="mt-2 text-[10px]">{health?.checkedAt ? <><span className="block">{new Date(health.checkedAt).toLocaleDateString("pt-BR")}</span><span className="text-muted-foreground">{new Date(health.checkedAt).toLocaleTimeString("pt-BR")}</span></> : "—"}</dd></div>
       </dl>
       {health?.message && <p role="alert" className="break-words text-xs text-destructive">{health.message}</p>}
-      {saved && health?.status !== "expired" && <footer className="border-t pt-3"><Button variant="outline" className="w-full border-primary/20 bg-primary/5 text-primary" disabled={busy || connecting || !ready || checking} onClick={onOpen}><Search />Linhas / Clientes</Button></footer>}
+      {saved && health?.status !== "expired" && <footer className="mt-auto border-t pt-3"><Button variant="outline" className="w-full border-primary/20 bg-primary/5 text-primary" disabled={busy || connecting || !ready || checking} onClick={onOpen}><Search />Linhas / Clientes</Button></footer>}
     </div>
   </article>;
 }
