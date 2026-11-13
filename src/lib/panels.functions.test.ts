@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({
   rpc: vi.fn(),
   login: vi.fn(),
   read: vi.fn(),
+  account: vi.fn(),
   check: vi.fn(),
   migrate: vi.fn(),
   open: vi.fn(),
@@ -34,6 +35,7 @@ vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth:
 vi.mock("./progestor.server", () => ({
   loginProgestor: m.login,
   readProgestor: m.read,
+  readProgestorAccount: m.account,
   checkProgestorMigration: m.check,
   importProgestorMigration: m.migrate,
 }));
@@ -43,6 +45,7 @@ import {
   disconnectPanel,
   getPanelConnection,
   getPanelCustomers,
+  getPanelAccount,
   addPanelServer,
   removePanelServer,
   checkPanelMigration,
@@ -60,6 +63,7 @@ beforeEach(() => {
 });
 it("denies every operation before database/provider access", async () => {
   const calls = [
+    () => getPanelAccount({ data: { connectionId: id } }),
     () => prepareSigmaServerChange({ data: { connectionId: id } }),
     () => prepareSigmaMigration({ data: { connectionId: id } }),
     () => prepareSigmaConnection({ data: { connectionId: id } }),
@@ -79,6 +83,7 @@ it("denies every operation before database/provider access", async () => {
   for (const call of calls) await expect(call()).rejects.toThrow("não está liberada");
   expect(m.from).not.toHaveBeenCalled();
   expect(m.login).not.toHaveBeenCalled();
+  expect(m.account).not.toHaveBeenCalled();
   expect(m.migrate).not.toHaveBeenCalled();
 });
 function query(data: unknown) {
@@ -102,6 +107,27 @@ function query(data: unknown) {
   m.from.mockReturnValue(q);
   return q;
 }
+it("reads account credits using only the authorized owner-bound session", async () => {
+  m.allowed = true;
+  const binding = `${id}:progestor:https://progestor.net`;
+  const q = query({ id, engine: "progestor", panel_url: "https://progestor.net", session_ciphertext: "cipher", session_binding: binding });
+  m.open.mockReturnValue("synthetic-session");
+  m.account.mockResolvedValue({ total: 12, balance: "9.52" });
+  expect(await getPanelAccount({ data: { connectionId: id } })).toEqual({ total: 12, balance: "9.52" });
+  expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
+  expect(q.eq).toHaveBeenCalledWith("id", id);
+  expect(m.open).toHaveBeenCalledWith("cipher", "owner-a", binding);
+  expect(m.account).toHaveBeenCalledExactlyOnceWith("synthetic-session");
+  expect(m.login).not.toHaveBeenCalled();
+});
+it("blocks account reads when the connection belongs to another owner or has an invalid binding", async () => {
+  m.allowed = true;
+  query(null);
+  await expect(getPanelAccount({ data: { connectionId: id } })).rejects.toThrow("não encontrado");
+  query({ id, engine: "progestor", panel_url: "https://progestor.net", session_ciphertext: "cipher", session_binding: "other-connection" });
+  await expect(getPanelAccount({ data: { connectionId: id } })).rejects.toThrow("Conecte sua conta novamente");
+  expect(m.account).not.toHaveBeenCalled();
+});
 it("lists multiple named servers scoped to owner without ciphertext", async () => {
   m.allowed = true;
   const rows = [

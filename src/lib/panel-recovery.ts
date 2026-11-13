@@ -15,7 +15,7 @@ export type RecoveryReads = {
   prepare: (id: string) => Promise<{ origin: string }>;
   account: (origin: string, token: string) => Promise<{ username: string; balance: string }>;
   sigma: (origin: string, token: string) => Promise<SigmaDirectory>;
-  progestor: (id: string) => Promise<{ total: number }>;
+  progestor: (id: string) => Promise<{ total: number; balance?: string; username?: string }>;
 };
 
 /** Reuse existing sessions through reads only; no credentials, logins or paid actions. */
@@ -28,8 +28,8 @@ export async function recoverPanelConnection(server: PanelServer, session: Sigma
       return { status: "active", total: directory.total, ...account, checkedAt: new Date().toISOString() };
     }
     if (server.connected_at && panelCanConnect(server)) {
-      const directory = await reads.progestor(server.id);
-      return { status: "active", total: directory.total, checkedAt: new Date().toISOString() };
+      const account = await reads.progestor(server.id);
+      return { status: "active", ...account, checkedAt: new Date().toISOString() };
     }
     return { status: "unavailable" };
   } catch (error) {

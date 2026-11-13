@@ -28,6 +28,13 @@ describe("automatic saved panel recovery", () => {
     expect(await recoverPanelConnection(server, session, api)).toMatchObject({ status: "unavailable" });
     expect(api.sigma).toHaveBeenCalledTimes(1);
   });
+  it("publishes ProGestor credits and username during saved-session recovery", async () => {
+    const api = reads();
+    vi.mocked(api.progestor).mockResolvedValue({ total: 12, balance: "9.52", username: "test-user" });
+    expect(await recoverPanelConnection({ ...server, id: "pro", engine: "progestor", panel_url: "https://progestor.net", connected_at: "2026-11-13T17:00:00Z" }, undefined, api))
+      .toMatchObject({ status: "active", total: 12, balance: "9.52", username: "test-user" });
+    expect(api.progestor).toHaveBeenCalledTimes(1);
+  });
   it("marks rejected Sigma sessions expired rather than claiming reconnection", async () => {
     const api = reads(); vi.mocked(api.account).mockRejectedValue(new SigmaSessionExpiredError("Conecte novamente."));
     expect(await recoverPanelConnection(server, session, api)).toMatchObject({ status: "expired" });

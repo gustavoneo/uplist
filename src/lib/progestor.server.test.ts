@@ -1,6 +1,34 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { readProgestor, importProgestorMigration, loginProgestor } from "./progestor.server";
+import { readProgestor, readProgestorAccount, importProgestorMigration, loginProgestor } from "./progestor.server";
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); });
+it("reads the observed 12 customers and 9.52 credits from fixed authenticated dashboard reads", async () => {
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ result: "success", iptv: { count: { all: 12, active: 12, trial: 0, new: 0 } } })))
+    .mockResolvedValueOnce(new Response('<span class="rk-wallet" title="Seus créditos"><i class="fas fa-wallet"></i>9.52</span><span class="rk-user-txt"><b>test&amp;user</b><small>Revenda</small></span><input value="private-password">'));
+  vi.stubGlobal("fetch", fetcher);
+  expect(await readProgestorAccount("synthetic-session")).toEqual({ total: 12, balance: "9.52", username: "test&user" });
+  expect(fetcher).toHaveBeenCalledTimes(2);
+  expect(fetcher.mock.calls.map(([url]) => url)).toEqual(["https://progestor.net/core/api.php?action=getDashStats", "https://progestor.net/dashboard"]);
+  for (const [, init] of fetcher.mock.calls) expect(init).toMatchObject({ redirect: "manual", headers: { Cookie: "synthetic-session" } });
+});
+it.each(["0", "9,52"])("accepts actual zero or decimal-comma credits: %s", async (value) => {
+  vi.stubGlobal("fetch", vi.fn()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ result: "success", iptv: { count: { all: 12 } } })))
+    .mockResolvedValueOnce(new Response(`<span class='extra rk-wallet'><i></i>${value}</span>`)));
+  expect((await readProgestorAccount("synthetic")).balance).toBe(value.replace(",", "."));
+});
+it.each(["<form>Login</form>", '<span class="rk-wallet">unknown</span>'])("never substitutes zero for an unreadable wallet", async (html) => {
+  vi.stubGlobal("fetch", vi.fn()
+    .mockResolvedValueOnce(new Response(JSON.stringify({ result: "success", iptv: { count: { all: 12 } } })))
+    .mockResolvedValueOnce(new Response(html)));
+  await expect(readProgestorAccount("synthetic")).rejects.toThrow("Não foi possível ler os créditos");
+});
+it("stops before the dashboard when saved-session stats are rejected", async () => {
+  const fetcher = vi.fn().mockResolvedValue(new Response('{"result":"failed"}'));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(readProgestorAccount("synthetic")).rejects.toThrow("Sessão não aceita ou expirada");
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
 it("keeps the supplied customer name without returning raw credentials", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ recordsFiltered: 1, data: [{ id: 1, username: "123", name: "Ana Souza", password: "private" }] }))));
   const result = await readProgestor("synthetic", 1, "Ana");

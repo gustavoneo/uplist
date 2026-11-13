@@ -18,6 +18,7 @@ import {
   importProgestorMigration,
   loginProgestor,
   readProgestor,
+  readProgestorAccount,
 } from "./progestor.server";
 import { openSession, sealSession } from "./panel-session.server";
 
@@ -194,6 +195,12 @@ async function progestorSession(context: Context, id: string) {
     throw new Error("Conecte sua conta novamente.");
   }
 }
+export const getPanelAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => panelConnectionInput.parse(data))
+  .handler(async ({ context, data }) =>
+    readProgestorAccount(await progestorSession(context, data.connectionId)),
+  );
 export const getPanelCustomers = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => panelCustomersInput.parse(data))

@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getPanelConnection, getPanelCustomers, prepareSigmaConnection } from "@/lib/panels.functions";
+import { getPanelConnection, getPanelAccount, prepareSigmaConnection } from "@/lib/panels.functions";
 import { readSigma, readSigmaAccount } from "@/lib/sigma-browser";
 import { PANEL_SYNC_INTERVAL_MS, recoverPanelConnection, type PanelHealth } from "@/lib/panel-recovery";
 import { usePanelSessions } from "./PanelSessions";
@@ -13,7 +13,7 @@ export function PanelConnectionRecovery({ userId, allowed, children }: { userId:
   const { sessions, setSessions } = usePanelSessions();
   const readConnections = useServerFn(getPanelConnection);
   const prepare = useServerFn(prepareSigmaConnection);
-  const customers = useServerFn(getPanelCustomers);
+  const account = useServerFn(getPanelAccount);
   const connections = useQuery({ queryKey: ["panel-connection", userId], queryFn: () => readConnections(), enabled: allowed });
   const [health, setHealth] = useState<Record<string, PanelHealth>>({});
   const attempts = useRef(new Map<string, Promise<PanelHealth>>());
@@ -43,7 +43,7 @@ export function PanelConnectionRecovery({ userId, allowed, children }: { userId:
         prepare: (connectionId) => prepare({ data: { connectionId } }),
         account: readSigmaAccount,
         sigma: (origin, token) => readSigma(origin, token, 1, ""),
-        progestor: (connectionId) => customers({ data: { connectionId, page: 1, search: "" } }),
+        progestor: (connectionId) => account({ data: { connectionId } }),
       }));
       attempts.current.set(key, pending);
     }
@@ -61,7 +61,7 @@ export function PanelConnectionRecovery({ userId, allowed, children }: { userId:
         const next = { ...previous }; delete next[id]; return next;
       });
     }
-  }, [prepare, customers, setSessions]);
+  }, [prepare, account, setSessions]);
 
   useEffect(() => {
     if (!allowed) return;

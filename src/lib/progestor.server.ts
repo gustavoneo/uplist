@@ -1,4 +1,6 @@
 import { z } from "zod";
+import { parseDocument } from "htmlparser2";
+import { findOne, textContent } from "domutils";
 import { PANEL_PAGE_SIZE, panelCustomerName, type PanelCustomer, type PanelMigrationCheck, type PanelMigrationResult } from "./panels";
 import { findM3u } from "./x3";
 
@@ -6,7 +8,7 @@ const endpoint = "https://progestor.net/core/api.php";
 const scalar = z.union([z.string(), z.number(), z.null()]).optional().transform((value) => value == null ? "" : String(value));
 const directorySchema = z.object({ recordsFiltered: z.coerce.number().int().nonnegative(), data: z.array(z.object({ id: scalar, display_username: scalar, username: scalar, exp_date: scalar, max_connections: scalar, status: scalar }).passthrough()) });
 
-async function request(url: string, init: RequestInit, stage: "login" | "customers" | "mig_verificar" | "mig_importar") {
+async function request(url: string, init: RequestInit, stage: "login" | "customers" | "account" | "stats" | "mig_verificar" | "mig_importar") {
   let response: Response;
   try {
     // Cloudflare Workers reject redirect: "error"; use "manual" and refuse any redirect below.
@@ -34,6 +36,28 @@ async function request(url: string, init: RequestInit, stage: "login" | "custome
     throw new Error(`O ProGestor respondeu com uma falha (HTTP ${response.status}). A operação não foi confirmada.`);
   }
   return response;
+}
+const statsSchema = z.object({ result: z.literal("success"), iptv: z.object({ count: z.object({ all: z.number().int().nonnegative() }) }) });
+
+/** Read only the provider's authenticated account header and dashboard counters. */
+export async function readProgestorAccount(session: string) {
+  const statsResponse = await request(`${endpoint}?action=getDashStats`, {
+    headers: { Cookie: session, Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
+  }, "stats");
+  const stats = statsSchema.safeParse(await statsResponse.json().catch(() => null));
+  if (!stats.success) throw new Error("Sessão não aceita ou expirada. Conecte sua conta novamente.");
+  const dashboard = await request("https://progestor.net/dashboard", {
+    headers: { Cookie: session, Accept: "text/html", "Cache-Control": "no-cache" },
+  }, "account");
+  const document = parseDocument(await dashboard.text());
+  const wallet = findOne((node) => (node.attribs["class"] ?? "").split(/\s+/).includes("rk-wallet"), document.children);
+  const user = findOne((node) => (node.attribs["class"] ?? "").split(/\s+/).includes("rk-user-txt"), document.children);
+  const name = user && findOne((node) => node.name === "b", user.children);
+  const balance = wallet ? textContent(wallet).trim().replace(/\s+/g, "").replace(",", ".") : "";
+  if (!/^\d+(?:\.\d+)?$/.test(balance) || !Number.isFinite(Number(balance)))
+    throw new Error("Não foi possível ler os créditos no ProGestor. Tente atualizar novamente.");
+  const username = name ? textContent(name).trim() : "";
+  return { total: stats.data.iptv.count.all, balance, ...(username ? { username } : {}) };
 }
 export async function readProgestor(session: string, page: number, search: string) {
   const params = new URLSearchParams({ action: "get_clients", draw: "1", start: String((page - 1) * PANEL_PAGE_SIZE), length: String(PANEL_PAGE_SIZE), "search[value]": search, "search[regex]": "false", "order[0][column]": "0", "order[0][dir]": "desc" });
