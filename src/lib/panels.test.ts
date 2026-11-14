@@ -7,10 +7,11 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.unstubAllEnvs();
 });
-it("Painéis is available to Master only until individually granted", () => {
+it("Painéis is open to every account by default and can be blocked globally or individually", () => {
   expect(areaAvailable("/paineis", [], true)).toBe(true);
-  expect(areaAvailable("/paineis", [{ area: "paineis", enabled: true }], false)).toBe(false);
-  expect(areaAvailable("/paineis", [], false, [{ area: "paineis", enabled: true }])).toBe(true);
+  expect(areaAvailable("/paineis", [], false)).toBe(true);
+  expect(areaAvailable("/paineis", [{ area: "paineis", enabled: false }], false)).toBe(false);
+  expect(areaAvailable("/paineis", [{ area: "paineis", enabled: false }], false, [{ area: "paineis", enabled: true }])).toBe(true);
   expect(areaAvailable("/paineis", [], false, [{ area: "paineis", enabled: false }])).toBe(false);
 });
 it("Master can grant and revoke Painéis for selected users", () => {

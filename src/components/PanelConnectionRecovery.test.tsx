@@ -5,7 +5,7 @@ import { PanelConnectionRecovery, usePanelRecovery } from "./PanelConnectionReco
 const m = vi.hoisted(() => ({ sessions: { vellaris: { token: "synthetic", balance: "5" } } as Record<string, { token: string; balance: string }>, setSessions: vi.fn(), recover: vi.fn(), servers: [{ id: "vellaris", name: "Vellaris", engine: "sigma", panel_url: "https://painelvellaris.top", connected_at: null }] }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: () => ({ data: m.servers }) }));
-vi.mock("@/lib/panels.functions", () => ({ getPanelConnection: vi.fn(), getPanelCustomers: vi.fn(), prepareSigmaConnection: vi.fn() }));
+vi.mock("@/lib/panels.functions", () => ({ getPanelConnection: vi.fn(), getPanelCustomers: vi.fn(), prepareSigmaConnection: vi.fn(), getPanelAccount: vi.fn() }));
 vi.mock("./PanelSessions", () => ({ usePanelSessions: () => ({ sessions: m.sessions, setSessions: m.setSessions }) }));
 vi.mock("@/lib/panel-recovery", () => ({ recoverPanelConnection: m.recover, PANEL_SYNC_INTERVAL_MS: 30 * 60 * 1000 }));
 function State() { const { health, togglePause } = usePanelRecovery(); return <><output>{health["vellaris"]?.status ?? "idle"}</output><button onClick={() => togglePause("vellaris")}>pause</button></>; }

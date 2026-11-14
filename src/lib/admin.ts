@@ -36,6 +36,5 @@ export function areaAvailable(path: string, settings: { area: string; enabled: b
     return enabled && areaAvailable("/paineis", settings, false, permissions);
   }
   const area = ADMIN_AREAS.find((item) => item.path === path);
-  if (area?.id === "paineis") return settings.find((item) => item.area === "paineis")?.enabled !== false && permissions.find((item) => item.area === "paineis")?.enabled === true;
   return !area || (permissions.find((item) => item.area === area.id)?.enabled ?? settings.find((item) => item.area === area.id)?.enabled ?? !["migracao", "painel-x3"].includes(area.id));
 }

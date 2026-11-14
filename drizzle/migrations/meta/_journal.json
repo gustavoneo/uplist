@@ -169,6 +169,13 @@
       "when": 1794652878825,
       "tag": "0023_master_global_panel_shutdown",
       "breakpoints": true
+    },
+    {
+      "idx": 24,
+      "version": "7",
+      "when": 1794677239960,
+      "tag": "0024_panels_open_by_default",
+      "breakpoints": true
     }
   ]
 }

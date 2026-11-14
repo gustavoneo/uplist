@@ -14,17 +14,17 @@ it("accepts only the verified Master role", () => {
 it("does not allow area settings to target the Master panel", () => {
   expect(() => areaInput.parse({ area: "master", enabled: true })).toThrow();
 });
-it("global panel shutdown blocks authorized accounts but preserves Master access", () => {
+it("global panel shutdown blocks accounts without an individual release but preserves Master access", () => {
   const settings = [{ area: "paineis", enabled: false }];
   const permissions = [{ area: "paineis", enabled: true }, { area: "painel-x3", enabled: true }];
-  expect(areaAvailable("/paineis", settings, false, permissions)).toBe(false);
-  expect(areaAvailable("/troca-servidor", settings, false, permissions)).toBe(false);
+  expect(areaAvailable("/paineis", settings, false, [])).toBe(false);
+  expect(areaAvailable("/paineis", settings, false, permissions)).toBe(true);
+  expect(areaAvailable("/troca-servidor", settings, false, [])).toBe(false);
   expect(areaAvailable("/paineis", settings, true, permissions)).toBe(true);
 });
-it("reenabling panels restores only individually authorized accounts", () => {
-  const settings = [{ area: "paineis", enabled: true }];
-  expect(areaAvailable("/paineis", settings, false, [])).toBe(false);
-  expect(areaAvailable("/paineis", settings, false, [{ area: "paineis", enabled: true }])).toBe(true);
+it("panels are open to every account by default without any grant", () => {
+  expect(areaAvailable("/paineis", [], false)).toBe(true);
+  expect(areaAvailable("/paineis", [{ area: "paineis", enabled: true }], false)).toBe(true);
   expect(areaInput.parse({ area: "paineis", enabled: false })).toEqual({ area: "paineis", enabled: false });
 });
 it("does not accept a browser-supplied role or owner when saving announcements", () => {
@@ -64,14 +64,20 @@ it("Personalização can be released only to selected accounts while blocked glo
   expect(areaAvailable("/personalizacao", settings, false, [{ area: "personalizacao", enabled: true }])).toBe(true);
   expect(areaAvailable("/personalizacao", settings, false)).toBe(false);
 });
-it("server changes require their own permission plus panel access, independently of migration", () => {
+it("server changes require their own permission while panel access is open by default", () => {
   const permissions = [{ area: "painel-x3", enabled: true }, { area: "paineis", enabled: true }];
   expect(areaAvailable("/troca-servidor", [], false, permissions)).toBe(true);
-  expect(areaAvailable("/troca-servidor", [], false, permissions.slice(0, 1))).toBe(false);
+  expect(areaAvailable("/troca-servidor", [], false, permissions.slice(0, 1))).toBe(true);
   expect(areaAvailable("/troca-servidor", [], false, permissions.slice(1))).toBe(false);
   expect(areaAvailable("/troca-servidor", [], true)).toBe(true);
   expect(areaAvailable("/troca-servidor", [], false, [{ area: "migracao", enabled: true }, { area: "paineis", enabled: true }])).toBe(false);
   expect(areaAvailable("/migracao", [], false, permissions)).toBe(false);
+});
+it("a global panel shutdown also blocks server changes without an individual panel release", () => {
+  const settings = [{ area: "paineis", enabled: false }];
+  const permissions = [{ area: "painel-x3", enabled: true }];
+  expect(areaAvailable("/troca-servidor", settings, false, permissions)).toBe(false);
+  expect(areaAvailable("/troca-servidor", settings, false, [...permissions, { area: "paineis", enabled: true }])).toBe(true);
 });
 it("Master can enable, disable or reset server change permission for a selected user", () => {
   for (const enabled of [true, false, null]) {
