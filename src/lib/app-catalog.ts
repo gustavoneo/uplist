@@ -10,11 +10,13 @@ import capPlayerLogo from "@/assets/cap-player-logo.png.asset.json";
 import fastPlayerLogo from "@/assets/fast-player-logo.png.asset.json";
 import iboPlayerProLogo from "@/assets/ibo-player-pro.png.asset.json";
 import iboProPlayerLogo from "@/assets/ibo-pro-player.png.asset.json";
+import ibPlayerProLogo from "@/assets/ib-player-pro.jpg.asset.json";
 
 // App catalog supplied by the user (name + logo URL).
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
 
 export const APP_CATALOG: CatalogApp[] = [
+ { id: "ib-player-pro", name: "IB PLAYER PRO", logo: ibPlayerProLogo.url, direct: true },
  {
   "id": "9xtream-4k-player",
   "name": "9XTREAM 4K ULTRA HD",

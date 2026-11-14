@@ -1,6 +1,6 @@
 // Browser-safe description of which apps have a direct portal integration.
 
-export type DriverFamily = "mkas" | "bob" | "quick" | "abe" | "epic";
+export type DriverFamily = "mkas" | "bob" | "quick" | "abe" | "epic" | "ib-pro";
 
 export interface PortalDriver {
   family: DriverFamily;
@@ -19,6 +19,7 @@ export interface PortalDriver {
 }
 
 export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
+  "ib-player-pro": { family: "ib-pro", host: "https://api.iboproapp.com", macCase: "lower" },
   "epic-play": { family: "epic", host: "https://backend-epicplay.onrender.com", macCase: "upper" },
   "9xtream-4k-player": { family: "mkas", host: "https://api.mkas-media.com", macCase: "lower" },
   "bob-player": { family: "bob", host: "https://bobplayer.com", referer: "https://bobplayer.com/login", macCase: "lower" },
