@@ -64,3 +64,22 @@ it("sends the new list only to selected sibling apps, not unrelated customers or
   expect(screen.getAllByRole("checkbox")[1]).toBeDisabled();
   expect(screen.getAllByRole("checkbox")[2]).not.toBeDisabled();
 });
+it("shows alternate-DNS customer apps after a server change and sends only the selected app", async () => {
+  const oldUrl = "https://panel.example/get.php?username=353293380&password=sample";
+  const newUrl = "https://new.example/get.php?username=353293380&password=new";
+  const source: Client = { id: "source", name: "Gustavo Pacheco", whatsapp: "11999991111", appId: "bob-player", mac: "AA:BB:CC:DD:EE:FF", key: "sample", lastAccess: 0, playlists: [{ id: "old", name: "old", url: oldUrl.replace("panel.example", "saved.example"), status: "active" }] };
+  m.clients = [source, { ...source, id: "ibo", appId: "ibo-player", playlists: [] }, { ...source, id: "unrelated", whatsapp: "11999992222", playlists: [] }];
+  m.send.mockResolvedValue([]); m.save.mockResolvedValue(true);
+  render(<MigrationTVSend playlists={[{ oldUrl, url: newUrl, name: "Best Play" }]} />);
+  const choices = screen.getAllByRole("checkbox");
+  expect(choices).toHaveLength(2);
+  expect(m.send).not.toHaveBeenCalled();
+  const ibo = choices[1];
+  if (!ibo) throw new Error("Missing sibling app");
+  fireEvent.click(ibo);
+  fireEvent.click(screen.getByRole("button", { name: /Confirmar envio/ }));
+  await screen.findByText("Lista enviada e salva.");
+  expect(m.send).toHaveBeenCalledTimes(1);
+  expect(m.send.mock.calls[0]?.[0].id).toBe("ibo");
+  expect(m.send.mock.calls[0]?.[1].url).toBe(newUrl);
+});

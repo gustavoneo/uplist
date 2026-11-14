@@ -16,10 +16,17 @@ export function matchingDevices(clients: Client[], oldUrl: string): Client[] {
   }));
 }
 
-/** Expand verified source devices to the same customer groups used in Clientes. */
+/** Exact source first; alternate DNS is safe only for one saved customer group. */
 export function matchingCustomerDevices(clients: Client[], oldUrl: string, sentDeviceIds: string[] = []): Client[] {
   const sent = new Set(sentDeviceIds);
-  const anchors = [...matchingDevices(clients, oldUrl), ...clients.filter((client) => sent.has(client.id))];
+  let anchors = [...matchingDevices(clients, oldUrl), ...clients.filter((client) => sent.has(client.id))];
+  if (!anchors.length) {
+    const identity = playlistIdentity(oldUrl);
+    if (!identity) return [];
+    const candidates = clients.filter((client) => client.playlists.some((playlist) => playlistIdentity(playlist.url)?.username === identity.username));
+    if (new Set(candidates.map(personKey)).size !== 1) return [];
+    anchors = candidates;
+  }
   const people = new Set(anchors.map(personKey));
   return clients.filter((client) => people.has(personKey(client)));
 }

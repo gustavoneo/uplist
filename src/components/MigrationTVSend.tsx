@@ -31,7 +31,7 @@ export function MigrationTVSend({ playlists }: { playlists: MigratedPlaylist[] }
       <Input aria-label={`Nova lista de ${playlist.label || "cliente migrado"}`} placeholder="Cole o novo link M3U" value={links[playlist.oldUrl] ?? ""} disabled={busy} onChange={(e) => setLinks((all) => ({ ...all, [playlist.oldUrl]: e.target.value }))} />
     </label>)}
     {!ready && <p className="text-sm text-muted-foreground">Carregando aparelhos…</p>}
-    {ready && !targets.length && <p className="text-sm text-muted-foreground">Nenhum cliente cadastrado no UpLIST usa a lista antiga; cadastre o aparelho em Clientes para enviar.</p>}
+    {ready && !targets.length && <p className="text-sm text-muted-foreground">Não foi possível identificar com segurança o cliente da lista nos aparelhos cadastrados. Confira o usuário da lista e os aplicativos em Clientes.</p>}
     {targets.map(({ client, playlist, key, supported }) => <div key={key} className="space-y-1">
       <label className="flex items-start gap-2 text-sm"><Checkbox className="mt-0.5 shrink-0" disabled={busy || !supported || !!results[key] || !validUrl(linkFor(playlist))} checked={selected.includes(key)} onCheckedChange={(checked) => setSelected((all) => checked ? [...new Set([...all, key])] : all.filter((id) => id !== key))} /><span className="min-w-0 break-words">{client.name} · {findApp(client.appId)?.name ?? client.appId} · {client.mac} → {playlist.name}</span></label>
       {!supported && <p className="text-sm text-muted-foreground">Envio indisponível para este aplicativo.</p>}
