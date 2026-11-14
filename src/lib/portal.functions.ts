@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { epicPortal } from "@/lib/epic-portal";
 import { ibPlayerPortal } from "@/lib/ib-player-pro";
+import { iboSmartersPortal } from "@/lib/ibo-smarters";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAnyFeature } from "@/lib/feature-access";
 import { extractExpiry, extractMessage, extractPlaylists, extractToken, friendlyPortalError, getDriver, parseAbeExpiry, parseAbeList, isUploadSession, macFor, UPLOAD_SESSION, type PortalDriver } from "@/lib/portal-drivers";
@@ -388,6 +389,7 @@ export const portalAction = createServerFn({ method: "POST" })
     if (["list", "save", "delete"].includes(data.action) && !data.token) return { ok: false, error: "Sessão expirada. Conecte novamente." };
     const mac = macFor(driver, data.mac);
     try {
+      if (driver.family === "ative") return await iboSmartersPortal(data, mac, call);
       if (driver.family === "ib-pro") return await ibPlayerPortal(data, mac, call);
       if (driver.family === "epic") return await epicPortal(driver.host, data, mac, call);
       if (driver.family === "mkas") return await mkas(driver, data, mac);
