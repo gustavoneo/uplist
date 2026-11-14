@@ -210,19 +210,26 @@ async function bob(d: PortalDriver, data: Input, mac: string) {
 async function abe(d: PortalDriver, data: Input, mac: string) {
   const h = d.host;
   const sess = (extra: Record<string, string> = {}) => ({ Origin: h, Referer: `${h}/mylist`, Cookie: data.token ?? "", "X-Requested-With": "XMLHttpRequest", ...extra });
-  const readList = async () => {
-    const r = await call(`${h}/mylist`, { headers: { Cookie: data.token ?? "", Referer: `${h}/login` }, manual: true });
+  const readList = async (token = data.token ?? "") => {
+    const r = await call(`${h}/mylist`, { headers: { Cookie: token, Referer: `${h}/login` }, manual: true });
     if (r.status >= 300 && r.status < 400) return null;
     const html = typeof r.body === "string" ? r.body : "";
     if (!r.ok || !html.includes("playlist-table")) return null;
     return { playlists: parseAbeList(html), expires: parseAbeExpiry(html) };
   };
+  const checkPin = async (id: string) => {
+    if (!d.generalPlaylist || !data.pin) return null;
+    const r = await call(`${h}/checkPlaylistPinCode/${encodeURIComponent(id)}/${encodeURIComponent(data.pin)}`, { headers: sess(), manual: true });
+    const b = r.body as Record<string, unknown> | null;
+    return !r.ok || !b || typeof b !== "object" || b["status"] !== "success" ? fail(r, "PIN inválido") : null;
+  };
   switch (data.action) {
     case "login": {
       const r = await call(`${h}/login`, { method: "POST", headers: { Origin: h, Referer: `${h}/login` }, urlencoded: { mac_address: mac, device_key: data.key ?? "" }, manual: true });
-      if (!r.location.includes("mylist") || !r.cookies.length) return { ok: false as const, error: "MAC ou Device Key inválidos" };
+      if (r.status !== 302 || r.location !== "/mylist" || !r.cookies.length) return { ok: false as const, error: "MAC ou Device Key inválidos" };
       const token = r.cookies.join("; ");
-      const l = await readList().then((x) => x, () => null);
+      const l = await readList(token).then((x) => x, () => null);
+      if (d.generalPlaylist && !l) return { ok: false as const, error: "O portal não confirmou a conexão. Conecte novamente." };
       return { ok: true as const, token, cookie: token, expires: l?.expires ?? null };
     }
     case "list": {
@@ -231,14 +238,20 @@ async function abe(d: PortalDriver, data: Input, mac: string) {
       return { ok: true as const, ...l };
     }
     case "save": {
-      const p = data.playlist!;
-      const r = await call(`${h}/savePlaylist`, { method: "POST", headers: sess(), urlencoded: { current_playlist_url_id: p.id || "-1", playlist_name: p.name.trim(), playlist_url: p.url.trim(), protect: p.pin ? "1" : "0", pin: p.pin ?? "" } });
+      const p = data.playlist;
+      if (!p) return { ok: false as const, error: "Dados da playlist ausentes." };
+      const pinError = p.id ? await checkPin(p.id) : null;
+      if (pinError) return pinError;
+      const r = await call(`${h}/savePlaylist`, { method: "POST", headers: sess(), manual: true, urlencoded: { current_playlist_url_id: p.id || "-1", playlist_name: p.name.trim(), playlist_url: p.url.trim(), protect: p.pin ? "1" : "0", pin: p.pin ?? "", ...(d.generalPlaylist ? { playlist_type: "general", user_name: "", password: "" } : {}) } });
       const b = r.body as Record<string, unknown> | null;
       if (!r.ok || !b || typeof b !== "object" || b["status"] !== "success") return fail(r, "Não foi possível salvar");
       return { ok: true as const };
     }
     case "delete": {
-      const r = await call(`${h}/deletePlayListUrl`, { method: "DELETE", headers: sess(), urlencoded: { playlist_url_id: data.playlistId ?? "" } });
+      if (d.generalPlaylist && !data.playlistId) return { ok: false as const, error: "Identificador da playlist ausente." };
+      const pinError = await checkPin(data.playlistId ?? "");
+      if (pinError) return pinError;
+      const r = await call(`${h}/deletePlayListUrl`, { method: "DELETE", headers: sess(), manual: true, urlencoded: { playlist_url_id: data.playlistId ?? "" } });
       const b = r.body as Record<string, unknown> | null;
       if (!r.ok || !b || typeof b !== "object" || b["status"] !== "success") return fail(r, "Não foi possível excluir");
       return { ok: true as const };

@@ -14,6 +14,8 @@ export interface PortalDriver {
   macOnly?: boolean;
   /** BOB Premium requires device_id on playlist operations and a separate edit endpoint. */
   deviceBound?: boolean;
+  /** Express portals that require explicit general playlist fields. */
+  generalPlaylist?: boolean;
 }
 
 export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
@@ -33,6 +35,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "core-player": { family: "quick", host: "https://api.coreplayer.io", macCase: "lower", uploadPage: true },
   "iptv-player": { family: "quick", host: "https://api.iptvplayer.in", macCase: "lower", uploadPage: true, macOnly: true },
   "abe-player": { family: "abe", host: "https://abeplayertv.com", macCase: "lower" },
+  "cap-player": { family: "abe", host: "https://capplayer.com", macCase: "lower", generalPlaylist: true },
   "hd-player": { family: "quick", host: "https://api.hdplayer.live", macCase: "lower", uploadPage: true },
   "iptv-playerio": { family: "quick", host: "https://api.iptvplayer.io", macCase: "lower", uploadPage: true },
   "assist-plus": { family: "quick", host: "https://api.assistmaiss.com", macCase: "lower", uploadPage: true },
