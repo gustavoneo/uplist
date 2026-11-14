@@ -32,7 +32,31 @@ it("stops before the dashboard when saved-session stats are rejected", async () 
 it("keeps the supplied customer name without returning raw credentials", async () => {
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ recordsFiltered: 1, data: [{ id: 1, username: "123", name: "Ana Souza", password: "private" }] }))));
   const result = await readProgestor("synthetic", 1, "Ana");
-  expect(result.customers).toEqual([{ id: "1", username: "123", name: "Ana Souza", expires: "", screens: "", status: "" }]);
+  expect(result.customers).toEqual([{ id: "1", username: "123", name: "Ana Souza", expires: "", screens: "", status: "", url: "http://hprodns.top:80/get.php?username=123&password=private&type=m3u_plus&output=ts" }]);
+});
+it("builds the confirmed ProStreaming popup link from returned credentials without another request", async () => {
+  const fetcher = vi.fn().mockResolvedValue(new Response(JSON.stringify({ recordsFiltered: 1, data: [{ id: 7, display_username: "test-user", password: "test-password" }] })));
+  vi.stubGlobal("fetch", fetcher);
+  expect((await readProgestor("synthetic", 1, "")).customers[0]?.url).toBe("http://hprodns.top:80/get.php?username=test-user&password=test-password&type=m3u_plus&output=ts");
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it("preserves an actual returned M3U instead of replacing its DNS or output", async () => {
+  const url = "https://provided.example/get.php?username=test&password=returned&type=m3u_plus&output=mpegts";
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ recordsFiltered: 1, data: [{ id: 1, username: "test", password: "other", m3u_url: url }] }))));
+  expect((await readProgestor("synthetic", 1, "")).customers[0]?.url).toBe(url);
+});
+it.each([{ username: "test" }, { username: "test", password: null }, { username: "test", password: "" }, { password: "test" }])("does not fabricate a link when credentials are incomplete: %j", async (credentials) => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ recordsFiltered: 1, data: [{ id: 1, ...credentials }] }))));
+  expect((await readProgestor("synthetic", 1, "")).customers[0]).not.toHaveProperty("url");
+});
+it("encodes credentials without losing query characters", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(new Response(JSON.stringify({ recordsFiltered: 1, data: [{ id: 1, username: "test+user", password: "test&?# secret" }] }))));
+  const customer = (await readProgestor("synthetic", 1, "")).customers[0];
+  expect(customer?.url).toBeDefined();
+  const url = new URL(customer?.url ?? "");
+  expect(url.searchParams.get("username")).toBe("test+user");
+  expect(url.searchParams.get("password")).toBe("test&?# secret");
+  expect(url.searchParams.get("output")).toBe("ts");
 });
 it("returns an actual new M3U from import without repeating the paid write", async () => {
   const url = "https://destination.example/get.php?username=153828&password=new";

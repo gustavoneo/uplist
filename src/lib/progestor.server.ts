@@ -6,7 +6,7 @@ import { findM3u } from "./x3";
 
 const endpoint = "https://progestor.net/core/api.php";
 const scalar = z.union([z.string(), z.number(), z.null()]).optional().transform((value) => value == null ? "" : String(value));
-const directorySchema = z.object({ recordsFiltered: z.coerce.number().int().nonnegative(), data: z.array(z.object({ id: scalar, display_username: scalar, username: scalar, exp_date: scalar, max_connections: scalar, status: scalar }).passthrough()) });
+const directorySchema = z.object({ recordsFiltered: z.coerce.number().int().nonnegative(), data: z.array(z.object({ id: scalar, display_username: scalar, username: scalar, password: scalar, exp_date: scalar, max_connections: scalar, status: scalar }).passthrough()) });
 
 async function request(url: string, init: RequestInit, stage: "login" | "customers" | "account" | "stats" | "mig_verificar" | "mig_importar") {
   let response: Response;
@@ -71,9 +71,13 @@ export async function readProgestor(session: string, page: number, search: strin
   try { parsed = directorySchema.parse(await response.json()); }
   catch { throw new Error("Sessão não aceita ou expirada. Conecte sua conta novamente."); }
   const customers: PanelCustomer[] = parsed.data.map((row) => {
-    const url = findM3u(row);
+    const username = row.display_username || row.username;
+    // Match the provider's confirmed link popup; never invent missing customer credentials.
+    const url = findM3u(row) || (username && row.password
+      ? `http://hprodns.top:80/get.php?${new URLSearchParams({ username, password: row.password, type: "m3u_plus", output: "ts" })}`
+      : undefined);
     const name = panelCustomerName(row);
-    return { id: row.id, username: row.display_username || row.username, expires: row.exp_date, screens: row.max_connections, status: row.status, ...(name ? { name } : {}), ...(url ? { url } : {}) };
+    return { id: row.id, username, expires: row.exp_date, screens: row.max_connections, status: row.status, ...(name ? { name } : {}), ...(url ? { url } : {}) };
   });
   return { customers, total: parsed.recordsFiltered, page, pages: Math.max(1, Math.ceil(parsed.recordsFiltered / PANEL_PAGE_SIZE)) };
 }

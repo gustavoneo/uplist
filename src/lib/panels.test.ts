@@ -118,8 +118,11 @@ it("ProGestor uses native 25-row pages and returns no passwords or HTML action f
     expires: "2026-12-01",
     screens: "2",
     status: "active",
+    url: "http://hprodns.top:80/get.php?username=test-user&password=synthetic-sensitive&type=m3u_plus&output=ts",
   });
-  expect(call[1].redirect).toBe("error");
+  expect(result.customers[0]).not.toHaveProperty("password");
+  expect(result.customers[0]).not.toHaveProperty("action");
+  expect(call[1].redirect).toBe("manual");
 });
 it("login is not successful merely because a cookie was returned", async () => {
   const mock = vi

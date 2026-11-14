@@ -7,6 +7,20 @@ vi.mock("@/hooks/use-cloud-store", () => ({ useCloudStore: () => [[], vi.fn(), t
 vi.mock("@/lib/sigma-browser", () => ({ readSigma: m.readSigma, sigmaServerChange: { playlist: m.playlist } }));
 import { PanelMigrationSource } from "./PanelMigrationSource";
 afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
+it("selects and prepares the generated ProStreaming M3U without a Sigma lookup", async () => {
+  const url = "http://hprodns.top:80/get.php?username=test-user&password=test-password&type=m3u_plus&output=ts";
+  const selected = vi.fn();
+  m.read.mockResolvedValue({ customers: [{ id: "pro-one", username: "test-user", screens: "1", url }], pages: 1 });
+  render(<PanelMigrationSource server={{ id: "pro", name: "ProStreaming", engine: "progestor", panel_url: "https://progestor.net", connected_at: "2026-11-14" }} onSelected={selected} />);
+  await screen.findByText(/test-user ·/);
+  await waitFor(() => expect(screen.getByRole("checkbox")).toBeEnabled());
+  fireEvent.click(screen.getByRole("checkbox"));
+  expect(screen.getByRole("textbox", { name: "Lista de origem de test-user" })).toHaveValue(url);
+  fireEvent.click(screen.getByRole("button", { name: /Preparar clientes/ }));
+  await waitFor(() => expect(selected).toHaveBeenLastCalledWith(url));
+  expect(m.playlist).not.toHaveBeenCalled();
+  expect(m.prepare).not.toHaveBeenCalled();
+});
 it("loads ProGestor customers automatically and prepares only selected returned M3U URLs", async () => {
   const selected = vi.fn();
   m.read.mockResolvedValue({ customers: [{ id: "one", username: "one", name: "José Silva", screens: "2", expires: "", status: "active", url: "https://old.example/get.php?username=one&password=test" }], pages: 1 });
