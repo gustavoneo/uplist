@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { announcementInput, areaInput, assertMaster, userFeatureInput, featureVisitInput, usageReportSchema } from "./admin";
+import { panelTypeSettingInput } from "./panels";
 
 export const getAdminAccess = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const { data, error } = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
@@ -61,6 +62,17 @@ export const getPublishedAnnouncements = createServerFn({ method: "GET" }).middl
   if (result.error) throw new Error("Não foi possível carregar os comunicados.");
   return result.data ?? [];
 });
+
+export const savePanelTypeSetting = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input) => panelTypeSettingInput.parse(input))
+  .handler(async ({ context, data }) => {
+    const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
+    assertMaster(role.data, role.error);
+    const result = await context.supabase.from("admin_area_settings").upsert({ ...data, updated_by: context.userId });
+    if (result.error) throw new Error("Não foi possível salvar a disponibilidade do tipo de painel.");
+    return { success: true };
+  });
 
 export const saveUserFeature = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => userFeatureInput.parse(input)).handler(async ({ context, data }) => {
   const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();

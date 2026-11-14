@@ -14,6 +14,19 @@ it("accepts only the verified Master role", () => {
 it("does not allow area settings to target the Master panel", () => {
   expect(() => areaInput.parse({ area: "master", enabled: true })).toThrow();
 });
+it("global panel shutdown blocks authorized accounts but preserves Master access", () => {
+  const settings = [{ area: "paineis", enabled: false }];
+  const permissions = [{ area: "paineis", enabled: true }, { area: "painel-x3", enabled: true }];
+  expect(areaAvailable("/paineis", settings, false, permissions)).toBe(false);
+  expect(areaAvailable("/troca-servidor", settings, false, permissions)).toBe(false);
+  expect(areaAvailable("/paineis", settings, true, permissions)).toBe(true);
+});
+it("reenabling panels restores only individually authorized accounts", () => {
+  const settings = [{ area: "paineis", enabled: true }];
+  expect(areaAvailable("/paineis", settings, false, [])).toBe(false);
+  expect(areaAvailable("/paineis", settings, false, [{ area: "paineis", enabled: true }])).toBe(true);
+  expect(areaInput.parse({ area: "paineis", enabled: false })).toEqual({ area: "paineis", enabled: false });
+});
 it("does not accept a browser-supplied role or owner when saving announcements", () => {
   expect(() => announcementInput.parse({ title: "Aviso", body: "Manutenção", published: true, created_by: "attacker", role: "master" })).toThrow();
 });

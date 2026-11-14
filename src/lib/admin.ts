@@ -15,7 +15,7 @@ export const ADMIN_AREAS = [
 ] as const;
 
 export const announcementInput = z.object({ id: z.string().uuid().optional(), title: z.string().trim().min(1).max(120), body: z.string().trim().min(1).max(4000), published: z.boolean() }).strict();
-export const areaInput = z.object({ area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao"]), enabled: z.boolean() }).strict();
+export const areaInput = z.object({ area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao", "paineis"]), enabled: z.boolean() }).strict();
 export const userFeatureInput = z.object({ userId: z.string().uuid(), area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao", "paineis"]), enabled: z.boolean().nullable() }).strict();
 export const featureVisitInput = z.object({ area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao", "paineis"]) }).strict();
 export const usageReportSchema = z.object({
@@ -36,6 +36,6 @@ export function areaAvailable(path: string, settings: { area: string; enabled: b
     return enabled && areaAvailable("/paineis", settings, false, permissions);
   }
   const area = ADMIN_AREAS.find((item) => item.path === path);
-  if (area?.id === "paineis") return permissions.find((item) => item.area === "paineis")?.enabled === true;
+  if (area?.id === "paineis") return settings.find((item) => item.area === "paineis")?.enabled !== false && permissions.find((item) => item.area === "paineis")?.enabled === true;
   return !area || (permissions.find((item) => item.area === area.id)?.enabled ?? settings.find((item) => item.area === area.id)?.enabled ?? !["migracao", "painel-x3"].includes(area.id));
 }

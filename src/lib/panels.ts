@@ -5,6 +5,16 @@ export const PANEL_CATALOG = [
   { id: "sigma", name: "Sigma", host: null, available: false },
   { id: "koffice", name: "Koffice", host: null, available: false },
 ] as const;
+// Registration availability is separate from verified adapter capabilities.
+export function panelTypeEnabled(engine: string, settings: { area: string; enabled: boolean }[]) {
+  const panel = PANEL_CATALOG.find((item) => item.id === engine);
+  if (!panel) return false;
+  return settings.find((item) => item.area === `panel-type:${engine}`)?.enabled ?? engine !== "koffice";
+}
+export const panelTypeSettingInput = z.object({
+  area: z.enum(["panel-type:sigma", "panel-type:progestor", "panel-type:koffice"]),
+  enabled: z.boolean(),
+}).strict();
 export const panelLoginInput = z
   .object({
     panelId: z.literal("progestor"),

@@ -7,7 +7,7 @@ vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
 } }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: m.adminFrom } }));
-import { getMasterDashboard, saveAnnouncement, saveAreaSetting, getPublishedAnnouncements, saveUserFeature, recordFeatureVisit } from "./admin.functions";
+import { getMasterDashboard, saveAnnouncement, saveAreaSetting, getPublishedAnnouncements, saveUserFeature, recordFeatureVisit, savePanelTypeSetting } from "./admin.functions";
 beforeEach(() => {
   vi.clearAllMocks(); m.role = null; m.roleError = null; m.rows = [];
   m.rpc.mockResolvedValue({ data: { activeToday: 0, active30Days: 0, visits30Days: 0, ranking: [], daily: [], accounts: [] }, error: null });
@@ -30,6 +30,19 @@ it("denies settings changes for ordinary accounts", async () => {
   await expect(saveAreaSetting({ data: { area: "clientes", enabled: false } })).rejects.toThrow();
   expect(m.writes).not.toHaveBeenCalled();
 });
+it("ordinary accounts cannot activate Koffice", async () => {
+  await expect(savePanelTypeSetting({ data: { area: "panel-type:koffice", enabled: true } })).rejects.toThrow("Acesso exclusivo do Master.");
+  expect(m.writes).not.toHaveBeenCalled();
+});
+it("Master can activate and deactivate each panel type with attributed writes", async () => {
+  m.role = { role: "master" };
+  for (const area of ["panel-type:koffice", "panel-type:sigma", "panel-type:progestor"] as const) {
+    for (const enabled of [true, false]) {
+      await savePanelTypeSetting({ data: { area, enabled } });
+      expect(m.writes).toHaveBeenCalledWith("upsert", { area, enabled, updated_by: "owner-a" });
+    }
+  }
+});
 it("does not perform privileged reads on a failed role check", async () => {
   m.role = { role: "master" }; m.roleError = new Error("offline");
   await expect(getMasterDashboard()).rejects.toThrow();
@@ -49,6 +62,11 @@ it("saves area availability with the authenticated Master as author", async () =
   m.role = { role: "master" };
   await saveAreaSetting({ data: { area: "clientes", enabled: false } });
   expect(m.writes).toHaveBeenCalledWith("upsert", { area: "clientes", enabled: false, updated_by: "owner-a" });
+});
+it("Master can shut down panel access globally", async () => {
+  m.role = { role: "master" };
+  await saveAreaSetting({ data: { area: "paineis", enabled: false } });
+  expect(m.writes).toHaveBeenCalledWith("upsert", { area: "paineis", enabled: false, updated_by: "owner-a" });
 });
 it("ordinary account notices filter out drafts", async () => {
   await getPublishedAnnouncements();

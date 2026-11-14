@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
-import { PANEL_CATALOG, panelServerInput, type PanelServer } from "@/lib/panels";
+import { PANEL_CATALOG, panelServerInput, panelTypeEnabled, type PanelServer } from "@/lib/panels";
 import { loginSigma, readSigma, SigmaSessionExpiredError } from "@/lib/sigma-browser";
 import {
   addPanelServer,
@@ -55,20 +55,21 @@ export const Route = createFileRoute("/_authenticated/paineis")({
   }),
   loader: async ({ context }) => {
     const access = await getAdminAccess();
-    if (access.master || access.permissions.some((p) => p.area === "paineis" && p.enabled))
+    if (areaAvailable("/paineis", access.settings, access.master, access.permissions))
       await context.queryClient.ensureQueryData(connectionOptions(context.user.id));
   },
   component: PanelsPage,
 });
 function PanelsPage() {
-  const { master, permissions } = useAdministrativeAccess();
+  const { master, permissions, settings } = useAdministrativeAccess();
   const { user } = Route.useRouteContext();
-  if (!master && !permissions.some((p) => p.area === "paineis" && p.enabled)) return null;
+  if (!areaAvailable("/paineis", settings, master, permissions)) return null;
   return <Panels key={user.id} />;
 }
 function Panels() {
   const { user } = Route.useRouteContext();
   const access = useAdministrativeAccess();
+  const enabledPanels = PANEL_CATALOG.filter((panel) => panelTypeEnabled(panel.id, access.settings));
   const canMigrate = areaAvailable("/migracao", access.settings, access.master, access.permissions);
   const [sigmaMigrationId, setSigmaMigrationId] = useState("");
   const connection = useSuspenseQuery(connectionOptions(user.id));
@@ -130,9 +131,11 @@ function Panels() {
         <Button
           onClick={() => {
             setAdding(true);
+            setEngine(enabledPanels[0]?.id ?? "progestor");
             setPanelUrl("");
             setError("");
           }}
+          disabled={!enabledPanels.length}
         >
           <Plus className="h-4 w-4" />
           Adicionar servidor
@@ -196,6 +199,7 @@ function Panels() {
               e.preventDefault();
               void run(async () => {
                 const parsed = panelServerInput.safeParse({ name, engine, panelUrl });
+                if (!panelTypeEnabled(engine, access.settings)) throw new Error("O cadastro deste tipo de painel está desativado pelo Master.");
                 if (!parsed.success)
                   throw new Error(parsed.error.issues[0]?.message ?? "Confira os campos.");
                 await add({ data: parsed.data });
@@ -230,7 +234,7 @@ function Panels() {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  {PANEL_CATALOG.map((p) => (
+                  {enabledPanels.map((p) => (
                     <SelectItem key={p.id} value={p.id}>
                       {p.name}
                     </SelectItem>
@@ -262,7 +266,7 @@ function Panels() {
                 {error}
               </p>
             )}
-            <Button type="submit" disabled={busy}>
+            <Button type="submit" disabled={busy || !panelTypeEnabled(engine, access.settings)}>
               {busy ? "Salvando…" : "Salvar servidor"}
             </Button>
           </form>

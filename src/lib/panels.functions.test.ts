@@ -1,6 +1,8 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({
   allowed: false,
+  settings: [] as { area: string; enabled: boolean }[],
+  settingsError: null as unknown,
   from: vi.fn(),
   rpc: vi.fn(),
   login: vi.fn(),
@@ -59,6 +61,8 @@ const id = "11111111-1111-4111-8111-111111111111";
 beforeEach(() => {
   vi.clearAllMocks();
   m.allowed = false;
+  m.settings = [];
+  m.settingsError = null;
   m.rpc.mockImplementation(async () => ({ data: m.allowed, error: null }));
 });
 it("denies every operation before database/provider access", async () => {
@@ -104,7 +108,9 @@ function query(data: unknown) {
     q[key].mockReturnValue(q);
   for (const key of ["order", "single", "maybeSingle"] as const)
     q[key].mockResolvedValue({ data, error: null });
-  m.from.mockReturnValue(q);
+  m.from.mockImplementation((table: string) => table === "admin_area_settings"
+    ? { select: async () => ({ data: m.settings, error: m.settingsError }) }
+    : q);
   return q;
 }
 it("reads account credits using only the authorized owner-bound session", async () => {
@@ -211,6 +217,37 @@ it("adds repeated panel engines with separate insert records rather than a one-e
     engine: "sigma",
     panel_url: "https://painelplus.site",
   });
+});
+it("Koffice is disabled by default before any server insertion", async () => {
+  m.allowed = true;
+  const q = query({ id });
+  await expect(addPanelServer({ data: { name: "Koffice", engine: "koffice", panelUrl: "https://panel.example.com" } })).rejects.toThrow("desativado pelo Master");
+  expect(q.insert).not.toHaveBeenCalled();
+});
+it("Master-enabled Koffice can be registered without enabling its unconfigured adapter", async () => {
+  m.allowed = true;
+  m.settings = [{ area: "panel-type:koffice", enabled: true }];
+  const q = query({ id, engine: "koffice", panel_url: "https://panel.example.com" });
+  await addPanelServer({ data: { name: "Koffice", engine: "koffice", panelUrl: "https://panel.example.com" } });
+  expect(q.insert).toHaveBeenCalledWith({ user_id: "owner-a", name: "Koffice", engine: "koffice", panel_url: "https://panel.example.com" });
+  await expect(connectPanel({ data: { connectionId: id, username: "test", password: "test" } })).rejects.toThrow("ainda não está disponível");
+  expect(m.login).not.toHaveBeenCalled();
+});
+it("disabled Sigma and ProGestor reject new registrations", async () => {
+  m.allowed = true;
+  m.settings = [{ area: "panel-type:sigma", enabled: false }, { area: "panel-type:progestor", enabled: false }];
+  const q = query({ id });
+  for (const engine of ["sigma", "progestor"] as const) {
+    await expect(addPanelServer({ data: { name: engine, engine, panelUrl: "https://progestor.net" } })).rejects.toThrow("desativado pelo Master");
+  }
+  expect(q.insert).not.toHaveBeenCalled();
+});
+it("failed availability reads never insert a server", async () => {
+  m.allowed = true;
+  m.settingsError = new Error("offline");
+  const q = query({ id });
+  await expect(addPanelServer({ data: { name: "ProStreaming", engine: "progestor", panelUrl: "https://progestor.net" } })).rejects.toThrow("verificar os tipos");
+  expect(q.insert).not.toHaveBeenCalled();
 });
 it("Sigma preparation checks the owner and connection ID and never reads credentials", async () => {
   m.allowed = true;

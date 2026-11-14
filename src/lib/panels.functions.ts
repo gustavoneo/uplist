@@ -11,6 +11,7 @@ import {
   panelServerMigrationInput,
   panelCanConnect,
   panelCanTrySigma,
+  panelTypeEnabled,
   type PanelServer,
 } from "./panels";
 import {
@@ -48,6 +49,10 @@ export const addPanelServer = createServerFn({ method: "POST" })
   .inputValidator((data) => panelServerInput.parse(data))
   .handler(async ({ context, data }) => {
     await assertAnyFeature(context.supabase, ["paineis"]);
+    const settings = await context.supabase.from("admin_area_settings").select("area,enabled");
+    if (settings.error) throw new Error("Não foi possível verificar os tipos de painel disponíveis.");
+    if (!panelTypeEnabled(data.engine, settings.data ?? []))
+      throw new Error("O cadastro deste tipo de painel está desativado pelo Master.");
     const result = await context.supabase
       .from("panel_servers")
       .insert({

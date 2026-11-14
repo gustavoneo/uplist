@@ -155,6 +155,20 @@
       "when": 1794592907007,
       "tag": "0021_encrypted_panel_credentials",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "7",
+      "when": 1794652815448,
+      "tag": "0022_master_panel_type_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 23,
+      "version": "7",
+      "when": 1794652878825,
+      "tag": "0023_master_global_panel_shutdown",
+      "breakpoints": true
     }
   ]
 }
