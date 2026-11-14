@@ -10,12 +10,15 @@ export interface PortalDriver {
   macCase: "lower" | "upper";
   /** Portal also accepts lists via its public "Upload Playlist" page (MAC + Device Key), used when MAC login is refused. */
   uploadPage?: boolean;
+  /** BOB Premium requires device_id on playlist operations and a separate edit endpoint. */
+  deviceBound?: boolean;
 }
 
 export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "epic-play": { family: "epic", host: "https://backend-epicplay.onrender.com", macCase: "upper" },
   "9xtream-4k-player": { family: "mkas", host: "https://api.mkas-media.com", macCase: "lower" },
   "bob-player": { family: "bob", host: "https://bobplayer.com", referer: "https://bobplayer.com/login", macCase: "lower" },
+  "bob-premium": { family: "bob", host: "https://bobtvpremium.com", referer: "https://bobtvpremium.com/device/login", macCase: "lower", deviceBound: true },
   "ibo-player": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
   "fun-play": { family: "quick", host: "https://api.funplays.app", macCase: "upper" },
   qplay: { family: "quick", host: "https://qplayer.life", macCase: "upper" },

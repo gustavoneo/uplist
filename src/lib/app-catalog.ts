@@ -4,6 +4,7 @@ import dreamTvLogo from "@/assets/dream-tv-logo.png.asset.json";
 import epicPlayLogo from "@/assets/epic-play-logo.png.asset.json";
 import smartIptvPlayerLogo from "@/assets/smart-iptv-player-logo.jpg.asset.json";
 import boxPlayerLogo from "@/assets/box-player-logo.jpg.asset.json";
+import bobPremiumLogo from "@/assets/bob-premium-logo.png.asset.json";
 
 // App catalog supplied by the user (name + logo URL).
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
@@ -132,8 +133,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "bob-premium",
   "name": "BOB PREMIUM",
-  "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1734554526998x333107931195849150/logo%20bob%20premium.png",
-  "direct": false
+  "logo": bobPremiumLogo.url,
+  "direct": true
  },
  {
   "id": "bob-pro",

@@ -128,8 +128,18 @@ async function bob(d: PortalDriver, data: Input, mac: string) {
     const isCookie = t.includes("=");
     return {
       Origin: h, Referer: `${h}/dashboard`,
+      ...(d.deviceBound ? { "X-Client-Origin": h } : {}),
       ...(isCookie ? { Cookie: t } : { Authorization: `Bearer ${t}`, "x-device-token": t, Cookie: `token=${t}` }),
     };
+  };
+  const deviceId = async () => {
+    const r = await call(`${h}/frontend/device`, { headers: auth(data.token), manual: true });
+    const b = r.body as { device?: { _id?: unknown; mac_address?: unknown } } | null;
+    if (failed(r) || !b?.device || typeof b.device._id !== "string" || !b.device._id
+      || typeof b.device.mac_address !== "string" || b.device.mac_address.toLowerCase() !== mac.toLowerCase()) {
+      throw new Error("Não foi possível confirmar o aparelho desta sessão. Conecte novamente.");
+    }
+    return b.device._id;
   };
   switch (data.action) {
     case "captcha": {
@@ -143,8 +153,8 @@ async function bob(d: PortalDriver, data: Input, mac: string) {
     case "login": {
       const r = await call(`${h}/frontend/device/login`, {
         method: "POST",
-        headers: { Origin: h, Referer: d.referer ?? h, ...(data.cookie ? { Cookie: data.cookie } : {}) },
-        json: { mac_address: mac, device_key: data.key ?? "", captcha: (data.captcha ?? "").trim().toUpperCase(), token: data.captchaToken ?? "", captcha_token: data.captchaToken ?? "" },
+        headers: { Origin: h, Referer: d.referer ?? h, ...(d.deviceBound ? { "X-Client-Origin": h } : {}), ...(data.cookie ? { Cookie: data.cookie } : {}) },
+        json: { mac_address: mac, device_key: data.key ?? "", captcha: (data.captcha ?? "").trim().toUpperCase(), token: data.captchaToken ?? "", ...(!d.deviceBound ? { captcha_token: data.captchaToken ?? "" } : {}) },
       });
       if (failed(r)) return fail(r, "MAC, Device Key ou código de verificação inválidos");
       const b = r.body as Record<string, unknown> | null;
@@ -162,12 +172,24 @@ async function bob(d: PortalDriver, data: Input, mac: string) {
       return { ok: true as const, token, cookie: sessionCookie, expires: extractExpiry(r.body) };
     }
     case "list": {
-      const r = await call(`${h}/frontend/device/playlists`, { headers: auth(data.token) });
+      const id = d.deviceBound ? await deviceId() : undefined;
+      const r = await call(`${h}/frontend/device/playlists`, { headers: auth(data.token), ...(id ? { method: "POST", json: { device_id: id } } : {}) });
       if (failed(r)) return fail(r, "Não foi possível ler as playlists");
       return { ok: true as const, playlists: extractPlaylists(r.body), expires: extractExpiry(r.body) };
     }
     case "save": {
-      const p = data.playlist!;
+      const p = data.playlist;
+      if (!p) return { ok: false as const, error: "Dados da playlist ausentes." };
+      if (d.deviceBound) {
+        const id = await deviceId();
+        const common = { device_id: id, playlist_name: p.name, username: "", password: "", playlist_type: "general", provider_email: "", provider_number: "", pin: p.pin ?? "" };
+        const r = await call(p.id ? `${h}/frontend/device/editPlaylist/${encodeURIComponent(p.id)}` : `${h}/frontend/device/savePlaylist`, {
+          method: p.id ? "PUT" : "POST", headers: auth(data.token), manual: true,
+          json: p.id ? { ...common, url: p.url, is_protected: p.pin ? 1 : 0, epg_url: "", code: "", currentPin: data.pin ?? "" }
+            : { ...common, current_playlist_url_id: -1, playlist_url: p.url, protect: p.pin ? 1 : 0, xml_url: "" },
+        });
+        return failed(r) ? fail(r, "Não foi possível salvar") : { ok: true as const };
+      }
       const r = await call(`${h}/frontend/device/savePlaylist`, {
         method: "POST", headers: { ...auth(data.token), "X-Client-Origin": h },
         json: { current_playlist_url_id: p.id ? p.id : -1, playlist_url: p.url, playlist_name: p.name, username: "", password: "", playlist_type: "general", protect: h.includes("bobplayer") ? (p.pin ? 1 : 0) : (p.pin ? "true" : "false"), xml_url: "", pin: p.pin ?? "" },
@@ -175,7 +197,8 @@ async function bob(d: PortalDriver, data: Input, mac: string) {
       return failed(r) ? fail(r, "Não foi possível salvar") : { ok: true as const };
     }
     case "delete": {
-      const r = await call(`${h}/frontend/device/deletePlayListUrl/${encodeURIComponent(data.playlistId ?? "")}`, { method: "DELETE", headers: auth(data.token), json: { pin: data.pin ?? "" } });
+      const id = d.deviceBound ? await deviceId() : undefined;
+      const r = await call(`${h}/frontend/device/deletePlayListUrl/${encodeURIComponent(data.playlistId ?? "")}`, { method: "DELETE", headers: auth(data.token), json: { pin: data.pin ?? "", ...(id ? { device_id: id } : {}) }, ...(d.deviceBound ? { manual: true } : {}) });
       return failed(r) ? fail(r, "Não foi possível excluir (confira o PIN)") : { ok: true as const };
     }
     default:
