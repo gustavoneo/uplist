@@ -6,7 +6,7 @@ export function formatMac(input: string): string {
 }
 
 export function isValidMac(mac: string): boolean {
-  return /^([0-9A-Z]{2}:){5}[0-9A-Z]{2}$/.test(mac);
+  return /^([0-9A-Z]{2}:){5}[0-9A-Z]{2}$/i.test(mac);
 }
 
 export function maskMac(mac: string): string {

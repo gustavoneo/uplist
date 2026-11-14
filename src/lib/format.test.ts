@@ -11,4 +11,11 @@ describe("MACs fora do padrão", () => {
     expect(formatMac("sr:un:nz:qm:91:2j")).toBe("SR:UN:NZ:QM:91:2J");
     expect(isValidMac("SR:UN:NZ:QM:91:2J")).toBe(true);
   });
+  it("accepts saved FunPlay MACs in either letter case without altering their value", async () => {
+    const { isValidMac } = await import("./iptv");
+    expect(isValidMac("sr:un:nz:qm:91:2j")).toBe(true);
+    expect(isValidMac("SR:un:NZ:qm:91:2J")).toBe(true);
+    expect(isValidMac("SR:UN:NZ:QM:91:2")).toBe(false);
+    expect(isValidMac("SR:UN:NZ:QM:91:2!")).toBe(false);
+  });
 });

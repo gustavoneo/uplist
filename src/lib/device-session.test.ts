@@ -2,9 +2,40 @@ import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ call: vi.fn(), solve: vi.fn() }));
 vi.mock("@/lib/queued-portal", () => ({ queuedPortalAction: m.call }));
 vi.mock("@/lib/captcha.functions", () => ({ solveCaptcha: m.solve }));
-import { autoLogin, readPlaylistsFrom, sendPlaylistTo } from "./device-session";
+import { autoLogin, deviceCall, readPlaylistsFrom, sendPlaylistTo } from "./device-session";
 beforeEach(() => vi.clearAllMocks());
 const smarters = { id: "tv", name: "Test", appId: "ibo-smarters", mac: "AA:BB:CC:DD:EE:FF", key: "sample-key", lastAccess: 0, playlists: [] };
+const funplay = { ...smarters, appId: "fun-play", mac: "SR:UN:NZ:QM:91:2J" };
+it("preserves Vanessa's FunPlay MAC through shared send, replication and migration TV delivery", async () => {
+  m.call.mockResolvedValueOnce({ ok: true, token: "sample-token" }).mockResolvedValueOnce({ ok: true })
+    .mockResolvedValueOnce({ ok: true, playlists: [] });
+  await sendPlaylistTo(funplay, { id: "draft", name: "Sala", url: "https://example.com/list", status: "active" });
+  expect(m.call.mock.calls.map(([input]) => [input.data.appId, input.data.mac, input.data.action])).toEqual([
+    ["fun-play", "SR:UN:NZ:QM:91:2J", "login"], ["fun-play", "SR:UN:NZ:QM:91:2J", "save"], ["fun-play", "SR:UN:NZ:QM:91:2J", "list"],
+  ]);
+  expect(funplay.playlists).toEqual([]);
+});
+it("preserves the FunPlay MAC during read-only Clientes synchronization", async () => {
+  m.call.mockResolvedValueOnce({ ok: true, token: "sample-token" }).mockResolvedValueOnce({ ok: true, playlists: [] });
+  expect(await readPlaylistsFrom(funplay)).toEqual([]);
+  expect(m.call.mock.calls.map(([input]) => [input.data.mac, input.data.action])).toEqual([
+    ["SR:UN:NZ:QM:91:2J", "login"], ["SR:UN:NZ:QM:91:2J", "list"],
+  ]);
+});
+it("passes the exact MAC and provider error through the DNS operation path", async () => {
+  m.call.mockResolvedValue({ ok: false, error: "Device Key incorreta" });
+  expect(await deviceCall(funplay, { action: "login", key: funplay.key })).toEqual({ ok: false, error: "Device Key incorreta" });
+  expect(m.call.mock.calls[0]?.[0].data.mac).toBe("SR:UN:NZ:QM:91:2J");
+});
+it("stops shared TV sends on a FunPlay login refusal without saving, replaying or changing existing lists", async () => {
+  m.call.mockResolvedValue({ ok: false, error: "Device Key incorreta" });
+  const existing = { id: "saved", name: "Atual", url: "https://example.com/old", status: "active" as const };
+  const client = { ...funplay, playlists: [existing] };
+  await expect(sendPlaylistTo(client, { id: "draft", name: "Nova", url: "https://example.com/new", status: "active" })).rejects.toThrow("Device Key incorreta");
+  expect(m.call).toHaveBeenCalledTimes(1);
+  expect(m.call.mock.calls[0]?.[0].data.action).toBe("login");
+  expect(client.playlists).toEqual([existing]);
+});
 it("uses the same Smarters login/save/read path for Clientes, replication and transfer sends", async () => {
   m.call.mockResolvedValueOnce({ ok: true, token: "sample-device-token" })
     .mockResolvedValueOnce({ ok: true })
