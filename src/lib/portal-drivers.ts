@@ -24,6 +24,8 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "bob-player": { family: "bob", host: "https://bobplayer.com", referer: "https://bobplayer.com/login", macCase: "lower" },
   "bob-premium": { family: "bob", host: "https://bobtvpremium.com", referer: "https://bobtvpremium.com/device/login", macCase: "lower", deviceBound: true },
   "ibo-player": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
+  "ibo-player-pro": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
+  "ibo-pro-player": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
   "fun-play": { family: "quick", host: "https://api.funplays.app", macCase: "upper" },
   qplay: { family: "quick", host: "https://qplayer.life", macCase: "upper" },
   "quick-player": { family: "quick", host: "https://quickplayer.app", macCase: "upper" },

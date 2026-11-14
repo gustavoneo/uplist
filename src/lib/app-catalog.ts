@@ -8,6 +8,8 @@ import bobPremiumLogo from "@/assets/bob-premium-logo.png.asset.json";
 import iptvPlayerLogo from "@/assets/iptv-player-logo.png.asset.json";
 import capPlayerLogo from "@/assets/cap-player-logo.png.asset.json";
 import fastPlayerLogo from "@/assets/fast-player-logo.png.asset.json";
+import iboPlayerProLogo from "@/assets/ibo-player-pro.png.asset.json";
+import iboProPlayerLogo from "@/assets/ibo-pro-player.png.asset.json";
 
 // App catalog supplied by the user (name + logo URL).
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
@@ -304,8 +306,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "ibo-player-pro",
   "name": "IBO PLAYER PRO",
-  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721058726027x735646428818075500/IBO%20PLAYER%20PRO%204.png",
-  "direct": false
+  "logo": iboPlayerProLogo.url,
+  "direct": true
  },
  {
   "id": "ibo-player-pro-ibosol",
@@ -316,8 +318,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "ibo-pro-player",
   "name": "IBO PRO PLAYER",
-  "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1753896539658x981801994880085400/logo%20ibo%20pro%20player.png",
-  "direct": false
+  "logo": iboProPlayerLogo.url,
+  "direct": true
  },
  {
   "id": "ibo-smarters",
