@@ -19,6 +19,13 @@ describe("portal error and external portals", () => {
 });
 
 describe("upload-page session", () => {
+  it("BOX PLAYER uses the official MAC/Device Key upload API and is available for selection", () => {
+    const driver = getDriver("box-player");
+    expect(driver).toEqual({ family: "quick", host: "https://api.boxplayer.io", macCase: "lower", uploadPage: true });
+    if (!driver) throw new Error("BOX PLAYER driver missing");
+    expect(macFor(driver, "AA:BB:CC:DD:EE:FF")).toBe("aa:bb:cc:dd:ee:ff");
+    expect(enabledApps().filter((app) => app.id === "box-player")).toHaveLength(1);
+  });
   it("SMART IPTV PLAYER uses its own official upload API and lowercase MAC, distinct from SMART IPTV PLAY", () => {
     const driver = getDriver("smart-iptv-player");
     expect(driver).toEqual({ family: "quick", host: "https://api.smart-iptv-player.com", macCase: "lower", uploadPage: true });

@@ -3,6 +3,7 @@ import duplexPlayLogo from "@/assets/iptv-duplex-play-logo-square.png.asset.json
 import dreamTvLogo from "@/assets/dream-tv-logo.png.asset.json";
 import epicPlayLogo from "@/assets/epic-play-logo.png.asset.json";
 import smartIptvPlayerLogo from "@/assets/smart-iptv-player-logo.jpg.asset.json";
+import boxPlayerLogo from "@/assets/box-player-logo.jpg.asset.json";
 
 // App catalog supplied by the user (name + logo URL).
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
@@ -143,8 +144,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "box-player",
   "name": "BOX PLAYER",
-  "logo": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-detailse8c12ee8-b088-4b04-8f43-8aa6615b1030_app.jpg_1771600838289",
-  "direct": false
+  "logo": boxPlayerLogo.url,
+  "direct": true
  },
  {
   "id": "cap-player",
