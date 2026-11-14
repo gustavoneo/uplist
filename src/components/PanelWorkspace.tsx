@@ -5,7 +5,7 @@ import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { Button } from "@/components/ui/button";
 import { getPanelConnection, prepareSigmaServerChange } from "@/lib/panels.functions";
 import { sigmaServerChange } from "@/lib/sigma-browser";
-import { resolvePlaylistPanel } from "@/lib/panel-playlist-origin";
+import { AmbiguousPlaylistPanelError, resolvePlaylistPanel } from "@/lib/panel-playlist-origin";
 import { panelCanConnect, panelCanTrySigma, panelConnectionUnavailable, PANEL_CATALOG } from "@/lib/panels";
 import { usePanelSessions } from "@/components/PanelSessions";
 import { SigmaMigration } from "@/components/SigmaMigration";
@@ -24,7 +24,7 @@ export function PanelWorkspace({ userId, mode, initialUrl, playlistOnly = false,
   const query = useSuspenseQuery(queryOptions({ queryKey: ["panel-connection", userId], queryFn: () => getPanelConnection() }));
   const { sessions } = usePanelSessions();
   const authorize = useServerFn(prepareSigmaServerChange);
-  const [origin, setOrigin] = useState<{ url: string; id?: string; error?: string } | null>(null);
+  const [origin, setOrigin] = useState<{ url: string; id?: string; error?: string; candidates?: string[] } | null>(null);
   const [id, setId] = useState("");
   const [sourceId, setSourceId] = useState("");
   const [sourceUrls, setSourceUrls] = useState("");
@@ -51,7 +51,8 @@ export function PanelWorkspace({ userId, mode, initialUrl, playlistOnly = false,
       const { origin, token } = await readOrigin(id);
       return sigmaServerChange.playlist(origin, token, customerId);
     }, (id) => query.data.find((server) => server.id === id)?.name ?? "Painel").then((id) => { if (alive) setOrigin({ url: initialUrl, id }); }, (error) => {
-      if (alive) setOrigin({ url: initialUrl, error: error instanceof Error ? error.message : "Não foi possível verificar o painel de origem." });
+      if (alive) setOrigin({ url: initialUrl, error: error instanceof Error ? error.message : "Não foi possível verificar o painel de origem.",
+        ...(error instanceof AmbiguousPlaylistPanelError ? { candidates: error.connectionIds } : {}) });
     });
     return () => { alive = false; };
   }, [boundChange, initialUrl, query.data, sessions, authorize]);
@@ -74,8 +75,16 @@ export function PanelWorkspace({ userId, mode, initialUrl, playlistOnly = false,
           <Server className="text-primary" /><span className="min-w-0 break-words">{server.name}<span className="block text-xs font-normal text-muted-foreground">{panelConnectionUnavailable(server) ? "Sem integração" : PANEL_CATALOG.find((engine) => engine.id === server.engine)?.name}</span></span>{selected?.id === server.id && <CheckCircle2 className="ml-auto" />}
         </Button>)}
       </div>
+      {boundChange && origin?.url === initialUrl && !selected && origin.candidates && <div className="space-y-3">
+        <p className="text-sm text-muted-foreground">{origin.error} A troca continuará somente dentro do painel escolhido.</p>
+        <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label="Painéis encontrados para este cliente">
+          {available.filter((server) => origin.candidates?.includes(server.id) && sessions[server.id]).map((server) => <Button key={server.id} type="button" variant="outline" className="transfer-choice" onClick={() => {
+            setOrigin({ url: initialUrl, id: server.id }); flow.advance("operation");
+          }}><Server className="text-primary" /><span className="min-w-0 break-words">{server.name}<span className="block text-xs font-normal text-muted-foreground">{server.panel_url}</span></span></Button>)}
+        </div>
+      </div>}
     </div>
-    {boundChange && !selected && <p role={origin?.error ? "alert" : "status"} className="text-sm text-muted-foreground">{origin?.url === initialUrl && origin.error ? origin.error : "Verificando o painel da lista atual…"}</p>}
+    {boundChange && !selected && !origin?.candidates && <p role={origin?.error ? "alert" : "status"} className="text-sm text-muted-foreground">{origin?.url === initialUrl && origin.error ? origin.error : "Verificando o painel da lista atual…"}</p>}
     {!available.length && <p className="text-sm text-muted-foreground">{mode === "change" ? "Nenhum painel Sigma cadastrado para troca." : "Nenhum servidor cadastrado."}</p>}
     {selected && <>
       <div data-transfer-target="operation"><TransferConnection name={selected.name} engine={PANEL_CATALOG.find((engine) => engine.id === selected.engine)?.name} /></div>

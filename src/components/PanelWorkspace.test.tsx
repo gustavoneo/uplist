@@ -128,3 +128,23 @@ it("CineHUB participates in the same Sigma migration and internal change flows",
   view.rerender(<PanelWorkspace userId="owner" mode="change" />);
   expect(screen.getByTestId("change")).toHaveTextContent("cine");
 });
+it("lets the customer choose between verified matching panels before opening internal destinations", async () => {
+  m.data = [
+    { id: "slim", name: "SlimPlus", engine: "sigma", panel_url: "https://painelplus.site", connected_at: null },
+    { id: "x3", name: "X3", engine: "sigma", panel_url: "https://painelx3.digital", connected_at: null },
+    { id: "other", name: "Outro painel", engine: "sigma", panel_url: "https://other.example", connected_at: null },
+  ];
+  m.sessions = { slim: { token: "a", balance: "1" }, x3: { token: "b", balance: "1" }, other: { token: "c", balance: "1" } };
+  m.authorize.mockImplementation(async ({ data }: { data: { connectionId: string } }) => ({ origin: data.connectionId }));
+  const initialUrl = "https://shared.example/get.php?username=one";
+  m.customers.mockImplementation(async (origin: string) => ({ customers: [{ id: origin, username: origin === "other" ? "different" : "one", url: initialUrl }], lastPage: 1 }));
+  render(<PanelWorkspace userId="owner" mode="change" initialUrl={initialUrl} />);
+  await screen.findByRole("group", { name: "Painéis encontrados para este cliente" });
+  expect(screen.queryByTestId("change")).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: /Outro painel/ })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: /X3/ }));
+  expect(screen.getByTestId("change")).toHaveTextContent("x3");
+  expect(screen.getByRole("button", { name: /X3/ })).toBeDisabled();
+  expect(screen.queryByRole("button", { name: /SlimPlus/ })).not.toBeInTheDocument();
+  expect(screen.queryByTestId("migration")).not.toBeInTheDocument();
+});

@@ -1,5 +1,12 @@
 import { playlistIdentity } from "./migration-targets";
 
+export class AmbiguousPlaylistPanelError extends Error {
+  constructor(public readonly connectionIds: string[]) {
+    super("O usuário da lista foi encontrado em mais de um painel. Escolha o painel atual do cliente.");
+    this.name = "AmbiguousPlaylistPanelError";
+  }
+}
+
 export function samePlaylistCustomer(expected: string, returned: string): boolean {
   const source = playlistIdentity(expected), actual = playlistIdentity(returned);
   return !!source && !!actual && source.username === actual.username;
@@ -50,7 +57,12 @@ export async function resolvePlaylistPanel(
     if (exact.length) resolved = exact;
   }
   if (!resolved.length && failures.length) throw new Error(`Não foi possível localizar o usuário nos painéis consultados. ${failures.join(" ")}`);
-  if (resolved.length !== 1) throw new Error(resolved.length ? "Mais de uma conexão corresponde à lista atual. A troca foi bloqueada." : "Não foi possível identificar o painel da lista atual. Conecte o painel de origem em Painéis; para outro painel, use Migração entre painéis.");
+  if (resolved.length > 1) {
+    const candidates = resolved.filter((match) => match.customers.length === 1).map((match) => match.id);
+    if (candidates.length) throw new AmbiguousPlaylistPanelError(candidates);
+    throw new Error("Mais de um cliente corresponde ao usuário da lista. A troca foi bloqueada.");
+  }
+  if (!resolved.length) throw new Error("Não foi possível identificar o painel da lista atual. Conecte o painel de origem em Painéis; para outro painel, use Migração entre painéis.");
   const match = resolved[0];
   if (match && match.customers.length !== 1) throw new Error("Mais de um cliente corresponde ao usuário da lista. A troca foi bloqueada.");
   const id = match?.id;
