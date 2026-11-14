@@ -7,6 +7,7 @@ import boxPlayerLogo from "@/assets/box-player-logo.jpg.asset.json";
 import bobPremiumLogo from "@/assets/bob-premium-logo.png.asset.json";
 import iptvPlayerLogo from "@/assets/iptv-player-logo.png.asset.json";
 import capPlayerLogo from "@/assets/cap-player-logo.png.asset.json";
+import fastPlayerLogo from "@/assets/fast-player-logo.png.asset.json";
 
 // App catalog supplied by the user (name + logo URL).
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
@@ -243,8 +244,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "fast-player",
   "name": "FAST PLAYER",
-  "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1770060477580x507879340439079550/Fast.png",
-  "direct": false
+  "logo": fastPlayerLogo.url,
+  "direct": true
  },
  {
   "id": "fenix-player",
