@@ -122,3 +122,13 @@ it("marks Best Play as current without choosing a destination or moving the cust
   expect(screen.getAllByRole("combobox")[1]).toHaveValue("orion");
   expect(m.move).not.toHaveBeenCalled();
 });
+it("keeps the selected panel customer unique across all pages before allowing internal changes", async () => {
+  m.authorize.mockResolvedValue({ origin: "https://painelx3.digital" });
+  m.servers.mockResolvedValue([{ id: "s1", name: "Principal", packages: [{ id: "p1", name: "Premium" }] }]);
+  m.customers.mockImplementation(async (_origin: string, _token: string, page: number) => ({ customers: [{ id: `c${page}`, username: "one", name: `Client ${page}` }], lastPage: 2 }));
+  render(<PanelServerChange connectionId="x3" session={{ token: "synthetic", balance: "5" }} initialUrl="https://example.test/get.php?username=one" />);
+  await screen.findByRole("alert");
+  expect(m.customers).toHaveBeenCalledWith("https://painelx3.digital", "synthetic", 2, "one", "");
+  expect(screen.getByRole("button", { name: /Revisar troca/ })).toBeDisabled();
+  expect(m.move).not.toHaveBeenCalled();
+});

@@ -46,16 +46,24 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
     finally { lock.current = false; setBusy(false); }
   };
   const search = async (next: number, isActive: () => boolean = () => true) => {
-    const result = await sigmaServerChange.customers(await authorize(), session.token, next, identity?.username ?? username, initialUrl ? "" : source);
+    const origin = await authorize();
+    const result = await sigmaServerChange.customers(origin, session.token, next, identity?.username ?? username, initialUrl ? "" : source);
     const verified: X3Customer[] = [];
     if (initialUrl) {
-      for (const customer of result.customers) {
-        if (customer.username !== identity?.username) continue;
-        verified.push(customer);
+      const unique = new Map<string, X3Customer>();
+      let current = result;
+      for (let currentPage = 1; currentPage <= current.lastPage; currentPage++) {
+        if (currentPage > 1) current = await sigmaServerChange.customers(origin, session.token, currentPage, identity?.username ?? "", "");
+        if (!isActive()) return;
+        for (const customer of current.customers) {
+          if (customer.username === identity?.username) unique.set(customer.id, customer);
+        }
       }
+      if (unique.size > 1) throw new Error("Mais de um cliente corresponde ao usuário da lista neste painel. Confira o cliente no painel antes de trocar.");
+      verified.push(...unique.values());
     }
     if (!isActive()) return;
-    setCustomers(initialUrl ? verified : result.customers); setPage(next); setPages(result.lastPage); setPicked([]); setReview(false);
+    setCustomers(initialUrl ? verified : result.customers); setPage(initialUrl ? 1 : next); setPages(initialUrl ? 1 : result.lastPage); setPicked([]); setReview(false);
   };
   const loadDestinations = async (isActive: () => boolean = () => true) => {
     const list = await sigmaMigration.servers(await authorize(), session.token);
