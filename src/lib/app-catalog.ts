@@ -164,7 +164,7 @@ export const APP_CATALOG: CatalogApp[] = [
   "id": "core-player",
   "name": "CORE PLAYER",
   "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1770060482466x327626556861685800/Core.png",
-  "direct": false
+  "direct": true
  },
  {
   "id": "cr7-player",

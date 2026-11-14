@@ -19,6 +19,13 @@ describe("portal error and external portals", () => {
 });
 
 describe("upload-page session", () => {
+  it("CORE PLAYER uses the official MAC/Device Key upload API and is available for selection", () => {
+    const driver = getDriver("core-player");
+    expect(driver).toEqual({ family: "quick", host: "https://api.coreplayer.io", macCase: "lower", uploadPage: true });
+    if (!driver) throw new Error("CORE PLAYER driver missing");
+    expect(macFor(driver, "B8:41:D9:50:1D:48")).toBe("b8:41:d9:50:1d:48");
+    expect(enabledApps().filter((app) => app.id === "core-player")).toHaveLength(1);
+  });
   it("BOX PLAYER uses the official MAC/Device Key upload API and is available for selection", () => {
     const driver = getDriver("box-player");
     expect(driver).toEqual({ family: "quick", host: "https://api.boxplayer.io", macCase: "lower", uploadPage: true });
