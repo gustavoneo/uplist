@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from "vitest";
 import { areaAvailable, userFeatureInput } from "./admin";
-import { PANEL_CATALOG, panelLoginInput, panelServerInput, panelCanConnect } from "./panels";
+import { PANEL_CATALOG, panelLoginInput, panelServerInput, panelCanConnect, panelCanTrySigma, panelConnectionUnavailable } from "./panels";
 import { sealSession, openSession } from "./panel-session.server";
 import { readProgestor, loginProgestor } from "./progestor.server";
 afterEach(() => {
@@ -134,4 +134,15 @@ it("login is not successful merely because a cookie was returned", async () => {
     .mockResolvedValueOnce(new Response('{"ok":false}'));
   vi.stubGlobal("fetch", mock);
   await expect(loginProgestor("test", "test")).rejects.toThrow("Login não confirmado");
+});
+
+it("CineHUB uses the fixed experimental Sigma adapter without opening other hosts", () => {
+  const server = { engine: "sigma", panel_url: "https://painelcinehub.top" };
+  expect(panelServerInput.safeParse({ name: "CineHUB", engine: server.engine, panelUrl: server.panel_url }).success).toBe(true);
+  expect(panelCanTrySigma(server)).toBe(true);
+  expect(panelCanConnect(server)).toBe(false);
+  expect(panelConnectionUnavailable(server)).toBeNull();
+  expect(panelConnectionUnavailable({ ...server, panel_url: "https://painelcinehub.top.evil.com" })).not.toBeNull();
+  expect(panelConnectionUnavailable({ engine: "sigma", panel_url: "https://painelx3.digital" })).toBeNull();
+  expect(panelConnectionUnavailable({ engine: "progestor", panel_url: "https://progestor.net" })).toBeNull();
 });

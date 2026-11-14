@@ -105,3 +105,26 @@ it("opens Vellaris for 153828 even when an earlier panel refuses its saved sessi
   await waitFor(() => expect(screen.getByTestId("change")).toHaveTextContent("vellaris"));
   expect(m.customers).toHaveBeenCalledWith("vellaris", "synthetic-b", 1, "153828", "");
 });
+it("does not select or mount unverified panel operations even with a stored token", () => {
+  m.data = [
+    { id: "cine", name: "Não integrado", engine: "sigma", panel_url: "https://unverified.example.com", connected_at: null },
+    { id: "x3", name: "X3", engine: "sigma", panel_url: "https://painelx3.digital", connected_at: null },
+  ];
+  m.sessions = { cine: { token: "synthetic", balance: "1" } };
+  render(<PanelWorkspace userId="owner" mode="import" />);
+  for (const choice of screen.getAllByRole("button", { name: /Não integrado/ })) {
+    expect(choice).toBeDisabled();
+    fireEvent.click(choice);
+  }
+  expect(m.source).not.toHaveBeenCalled();
+  expect(m.migration).not.toHaveBeenCalled();
+  expect(m.authorize).not.toHaveBeenCalled();
+});
+it("CineHUB participates in the same Sigma migration and internal change flows", () => {
+  m.data = [{ id: "cine", name: "CineHUB", engine: "sigma", panel_url: "https://painelcinehub.top", connected_at: null }];
+  m.sessions = { cine: { token: "synthetic", balance: "1" } };
+  const view = render(<PanelWorkspace userId="owner" mode="import" />);
+  expect(m.migration).toHaveBeenLastCalledWith(expect.objectContaining({ connectionId: "cine" }));
+  view.rerender(<PanelWorkspace userId="owner" mode="change" />);
+  expect(screen.getByTestId("change")).toHaveTextContent("cine");
+});

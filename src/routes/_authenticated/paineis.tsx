@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
-import { PANEL_CATALOG, panelServerInput, panelTypeEnabled, type PanelServer } from "@/lib/panels";
+import { PANEL_CATALOG, panelServerInput, panelTypeEnabled, panelConnectionUnavailable, type PanelServer } from "@/lib/panels";
 import { loginSigma, readSigma, SigmaSessionExpiredError } from "@/lib/sigma-browser";
 import {
   addPanelServer,
@@ -88,6 +88,8 @@ function Panels() {
   const [name, setName] = useState(""),
     [engine, setEngine] = useState<PanelServer["engine"]>("progestor"),
     [panelUrl, setPanelUrl] = useState("");
+  const registration = panelServerInput.safeParse({ name: name || "Servidor", engine, panelUrl });
+  const registrationWarning = registration.success ? panelConnectionUnavailable({ engine, panel_url: registration.data.panelUrl }) : null;
   const [search, setSearch] = useState("");
   const [busy, setBusy] = useState(false),
     [error, setError] = useState("");
@@ -255,12 +257,13 @@ function Panels() {
                 disabled={busy}
               />
             </div>
+            {registrationWarning && <p role="status" className="text-sm text-warning">{registrationWarning}</p>}
             {engine === "koffice" && (
               <p className="text-sm text-muted-foreground">
                 Cadastro disponível; conexão em preparação.
               </p>
             )}
-            {engine === "sigma" && <p className="text-sm text-muted-foreground">Login experimental para os endereços cadastrados de SlimPlus, Vellaris e X3; outros endereços aguardam validação.</p>}
+            {engine === "sigma" && <p className="text-sm text-muted-foreground">Login experimental para os endereços cadastrados de SlimPlus, Vellaris, X3 e CineHUB; outros endereços aguardam validação.</p>}
             {error && (
               <p role="alert" className="text-sm text-destructive">
                 {error}

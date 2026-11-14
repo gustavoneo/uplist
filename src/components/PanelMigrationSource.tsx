@@ -4,7 +4,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
 import { getPanelCustomers, prepareSigmaMigration } from "@/lib/panels.functions";
-import { PANEL_PAGE_SIZE, panelCanConnect, panelCanTrySigma, type PanelCustomer, type PanelServer } from "@/lib/panels";
+import { PANEL_PAGE_SIZE, panelCanConnect, panelCanTrySigma, panelConnectionUnavailable, type PanelCustomer, type PanelServer } from "@/lib/panels";
 import { readSigma, sigmaServerChange, type SigmaSession } from "@/lib/sigma-browser";
 import { CLIENTS_KEY, type Client } from "@/lib/clients";
 import { useCloudStore } from "@/hooks/use-cloud-store";
@@ -80,7 +80,7 @@ export function PanelMigrationSource({ server, session, onSelected }: { server: 
     }
   }
   function changePage(next: number) { setPage(next); setPicked([]); onSelected(""); }
-  if (!connected) return <p className="text-sm text-muted-foreground">Conecte o servidor de origem em Painéis.</p>;
+  if (!connected) return <p className="text-sm text-muted-foreground">{panelConnectionUnavailable(server) ?? "Conecte o servidor de origem em Painéis."}</p>;
   return <section className="transfer-form space-y-4">
     <Input aria-label="Buscar cliente de origem" placeholder="Nome ou usuário" value={search} onChange={(e) => { setSearch(e.target.value); setPage(1); setPicked([]); onSelected(""); }} />
     {rows.map((row) => <div key={row.id} className="transfer-customer space-y-3">

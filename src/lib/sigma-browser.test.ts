@@ -33,11 +33,18 @@ it("reports an unrecognized server response instead of a successful empty list",
   vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ unexpected: true })));
   await expect(sigmaMigration.servers("https://painelplus.site", "synthetic")).rejects.toThrow("/api/servers");
 });
-it("allows only the three fixed Sigma origins, not arbitrary hosts or lookalikes", () => {
-  for (const panel_url of ["https://painelplus.site", "https://painelvellaris.top", "https://painelx3.digital"])
+it("allows only fixed Sigma origins, not arbitrary hosts or lookalikes", () => {
+  for (const panel_url of ["https://painelplus.site", "https://painelvellaris.top", "https://painelx3.digital", "https://painelcinehub.top"])
     expect(panelCanTrySigma({ engine: "sigma", panel_url })).toBe(true);
   for (const panel_url of ["http://painelplus.site", "https://painelplus.site.evil.com", "https://127.0.0.1", "https://other.example.com"])
     expect(panelCanTrySigma({ engine: "sigma", panel_url })).toBe(false);
+});
+it("CineHUB logs in through the shared Sigma path and confirms the account", async () => {
+  const fetcher = vi.fn().mockResolvedValueOnce(json({ token: "synthetic" })).mockResolvedValueOnce(json({ id: 1, username: "test", credits: 3 }));
+  vi.stubGlobal("fetch", fetcher);
+  expect(await loginSigma("https://painelcinehub.top", "test", "synthetic-password")).toEqual({ token: "synthetic", balance: "3" });
+  expect(fetcher.mock.calls.map((args) => args[0])).toEqual(["https://painelcinehub.top/api/auth/login", "https://painelcinehub.top/api/auth/me"]);
+  expect(JSON.parse(fetcher.mock.calls[0]?.[1].body)).toEqual({ username: "test", password: "synthetic-password", "cap-token": "" });
 });
 it("logs in once and confirms the profile before returning a tab-only session", async () => {
   const fetcher = vi.fn().mockResolvedValueOnce(json({ token: "synthetic-only" }))

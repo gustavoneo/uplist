@@ -114,7 +114,13 @@ export const SIGMA_LOGIN_ORIGINS = [
   "https://painelplus.site",
   "https://painelvellaris.top",
   "https://painelx3.digital",
+  "https://painelcinehub.top",
 ] as const;
 export function panelCanTrySigma(server: { engine: string; panel_url: string }) {
   return server.engine === "sigma" && SIGMA_LOGIN_ORIGINS.some((origin) => origin === server.panel_url);
+}
+
+export function panelConnectionUnavailable(server: { engine: string; panel_url: string }): string | null {
+  if (panelCanConnect(server) || panelCanTrySigma(server)) return null;
+  return "Este endereço ainda não tem integração com o UpLIST. O cadastro salva apenas o painel; conexão, migração e troca de servidor estão indisponíveis.";
 }

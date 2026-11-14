@@ -27,3 +27,14 @@ it("clears the password even after a rejected connection without replaying login
   await waitFor(() => expect(screen.getByLabelText("Senha")).toHaveValue(""));
   expect(onConnect).toHaveBeenCalledTimes(1);
 });
+it("CineHUB accepts credentials through the shared named-card login", async () => {
+  const onConnect = vi.fn().mockResolvedValue(undefined);
+  render(<PanelServerCard server={{ ...server, name: "CineHUB", panel_url: "https://painelcinehub.top" }} busy={false} onConnect={onConnect} onOpen={vi.fn()} onRefresh={vi.fn()} onDisconnect={vi.fn()} onRemove={vi.fn()} />);
+  expect(screen.getByLabelText("Usuário")).toBeEnabled();
+  expect(screen.getByLabelText("Senha")).toBeEnabled();
+  fireEvent.change(screen.getByLabelText("Usuário"), { target: { value: "test" } });
+  fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "synthetic-password" } });
+  fireEvent.click(screen.getByRole("button", { name: "Conectar conta" }));
+  await waitFor(() => expect(onConnect).toHaveBeenCalledWith("test", "synthetic-password"));
+  expect(onConnect).toHaveBeenCalledTimes(1);
+});

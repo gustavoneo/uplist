@@ -6,7 +6,7 @@ import { Button } from "@/components/ui/button";
 import { getPanelConnection, prepareSigmaServerChange } from "@/lib/panels.functions";
 import { sigmaServerChange } from "@/lib/sigma-browser";
 import { resolvePlaylistPanel } from "@/lib/panel-playlist-origin";
-import { panelCanConnect, panelCanTrySigma, PANEL_CATALOG } from "@/lib/panels";
+import { panelCanConnect, panelCanTrySigma, panelConnectionUnavailable, PANEL_CATALOG } from "@/lib/panels";
 import { usePanelSessions } from "@/components/PanelSessions";
 import { SigmaMigration } from "@/components/SigmaMigration";
 import { ProgestorMigration } from "@/components/ProgestorMigration";
@@ -30,7 +30,7 @@ export function PanelWorkspace({ userId, mode, initialUrl, playlistOnly = false,
   const [sourceUrls, setSourceUrls] = useState("");
   const flow = useTransferScroll();
   const available = query.data.filter((server) => mode === "change" ? server.engine === "sigma" : true);
-  const defaultServer = available.find((server) => sessions[server.id] || (panelCanConnect(server) && server.connected_at)) ?? available[0];
+  const defaultServer = available.find((server) => !panelConnectionUnavailable(server) && (sessions[server.id] || (panelCanConnect(server) && server.connected_at))) ?? available.find((server) => !panelConnectionUnavailable(server)) ?? available[0];
   const boundChange = mode === "change" && !!initialUrl;
   const selected = boundChange ? available.find((server) => origin?.url === initialUrl && server.id === origin.id) : available.find((server) => server.id === id) ?? defaultServer;
   useEffect(() => {
@@ -63,15 +63,15 @@ export function PanelWorkspace({ userId, mode, initialUrl, playlistOnly = false,
       <TransferSectionTitle number="01">Servidor de origem</TransferSectionTitle>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="group" aria-label="Servidores de origem">
         <Button className="transfer-choice" variant="outline" aria-pressed={!sourceId} onClick={() => { setSourceId(""); setSourceUrls(""); flow.advance("destination"); }}><Link2 className="text-primary" /><span>Link M3U</span>{!sourceId && <CheckCircle2 className="ml-auto" />}</Button>
-        {query.data.map((server) => <Button className="transfer-choice" key={server.id} disabled={server.id === selected?.id} aria-pressed={sourceId === server.id} variant="outline" onClick={() => { setSourceId(server.id); setSourceUrls(""); flow.advance("source"); }}><Server className="text-muted-foreground" /><span>{server.name}</span>{sourceId === server.id && <CheckCircle2 className="ml-auto" />}</Button>)}
+        {query.data.map((server) => <Button className="transfer-choice" key={server.id} disabled={server.id === selected?.id || !!panelConnectionUnavailable(server)} aria-pressed={sourceId === server.id} variant="outline" onClick={() => { setSourceId(server.id); setSourceUrls(""); flow.advance("source"); }}><Server className="text-muted-foreground" /><span className="min-w-0 break-words">{server.name}{panelConnectionUnavailable(server) && <span className="block text-xs font-normal">Sem integração</span>}</span>{sourceId === server.id && <CheckCircle2 className="ml-auto" />}</Button>)}
       </div>
       {source && <div data-transfer-target="source"><PanelMigrationSource key={source.id} server={source} {...(sessions[source.id] ? { session: sessions[source.id] } : {})} onSelected={(urls) => { setSourceUrls(urls); if (urls) flow.advance("destination"); }} /></div>}
     </section>}
     <div data-transfer-target="destination" className="transfer-destination space-y-4">
       <TransferSectionTitle number={mode === "change" || playlistOnly ? "01" : "02"}>{mode === "change" ? "Painel do cliente" : "Painel que receberá os clientes"}</TransferSectionTitle>
       <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3" role="group" aria-label="Painéis">
-        {(boundChange ? selected ? [selected] : [] : available).map((server) => <Button key={server.id} disabled={boundChange || mode === "import" && server.id === sourceId} variant="outline" aria-pressed={selected?.id === server.id} onClick={() => { setId(server.id); flow.advance("operation"); }} className="transfer-choice">
-          <Server className="text-primary" /><span className="min-w-0 break-words">{server.name}<span className="block text-xs font-normal text-muted-foreground">{PANEL_CATALOG.find((engine) => engine.id === server.engine)?.name}</span></span>{selected?.id === server.id && <CheckCircle2 className="ml-auto" />}
+        {(boundChange ? selected ? [selected] : [] : available).map((server) => <Button key={server.id} disabled={boundChange || !!panelConnectionUnavailable(server) || mode === "import" && server.id === sourceId} variant="outline" aria-pressed={selected?.id === server.id} onClick={() => { setId(server.id); flow.advance("operation"); }} className="transfer-choice">
+          <Server className="text-primary" /><span className="min-w-0 break-words">{server.name}<span className="block text-xs font-normal text-muted-foreground">{panelConnectionUnavailable(server) ? "Sem integração" : PANEL_CATALOG.find((engine) => engine.id === server.engine)?.name}</span></span>{selected?.id === server.id && <CheckCircle2 className="ml-auto" />}
         </Button>)}
       </div>
     </div>
@@ -85,7 +85,7 @@ export function PanelWorkspace({ userId, mode, initialUrl, playlistOnly = false,
           : <SigmaMigration key={`${selected.id}:${importUrls}`} connectionId={selected.id} connectionName={selected.name} session={session} initialUrls={importUrls} playlistOnly={playlistOnly} {...(onMigrated ? { onMigrated } : {})} />
         : panelCanConnect(selected) && selected.connected_at && mode === "import"
           ? sourceId && !sourceUrls ? <p className="text-sm text-muted-foreground">Selecione os clientes de origem e prepare as listas.</p> : <ProgestorMigration key={`${selected.id}:${importUrls}`} connectionId={selected.id} connectionName={selected.name} initialUrls={importUrls} playlistOnly={playlistOnly} {...(onMigrated ? { onMigrated } : {})} />
-          : <p className="text-sm text-muted-foreground">{mode === "change" && selected.engine !== "sigma" ? "Troca interna indisponível neste painel; destinos e modalidades ainda não foram validados." : panelCanTrySigma(selected) || panelCanConnect(selected) ? "Conecte este servidor em Painéis com usuário e senha." : "As ações deste tipo de painel ainda não foram validadas."}</p>}
+          : <p className="text-sm text-muted-foreground">{mode === "change" && selected.engine !== "sigma" ? "Troca interna indisponível neste painel; destinos e modalidades ainda não foram validados." : panelCanTrySigma(selected) || panelCanConnect(selected) ? "Conecte este servidor em Painéis com usuário e senha." : panelConnectionUnavailable(selected)}</p>}
     </>}
     <div className="mt-5 border-t pt-4"><Button variant="ghost" asChild><Link to="/paineis"><Server className="size-4" />Gerenciar conexões<ArrowUpRight className="size-4" /></Link></Button></div>
   </div>;

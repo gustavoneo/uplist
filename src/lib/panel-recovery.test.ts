@@ -54,3 +54,10 @@ describe("automatic saved panel recovery", () => {
     expect((await recoverPanelConnection(pro, undefined, api)).status).toBe("unavailable");
   });
 });
+it("CineHUB restores the same Sigma session without credentials or new login", async () => {
+  const api = reads();
+  vi.mocked(api.prepare).mockResolvedValue({ origin: "https://painelcinehub.top" });
+  expect(await recoverPanelConnection({ ...server, id: "cine", name: "CineHUB", panel_url: "https://painelcinehub.top" }, session, api)).toMatchObject({ status: "active", total: 42 });
+  expect(api.account).toHaveBeenCalledWith("https://painelcinehub.top", "synthetic");
+  expect(api.progestor).not.toHaveBeenCalled();
+});
