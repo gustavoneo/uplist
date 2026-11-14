@@ -78,6 +78,11 @@ it("never retries rejected, redirected or uncertain playlist sends", async () =>
     expect(m.fetch).toHaveBeenCalledTimes(1);
   }
 });
+it("accepts the existing playlist PIN used by DNS changes and the playlist editor", async () => {
+  m.fetch.mockResolvedValue(response({ success: true }));
+  expect(await call({ action: "save", token: "sample-device-token", playlist: { id: "p1", name: "Sala", url: "https://example.com/list", pin: "1234" } })).toEqual({ ok: true });
+  expect(JSON.parse(m.fetch.mock.calls[0]?.[1].body)).toMatchObject({ pin: "1234", newPin: "1234" });
+});
 it("checks feature access and session before any provider action", async () => {
   expect(await call({ action: "save", playlist: { name: "Sala", url: "https://example.com/list" } })).toMatchObject({ ok: false });
   m.access.mockRejectedValue(new Error("Denied"));

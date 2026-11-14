@@ -56,7 +56,7 @@ export async function iboSmartersPortal(data: PortalInput, mac: string, request:
       if (!p) return { ok: false, error: "Dados da playlist ausentes." };
       const r = p.id
         ? await send(`/web/device/playlists/${encodeURIComponent(p.id)}`, "PATCH", {
-          name: p.name.trim(), url: p.url.trim(), ...(data.pin ? { pin: data.pin } : {}),
+          name: p.name.trim(), url: p.url.trim(), ...((data.pin ?? p.pin) ? { pin: data.pin ?? p.pin } : {}),
           ...(p.pin ? { protect: true, newPin: p.pin } : {}),
         })
         : await send("/playlist/register-direct", "POST", {
