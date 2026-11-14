@@ -329,7 +329,7 @@ async function quick(d: PortalDriver, data: Input, mac: string) {
         const expires = info["payed"] ? "Licença paga" : info["free_trial"] != null ? `Teste: ${String(info["free_trial"])} dia(s)` : null;
         return { ok: true as const, token: `${UPLOAD_SESSION}${d.macOnly ? "mac" : (data.key ?? "").trim()}`, cookie: "", expires };
       }
-      const r = await call(`${h}/api/login_by_mac`, { method: "POST", json: { mac, key: data.key ?? "" } });
+      const r = await call(`${h}/api/login_by_mac`, { method: "POST", json: { mac, key: (data.key ?? "").trim() } });
       if (failed(r)) return fail(r, "MAC ou Device Key inválidos");
       // FunPlay/QuickPlayer return the JWT as the "message" string.
       const m = (r.body as { message?: unknown } | null)?.message;

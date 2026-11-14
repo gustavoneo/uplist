@@ -156,7 +156,7 @@ function PlaylistsPage() {
     setLoading(true);
     try {
       const r = await portal(c, { action: "login", key: c.key, ...extra });
-      if (!r.ok || !r.token) { toast.error(`MAC inválido para o app ${findApp(c.appId)?.name ?? ""}`, { description: `Confira se o cliente usa este app e se o MAC/Device Key estão corretos. Nada foi salvo.${r.ok ? "" : ` (${r.error})`}` }); return false; }
+      if (!r.ok || !r.token) { toast.error(`Não foi possível conectar ao ${findApp(c.appId)?.name ?? "aplicativo"}`, { description: r.ok ? "O portal não devolveu o acesso. Nenhuma playlist foi alterada." : `${r.error} Nenhuma playlist foi alterada.` }); return false; }
       const list = await fetchRemoteList(c, r.token);
       finishSession(c, { token: r.token, expires: list?.expires ?? r.expires ?? null }, list?.playlists);
       return true;
