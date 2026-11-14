@@ -1,4 +1,4 @@
-import type { Client } from "./clients";
+import { personKey, type Client } from "./clients";
 
 export function playlistIdentity(value: string): { origin: string; username: string } | null {
   try {
@@ -14,6 +14,14 @@ export function matchingDevices(clients: Client[], oldUrl: string): Client[] {
     const saved = playlistIdentity(playlist.url);
     return saved?.origin === identity.origin && saved.username === identity.username;
   }));
+}
+
+/** Expand verified source devices to the same customer groups used in Clientes. */
+export function matchingCustomerDevices(clients: Client[], oldUrl: string, sentDeviceIds: string[] = []): Client[] {
+  const sent = new Set(sentDeviceIds);
+  const anchors = [...matchingDevices(clients, oldUrl), ...clients.filter((client) => sent.has(client.id))];
+  const people = new Set(anchors.map(personKey));
+  return clients.filter((client) => people.has(personKey(client)));
 }
 // Username alone cannot establish the panel host: only use one distinct saved URL,
 // and require the reseller to review it before submitting to a destination.
