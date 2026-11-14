@@ -23,7 +23,7 @@ import { TrialLocked } from "@/components/TrialLocked";
 import { trialLimitReached } from "@/lib/clients";
 import { solveCaptcha } from "@/lib/captcha.functions";
 import { captchaPng } from "@/lib/captcha-image";
-import { externalPortal, friendlyPortalError, getDriver, isUploadSession, needsCaptcha } from "@/lib/portal-drivers";
+import { externalPortal, friendlyPortalError, getDriver, isUploadSession, needsCaptcha, needsDeviceKey } from "@/lib/portal-drivers";
 import type { PortalInput as FullPortalInput } from "@/lib/portal.functions";
 import { queuedPortalAction } from "@/lib/queued-portal";
 import { sendPlaylistTo } from "@/lib/device-session";
@@ -258,11 +258,12 @@ function PlaylistsPage() {
 
   function connect() {
     if (!isValidMac(mac)) { toast.error("MAC inválido", { description: "Use o formato XX:XX:XX:XX:XX:XX" }); return; }
-    if (!key.trim()) { toast.error("Informe a Device Key / senha do app"); return; }
+    if (needsDeviceKey(appId) && !key.trim()) { toast.error("Informe a Device Key / senha do app"); return; }
+    const deviceKey = needsDeviceKey(appId) ? key : "";
     const existing = clients.find((x) => x.mac === mac && x.appId === appId);
     const c: Client = existing
-      ? { ...existing, key, name: name || existing.name, whatsapp: whatsapp || existing.whatsapp, notes: notes.trim() || existing.notes }
-      : { id: crypto.randomUUID(), name: name || "Sem nome", whatsapp: whatsapp || undefined, notes: notes.trim() || undefined, appId, mac, key, lastAccess: Date.now(), playlists: [] };
+      ? { ...existing, key: deviceKey, name: name || existing.name, whatsapp: whatsapp || existing.whatsapp, notes: notes.trim() || existing.notes }
+      : { id: crypto.randomUUID(), name: name || "Sem nome", whatsapp: whatsapp || undefined, notes: notes.trim() || undefined, appId, mac, key: deviceKey, lastAccess: Date.now(), playlists: [] };
     if (!existing && save && trialBlocked(c)) return;
     if (existing) upsert(c);
     pendingSave.current = !existing && save ? c.id : null;
@@ -355,12 +356,12 @@ function PlaylistsPage() {
           <Field label="Endereço MAC da TV / Aparelho:">
             <Input className="h-12 rounded-xl bg-field font-mono" placeholder="00:1A:79:XX:XX:XX" value={mac} onChange={(e) => setMac(formatMac(e.target.value))} />
           </Field>
-          <Field label="Device Key / Senha do app:" extra={
+          {needsDeviceKey(appId) && <Field label="Device Key / Senha do app:" extra={
             <button type="button" onClick={() => setShowKey(!showKey)} className="flex items-center gap-1 text-xs font-semibold text-highlight">
               {showKey ? <EyeOff className="h-3.5 w-3.5" /> : <Eye className="h-3.5 w-3.5" />} {showKey ? "Ocultar" : "Mostrar"}
             </button>}>
             <Input className="h-12 rounded-xl bg-field" type={showKey ? "text" : "password"} value={key} onChange={(e) => setKey(e.target.value)} />
-          </Field>
+          </Field>}
           <div className="grid gap-3 sm:grid-cols-2">
             <Field label="Nome do cliente:"><Input className="h-11 rounded-xl" placeholder="Ex: João Silva" value={name} onChange={(e) => setName(e.target.value)} /></Field>
             <Field label="WhatsApp:"><Input className="h-11 rounded-xl" placeholder="(21)99999-9999" inputMode="tel" value={formatPhone(whatsapp)} onChange={(e) => setWhatsapp(formatPhone(e.target.value))} /></Field>
@@ -492,7 +493,7 @@ function ClientDialog({ open, onClose, onSave, defaultAppId }: { open: boolean; 
   function submit() {
     if (!name.trim()) { toast.error("Informe o nome do cliente"); return; }
     if (!isValidMac(mac)) { toast.error("MAC inválido"); return; }
-    onSave({ id: crypto.randomUUID(), name: name.trim(), whatsapp: whatsapp || undefined, appId, mac, key, lastAccess: Date.now(), playlists: [] });
+    onSave({ id: crypto.randomUUID(), name: name.trim(), whatsapp: whatsapp || undefined, appId, mac, key: needsDeviceKey(appId) ? key : "", lastAccess: Date.now(), playlists: [] });
     onClose();
   }
   return (
@@ -506,7 +507,7 @@ function ClientDialog({ open, onClose, onSave, defaultAppId }: { open: boolean; 
             {ACTIVE_APPS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
           <Input className="font-mono" placeholder="MAC (XX:XX:XX:XX:XX:XX)" value={mac} onChange={(e) => setMac(formatMac(e.target.value))} />
-          <Input placeholder="Device Key / Senha" value={key} onChange={(e) => setKey(e.target.value)} />
+          {needsDeviceKey(appId) && <Input placeholder="Device Key / Senha" value={key} onChange={(e) => setKey(e.target.value)} />}
         </div>
         <DialogFooter><Button onClick={submit}>Cadastrar</Button></DialogFooter>
       </DialogContent>

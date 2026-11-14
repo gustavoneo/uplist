@@ -10,6 +10,8 @@ export interface PortalDriver {
   macCase: "lower" | "upper";
   /** Portal also accepts lists via its public "Upload Playlist" page (MAC + Device Key), used when MAC login is refused. */
   uploadPage?: boolean;
+  /** Public playlist submission needs only MAC, with name/mac/url multipart fields. */
+  macOnly?: boolean;
   /** BOB Premium requires device_id on playlist operations and a separate edit endpoint. */
   deviceBound?: boolean;
 }
@@ -29,6 +31,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "brasil-iptv": { family: "quick", host: "https://api.brasiliptv.me", macCase: "lower", uploadPage: true },
   "box-player": { family: "quick", host: "https://api.boxplayer.io", macCase: "lower", uploadPage: true },
   "core-player": { family: "quick", host: "https://api.coreplayer.io", macCase: "lower", uploadPage: true },
+  "iptv-player": { family: "quick", host: "https://api.iptvplayer.in", macCase: "lower", uploadPage: true, macOnly: true },
   "abe-player": { family: "abe", host: "https://abeplayertv.com", macCase: "lower" },
   "hd-player": { family: "quick", host: "https://api.hdplayer.live", macCase: "lower", uploadPage: true },
   "iptv-playerio": { family: "quick", host: "https://api.iptvplayer.io", macCase: "lower", uploadPage: true },
@@ -64,6 +67,7 @@ export const isUploadSession = (token?: string) => !!token && token.startsWith(U
 export const getDriver = (appId: string): PortalDriver | undefined => PORTAL_DRIVERS[appId];
 
 export const needsCaptcha = (appId: string) => getDriver(appId)?.family === "bob";
+export const needsDeviceKey = (appId: string) => !getDriver(appId)?.macOnly;
 
 export function macFor(driver: PortalDriver, mac: string) {
   return driver.macCase === "upper" ? mac.toUpperCase() : mac.toLowerCase();

@@ -257,10 +257,18 @@ async function uploadPage(d: PortalDriver, data: Input, mac: string) {
       // The upload page cannot read the lists already on the TV.
       return { ok: true as const, playlists: [] };
     case "save": {
-      const p = data.playlist!;
+      const p = data.playlist;
+      if (!p) return { ok: false as const, error: "Dados da playlist ausentes." };
       if (p.id) return { ok: false as const, error: "Este app não permite editar listas pelo site. Envie uma nova lista ou edite na TV." };
       const site = h.replace("://api.", "://");
-      const r = await call(`${h}/api/device/send_playlist`, { method: "POST", headers: { Authorization: "Bearer null", Origin: site, Referer: `${site}/` }, json: { name: p.name.trim(), mac, device_key: key, playlist: p.url.trim() } });
+      if (d.macOnly && p.pin) return { ok: false as const, error: "Este app não oferece proteção por PIN no envio pelo site." };
+      const form = new FormData();
+      if (d.macOnly) { form.set("name", p.name.trim()); form.set("mac", mac); form.set("url", p.url.trim()); }
+      const r = await call(`${h}${d.macOnly ? "/api/playlist_with_mac" : "/api/device/send_playlist"}`, {
+        method: "POST", manual: true,
+        headers: { Origin: site, Referer: `${site}/`, ...(!d.macOnly ? { Authorization: "Bearer null" } : {}) },
+        ...(d.macOnly ? { form } : { json: { name: p.name.trim(), mac, device_key: key, playlist: p.url.trim() } }),
+      });
       if (failed(r)) {
         const msg = (extractMessage(r.body) ?? "").toLowerCase();
         if (msg.includes("wrong key")) return { ok: false as const, error: "Device Key inválida. Abra a tela \"Add Playlist\" no app da TV e confira a chave." };
@@ -279,6 +287,7 @@ async function uploadPage(d: PortalDriver, data: Input, mac: string) {
 async function quick(d: PortalDriver, data: Input, mac: string) {
   const h = d.host;
   if (d.uploadPage && isUploadSession(data.token)) return uploadPage(d, data, mac);
+  if (d.macOnly && data.action !== "login") return { ok: false as const, error: "Sessão expirada. Conecte novamente." };
   const auth = { Authorization: `Bearer ${data.token ?? ""}` };
   const add = async (p: NonNullable<Input["playlist"]>) => {
     const f = new FormData();
@@ -294,15 +303,16 @@ async function quick(d: PortalDriver, data: Input, mac: string) {
   };
   switch (data.action) {
     case "login": {
-      const v = await call(`${h}/api/validate_mac?mac=${encodeURIComponent(mac)}`, {}).catch(() => null);
+      const v = await call(`${h}/api/validate_mac?mac=${encodeURIComponent(mac)}`, { manual: true }).catch(() => null);
       if (d.uploadPage) {
         // Lists only reach the TV through the portal's "Upload Playlist" page (MAC + Device Key per list), so always use it.
         const vb = (v?.body ?? null) as { error?: unknown; message?: unknown } | null;
         const info = vb && typeof vb.message === "object" && vb.message ? vb.message as Record<string, unknown> : null;
         if (!v || failed(v) || !info) return { ok: false as const, error: "MAC não encontrado neste app. Confira o app escolhido e o MAC." };
-        if (!(data.key ?? "").trim()) return { ok: false as const, error: "Informe a Device Key mostrada na tela \"Add Playlist\" do app." };
+        if (d.macOnly && (typeof info["mac"] !== "string" || info["mac"].toLowerCase() !== mac.toLowerCase())) return { ok: false as const, error: "O portal não confirmou o MAC informado." };
+        if (!d.macOnly && !(data.key ?? "").trim()) return { ok: false as const, error: "Informe a Device Key mostrada na tela \"Add Playlist\" do app." };
         const expires = info["payed"] ? "Licença paga" : info["free_trial"] != null ? `Teste: ${String(info["free_trial"])} dia(s)` : null;
-        return { ok: true as const, token: `${UPLOAD_SESSION}${(data.key ?? "").trim()}`, cookie: "", expires };
+        return { ok: true as const, token: `${UPLOAD_SESSION}${d.macOnly ? "mac" : (data.key ?? "").trim()}`, cookie: "", expires };
       }
       const r = await call(`${h}/api/login_by_mac`, { method: "POST", json: { mac, key: data.key ?? "" } });
       if (failed(r)) return fail(r, "MAC ou Device Key inválidos");

@@ -5,6 +5,7 @@ import epicPlayLogo from "@/assets/epic-play-logo.png.asset.json";
 import smartIptvPlayerLogo from "@/assets/smart-iptv-player-logo.jpg.asset.json";
 import boxPlayerLogo from "@/assets/box-player-logo.jpg.asset.json";
 import bobPremiumLogo from "@/assets/bob-premium-logo.png.asset.json";
+import iptvPlayerLogo from "@/assets/iptv-player-logo.png.asset.json";
 
 // App catalog supplied by the user (name + logo URL).
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
@@ -385,8 +386,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "iptv-player",
   "name": "IPTV PLAYER",
-  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052260217x596481489239866500/M3U%20iptv%20Player.png",
-  "direct": false
+  "logo": iptvPlayerLogo.url,
+  "direct": true
  },
  {
   "id": "iptv-playerio",

@@ -21,6 +21,7 @@ import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { PlaylistDialog } from "@/components/PlaylistDialog";
 import { sendPlaylistTo, readPlaylistsFrom } from "@/lib/device-session";
 import type { Playlist } from "@/lib/clients";
+import { needsDeviceKey } from "@/lib/portal-drivers";
 
 const directoryOptions = (userId: string, input: DirectoryInput) => queryOptions({
   queryKey: ["client-directory", userId, input],
@@ -323,7 +324,7 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
     setSaving(true);
     const ok = await onSave({
       id: initial?.id ?? crypto.randomUUID(), name: name.trim(), whatsapp: whatsapp.trim() || undefined, notes: notes.trim() || undefined,
-      appId, mac, key, lastAccess: initial?.lastAccess ?? Date.now(), playlists: initial?.playlists ?? [],
+      appId, mac, key: needsDeviceKey(appId) ? key : "", lastAccess: initial?.lastAccess ?? Date.now(), playlists: initial?.playlists ?? [],
     });
     setSaving(false);
     if (ok) onClose();
@@ -350,7 +351,7 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
             </div>
           </div>
           <Input className="font-mono" placeholder="MAC (XX:XX:XX:XX:XX:XX)" value={mac} onChange={(e) => setMac(formatMac(e.target.value))} />
-          <Input placeholder="Device Key / Senha do app" value={key} onChange={(e) => setKey(e.target.value)} />
+          {needsDeviceKey(appId) && <Input placeholder="Device Key / Senha do app" value={key} onChange={(e) => setKey(e.target.value)} />}
           <Input placeholder="Observações (opcional)" value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>
         <DialogFooter><Button disabled={saving} className="bg-cta text-primary-foreground" onClick={submit}>{saving ? "Salvando…" : initial?.id ? "Salvar" : "Cadastrar"}</Button></DialogFooter>
