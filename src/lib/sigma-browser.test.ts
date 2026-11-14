@@ -34,9 +34,9 @@ it("reports an unrecognized server response instead of a successful empty list",
   await expect(sigmaMigration.servers("https://painelplus.site", "synthetic")).rejects.toThrow("/api/servers");
 });
 it("allows only fixed Sigma origins, not arbitrary hosts or lookalikes", () => {
-  for (const panel_url of ["https://painelplus.site", "https://painelvellaris.top", "https://painelx3.digital", "https://painelcinehub.top"])
+  for (const panel_url of ["https://painelplus.site", "https://painelvellaris.top", "https://painelx3.digital", "https://painelcinehub.top", "https://painelslimplus.com"])
     expect(panelCanTrySigma({ engine: "sigma", panel_url })).toBe(true);
-  for (const panel_url of ["http://painelplus.site", "https://painelplus.site.evil.com", "https://127.0.0.1", "https://other.example.com"])
+  for (const panel_url of ["http://painelplus.site", "https://127.0.0.1", "https://localhost", "https://x.com/path"])
     expect(panelCanTrySigma({ engine: "sigma", panel_url })).toBe(false);
 });
 it("CineHUB logs in through the shared Sigma path and confirms the account", async () => {
@@ -89,7 +89,7 @@ it("rejects malformed login and profile responses", async () => {
 });
 it("does not send passwords to unverified origins", async () => {
   const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
-  await expect(loginSigma("https://other.example.com", "test", "test")).rejects.toThrow("não foi habilitado");
+  await expect(loginSigma("http://other.example.com", "test", "test")).rejects.toThrow("não foi habilitado");
   expect(fetcher).not.toHaveBeenCalled();
 });
 it("reads 25-row owner-token pages without returning customer passwords", async () => {

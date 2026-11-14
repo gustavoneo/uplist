@@ -142,7 +142,8 @@ it("CineHUB uses the fixed experimental Sigma adapter without opening other host
   expect(panelCanTrySigma(server)).toBe(true);
   expect(panelCanConnect(server)).toBe(false);
   expect(panelConnectionUnavailable(server)).toBeNull();
-  expect(panelConnectionUnavailable({ ...server, panel_url: "https://painelcinehub.top.evil.com" })).not.toBeNull();
+  expect(panelConnectionUnavailable({ engine: "sigma", panel_url: "https://qualquer-sigma.com" })).toBeNull();
+  expect(panelConnectionUnavailable({ engine: "koffice", panel_url: "https://qualquer-sigma.com" })).not.toBeNull();
   expect(panelConnectionUnavailable({ engine: "sigma", panel_url: "https://painelx3.digital" })).toBeNull();
   expect(panelConnectionUnavailable({ engine: "progestor", panel_url: "https://progestor.net" })).toBeNull();
 });

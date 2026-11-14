@@ -43,7 +43,7 @@ describe("automatic saved panel recovery", () => {
   it("does not contact unsupported panels or panels without saved sessions", async () => {
     const api = reads();
     await recoverPanelConnection(server, undefined, api);
-    await recoverPanelConnection({ ...server, panel_url: "https://unverified.example" }, session, api);
+    await recoverPanelConnection({ ...server, engine: "koffice", panel_url: "https://unverified.example" }, session, api);
     expect(api.prepare).not.toHaveBeenCalled(); expect(api.progestor).not.toHaveBeenCalled();
   });
   it("recognizes refused ProGestor sessions without treating transport failures as expiration", async () => {

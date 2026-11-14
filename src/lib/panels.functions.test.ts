@@ -258,9 +258,11 @@ it("Sigma preparation checks the owner and connection ID and never reads credent
   expect(q.select).toHaveBeenCalledWith("id,engine,panel_url");
   expect(q.update).not.toHaveBeenCalled();
 });
-it("Sigma preparation rejects unverified domains and missing owner rows", async () => {
+it("Sigma preparation accepts any Sigma panel address, rejects other engines and missing owner rows", async () => {
   m.allowed = true;
-  query({ id, engine: "sigma", panel_url: "https://unverified.example.com" });
+  query({ id, engine: "sigma", panel_url: "https://painelslimplus.com" });
+  expect(await prepareSigmaConnection({ data: { connectionId: id } })).toEqual({ connectionId: id, origin: "https://painelslimplus.com" });
+  query({ id, engine: "koffice", panel_url: "https://painelslimplus.com" });
   await expect(prepareSigmaConnection({ data: { connectionId: id } })).rejects.toThrow("não foi habilitado");
   query(null);
   await expect(prepareSigmaConnection({ data: { connectionId: id } })).rejects.toThrow("não encontrado");

@@ -117,7 +117,8 @@ export const SIGMA_LOGIN_ORIGINS = [
   "https://painelcinehub.top",
 ] as const;
 export function panelCanTrySigma(server: { engine: string; panel_url: string }) {
-  return server.engine === "sigma" && SIGMA_LOGIN_ORIGINS.some((origin) => origin === server.panel_url);
+  // Every Sigma-engine panel shares the same API regardless of its name; the browser calls it directly.
+  return server.engine === "sigma" && panelUrl.safeParse(server.panel_url).data === server.panel_url;
 }
 
 export function panelConnectionUnavailable(server: { engine: string; panel_url: string }): string | null {

@@ -145,3 +145,4 @@
 
 - [x] Oferecer envio da nova lista ao app do cliente ao concluir migração (Sigma e ProGestor)
 - [x] Corrigir conexão ProGestor no site publicado (servidor recusava o modo de redirecionamento)
+- [x] Any Sigma-engine panel can connect regardless of name/address

@@ -107,7 +107,7 @@ it("opens Vellaris for 153828 even when an earlier panel refuses its saved sessi
 });
 it("does not select or mount unverified panel operations even with a stored token", () => {
   m.data = [
-    { id: "cine", name: "Não integrado", engine: "sigma", panel_url: "https://unverified.example.com", connected_at: null },
+    { id: "cine", name: "Não integrado", engine: "koffice", panel_url: "https://unverified.example.com", connected_at: null },
     { id: "x3", name: "X3", engine: "sigma", panel_url: "https://painelx3.digital", connected_at: null },
   ];
   m.sessions = { cine: { token: "synthetic", balance: "1" } };
