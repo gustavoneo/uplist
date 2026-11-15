@@ -91,7 +91,7 @@ export function PhoneVerificationGate({ onDone, verified = false, provisionMessa
           <label className="block space-y-2 text-left text-sm font-medium">WhatsApp com DDD
             <div className="relative">
               <Smartphone className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-              <Input ref={phoneField} type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={15} placeholder="(62) 9958-9616" aria-invalid={!phoneValid} aria-describedby={!phoneValid ? "phone-incomplete" : "phone-confirmation"} className="h-12 pl-10 text-lg" value={phone} disabled={busy} onChange={(e) => { setPhone(maskVerificationPhone(e.target.value)); setMessage(""); }} />
+              <Input ref={phoneField} type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={15} placeholder="(XX) XXXXX-XXXX" aria-invalid={!phoneValid} aria-describedby={!phoneValid ? "phone-incomplete" : "phone-confirmation"} className="h-12 pl-10 text-lg" value={phone} disabled={busy} onChange={(e) => { setPhone(maskVerificationPhone(e.target.value)); setMessage(""); }} />
             </div>
           </label>
           {!phoneValid ? <p id="phone-incomplete" className="text-sm text-destructive">{PHONE_INCOMPLETE_MESSAGE}</p> : <p id="phone-confirmation" className="text-center text-lg font-bold text-primary">Confira seu WhatsApp: {phone}</p>}

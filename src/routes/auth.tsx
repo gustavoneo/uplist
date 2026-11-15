@@ -112,7 +112,7 @@ function AuthPage() {
         <form onSubmit={submit} className="space-y-3">
           <Input type="email" required placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
           {mode === "up" && <>
-            <Input type="tel" inputMode="numeric" autoComplete="tel-national" aria-label="WhatsApp com DDD" required maxLength={15} disabled={busy} placeholder="WhatsApp com DDD — (62) 9958-9616" value={phone} onChange={(e) => setPhone(maskVerificationPhone(e.target.value))} />
+            <Input type="tel" inputMode="numeric" autoComplete="tel-national" aria-label="WhatsApp com DDD" required maxLength={15} disabled={busy} placeholder="(XX) XXXXX-XXXX" value={phone} onChange={(e) => setPhone(maskVerificationPhone(e.target.value))} />
             {phoneValid && <p className="text-sm font-medium text-primary">Confira seu WhatsApp: {phone}</p>}
           </>}
           <Input type="password" required minLength={6} placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} />
