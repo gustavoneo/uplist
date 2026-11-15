@@ -25,10 +25,10 @@ describe("WhatsApp phone rules", () => {
     expect(maskVerificationPhone("(62) 99589-616")).toBe("(62) 9958-9616");
     expect(maskVerificationPhone("1121113118")).toBe("(11) 2111-3118");
   });
-  it("uses exactly Central's code as the WhatsApp message, preserving its recipient", () => {
+  it("sends Central's full message with its own code, preserving its recipient", () => {
     const link = new URL(phoneCodeLink("https://wa.me/5511999999999?text=UPL-OLD", "UPL-48291"));
     expect(link.pathname).toBe("/5511999999999");
-    expect(link.searchParams.get("text")).toBe("UPL-48291");
+    expect(link.searchParams.get("text")).toBe("Meu código de cadastro no UpList: UPL-48291");
   });
   it("rejects a non-WhatsApp destination", () => {
     expect(() => phoneCodeLink("https://example.test/5511999999999", "UPL-48291")).toThrow();
