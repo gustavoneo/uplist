@@ -46,18 +46,17 @@ function M3uPage() {
   const resultRef = useRef<HTMLDivElement>(null);
 
   // Desce a tela até o resultado assim que o teste termina e destaca o bloco.
+  // Espera o painel de progresso terminar de recolher para a rolagem parar no ponto certo.
   useEffect(() => {
     if (!result) return;
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        const target = resultRef.current;
-        if (!target) return;
-        const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-        target.scrollIntoView?.({ behavior: reduced ? "instant" : "smooth", block: "start", inline: "nearest" });
-        if (!reduced) target.animate?.([{ opacity: 0.4, transform: "scale(0.985)" }, { opacity: 1, transform: "scale(1)" }], { duration: 450, easing: "ease-out" });
-      });
-    });
-    return () => cancelAnimationFrame(frame);
+    const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+    const timer = setTimeout(() => {
+      const target = resultRef.current;
+      if (!target) return;
+      target.scrollIntoView?.({ behavior: reduced ? "instant" : "smooth", block: "start", inline: "nearest" });
+      if (!reduced) target.animate?.([{ opacity: 0.4, transform: "scale(0.985)" }, { opacity: 1, transform: "scale(1)" }], { duration: 450, easing: "ease-out" });
+    }, reduced ? 0 : 350);
+    return () => clearTimeout(timer);
   }, [result]);
 
   function onLink(v: string) {
