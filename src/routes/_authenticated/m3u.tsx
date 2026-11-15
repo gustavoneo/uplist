@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { BarChart3, Check, Clapperboard, Copy, Film, Gauge, Globe, History, KeyRound, Layers, Link2, Loader2, MonitorSmartphone, Radar, RotateCw, Search, Server, Tag, Trash2, Tv, User, Zap } from "lucide-react";
@@ -43,6 +43,22 @@ function M3uPage() {
   const [result, setResult] = useState<Result | null>(null);
   const [elapsed, setElapsed] = useState(0);
   const [history, setHistory] = useLocalStore<HistoryItem[]>("toolpro.history", []);
+  const resultRef = useRef<HTMLDivElement>(null);
+
+  // Desce a tela até o resultado assim que o teste termina e destaca o bloco.
+  useEffect(() => {
+    if (!result) return;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        const target = resultRef.current;
+        if (!target) return;
+        const reduced = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        target.scrollIntoView?.({ behavior: reduced ? "instant" : "smooth", block: "start", inline: "nearest" });
+        if (!reduced) target.animate?.([{ opacity: 0.4, transform: "scale(0.985)" }, { opacity: 1, transform: "scale(1)" }], { duration: 450, easing: "ease-out" });
+      });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [result]);
 
   function onLink(v: string) {
     setLink(v);
@@ -137,7 +153,7 @@ function M3uPage() {
         )}
       </AnimatePresence>
 
-      {result && <ResultView r={result} ms={elapsed} />}
+      {result && <div ref={resultRef} className="scroll-mt-24"><ResultView r={result} ms={elapsed} /></div>}
 
       <section className="panel p-5 md:p-6">
         <div className="mb-4 flex items-center gap-2">
