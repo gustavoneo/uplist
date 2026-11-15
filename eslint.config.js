@@ -20,6 +20,18 @@ export default tseslint.config(
     },
     rules: {
       ...reactHooks.configs.recommended.rules,
+      "no-restricted-globals": [
+        "error",
+        { name: "confirm", message: "Use a themed AlertDialog instead of a native browser dialog." },
+        { name: "alert", message: "Use a themed app dialog instead of a native browser dialog." },
+        { name: "prompt", message: "Use a themed app dialog instead of a native browser dialog." },
+      ],
+      "no-restricted-properties": [
+        "error",
+        ...["window", "globalThis", "self"].flatMap((object) =>
+          ["confirm", "alert", "prompt"].map((property) => ({ object, property, message: "Use a themed app dialog instead of a native browser dialog." })),
+        ),
+      ],
       "no-restricted-imports": [
         "error",
         {

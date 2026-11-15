@@ -20,6 +20,7 @@ export function PhoneVerificationGate({ onDone, verified = false, provisionMessa
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const phoneField = useRef<HTMLInputElement>(null);
+  const submitting = useRef(false);
   const phoneValid = phoneInput.safeParse({ phone }).success;
   const done = useRef(onDone); done.current = onDone;
   useEffect(() => { if (verified) setConfirmed(true); }, [verified]);
@@ -43,15 +44,17 @@ export function PhoneVerificationGate({ onDone, verified = false, provisionMessa
 
   async function generate(event?: React.FormEvent) {
     event?.preventDefault();
+    if (submitting.current || confirmed || (pending && !expired)) return;
     const parsed = phoneInput.safeParse({ phone });
     if (!parsed.success) { setMessage(PHONE_INCOMPLETE_MESSAGE); return; }
+    submitting.current = true;
     setBusy(true); setMessage("");
     try {
       const r = await request({ data: parsed.data });
       if (r.success && r.code && r.waLink) { setPending({ code: r.code, waLink: r.waLink }); setExpired(false); }
       else setMessage(r.message ?? "Não foi possível gerar o código.");
     } catch { setMessage("Não foi possível gerar o código. Tente novamente."); }
-    finally { setBusy(false); }
+    finally { submitting.current = false; setBusy(false); }
   }
 
   async function retry() {
@@ -88,10 +91,10 @@ export function PhoneVerificationGate({ onDone, verified = false, provisionMessa
           <label className="block space-y-2 text-left text-sm font-medium">WhatsApp com DDD
             <div className="relative">
               <Smartphone className="pointer-events-none absolute left-3 top-1/2 h-5 w-5 -translate-y-1/2 text-muted-foreground" />
-              <Input ref={phoneField} type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={15} placeholder="(DD) 9XXXX-XXXX" aria-invalid={!phoneValid} aria-describedby={!phoneValid ? "phone-incomplete" : "phone-confirmation"} className="h-12 pl-10 text-lg" value={phone} disabled={busy} onChange={(e) => { setPhone(maskVerificationPhone(e.target.value)); setMessage(""); }} />
+              <Input ref={phoneField} type="tel" inputMode="numeric" autoComplete="tel-national" required maxLength={15} placeholder="(62) 9958-9616" aria-invalid={!phoneValid} aria-describedby={!phoneValid ? "phone-incomplete" : "phone-confirmation"} className="h-12 pl-10 text-lg" value={phone} disabled={busy} onChange={(e) => { setPhone(maskVerificationPhone(e.target.value)); setMessage(""); }} />
             </div>
           </label>
-          {!phoneValid ? <p id="phone-incomplete" className="text-sm text-destructive">{PHONE_INCOMPLETE_MESSAGE}</p> : <p id="phone-confirmation" className="text-center text-lg font-bold text-primary">Confira: {phone} é o seu WhatsApp?</p>}
+          {!phoneValid ? <p id="phone-incomplete" className="text-sm text-destructive">{PHONE_INCOMPLETE_MESSAGE}</p> : <p id="phone-confirmation" className="text-center text-lg font-bold text-primary">Confira seu WhatsApp: {phone}</p>}
           <Button type="submit" size="lg" className="h-12 w-full text-base" disabled={busy || !phoneValid}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Gerando código...</> : "Gerar código"}</Button>
         </div>}
 

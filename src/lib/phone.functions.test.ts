@@ -23,11 +23,19 @@ beforeEach(() => {
 });
 
 it("requests a reverse code with phone and email and returns code + link", async () => {
-  m.request.mockResolvedValue({ ok: true, status: 200, data: { verification_id: "v1", code: "ZDF23214", wa_link: "https://wa.me/x", expires_in: 600 } });
+  m.request.mockResolvedValue({ ok: true, status: 200, data: { verification_id: "v1", code: "UPL-48291", wa_link: "https://wa.me/5511999999999?text=old-code", expires_in: 600 } });
   const r = await requestPhoneCode({ data: { phone: "(11)98765-4321" } });
   expect(m.request).toHaveBeenCalledWith("phone/request-code", { phone: "11987654321", email: "owner@example.test" });
-  expect(r).toMatchObject({ success: true, code: "ZDF23214", waLink: "https://wa.me/x" });
+  expect(r).toMatchObject({ success: true, code: "UPL-48291", waLink: "https://wa.me/5511999999999?text=UPL-48291" });
   expect(m.update.mock.calls[0]?.[0]).toMatchObject({ phone: "11987654321", phone_verification_id: "v1" });
+});
+
+it("requests a code for the supplied eight-digit WhatsApp without adding a ninth digit", async () => {
+  m.request.mockResolvedValue({ ok: true, status: 200, data: { verification_id: "v2", code: "UPL-48291", wa_link: "https://wa.me/5511999999999" } });
+  const r = await requestPhoneCode({ data: { phone: "(62) 9958-9616" } });
+  expect(m.request).toHaveBeenCalledWith("phone/request-code", { phone: "6299589616", email: "owner@example.test" });
+  expect(r.success).toBe(true);
+  expect(m.update.mock.calls[0]?.[0]).toMatchObject({ phone: "6299589616", phone_verification_id: "v2" });
 });
 
 it("shows the in-use message on 409", async () => {

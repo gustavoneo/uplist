@@ -4,6 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import { BarChart3, Check, Clapperboard, Copy, Film, Gauge, Globe, History, KeyRound, Layers, Link2, Loader2, MonitorSmartphone, Radar, RotateCw, Search, Server, Tag, Trash2, Tv, User, Zap } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { AlertDialog, AlertDialogTrigger, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter, AlertDialogCancel, AlertDialogAction } from "@/components/ui/alert-dialog";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Progress } from "@/components/ui/progress";
@@ -144,7 +145,13 @@ function M3uPage() {
           <h2 className="text-lg font-black">Histórico</h2>
           <span className="rounded-full bg-field px-2.5 py-0.5 text-xs font-bold text-primary">{history.length}</span>
           {history.length > 0 && (
-            <Button size="sm" variant="ghost" className="ml-auto rounded-lg text-destructive" onClick={() => { if (confirm("Limpar todo o histórico de testes?")) { setHistory([]); toast.success("Histórico limpo"); } }}><Trash2 className="h-3.5 w-3.5" /> Limpar histórico</Button>
+            <AlertDialog>
+              <AlertDialogTrigger asChild><Button size="sm" variant="ghost" className="ml-auto rounded-lg text-destructive"><Trash2 className="h-3.5 w-3.5" /> Limpar histórico</Button></AlertDialogTrigger>
+              <AlertDialogContent>
+                <AlertDialogHeader><AlertDialogTitle>Limpar histórico de testes?</AlertDialogTitle><AlertDialogDescription>Todos os testes salvos no seu histórico serão removidos. Esta ação não pode ser desfeita.</AlertDialogDescription></AlertDialogHeader>
+                <AlertDialogFooter><AlertDialogCancel>Cancelar</AlertDialogCancel><AlertDialogAction className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={() => { setHistory([]); toast.success("Histórico limpo"); }}>Limpar histórico</AlertDialogAction></AlertDialogFooter>
+              </AlertDialogContent>
+            </AlertDialog>
           )}
         </div>
         {history.length === 0 ? (

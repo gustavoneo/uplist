@@ -18,7 +18,7 @@ it("blocks incomplete numbers and submits normalized mobile and landline numbers
   const field = screen.getByRole("textbox", { name: "WhatsApp com DDD" });
   const button = screen.getByRole("button", { name: "Gerar código" });
   expect(button).toBeDisabled();
-  fireEvent.change(field, { target: { value: "1191113118" } });
+  fireEvent.change(field, { target: { value: "629958961" } });
   expect(button).toBeDisabled();
   mocks.request.mockResolvedValue({ success: false, message: "Confira o telefone." });
   fireEvent.change(field, { target: { value: "11911113118" } });
@@ -27,9 +27,33 @@ it("blocks incomplete numbers and submits normalized mobile and landline numbers
   fireEvent.click(button);
   await waitFor(() => expect(mocks.request).toHaveBeenCalledWith({ data: { phone: "11911113118" } }));
   await waitFor(() => expect(button).toBeEnabled());
-  fireEvent.change(field, { target: { value: "1121113118" } });
+  fireEvent.change(field, { target: { value: "6299589616" } });
   fireEvent.click(button);
-  await waitFor(() => expect(mocks.request).toHaveBeenCalledWith({ data: { phone: "1121113118" } }));
+  await waitFor(() => expect(mocks.request).toHaveBeenCalledWith({ data: { phone: "6299589616" } }));
+});
+
+it("blocks rapid duplicate code requests until the first request finishes", async () => {
+  let finish: ((value: unknown) => void) | undefined;
+  mocks.request.mockImplementation(() => new Promise((resolve) => { finish = resolve; }));
+  render(<PhoneVerificationGate onDone={vi.fn()} />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "6299589616" } });
+  const form = screen.getByRole("textbox").closest("form");
+  if (!form) throw new Error("Missing verification form");
+  act(() => { fireEvent.submit(form); fireEvent.submit(form); });
+  expect(mocks.request).toHaveBeenCalledTimes(1);
+  expect(screen.getByRole("button", { name: /Gerando código/ })).toBeDisabled();
+  await act(async () => { finish?.({ success: false }); });
+});
+
+it("requests a corrected number without restarting the account", async () => {
+  render(<PhoneVerificationGate onDone={vi.fn()} />);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "6299589616" } });
+  fireEvent.click(screen.getByRole("button", { name: "Gerar código" }));
+  fireEvent.click(await screen.findByRole("button", { name: "Errei o número, corrigir" }));
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "11911113118" } });
+  fireEvent.click(screen.getByRole("button", { name: "Gerar código" }));
+  await waitFor(() => expect(mocks.request).toHaveBeenLastCalledWith({ data: { phone: "11911113118" } }));
+  expect(mocks.signOut).not.toHaveBeenCalled();
 });
 
 it("returns to the same number without signing out and stops waiting for the previous code", async () => {

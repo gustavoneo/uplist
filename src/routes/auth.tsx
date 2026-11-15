@@ -1,12 +1,12 @@
-import { formatPhone } from "@/lib/iptv";
+import { maskVerificationPhone, phoneInput } from "@/lib/phone-verification";
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { Moon, Sun } from "lucide-react";
+import { Loader2, Moon, Sun } from "lucide-react";
 import iconAsset from "@/assets/uplist_mark.png.asset.json";
 
 export const Route = createFileRoute("/auth")({
@@ -34,6 +34,8 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
+  const submitting = useRef(false);
+  const phoneValid = phoneInput.safeParse({ phone }).success;
   const [dark, setDark] = useState(false);
 
   useEffect(() => {
@@ -53,6 +55,9 @@ function AuthPage() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    if (submitting.current) return;
+    if (mode === "up" && !phoneValid) { toast.error("Informe o DDD e o número de telefone."); return; }
+    submitting.current = true;
     setBusy(true);
     try {
       if (mode === "up") {
@@ -72,7 +77,7 @@ function AuthPage() {
       const weakPassword = (typeof err === "object" && err !== null && "code" in err && err.code === "weak_password")
         || /weak password|password.*(?:weak|at least|should contain|too short|pwned|breach)/i.test(m);
       toast.error(weakPassword ? "Senha fraca. Escolha uma senha mais forte e evite senhas comuns ou fáceis de adivinhar." : m.includes("Invalid login") ? "E-mail ou senha incorretos." : m.includes("not confirmed") ? "Confirme seu e-mail antes de entrar." : m || "Não foi possível continuar.");
-    } finally { setBusy(false); }
+    } finally { submitting.current = false; setBusy(false); }
   };
 
   const google = async () => {
@@ -106,13 +111,16 @@ function AuthPage() {
         <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />ou<span className="h-px flex-1 bg-border" /></div>
         <form onSubmit={submit} className="space-y-3">
           <Input type="email" required placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
-          {mode === "up" && <Input type="tel" inputMode="numeric" required placeholder="WhatsApp com DDD — (XX)xxxxx-xxxx" value={phone} onChange={(e) => setPhone(formatPhone(e.target.value))} />}
+          {mode === "up" && <>
+            <Input type="tel" inputMode="numeric" autoComplete="tel-national" aria-label="WhatsApp com DDD" required maxLength={15} disabled={busy} placeholder="WhatsApp com DDD — (62) 9958-9616" value={phone} onChange={(e) => setPhone(maskVerificationPhone(e.target.value))} />
+            {phoneValid && <p className="text-sm font-medium text-primary">Confira seu WhatsApp: {phone}</p>}
+          </>}
           <Input type="password" required minLength={6} placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} />
-          <Button type="submit" className="w-full" disabled={busy}>{busy ? "Aguarde…" : mode === "in" ? "Entrar" : "Criar conta grátis"}</Button>
+          <Button type="submit" className="w-full" disabled={busy || (mode === "up" && !phoneValid)} aria-busy={busy}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Aguarde…</> : mode === "in" ? "Entrar" : "Criar conta grátis"}</Button>
         </form>
-        <button type="button" className="mt-4 w-full text-center text-sm text-primary hover:underline" onClick={() => setMode(mode === "in" ? "up" : "in")}>
+        <Button type="button" variant="link" disabled={busy} className="mt-4 w-full text-center text-sm text-primary" onClick={() => setMode(mode === "in" ? "up" : "in")}>
           {mode === "in" ? "Não tem conta? Teste grátis por 3 dias" : "Já tem conta? Entrar"}
-        </button>
+        </Button>
       </div>
     </div>
   );

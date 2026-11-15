@@ -92,6 +92,7 @@
 - [ ] Verify Master publication/withdrawal, individual grants/blocks, settings and audit readback in the real signed-in UI, plus ordinary-account denial — blocked: session minting for the designated account requires a workspace admin/owner and --self has no matching account; user must sign in as the Master in the preview. The exclusive role is granted.
 
 # WhatsApp verification before trial
+- [x] Align signup/verification with 10/11-digit phones, length-adaptive mask, visual confirmation, correction and exact Central WhatsApp code; synchronous locks block rapid signup/code submits, and history clearing uses AlertDialog with lint rules banning native dialogs. Forty-three focused tests pass; public desktop/mobile signup accepts both supplied lengths without runtime errors/overflow, and preview build OK. Real Central delivery remains unverified: --self has no requester account and no authorized test phone; no real account or code was generated.
 - [x] Add automatic phone masking, complete-number validation, number confirmation, Central error forwarding and correction without signing out; 10 focused tests passed and preview build OK. Real delivery remains blocked below.
 - [x] Require an account-scoped WhatsApp code before provisioning a new trial; keep existing licenses unchanged.
 - [x] Store verified phone server-side, enforce the 60-second resend cooldown, and handle Central errors without unlocking access.

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { phoneInput, type PhoneRequestResponse, type PhoneStatusResponse } from "./phone-verification";
+import { phoneCodeLink, phoneInput, type PhoneRequestResponse, type PhoneStatusResponse } from "./phone-verification";
 import { centralRequest, centralMessage } from "./central.server";
 
 // Reverse confirmation: Central issues a code that the customer sends from their own WhatsApp.
@@ -22,11 +22,12 @@ export const requestPhoneCode = createServerFn({ method: "POST" })
       if (!result.ok || typeof d["verification_id"] !== "string" || typeof d["code"] !== "string" || typeof d["wa_link"] !== "string") {
         return { success: false, message: centralMessage(d, "Não foi possível gerar o código.") };
       }
+      const waLink = phoneCodeLink(d["wa_link"], d["code"]);
       const { error: saveError } = await supabaseAdmin.from("profiles")
         .update({ phone: data.phone, phone_verification_id: d["verification_id"], phone_code_sent_at: new Date().toISOString() })
         .eq("id", context.userId).is("phone_verified_at", null);
       if (saveError) return { success: false, message: "Não foi possível salvar a confirmação. Tente novamente." };
-      return { success: true, code: d["code"], waLink: d["wa_link"], ...(typeof d["expires_in"] === "number" ? { expiresIn: d["expires_in"] } : {}) };
+      return { success: true, code: d["code"], waLink, ...(typeof d["expires_in"] === "number" ? { expiresIn: d["expires_in"] } : {}) };
     } catch {
       return { success: false, message: "Não foi possível gerar o código. Tente novamente." };
     }
