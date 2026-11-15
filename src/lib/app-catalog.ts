@@ -12,6 +12,7 @@ import iboPlayerProLogo from "@/assets/ibo-player-pro.png.asset.json";
 import iboProPlayerLogo from "@/assets/ibo-pro-player.png.asset.json";
 import ibPlayerProLogo from "@/assets/ib-player-pro.jpg.asset.json";
 import iboSmartersLogo from "@/assets/ibo-smarters-player-logo.jpg.asset.json";
+import vuPlayerLogo from "@/assets/vu-player-pro.png.asset.json";
 
 // App catalog supplied by the user (name + logo URL).
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
@@ -789,8 +790,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "vu-player-pro",
   "name": "VU PLAYER PRO",
-  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052967322x954653944485070800/VU%20PLAYER%20PRO.png",
-  "direct": false
+  "logo": vuPlayerLogo.url,
+  "direct": true
  },
  {
   "id": "vux-player",
