@@ -3,6 +3,8 @@ import { PANEL_PAGE_SIZE, type PanelCustomer } from "./panels";
 
 // All Office/Koffice panels (each on its own domain) share this API.
 const api = "https://gesapioffice.com/api";
+// Login must leave a Brazilian IP with the panel's Origin, so it goes through the owner's bridge.
+export const KOFFICE_LOGIN_BRIDGE = "https://gains-holiday-responses-detector.trycloudflare.com/api";
 // Confirmed M3U DNS per panel address; unknown panels get no guessed link.
 export const KOFFICE_M3U_HOSTS: Record<string, string> = { "https://searchdefense.top": "http://nanoignite.click" };
 const scalar = z.union([z.string(), z.number(), z.null()]).optional().transform((v) => (v == null ? "" : String(v)));
@@ -15,7 +17,7 @@ async function request(origin: string, path: string, init: RequestInit, stage: "
   if (typeof window === "undefined") throw new Error("A conexão Office deve ser feita pelo navegador.");
   let response: Response;
   try {
-    response = await fetch(`${api}${path}`, {
+    response = await fetch(`${stage === "login" ? KOFFICE_LOGIN_BRIDGE : api}${path}`, {
       ...init,
       headers: { Accept: "application/json, text/plain, */*", ...init.headers },
       mode: "cors",
@@ -26,7 +28,7 @@ async function request(origin: string, path: string, init: RequestInit, stage: "
   } catch (error) {
     const timeout = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
     console.error("Koffice request failed", { stage, category: timeout ? "timeout" : "transport" });
-    throw new Error(timeout ? "O painel Office demorou demais para responder." : "O navegador não conseguiu acessar o painel Office. A rede ou a permissão de acesso entre sites pode impedir a conexão.");
+    throw new Error(timeout ? "O painel Office demorou demais para responder." : stage === "login" ? "A ponte de login do Office não respondeu. Confira se o computador da ponte está ligado." : "O navegador não conseguiu acessar o painel Office. A rede ou a permissão de acesso entre sites pode impedir a conexão.");
   }
   if (response.status >= 300 && response.status < 400) throw new Error("O painel Office redirecionou a solicitação. A operação não foi confirmada.");
   if (stage === "login" && (response.status === 400 || response.status === 422)) throw new Error("Usuário ou senha incorretos no painel Office.");
@@ -50,7 +52,7 @@ async function request(origin: string, path: string, init: RequestInit, stage: "
 
 /** Browser-only provider calls; sessions are persisted encrypted through authenticated server functions. */
 export async function loginKoffice(origin: string, username: string, password: string) {
-  const response = await request(origin, "/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password, code: "" }) }, "login");
+  const response = await request(origin, "/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password, code: "", origin }) }, "login");
   const parsed = loginSchema.safeParse(await response.json().catch(() => null));
   if (!parsed.success) throw new Error("O painel Office não confirmou o login. Se a conta usa código de verificação, ele ainda não é suportado.");
   return JSON.stringify({ token: parsed.data.access_token, crypt: parsed.data.crypt_pass, origin });

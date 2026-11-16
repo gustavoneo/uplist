@@ -19,7 +19,7 @@ it("logs in on the fixed API and lists customers with reg_password", async () =>
     .mockResolvedValueOnce(new Response(JSON.stringify([row]), { status: 200 }));
   vi.stubGlobal("fetch", fetch);
   const session = await loginKoffice("https://searchdefense.top", "u", "p");
-  expect(fetch.mock.calls[0]?.[0]).toBe("https://gesapioffice.com/api/login");
+  expect(fetch.mock.calls[0]?.[0]).toBe("https://gains-holiday-responses-detector.trycloudflare.com/api/login");
   const list = await readKoffice(session, 1, "");
   expect(fetch.mock.calls[1]?.[0]).toBe("https://gesapioffice.com/api/users-iptv?reg_password=crypt");
   expect(list.customers[0]?.name).toBe("Gustavo");
