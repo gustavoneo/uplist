@@ -1,0 +1,2 @@
+ALTER TABLE public.admin_system_settings DROP CONSTRAINT office_bridge_https;
+ALTER TABLE public.admin_system_settings ADD CONSTRAINT office_bridge_https CHECK (value ~ '^https://(bridge\.uplist\.site|[a-z0-9-]+\.trycloudflare\.com)/?$');
