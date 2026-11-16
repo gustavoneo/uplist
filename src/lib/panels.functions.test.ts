@@ -330,12 +330,22 @@ it("Office preflight restores only the owner and instance-bound session without 
   const q = query({ id, engine: "koffice", panel_url: "https://searchdefense.top", session_ciphertext: "cipher", session_binding: binding });
   const session = JSON.stringify({ token: "token-1234567890", crypt: "crypt", origin: "https://searchdefense.top" });
   m.open.mockReturnValue(session);
-  expect(await prepareKofficeConnection({ data: { connectionId: id, migration: true } })).toEqual({ origin: "https://searchdefense.top", session });
+  expect(await prepareKofficeConnection({ data: { connectionId: id, migration: true } })).toEqual({ origin: "https://searchdefense.top", session, bridgeUrl: "https://fantasy-liked-prediction-sleeping.trycloudflare.com" });
   expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
   expect(q.eq).toHaveBeenCalledWith("id", id);
   expect(m.open).toHaveBeenCalledWith("cipher", "owner-a", binding);
   expect(m.rpc).toHaveBeenCalledWith("uplist_feature_enabled", { _area: "migracao" });
   expect(m.login).not.toHaveBeenCalled();
+});
+it("Office preflight reads the latest Master URL on every connection attempt", async () => {
+  m.allowed = true;
+  const q = query({ id, engine: "koffice", panel_url: "https://searchdefense.top" });
+  let url = "https://first.trycloudflare.com";
+  const bridge = { select: () => bridge, eq: () => bridge, maybeSingle: async () => ({ data: { value: url }, error: null }) };
+  m.from.mockImplementation((table: string) => table === "admin_system_settings" ? bridge : q);
+  expect((await prepareKofficeConnection({ data: { connectionId: id } })).bridgeUrl).toBe("https://first.trycloudflare.com");
+  url = "https://replacement.trycloudflare.com";
+  expect((await prepareKofficeConnection({ data: { connectionId: id } })).bridgeUrl).toBe("https://replacement.trycloudflare.com");
 });
 it("Office migration reads require migration access before exposing a session", async () => {
   m.rpc.mockImplementation(async (_fn, args) => ({ data: args._area !== "migracao", error: null }));

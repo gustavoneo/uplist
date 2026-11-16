@@ -170,7 +170,7 @@ function Panels() {
                   await connection.refetch();
                 } else if (server.engine === "koffice") {
                   const authorized = await prepareOffice({ data: { connectionId: server.id } });
-                  const session = await loginKoffice(authorized.origin, username, password);
+                  const session = await loginKoffice(authorized.origin, username, password, authorized.bridgeUrl);
                   await saveOffice({ data: { connectionId: server.id, username, password, session } });
                   await connection.refetch();
                 } else {

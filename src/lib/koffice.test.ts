@@ -18,8 +18,8 @@ it("logs in on the fixed API and lists customers with reg_password", async () =>
     .mockResolvedValueOnce(new Response(JSON.stringify({ access_token: "token-1234567890", crypt_pass: "crypt", username: "u" }), { status: 200 }))
     .mockResolvedValueOnce(new Response(JSON.stringify([row]), { status: 200 }));
   vi.stubGlobal("fetch", fetch);
-  const session = await loginKoffice("https://searchdefense.top", "u", "p");
-  expect(fetch.mock.calls[0]?.[0]).toBe("https://gains-holiday-responses-detector.trycloudflare.com/api/login");
+  const session = await loginKoffice("https://searchdefense.top", "u", "p", "https://replacement.trycloudflare.com");
+  expect(fetch.mock.calls[0]?.[0]).toBe("https://replacement.trycloudflare.com/api/login");
   const list = await readKoffice(session, 1, "");
   expect(fetch.mock.calls[1]?.[0]).toBe("https://gesapioffice.com/api/users-iptv?reg_password=crypt");
   expect(list.customers[0]?.name).toBe("Gustavo");
@@ -28,7 +28,7 @@ it("logs in on the fixed API and lists customers with reg_password", async () =>
 it("uses browser CORS without forbidden Origin/Referer headers or retries", async () => {
   const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ access_token: "token-1234567890", crypt_pass: "crypt", username: "u" })));
   vi.stubGlobal("fetch", fetch);
-  await loginKoffice("https://searchdefense.top", "u", "p");
+  await loginKoffice("https://searchdefense.top", "u", "p", "https://replacement.trycloudflare.com");
   expect(fetch).toHaveBeenCalledTimes(1);
   const init = fetch.mock.calls[0]?.[1];
   expect(init).toMatchObject({ mode: "cors", credentials: "omit", redirect: "error", method: "POST" });
@@ -46,7 +46,7 @@ it("does not retry provider rejections or redirects", async () => {
   for (const status of [401, 404, 429, 302]) {
     const fetch = vi.fn().mockResolvedValue(new Response("", { status }));
     vi.stubGlobal("fetch", fetch);
-    await expect(loginKoffice("https://searchdefense.top", "u", "p")).rejects.toThrow();
+    await expect(loginKoffice("https://searchdefense.top", "u", "p", "https://replacement.trycloudflare.com")).rejects.toThrow();
     expect(fetch).toHaveBeenCalledTimes(1);
   }
 });
@@ -54,7 +54,7 @@ it("recognizes Office credential rejection sent as HTTP 500 without retrying or 
   for (const body of ["Credencias não encontradas", { message: "Credenciais não encontradas", token: "private-value" }]) {
     const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status: 500 }));
     vi.stubGlobal("fetch", fetch);
-    await expect(loginKoffice("https://searchdefense.top", "u", "p")).rejects.toThrow("Office recusou este login");
+    await expect(loginKoffice("https://searchdefense.top", "u", "p", "https://replacement.trycloudflare.com")).rejects.toThrow("Office recusou este login");
     expect(fetch).toHaveBeenCalledTimes(1);
   }
 });

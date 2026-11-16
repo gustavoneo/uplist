@@ -23,6 +23,7 @@ import {
 } from "./progestor.server";
 import { loginWarez, readWarez, readWarezAccount } from "./warez.server";
 import { kofficeSessionSchema } from "./koffice-browser";
+import { DEFAULT_OFFICE_BRIDGE_URL, officeBridgeUrl } from "./office-bridge";
 import { z } from "zod";
 import { openSession, sealSession } from "./panel-session.server";
 
@@ -227,7 +228,9 @@ export const prepareKofficeConnection = createServerFn({ method: "POST" })
         session = JSON.stringify(parsed);
       } catch { throw new Error("Conecte sua conta novamente."); }
     }
-    return { origin: server.panel_url, session };
+    const bridge = await context.supabase.from("admin_system_settings").select("value").eq("key", "office_bridge_url").maybeSingle();
+    if (bridge.error) throw new Error("Não foi possível carregar a URL da ponte Office.");
+    return { origin: server.panel_url, session, bridgeUrl: officeBridgeUrl.parse(bridge.data?.value ?? DEFAULT_OFFICE_BRIDGE_URL) };
   });
 export const saveKofficeConnection = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

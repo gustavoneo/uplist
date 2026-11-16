@@ -1,10 +1,9 @@
 import { z } from "zod";
 import { PANEL_PAGE_SIZE, type PanelCustomer } from "./panels";
+import { officeBridgeLoginUrl } from "./office-bridge";
 
 // All Office/Koffice panels (each on its own domain) share this API.
 const api = "https://gesapioffice.com/api";
-// Login must leave a Brazilian IP with the panel's Origin, so it goes through the owner's bridge.
-export const KOFFICE_LOGIN_BRIDGE = "https://gains-holiday-responses-detector.trycloudflare.com/api";
 // Confirmed M3U DNS per panel address; unknown panels get no guessed link.
 export const KOFFICE_M3U_HOSTS: Record<string, string> = { "https://searchdefense.top": "http://nanoignite.click" };
 const scalar = z.union([z.string(), z.number(), z.null()]).optional().transform((v) => (v == null ? "" : String(v)));
@@ -13,11 +12,13 @@ export const kofficeSessionSchema = z.object({ token: z.string().min(10), crypt:
 const rowSchema = z.object({ id: scalar, username: scalar, password: scalar, nota: scalar, exp_date: scalar, max_connections: scalar, status: scalar }).passthrough();
 type Row = z.infer<typeof rowSchema>;
 
-async function request(origin: string, path: string, init: RequestInit, stage: "login" | "lines" | "account") {
+async function request(origin: string, path: string, init: RequestInit, stage: "login" | "lines" | "account", bridgeUrl?: string) {
   if (typeof window === "undefined") throw new Error("A conexão Office deve ser feita pelo navegador.");
+  if (stage === "login" && !bridgeUrl) throw new Error("A URL da ponte Office não foi configurada pelo Master.");
+  const url = stage === "login" && bridgeUrl ? officeBridgeLoginUrl(bridgeUrl) : `${api}${path}`;
   let response: Response;
   try {
-    response = await fetch(`${stage === "login" ? KOFFICE_LOGIN_BRIDGE : api}${path}`, {
+    response = await fetch(url, {
       ...init,
       headers: { Accept: "application/json, text/plain, */*", ...init.headers },
       mode: "cors",
@@ -51,8 +52,8 @@ async function request(origin: string, path: string, init: RequestInit, stage: "
 }
 
 /** Browser-only provider calls; sessions are persisted encrypted through authenticated server functions. */
-export async function loginKoffice(origin: string, username: string, password: string) {
-  const response = await request(origin, "/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password, code: "", origin }) }, "login");
+export async function loginKoffice(origin: string, username: string, password: string, bridgeUrl: string) {
+  const response = await request(origin, "/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password, code: "", origin }) }, "login", bridgeUrl);
   const parsed = loginSchema.safeParse(await response.json().catch(() => null));
   if (!parsed.success) throw new Error("O painel Office não confirmou o login. Se a conta usa código de verificação, ele ainda não é suportado.");
   return JSON.stringify({ token: parsed.data.access_token, crypt: parsed.data.crypt_pass, origin });

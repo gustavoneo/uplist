@@ -92,6 +92,27 @@ export type Database = {
         }
         Relationships: []
       }
+      admin_system_settings: {
+        Row: {
+          key: string
+          updated_at: string
+          updated_by: string
+          value: string
+        }
+        Insert: {
+          key: string
+          updated_at?: string
+          updated_by?: string
+          value: string
+        }
+        Update: {
+          key?: string
+          updated_at?: string
+          updated_by?: string
+          value?: string
+        }
+        Relationships: []
+      }
       admin_user_features: {
         Row: {
           area: string

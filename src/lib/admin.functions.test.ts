@@ -7,7 +7,7 @@ vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
 } }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: m.adminFrom } }));
-import { getMasterDashboard, saveAnnouncement, saveAreaSetting, getPublishedAnnouncements, saveUserFeature, recordFeatureVisit, savePanelTypeSetting } from "./admin.functions";
+import { getMasterDashboard, saveAnnouncement, saveAreaSetting, getPublishedAnnouncements, saveUserFeature, recordFeatureVisit, savePanelTypeSetting, saveOfficeBridge } from "./admin.functions";
 beforeEach(() => {
   vi.clearAllMocks(); m.role = null; m.roleError = null; m.rows = [];
   m.rpc.mockResolvedValue({ data: { activeToday: 0, active30Days: 0, visits30Days: 0, ranking: [], daily: [], accounts: [] }, error: null });
@@ -21,6 +21,15 @@ beforeEach(() => {
 it("denies global account reads before loading privileged queries", async () => {
   await expect(getMasterDashboard()).rejects.toThrow("Acesso exclusivo do Master.");
   expect(m.adminFrom).not.toHaveBeenCalled();
+});
+it("ordinary users cannot change the Office bridge URL", async () => {
+  await expect(saveOfficeBridge({ data: { url: "https://new-bridge.trycloudflare.com" } })).rejects.toThrow("Acesso exclusivo do Master.");
+  expect(m.writes).not.toHaveBeenCalled();
+});
+it("Master saves the replacement bridge with authenticated attribution", async () => {
+  m.role = { role: "master" };
+  await saveOfficeBridge({ data: { url: "https://new-bridge.trycloudflare.com/" } });
+  expect(m.writes).toHaveBeenCalledWith("upsert", { key: "office_bridge_url", value: "https://new-bridge.trycloudflare.com", updated_by: "owner-a" });
 });
 it("denies announcement changes for ordinary accounts", async () => {
   await expect(saveAnnouncement({ data: { title: "Aviso", body: "Mensagem", published: true } })).rejects.toThrow();

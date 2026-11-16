@@ -183,6 +183,13 @@
       "when": 1794843703437,
       "tag": "0025_allow_warez_panel",
       "breakpoints": true
+    },
+    {
+      "idx": 26,
+      "version": "7",
+      "when": 1794855974487,
+      "tag": "0026_office_bridge_settings",
+      "breakpoints": true
     }
   ]
 }
