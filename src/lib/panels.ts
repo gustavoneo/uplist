@@ -4,7 +4,7 @@ export const PANEL_CATALOG = [
   { id: "progestor", name: "ProGestor", host: "progestor.net", available: true },
   { id: "sigma", name: "Sigma", host: null, available: false },
   { id: "warez", name: "Warez", host: "wmanage.link", available: true },
-  { id: "koffice", name: "Koffice (Office)", host: null, available: true },
+  { id: "koffice", name: "K-Office", host: null, available: true },
 ] as const;
 // Registration availability is separate from verified adapter capabilities.
 export function panelTypeEnabled(engine: string, settings: { area: string; enabled: boolean }[]) {
