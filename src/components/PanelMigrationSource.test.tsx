@@ -1,10 +1,11 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ read: vi.fn(), prepare: vi.fn(), readSigma: vi.fn(), playlist: vi.fn() }));
+const m = vi.hoisted(() => ({ read: vi.fn(), prepare: vi.fn(), readSigma: vi.fn(), playlist: vi.fn(), office: vi.fn(), officeRead: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
-vi.mock("@/lib/panels.functions", () => ({ getPanelCustomers: m.read, prepareSigmaMigration: m.prepare }));
+vi.mock("@/lib/panels.functions", () => ({ getPanelCustomers: m.read, prepareSigmaMigration: m.prepare, prepareKofficeConnection: m.office }));
 vi.mock("@/hooks/use-cloud-store", () => ({ useCloudStore: () => [[], vi.fn(), true] }));
 vi.mock("@/lib/sigma-browser", () => ({ readSigma: m.readSigma, sigmaServerChange: { playlist: m.playlist } }));
+vi.mock("@/lib/koffice-browser", () => ({ readKoffice: m.officeRead }));
 import { PanelMigrationSource } from "./PanelMigrationSource";
 afterEach(() => { cleanup(); vi.resetAllMocks(); vi.unstubAllGlobals(); });
 it("selects and prepares the generated ProStreaming M3U without a Sigma lookup", async () => {
@@ -140,4 +141,20 @@ it("ignores a pending directory read after switching source connections", async 
   await waitFor(() => expect(screen.queryByText("Carregando…")).not.toBeInTheDocument());
   expect(screen.queryByText("Cliente anterior")).not.toBeInTheDocument();
   expect(m.read).toHaveBeenCalledTimes(2);
+});
+it("Office migration source reads in the browser and prepares the returned M3U", async () => {
+  const url = "http://nanoignite.click/get.php?username=test-user&password=test-password&type=m3u_plus&output=ts";
+  m.office.mockResolvedValue({ origin: "https://searchdefense.top", session: "owner-office-session" });
+  m.officeRead.mockResolvedValue({ customers: [{ id: "office-one", username: "test-user", screens: "1", url }], pages: 1 });
+  const selected = vi.fn();
+  render(<PanelMigrationSource server={{ id: "office", name: "UniPlay", engine: "koffice", panel_url: "https://searchdefense.top", connected_at: "2026-11-16" }} onSelected={selected} />);
+  await screen.findByText(/test-user ·/);
+  await waitFor(() => expect(screen.getByRole("checkbox")).toBeEnabled());
+  fireEvent.click(screen.getByRole("checkbox"));
+  fireEvent.click(screen.getByRole("button", { name: /Preparar clientes/ }));
+  await waitFor(() => expect(selected).toHaveBeenLastCalledWith(url));
+  expect(m.office).toHaveBeenCalledWith({ data: { connectionId: "office", migration: true } });
+  expect(m.officeRead).toHaveBeenCalledWith("owner-office-session", 1, "");
+  expect(m.read).not.toHaveBeenCalled();
+  expect(m.playlist).not.toHaveBeenCalled();
 });

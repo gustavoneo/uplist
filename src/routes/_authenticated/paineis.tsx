@@ -33,8 +33,11 @@ import {
   getPanelCustomers,
   prepareSigmaConnection,
   saveSigmaCredentials,
+  prepareKofficeConnection,
+  saveKofficeConnection,
 } from "@/lib/panels.functions";
 import { getAdminAccess } from "@/lib/admin.functions";
+import { loginKoffice, readKoffice } from "@/lib/koffice-browser";
 import { SigmaMigration } from "@/components/SigmaMigration";
 import { areaAvailable } from "@/lib/admin";
 import { usePanelSessions } from "@/components/PanelSessions";
@@ -79,7 +82,9 @@ function Panels() {
     disconnect = useServerFn(disconnectPanel),
     remove = useServerFn(removePanelServer),
     read = useServerFn(getPanelCustomers),
-    prepareSigma = useServerFn(prepareSigmaConnection);
+    prepareSigma = useServerFn(prepareSigmaConnection),
+    prepareOffice = useServerFn(prepareKofficeConnection),
+    saveOffice = useServerFn(saveKofficeConnection);
   const { sessions: sigmaSessions, setSessions: setSigmaSessions } = usePanelSessions();
   const { health, refresh, paused, togglePause } = usePanelRecovery();
   const [adding, setAdding] = useState(false),
@@ -120,6 +125,10 @@ function Panels() {
             setDirectory(null);
             throw error;
           }
+        } else if (selected.engine === "koffice") {
+          const authorized = await prepareOffice({ data: { connectionId: selected.id } });
+          if (!authorized.session) throw new Error("Conecte sua conta neste servidor.");
+          setDirectory(await readKoffice(authorized.session, page, search));
         } else setDirectory(await read({ data: { connectionId: selected.id, page, search } }));
       });
   };
@@ -158,6 +167,11 @@ function Panels() {
                   const session = await loginSigma(authorized.origin, username, password);
                   setSigmaSessions((previous) => ({ ...previous, [server.id]: session }));
                   await saveSigma({ data: { connectionId: server.id, username, password } });
+                  await connection.refetch();
+                } else if (server.engine === "koffice") {
+                  const authorized = await prepareOffice({ data: { connectionId: server.id } });
+                  const session = await loginKoffice(authorized.origin, username, password);
+                  await saveOffice({ data: { connectionId: server.id, username, password, session } });
                   await connection.refetch();
                 } else {
                   await login({ data: { connectionId: server.id, username, password } });

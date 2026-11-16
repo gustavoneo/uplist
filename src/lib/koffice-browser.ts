@@ -7,34 +7,37 @@ const api = "https://gesapioffice.com/api";
 export const KOFFICE_M3U_HOSTS: Record<string, string> = { "https://searchdefense.top": "http://nanoignite.click" };
 const scalar = z.union([z.string(), z.number(), z.null()]).optional().transform((v) => (v == null ? "" : String(v)));
 const loginSchema = z.object({ access_token: z.string().min(10), crypt_pass: z.string().min(1), username: scalar }).passthrough();
-const sessionSchema = z.object({ token: z.string().min(10), crypt: z.string().min(1), origin: z.string() });
+export const kofficeSessionSchema = z.object({ token: z.string().min(10), crypt: z.string().min(1), origin: z.string() });
 const rowSchema = z.object({ id: scalar, username: scalar, password: scalar, nota: scalar, exp_date: scalar, max_connections: scalar, status: scalar }).passthrough();
 type Row = z.infer<typeof rowSchema>;
 
 async function request(origin: string, path: string, init: RequestInit, stage: "login" | "lines" | "account") {
+  if (typeof window === "undefined") throw new Error("A conexão Office deve ser feita pelo navegador.");
   let response: Response;
   try {
     response = await fetch(`${api}${path}`, {
       ...init,
-      headers: { Accept: "application/json, text/plain, */*", Origin: origin, Referer: `${origin}/`, ...init.headers },
-      redirect: "manual",
+      headers: { Accept: "application/json, text/plain, */*", ...init.headers },
+      mode: "cors",
+      credentials: "omit",
+      redirect: "error",
       signal: AbortSignal.timeout(20000),
     });
   } catch (error) {
     const timeout = error instanceof Error && (error.name === "TimeoutError" || error.name === "AbortError");
     console.error("Koffice request failed", { stage, category: timeout ? "timeout" : "transport" });
-    throw new Error(timeout ? "O painel Office demorou demais para responder." : "Não foi possível estabelecer comunicação com o painel Office.");
+    throw new Error(timeout ? "O painel Office demorou demais para responder." : "O navegador não conseguiu acessar o painel Office. A rede ou a permissão de acesso entre sites pode impedir a conexão.");
   }
   if (response.status >= 300 && response.status < 400) throw new Error("O painel Office redirecionou a solicitação. A operação não foi confirmada.");
   if (stage === "login" && (response.status === 400 || response.status === 422)) throw new Error("Usuário ou senha incorretos no painel Office.");
   if (response.status === 401 || response.status === 403) throw new Error("Sessão não aceita ou expirada. Conecte sua conta novamente.");
-  if (response.status === 404) { console.error("Koffice 404", { stage }); throw new Error("O painel Office recusou a conexão vinda do UpLIST (HTTP 404). Ele pode bloquear acessos de fora do Brasil."); }
+  if (response.status === 404) { console.error("Koffice 404", { stage }); throw new Error("O painel Office recusou a conexão deste navegador (HTTP 404). Confira o acesso ao painel e tente novamente."); }
   if (response.status === 429) throw new Error("O painel Office limitou as solicitações (HTTP 429). Aguarde antes de tentar novamente.");
   if (!response.ok) throw new Error(`O painel Office respondeu com uma falha (HTTP ${response.status}).`);
   return response;
 }
 
-/** Session = encrypted JSON with the Bearer token and the account's crypt_pass (sent as reg_password). */
+/** Browser-only provider calls; sessions are persisted encrypted through authenticated server functions. */
 export async function loginKoffice(origin: string, username: string, password: string) {
   const response = await request(origin, "/login", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ username, password, code: "" }) }, "login");
   const parsed = loginSchema.safeParse(await response.json().catch(() => null));
@@ -42,7 +45,7 @@ export async function loginKoffice(origin: string, username: string, password: s
   return JSON.stringify({ token: parsed.data.access_token, crypt: parsed.data.crypt_pass, origin });
 }
 function open(session: string) {
-  const parsed = sessionSchema.safeParse((() => { try { return JSON.parse(session); } catch { return null; } })());
+  const parsed = kofficeSessionSchema.safeParse((() => { try { return JSON.parse(session); } catch { return null; } })());
   if (!parsed.success) throw new Error("Sessão não aceita ou expirada. Conecte sua conta novamente.");
   return parsed.data;
 }

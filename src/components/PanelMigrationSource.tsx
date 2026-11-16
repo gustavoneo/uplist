@@ -3,8 +3,9 @@ import { useServerFn } from "@tanstack/react-start";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
-import { getPanelCustomers, prepareSigmaMigration } from "@/lib/panels.functions";
+import { getPanelCustomers, prepareSigmaMigration, prepareKofficeConnection } from "@/lib/panels.functions";
 import { PANEL_PAGE_SIZE, panelCanConnect, panelCanTrySigma, panelConnectionUnavailable, type PanelCustomer, type PanelServer } from "@/lib/panels";
+import { readKoffice } from "@/lib/koffice-browser";
 import { readSigma, sigmaServerChange, type SigmaSession } from "@/lib/sigma-browser";
 import { CLIENTS_KEY, type Client } from "@/lib/clients";
 import { useCloudStore } from "@/hooks/use-cloud-store";
@@ -13,7 +14,7 @@ import { TransferActivity } from "@/components/PanelTransferVisuals";
 import { Check, Copy, Loader2 } from "lucide-react";
 
 export function PanelMigrationSource({ server, session, onSelected }: { server: PanelServer; session?: SigmaSession; onSelected: (urls: string) => void }) {
-  const read = useServerFn(getPanelCustomers), prepare = useServerFn(prepareSigmaMigration);
+  const read = useServerFn(getPanelCustomers), prepare = useServerFn(prepareSigmaMigration), prepareOffice = useServerFn(prepareKofficeConnection);
   const [clients, , ready] = useCloudStore<Client[]>(CLIENTS_KEY, []);
   const [directory, setDirectory] = useState<PanelCustomer[]>([]);
   const [page, setPage] = useState(1);
@@ -42,12 +43,15 @@ export function PanelMigrationSource({ server, session, onSelected }: { server: 
     setBusy(true); setError(""); onSelected("");
     void (async () => {
       const origin = session && panelCanTrySigma(server) ? (await prepare({ data: { connectionId: server.id } })).origin : undefined;
+      const office = server.engine === "koffice" ? await prepareOffice({ data: { connectionId: server.id, migration: true } }) : null;
+      if (office && !office.session) throw new Error("Conecte sua conta neste servidor.");
       const customers = new Map<string, PanelCustomer>();
       let next = 1, last = 1;
       do {
         if (!alive) return;
         const result = session && origin
           ? await readSigma(origin, session.token, next, "")
+          : office?.session ? await readKoffice(office.session, next, "")
           : await read({ data: { connectionId: server.id, page: next, search: "" } });
         if (!alive) return;
         for (const customer of result.customers) customers.set(customer.id, customer);

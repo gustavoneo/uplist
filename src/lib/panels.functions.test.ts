@@ -56,6 +56,8 @@ import {
   prepareSigmaMigration,
   prepareSigmaServerChange,
   saveSigmaCredentials,
+  prepareKofficeConnection,
+  saveKofficeConnection,
 } from "./panels.functions";
 const id = "11111111-1111-4111-8111-111111111111";
 beforeEach(() => {
@@ -67,6 +69,8 @@ beforeEach(() => {
 });
 it("denies every operation before database/provider access", async () => {
   const calls = [
+    () => prepareKofficeConnection({ data: { connectionId: id } }),
+    () => saveKofficeConnection({ data: { connectionId: id, username: "u", password: "p", session: "{}" } }),
     () => getPanelAccount({ data: { connectionId: id } }),
     () => prepareSigmaServerChange({ data: { connectionId: id } }),
     () => prepareSigmaMigration({ data: { connectionId: id } }),
@@ -318,4 +322,47 @@ it("saves ProGestor credentials only after the provider confirms login", async (
   m.seal.mockReturnValue("encrypted-value");
   expect(await connectPanel({ data: { connectionId: id, username: "test", password: "synthetic-password" } })).toEqual({ connected: true });
   expect(q.upsert).toHaveBeenCalledTimes(1);
+});
+
+it("Office preflight restores only the owner and instance-bound session without provider calls", async () => {
+  m.allowed = true;
+  const binding = `${id}:koffice:https://searchdefense.top`;
+  const q = query({ id, engine: "koffice", panel_url: "https://searchdefense.top", session_ciphertext: "cipher", session_binding: binding });
+  const session = JSON.stringify({ token: "token-1234567890", crypt: "crypt", origin: "https://searchdefense.top" });
+  m.open.mockReturnValue(session);
+  expect(await prepareKofficeConnection({ data: { connectionId: id, migration: true } })).toEqual({ origin: "https://searchdefense.top", session });
+  expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
+  expect(q.eq).toHaveBeenCalledWith("id", id);
+  expect(m.open).toHaveBeenCalledWith("cipher", "owner-a", binding);
+  expect(m.rpc).toHaveBeenCalledWith("uplist_feature_enabled", { _area: "migracao" });
+  expect(m.login).not.toHaveBeenCalled();
+});
+it("Office migration reads require migration access before exposing a session", async () => {
+  m.rpc.mockImplementation(async (_fn, args) => ({ data: args._area !== "migracao", error: null }));
+  await expect(prepareKofficeConnection({ data: { connectionId: id, migration: true } })).rejects.toThrow("não está liberada");
+  expect(m.from).not.toHaveBeenCalled();
+});
+it("Office saves encrypted credentials/session only to its owner and never trusts another origin", async () => {
+  m.allowed = true;
+  const q = query({ id, engine: "koffice", panel_url: "https://searchdefense.top" });
+  const data = { connectionId: id, username: "u", password: "synthetic-password", session: JSON.stringify({ token: "token-1234567890", crypt: "crypt", origin: "https://other.example" }) };
+  await expect(saveKofficeConnection({ data })).rejects.toThrow("não corresponde");
+  expect(q.update).not.toHaveBeenCalled();
+  data.session = JSON.stringify({ token: "token-1234567890", crypt: "crypt", origin: "https://searchdefense.top" });
+  m.seal.mockReturnValue("cipher");
+  expect(await saveKofficeConnection({ data })).toEqual({ connected: true });
+  expect(q.update).toHaveBeenCalledWith(expect.objectContaining({ session_ciphertext: "cipher", session_binding: `${id}:koffice:https://searchdefense.top` }));
+  expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
+  expect(q.eq).toHaveBeenCalledWith("id", id);
+  expect(m.seal).toHaveBeenCalledWith("synthetic-password", "owner-a", `credentials:${id}:koffice:https://searchdefense.top`);
+  expect(m.login).not.toHaveBeenCalled();
+});
+it("Office never uses cloud login or cloud customer fetches as fallback", async () => {
+  m.allowed = true;
+  query({ id, engine: "koffice", panel_url: "https://searchdefense.top", session_ciphertext: "cipher", session_binding: `${id}:koffice:https://searchdefense.top` });
+  m.open.mockReturnValue("session");
+  await expect(connectPanel({ data: { connectionId: id, username: "u", password: "p" } })).rejects.toThrow("pelo navegador");
+  await expect(getPanelCustomers({ data: { connectionId: id, page: 1, search: "" } })).rejects.toThrow("pelo navegador");
+  expect(m.login).not.toHaveBeenCalled();
+  expect(m.read).not.toHaveBeenCalled();
 });

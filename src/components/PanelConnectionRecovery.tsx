@@ -1,7 +1,8 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getPanelConnection, getPanelAccount, prepareSigmaConnection } from "@/lib/panels.functions";
+import { getPanelConnection, getPanelAccount, prepareSigmaConnection, prepareKofficeConnection } from "@/lib/panels.functions";
+import { readKofficeAccount } from "@/lib/koffice-browser";
 import { readSigma, readSigmaAccount } from "@/lib/sigma-browser";
 import { PANEL_SYNC_INTERVAL_MS, recoverPanelConnection, type PanelHealth } from "@/lib/panel-recovery";
 import { usePanelSessions } from "./PanelSessions";
@@ -14,6 +15,7 @@ export function PanelConnectionRecovery({ userId, allowed, children }: { userId:
   const readConnections = useServerFn(getPanelConnection);
   const prepare = useServerFn(prepareSigmaConnection);
   const account = useServerFn(getPanelAccount);
+  const prepareOffice = useServerFn(prepareKofficeConnection);
   const connections = useQuery({ queryKey: ["panel-connection", userId], queryFn: () => readConnections(), enabled: allowed });
   const [health, setHealth] = useState<Record<string, PanelHealth>>({});
   const attempts = useRef(new Map<string, Promise<PanelHealth>>());
@@ -43,7 +45,12 @@ export function PanelConnectionRecovery({ userId, allowed, children }: { userId:
         prepare: (connectionId) => prepare({ data: { connectionId } }),
         account: readSigmaAccount,
         sigma: (origin, token) => readSigma(origin, token, 1, ""),
-        progestor: (connectionId) => account({ data: { connectionId } }),
+        progestor: async (connectionId) => {
+          if (server.engine !== "koffice") return account({ data: { connectionId } });
+          const authorized = await prepareOffice({ data: { connectionId } });
+          if (!authorized.session) throw new Error("Conecte sua conta novamente.");
+          return readKofficeAccount(authorized.session);
+        },
       }));
       attempts.current.set(key, pending);
     }
@@ -61,7 +68,7 @@ export function PanelConnectionRecovery({ userId, allowed, children }: { userId:
         const next = { ...previous }; delete next[id]; return next;
       });
     }
-  }, [prepare, account, setSessions]);
+  }, [prepare, account, prepareOffice, setSessions]);
 
   useEffect(() => {
     if (!allowed) return;

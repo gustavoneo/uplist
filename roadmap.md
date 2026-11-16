@@ -154,3 +154,5 @@
 - [x] Oferecer envio da nova lista ao app do cliente ao concluir migração (Sigma e ProGestor)
 - [x] Corrigir conexão ProGestor no site publicado (servidor recusava o modo de redirecionamento)
 - [x] Any Sigma-engine panel can connect regardless of name/address
+
+- [x] Switch Office login, saved-session recovery and migration-source reads to the fixed browser API, preserving owner-bound encrypted sessions/credentials and read-only scope. Eighty focused tests pass and preview build OK; public UI redirects to auth without runtime errors. Live Office login remains unverified: requester has no mintable account and the provider is inaccessible from the sandbox browser.

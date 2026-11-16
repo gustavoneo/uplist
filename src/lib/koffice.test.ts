@@ -1,12 +1,12 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { kofficeCustomer, loginKoffice, readKoffice } from "./koffice.server";
+import { kofficeCustomer, loginKoffice, readKoffice, readKofficeAccount } from "./koffice-browser";
 import { panelCanConnect } from "./panels";
 
 afterEach(() => vi.unstubAllGlobals());
-const row = { id: "705997122", username: "726135550", password: "C304H3126X", nota: "Gustavo", exp_date: "16/11/2026", max_connections: "1", status: "Teste" };
+const row = { id: "705997122", username: "test-user", password: "test-password", nota: "Gustavo", exp_date: "16/11/2026", max_connections: "1", status: "Teste" };
 
 it("builds the confirmed UniPlay ts link and no guessed link for unknown panels", () => {
-  expect(kofficeCustomer(row, "https://searchdefense.top").url).toBe("http://nanoignite.click/get.php?username=726135550&password=C304H3126X&type=m3u_plus&output=ts");
+  expect(kofficeCustomer(row, "https://searchdefense.top").url).toBe("http://nanoignite.click/get.php?username=test-user&password=test-password&type=m3u_plus&output=ts");
   expect(kofficeCustomer(row, "https://outro-office.top").url).toBeUndefined();
 });
 it("Office panels connect on any public HTTPS address", () => {
@@ -23,4 +23,30 @@ it("logs in on the fixed API and lists customers with reg_password", async () =>
   const list = await readKoffice(session, 1, "");
   expect(fetch.mock.calls[1]?.[0]).toBe("https://gesapioffice.com/api/users-iptv?reg_password=crypt");
   expect(list.customers[0]?.name).toBe("Gustavo");
+});
+
+it("uses browser CORS without forbidden Origin/Referer headers or retries", async () => {
+  const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ access_token: "token-1234567890", crypt_pass: "crypt", username: "u" })));
+  vi.stubGlobal("fetch", fetch);
+  await loginKoffice("https://searchdefense.top", "u", "p");
+  expect(fetch).toHaveBeenCalledTimes(1);
+  const init = fetch.mock.calls[0]?.[1];
+  expect(init).toMatchObject({ mode: "cors", credentials: "omit", redirect: "error", method: "POST" });
+  expect(new Headers(init?.headers).has("Origin")).toBe(false);
+  expect(new Headers(init?.headers).has("Referer")).toBe(false);
+});
+it("reads Office credits and clients through the saved browser session without login", async () => {
+  const fetch = vi.fn().mockResolvedValueOnce(new Response(JSON.stringify({ credits: "22.70", users_iptv: 42 })))
+    .mockResolvedValueOnce(new Response(JSON.stringify([row])));
+  vi.stubGlobal("fetch", fetch);
+  expect(await readKofficeAccount(JSON.stringify({ token: "token-1234567890", crypt: "c+/=", origin: "https://searchdefense.top" }))).toEqual({ total: 1, balance: "22.70" });
+  expect(fetch.mock.calls.map((call) => call[0])).toEqual(["https://gesapioffice.com/api/dash-reseller", "https://gesapioffice.com/api/users-iptv?reg_password=c%2B%2F%3D"]);
+});
+it("does not retry provider rejections or redirects", async () => {
+  for (const status of [401, 404, 429, 302]) {
+    const fetch = vi.fn().mockResolvedValue(new Response("", { status }));
+    vi.stubGlobal("fetch", fetch);
+    await expect(loginKoffice("https://searchdefense.top", "u", "p")).rejects.toThrow();
+    expect(fetch).toHaveBeenCalledTimes(1);
+  }
 });

@@ -22,7 +22,8 @@ import {
   readProgestorAccount,
 } from "./progestor.server";
 import { loginWarez, readWarez, readWarezAccount } from "./warez.server";
-import { loginKoffice, readKoffice, readKofficeAccount } from "./koffice.server";
+import { kofficeSessionSchema } from "./koffice-browser";
+import { z } from "zod";
 import { openSession, sealSession } from "./panel-session.server";
 
 type Context = { supabase: SupabaseClient<Database>; userId: string };
@@ -123,8 +124,8 @@ export const connectPanel = createServerFn({ method: "POST" })
   .inputValidator((data) => panelConnectInput.parse(data))
   .handler(async ({ context, data }) => {
     const server = await ownedServer(context, data.connectionId);
+    if (server.engine === "koffice") throw new Error("Conecte o painel Office pelo navegador.");
     const session = server.engine === "warez" ? await loginWarez(data.username, data.password)
-      : server.engine === "koffice" ? await loginKoffice(server.panel_url, data.username, data.password)
       : await loginProgestor(data.username, data.password);
     const binding = `${server.id}:${server.engine}:${server.panel_url}`;
     const result = await context.supabase
@@ -204,9 +205,47 @@ async function progestorSession(context: Context, id: string) {
     throw new Error("Conecte sua conta novamente.");
   }
 }
-function panelRead<A, B, C>(s: { engine: string; session: string }, warez: (session: string) => Promise<A>, progestor: (session: string) => Promise<B>, koffice: (session: string) => Promise<C>) {
-  return s.engine === "warez" ? warez(s.session) : s.engine === "koffice" ? koffice(s.session) : progestor(s.session);
+// Office reads must never fall back to cloud requests (the provider rejects them).
+function panelRead<A, B>(s: { engine: string; session: string }, warez: (session: string) => Promise<A>, progestor: (session: string) => Promise<B>) {
+  if (s.engine === "koffice") throw new Error("Consulte o painel Office pelo navegador.");
+  return s.engine === "warez" ? warez(s.session) : progestor(s.session);
 }
+export const prepareKofficeConnection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => panelConnectionInput.extend({ migration: z.boolean().optional() }).parse(data))
+  .handler(async ({ context, data }) => {
+    if (data.migration) await assertAnyFeature(context.supabase, ["migracao"]);
+    const server = await ownedServer(context, data.connectionId);
+    if (server.engine !== "koffice") throw new Error("Este servidor não é Office.");
+    let session: string | null = null;
+    if (server.session_ciphertext && server.session_binding) {
+      const binding = `${server.id}:${server.engine}:${server.panel_url}`;
+      if (server.session_binding !== binding) throw new Error("Conecte sua conta novamente.");
+      try {
+        const parsed = kofficeSessionSchema.parse(JSON.parse(openSession(server.session_ciphertext, context.userId, binding)));
+        if (parsed.origin !== server.panel_url) throw new Error("invalid origin");
+        session = JSON.stringify(parsed);
+      } catch { throw new Error("Conecte sua conta novamente."); }
+    }
+    return { origin: server.panel_url, session };
+  });
+export const saveKofficeConnection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => panelConnectInput.extend({ session: z.string().min(1).max(32000) }).strict().parse(data))
+  .handler(async ({ context, data }) => {
+    const server = await ownedServer(context, data.connectionId);
+    if (server.engine !== "koffice") throw new Error("Este servidor não é Office.");
+    const parsed = kofficeSessionSchema.parse(JSON.parse(data.session));
+    if (parsed.origin !== server.panel_url) throw new Error("A sessão não corresponde a este servidor.");
+    const binding = `${server.id}:${server.engine}:${server.panel_url}`;
+    const result = await context.supabase.from("panel_servers").update({
+      session_ciphertext: sealSession(JSON.stringify(parsed), context.userId, binding),
+      session_binding: binding, connected_at: new Date().toISOString(),
+    }).eq("user_id", context.userId).eq("id", server.id);
+    if (result.error) throw new Error("Não foi possível salvar a conexão Office.");
+    await storeCredentials(context, server, data.username, data.password);
+    return { connected: true };
+  });
 // Warez is read-only in UpLIST: it can be a migration source but never receives imports.
 function progestorOnly(s: { engine: string; session: string }) {
   if (s.engine !== "progestor") throw new Error("Este painel é somente leitura no UpLIST e não recebe migrações.");
@@ -216,13 +255,13 @@ export const getPanelAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => panelConnectionInput.parse(data))
   .handler(async ({ context, data }) =>
-    panelRead(await progestorSession(context, data.connectionId), readWarezAccount, readProgestorAccount, readKofficeAccount),
+    panelRead(await progestorSession(context, data.connectionId), readWarezAccount, readProgestorAccount),
   );
 export const getPanelCustomers = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => panelCustomersInput.parse(data))
   .handler(async ({ context, data }) =>
-    panelRead(await progestorSession(context, data.connectionId), (s) => readWarez(s, data.page, data.search), (s) => readProgestor(s, data.page, data.search), (s) => readKoffice(s, data.page, data.search)),
+    panelRead(await progestorSession(context, data.connectionId), (s) => readWarez(s, data.page, data.search), (s) => readProgestor(s, data.page, data.search)),
   );
 export const checkPanelMigration = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
