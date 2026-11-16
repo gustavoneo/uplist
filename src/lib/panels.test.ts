@@ -24,8 +24,8 @@ it("Master can grant and revoke Painéis for selected users", () => {
       }).enabled,
     ).toBe(enabled);
 });
-it("Sigma and Koffice are cataloged without accepting unsupported logins", () => {
-  expect(PANEL_CATALOG.filter((p) => !p.available).map((p) => p.id)).toEqual(["sigma", "koffice"]);
+it("Sigma is cataloged without accepting server-side logins", () => {
+  expect(PANEL_CATALOG.filter((p) => !p.available).map((p) => p.id)).toEqual(["sigma"]);
   expect(() =>
     panelLoginInput.parse({ panelId: "sigma", username: "test", password: "test" }),
   ).toThrow();
@@ -143,7 +143,7 @@ it("CineHUB uses the fixed experimental Sigma adapter without opening other host
   expect(panelCanConnect(server)).toBe(false);
   expect(panelConnectionUnavailable(server)).toBeNull();
   expect(panelConnectionUnavailable({ engine: "sigma", panel_url: "https://qualquer-sigma.com" })).toBeNull();
-  expect(panelConnectionUnavailable({ engine: "koffice", panel_url: "https://qualquer-sigma.com" })).not.toBeNull();
+  expect(panelConnectionUnavailable({ engine: "koffice", panel_url: "http://inseguro.com" })).not.toBeNull();
   expect(panelConnectionUnavailable({ engine: "sigma", panel_url: "https://painelx3.digital" })).toBeNull();
   expect(panelConnectionUnavailable({ engine: "progestor", panel_url: "https://progestor.net" })).toBeNull();
 });

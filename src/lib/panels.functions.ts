@@ -22,6 +22,7 @@ import {
   readProgestorAccount,
 } from "./progestor.server";
 import { loginWarez, readWarez, readWarezAccount } from "./warez.server";
+import { loginKoffice, readKoffice, readKofficeAccount } from "./koffice.server";
 import { openSession, sealSession } from "./panel-session.server";
 
 type Context = { supabase: SupabaseClient<Database>; userId: string };
@@ -122,7 +123,9 @@ export const connectPanel = createServerFn({ method: "POST" })
   .inputValidator((data) => panelConnectInput.parse(data))
   .handler(async ({ context, data }) => {
     const server = await ownedServer(context, data.connectionId);
-    const session = server.engine === "warez" ? await loginWarez(data.username, data.password) : await loginProgestor(data.username, data.password);
+    const session = server.engine === "warez" ? await loginWarez(data.username, data.password)
+      : server.engine === "koffice" ? await loginKoffice(server.panel_url, data.username, data.password)
+      : await loginProgestor(data.username, data.password);
     const binding = `${server.id}:${server.engine}:${server.panel_url}`;
     const result = await context.supabase
       .from("panel_servers")
@@ -201,8 +204,8 @@ async function progestorSession(context: Context, id: string) {
     throw new Error("Conecte sua conta novamente.");
   }
 }
-function panelRead<A, B>(s: { engine: string; session: string }, warez: (session: string) => Promise<A>, progestor: (session: string) => Promise<B>) {
-  return s.engine === "warez" ? warez(s.session) : progestor(s.session);
+function panelRead<A, B, C>(s: { engine: string; session: string }, warez: (session: string) => Promise<A>, progestor: (session: string) => Promise<B>, koffice: (session: string) => Promise<C>) {
+  return s.engine === "warez" ? warez(s.session) : s.engine === "koffice" ? koffice(s.session) : progestor(s.session);
 }
 // Warez is read-only in UpLIST: it can be a migration source but never receives imports.
 function progestorOnly(s: { engine: string; session: string }) {
@@ -213,13 +216,13 @@ export const getPanelAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => panelConnectionInput.parse(data))
   .handler(async ({ context, data }) =>
-    panelRead(await progestorSession(context, data.connectionId), readWarezAccount, readProgestorAccount),
+    panelRead(await progestorSession(context, data.connectionId), readWarezAccount, readProgestorAccount, readKofficeAccount),
   );
 export const getPanelCustomers = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => panelCustomersInput.parse(data))
   .handler(async ({ context, data }) =>
-    panelRead(await progestorSession(context, data.connectionId), (s) => readWarez(s, data.page, data.search), (s) => readProgestor(s, data.page, data.search)),
+    panelRead(await progestorSession(context, data.connectionId), (s) => readWarez(s, data.page, data.search), (s) => readProgestor(s, data.page, data.search), (s) => readKoffice(s, data.page, data.search)),
   );
 export const checkPanelMigration = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])

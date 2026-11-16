@@ -4,7 +4,7 @@ export const PANEL_CATALOG = [
   { id: "progestor", name: "ProGestor", host: "progestor.net", available: true },
   { id: "sigma", name: "Sigma", host: null, available: false },
   { id: "warez", name: "Warez", host: "wmanage.link", available: true },
-  { id: "koffice", name: "Koffice", host: null, available: false },
+  { id: "koffice", name: "Koffice (Office)", host: null, available: true },
 ] as const;
 // Registration availability is separate from verified adapter capabilities.
 export function panelTypeEnabled(engine: string, settings: { area: string; enabled: boolean }[]) {
@@ -108,7 +108,9 @@ export type PanelServer = {
 // Saved addresses are configuration only. Never fetch an unverified address.
 export function panelCanConnect(server: { engine: string; panel_url: string }) {
   return (server.engine === "progestor" && server.panel_url === "https://progestor.net")
-    || (server.engine === "warez" && server.panel_url === "https://wmanage.link");
+    || (server.engine === "warez" && server.panel_url === "https://wmanage.link")
+    // Office panels use their own domain but always call the fixed gesapioffice.com API.
+    || (server.engine === "koffice" && panelUrl.safeParse(server.panel_url).data === server.panel_url);
 }
 
 // Experimental browser login is separate from verified server-side adapters.

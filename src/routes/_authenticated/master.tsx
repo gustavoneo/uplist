@@ -66,7 +66,7 @@ function MasterPage() {
           {PANEL_CATALOG.map((panel) => {
             const enabled = panelTypeEnabled(panel.id, data.settings);
             return <div key={panel.id} className="flex items-center justify-between gap-4 border-b py-4">
-              <div><label htmlFor={`panel-type-${panel.id}`} className="font-medium">{panel.name}</label><p className="text-sm text-muted-foreground">{enabled ? "Cadastro liberado" : "Cadastro desativado"}{panel.id === "koffice" ? " · Conexão ainda não configurada" : ""}</p></div>
+              <div><label htmlFor={`panel-type-${panel.id}`} className="font-medium">{panel.name}</label><p className="text-sm text-muted-foreground">{enabled ? "Cadastro liberado" : "Cadastro desativado"}</p></div>
               <Switch id={`panel-type-${panel.id}`} disabled={busy} checked={enabled} onCheckedChange={(enabled) => mutate(() => savePanelType({ data: panelTypeSettingInput.parse({ area: `panel-type:${panel.id}`, enabled }) }))} />
             </div>;
           })}

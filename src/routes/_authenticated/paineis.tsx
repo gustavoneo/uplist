@@ -261,7 +261,7 @@ function Panels() {
             {registrationWarning && <p role="status" className="text-sm text-warning">{registrationWarning}</p>}
             {engine === "koffice" && (
               <p className="text-sm text-muted-foreground">
-                Cadastro disponível; conexão em preparação.
+                Informe o endereço do seu painel Office (ex.: https://searchdefense.top). Leitura de créditos e clientes; o painel não recebe migrações.
               </p>
             )}
             {engine === "sigma" && <p className="text-sm text-muted-foreground">Login experimental para os endereços cadastrados de SlimPlus, Vellaris, X3 e CineHUB; outros endereços aguardam validação.</p>}
@@ -294,7 +294,7 @@ function Panels() {
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm text-success">{selected.engine === "sigma" ? `Conexão salva${sigmaSessions[selected.id]?.balance ? ` · ${sigmaSessions[selected.id]?.balance} créditos` : ""}` : "Conta conectada"}</span>
-                    {(selected.engine === "progestor" || selected.engine === "warez") && <Button variant="outline" asChild>
+                    {(selected.engine === "progestor" || selected.engine === "warez" || selected.engine === "koffice") && <Button variant="outline" asChild>
                       <Link to="/migracao">Migração</Link>
                     </Button>}
                     {selected.engine === "sigma" && canMigrate && <Button variant="outline" disabled={busy} onClick={() => setSigmaMigrationId(selected.id)}>Migração</Button>}

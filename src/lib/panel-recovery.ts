@@ -34,7 +34,7 @@ export async function recoverPanelConnection(server: PanelServer, session: Sigma
     return { status: "unavailable" };
   } catch (error) {
     const message = error instanceof Error ? error.message : "Não foi possível consultar o painel.";
-    const expired = error instanceof SigmaSessionExpiredError || ((server.engine === "progestor" || server.engine === "warez") && /Sessão não aceita ou expirada|Conecte sua conta (?:neste servidor|novamente)|recusou o acesso ou a sessão \(HTTP (?:401|419)\)/i.test(message));
+    const expired = error instanceof SigmaSessionExpiredError || ((server.engine === "progestor" || server.engine === "warez" || server.engine === "koffice") && /Sessão não aceita ou expirada|Conecte sua conta (?:neste servidor|novamente)|recusou o acesso ou a sessão \(HTTP (?:401|419)\)/i.test(message));
     return { status: expired ? "expired" : "unavailable", message };
   }
 }

@@ -224,13 +224,12 @@ it("Koffice is disabled by default before any server insertion", async () => {
   await expect(addPanelServer({ data: { name: "Koffice", engine: "koffice", panelUrl: "https://panel.example.com" } })).rejects.toThrow("desativado pelo Master");
   expect(q.insert).not.toHaveBeenCalled();
 });
-it("Master-enabled Koffice can be registered without enabling its unconfigured adapter", async () => {
+it("Master-enabled Koffice can be registered and uses only its own adapter", async () => {
   m.allowed = true;
   m.settings = [{ area: "panel-type:koffice", enabled: true }];
   const q = query({ id, engine: "koffice", panel_url: "https://panel.example.com" });
   await addPanelServer({ data: { name: "Koffice", engine: "koffice", panelUrl: "https://panel.example.com" } });
   expect(q.insert).toHaveBeenCalledWith({ user_id: "owner-a", name: "Koffice", engine: "koffice", panel_url: "https://panel.example.com" });
-  await expect(connectPanel({ data: { connectionId: id, username: "test", password: "test" } })).rejects.toThrow("ainda não está disponível");
   expect(m.login).not.toHaveBeenCalled();
 });
 it("disabled Sigma and ProGestor reject new registrations", async () => {
