@@ -21,6 +21,7 @@ import {
   readProgestor,
   readProgestorAccount,
 } from "./progestor.server";
+import { loginWarez, readWarez, readWarezAccount } from "./warez.server";
 import { openSession, sealSession } from "./panel-session.server";
 
 type Context = { supabase: SupabaseClient<Database>; userId: string };
@@ -121,7 +122,7 @@ export const connectPanel = createServerFn({ method: "POST" })
   .inputValidator((data) => panelConnectInput.parse(data))
   .handler(async ({ context, data }) => {
     const server = await ownedServer(context, data.connectionId);
-    const session = await loginProgestor(data.username, data.password);
+    const session = server.engine === "warez" ? await loginWarez(data.username, data.password) : await loginProgestor(data.username, data.password);
     const binding = `${server.id}:${server.engine}:${server.panel_url}`;
     const result = await context.supabase
       .from("panel_servers")
@@ -195,32 +196,40 @@ async function progestorSession(context: Context, id: string) {
   if (server.session_binding !== binding && server.session_binding !== "progestor")
     throw new Error("Conecte sua conta novamente.");
   try {
-    return openSession(server.session_ciphertext, context.userId, server.session_binding);
+    return { engine: server.engine, session: openSession(server.session_ciphertext, context.userId, server.session_binding) };
   } catch {
     throw new Error("Conecte sua conta novamente.");
   }
+}
+function panelRead<A, B>(s: { engine: string; session: string }, warez: (session: string) => Promise<A>, progestor: (session: string) => Promise<B>) {
+  return s.engine === "warez" ? warez(s.session) : progestor(s.session);
+}
+// Warez is read-only in UpLIST: it can be a migration source but never receives imports.
+function progestorOnly(s: { engine: string; session: string }) {
+  if (s.engine !== "progestor") throw new Error("Este painel é somente leitura no UpLIST e não recebe migrações.");
+  return s.session;
 }
 export const getPanelAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => panelConnectionInput.parse(data))
   .handler(async ({ context, data }) =>
-    readProgestorAccount(await progestorSession(context, data.connectionId)),
+    panelRead(await progestorSession(context, data.connectionId), readWarezAccount, readProgestorAccount),
   );
 export const getPanelCustomers = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => panelCustomersInput.parse(data))
   .handler(async ({ context, data }) =>
-    readProgestor(await progestorSession(context, data.connectionId), data.page, data.search),
+    panelRead(await progestorSession(context, data.connectionId), (s) => readWarez(s, data.page, data.search), (s) => readProgestor(s, data.page, data.search)),
   );
 export const checkPanelMigration = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => panelServerMigrationInput.parse(data))
   .handler(async ({ context, data }) =>
-    checkProgestorMigration(await progestorSession(context, data.connectionId), data.url),
+    checkProgestorMigration(progestorOnly(await progestorSession(context, data.connectionId)), data.url),
   );
 export const importPanelMigration = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => panelServerMigrationInput.parse(data))
   .handler(async ({ context, data }) =>
-    importProgestorMigration(await progestorSession(context, data.connectionId), data.url),
+    importProgestorMigration(progestorOnly(await progestorSession(context, data.connectionId)), data.url),
   );

@@ -227,8 +227,9 @@ function Panels() {
               <Select
                 value={engine}
                 onValueChange={(value) => {
-                  setEngine(panelServerInput.shape.engine.parse(value));
-                  setPanelUrl("");
+                  const next = panelServerInput.shape.engine.parse(value);
+                  setEngine(next);
+                  setPanelUrl(next === "warez" ? "https://wmanage.link" : "");
                 }}
                 disabled={busy}
               >
@@ -293,7 +294,7 @@ function Panels() {
                 <>
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-sm text-success">{selected.engine === "sigma" ? `Conexão salva${sigmaSessions[selected.id]?.balance ? ` · ${sigmaSessions[selected.id]?.balance} créditos` : ""}` : "Conta conectada"}</span>
-                    {selected.engine === "progestor" && <Button variant="outline" asChild>
+                    {(selected.engine === "progestor" || selected.engine === "warez") && <Button variant="outline" asChild>
                       <Link to="/migracao">Migração</Link>
                     </Button>}
                     {selected.engine === "sigma" && canMigrate && <Button variant="outline" disabled={busy} onClick={() => setSigmaMigrationId(selected.id)}>Migração</Button>}

@@ -147,3 +147,12 @@ it("CineHUB uses the fixed experimental Sigma adapter without opening other host
   expect(panelConnectionUnavailable({ engine: "sigma", panel_url: "https://painelx3.digital" })).toBeNull();
   expect(panelConnectionUnavailable({ engine: "progestor", panel_url: "https://progestor.net" })).toBeNull();
 });
+
+it("Warez connects only at its fixed address and builds the confirmed m3u8 link", async () => {
+  expect(panelCanConnect({ engine: "warez", panel_url: "https://wmanage.link" })).toBe(true);
+  expect(panelCanConnect({ engine: "warez", panel_url: "https://outro.example.com" })).toBe(false);
+  const { warezCustomer } = await import("./warez.server");
+  const c = warezCustomer({ id: "1", username: "j56382k", password: "a24p691", notes: "Ana", exp_date: "2026-11-20", max_connections: "2", status: "1" });
+  expect(c.url).toBe("http://jdwd121.top/get.php?username=j56382k&password=a24p691&type=m3u_plus&output=m3u8");
+  expect(c.name).toBe("Ana");
+});

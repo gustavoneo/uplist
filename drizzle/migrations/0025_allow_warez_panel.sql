@@ -1,0 +1,4 @@
+ALTER TABLE public.panel_servers DROP CONSTRAINT panel_servers_engine_check;
+ALTER TABLE public.panel_servers ADD CONSTRAINT panel_servers_engine_check CHECK (engine = ANY (ARRAY['sigma','koffice','progestor','warez']));
+ALTER TABLE public.admin_area_settings DROP CONSTRAINT admin_area_settings_area_check;
+ALTER TABLE public.admin_area_settings ADD CONSTRAINT admin_area_settings_area_check CHECK (area = ANY (ARRAY['clientes','playlists','troca-dns','dns-propria','m3u','manual-apps','backups','personalizacao','painel-x3','migracao','paineis','panel-type:sigma','panel-type:progestor','panel-type:koffice','panel-type:warez']));

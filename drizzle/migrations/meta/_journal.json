@@ -176,6 +176,13 @@
       "when": 1794677239960,
       "tag": "0024_panels_open_by_default",
       "breakpoints": true
+    },
+    {
+      "idx": 25,
+      "version": "7",
+      "when": 1794843703437,
+      "tag": "0025_allow_warez_panel",
+      "breakpoints": true
     }
   ]
 }

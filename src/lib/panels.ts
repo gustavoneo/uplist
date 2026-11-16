@@ -3,6 +3,7 @@ import { z } from "zod";
 export const PANEL_CATALOG = [
   { id: "progestor", name: "ProGestor", host: "progestor.net", available: true },
   { id: "sigma", name: "Sigma", host: null, available: false },
+  { id: "warez", name: "Warez", host: "wmanage.link", available: true },
   { id: "koffice", name: "Koffice", host: null, available: false },
 ] as const;
 // Registration availability is separate from verified adapter capabilities.
@@ -12,7 +13,7 @@ export function panelTypeEnabled(engine: string, settings: { area: string; enabl
   return settings.find((item) => item.area === `panel-type:${engine}`)?.enabled ?? engine !== "koffice";
 }
 export const panelTypeSettingInput = z.object({
-  area: z.enum(["panel-type:sigma", "panel-type:progestor", "panel-type:koffice"]),
+  area: z.enum(["panel-type:sigma", "panel-type:progestor", "panel-type:koffice", "panel-type:warez"]),
   enabled: z.boolean(),
 }).strict();
 export const panelLoginInput = z
@@ -57,7 +58,7 @@ export type PanelMigrationResult = {
   url?: string;
 };
 
-export const panelEngine = z.enum(["sigma", "progestor", "koffice"]);
+export const panelEngine = z.enum(["sigma", "progestor", "koffice", "warez"]);
 export const panelUrl = z
   .string()
   .trim()
@@ -106,7 +107,8 @@ export type PanelServer = {
 };
 // Saved addresses are configuration only. Never fetch an unverified address.
 export function panelCanConnect(server: { engine: string; panel_url: string }) {
-  return server.engine === "progestor" && server.panel_url === "https://progestor.net";
+  return (server.engine === "progestor" && server.panel_url === "https://progestor.net")
+    || (server.engine === "warez" && server.panel_url === "https://wmanage.link");
 }
 
 // Experimental browser login is separate from verified server-side adapters.
