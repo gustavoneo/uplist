@@ -50,3 +50,18 @@ it("does not retry provider rejections or redirects", async () => {
     expect(fetch).toHaveBeenCalledTimes(1);
   }
 });
+it("recognizes Office credential rejection sent as HTTP 500 without retrying or leaking response values", async () => {
+  for (const body of ["Credencias não encontradas", { message: "Credenciais não encontradas", token: "private-value" }]) {
+    const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify(body), { status: 500 }));
+    vi.stubGlobal("fetch", fetch);
+    await expect(loginKoffice("https://searchdefense.top", "u", "p")).rejects.toThrow("Office recusou este login");
+    expect(fetch).toHaveBeenCalledTimes(1);
+  }
+});
+it("reports the failing Office operation instead of treating a server failure as session expiry", async () => {
+  const fetch = vi.fn().mockResolvedValue(new Response(JSON.stringify({ message: "private-error-value" }), { status: 500 }));
+  vi.stubGlobal("fetch", fetch);
+  await expect(readKofficeAccount(JSON.stringify({ token: "token-1234567890", crypt: "c", origin: "https://searchdefense.top" })))
+    .rejects.toThrow("falha na consulta de saldo (HTTP 500)");
+  expect(fetch).toHaveBeenCalledTimes(1);
+});

@@ -33,7 +33,18 @@ async function request(origin: string, path: string, init: RequestInit, stage: "
   if (response.status === 401 || response.status === 403) throw new Error("Sessão não aceita ou expirada. Conecte sua conta novamente.");
   if (response.status === 404) { console.error("Koffice 404", { stage }); throw new Error("O painel Office recusou a conexão deste navegador (HTTP 404). Confira o acesso ao painel e tente novamente."); }
   if (response.status === 429) throw new Error("O painel Office limitou as solicitações (HTTP 429). Aguarde antes de tentar novamente.");
-  if (!response.ok) throw new Error(`O painel Office respondeu com uma falha (HTTP ${response.status}).`);
+  if (!response.ok) {
+    // Provider uses HTTP 500 for credential rejection as well as internal failures.
+    // Never echo arbitrary response bodies: they may contain sensitive values.
+    const body: unknown = await response.clone().json().catch(() => null);
+    const message = typeof body === "string" ? body : body && typeof body === "object"
+      ? Object.values(body).filter((value): value is string => typeof value === "string").join(" ") : "";
+    const normalized = message.normalize("NFD").replace(/\p{Diacritic}/gu, "");
+    if (stage === "login" && /credencia(?:s|is)\s+nao\s+encontradas/i.test(normalized))
+      throw new Error("O Office recusou este login: credenciais não encontradas (HTTP 500). Se os mesmos dados funcionam no painel oficial, a causa da diferença de acesso ainda precisa ser confirmada; a conexão não foi salva.");
+    const step = stage === "login" ? "no login" : stage === "account" ? "na consulta de saldo" : "na consulta de clientes";
+    throw new Error(`O painel Office respondeu com uma falha ${step} (HTTP ${response.status}).`);
+  }
   return response;
 }
 

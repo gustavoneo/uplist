@@ -156,3 +156,6 @@
 - [x] Any Sigma-engine panel can connect regardless of name/address
 
 - [x] Switch Office login, saved-session recovery and migration-source reads to the fixed browser API, preserving owner-bound encrypted sessions/credentials and read-only scope. Eighty focused tests pass and preview build OK; public UI redirects to auth without runtime errors. Live Office login remains unverified: requester has no mintable account and the provider is inaccessible from the sandbox browser.
+
+- [x] Diagnose Office login HTTP 500 response "Credencias não encontradas"; distinguish credential rejection from generic provider failure without exposing response values or retrying. Forty-one focused tests pass and preview build OK; reported __root/window call is absent.
+- [ ] Resolve real Office login rejection: blocked on comparing a fresh successful official login request with the failing UpLIST request from the same browser. Sandbox official form requires reCAPTCHA and external requests remain restricted, so login success is not verified.
