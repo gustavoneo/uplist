@@ -330,7 +330,7 @@ it("Office preflight restores only the owner and instance-bound session without 
   const q = query({ id, engine: "koffice", panel_url: "https://searchdefense.top", session_ciphertext: "cipher", session_binding: binding });
   const session = JSON.stringify({ token: "token-1234567890", crypt: "crypt", origin: "https://searchdefense.top" });
   m.open.mockReturnValue(session);
-  expect(await prepareKofficeConnection({ data: { connectionId: id, migration: true } })).toEqual({ origin: "https://searchdefense.top", session, bridgeUrl: "https://fantasy-liked-prediction-sleeping.trycloudflare.com" });
+  expect(await prepareKofficeConnection({ data: { connectionId: id, migration: true } })).toEqual({ origin: "https://searchdefense.top", session, bridgeUrl: "https://bridge.uplist.site" });
   expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
   expect(q.eq).toHaveBeenCalledWith("id", id);
   expect(m.open).toHaveBeenCalledWith("cipher", "owner-a", binding);

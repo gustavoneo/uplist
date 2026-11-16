@@ -71,7 +71,7 @@ function MasterPage() {
             if (await mutate(() => saveBridge({ data: { url: bridgeDraft ?? data.officeBridgeUrl } }))) setBridgeDraft(null);
           }}>
             <div className="min-w-0 flex-1"><label htmlFor="office-bridge-url" className="mb-2 block text-sm font-medium">URL da ponte Office</label>
-              <Input id="office-bridge-url" type="url" required disabled={busy} value={bridgeDraft ?? data.officeBridgeUrl} onChange={(event) => setBridgeDraft(event.target.value)} placeholder="https://sua-ponte.trycloudflare.com" />
+              <Input id="office-bridge-url" type="url" required disabled={busy} value={bridgeDraft ?? data.officeBridgeUrl} onChange={(event) => setBridgeDraft(event.target.value)} placeholder="https://bridge.uplist.site" />
             </div>
             <Button type="submit" disabled={busy}><Save className="mr-2 h-4 w-4" />Salvar URL</Button>
           </form>
