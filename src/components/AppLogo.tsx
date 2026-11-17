@@ -14,7 +14,7 @@ export function AppLogo({ app, size = 36 }: { app: CatalogApp; size?: number }) 
     );
   }
   return (
-    <img src={app.logo} alt={app.name} loading="lazy" width={size} height={size} onError={() => setBroken(true)}
-      className="shrink-0 rounded-lg bg-card object-contain ring-1 ring-border" style={{ width: size, height: size }} />
+    <img src={app.logo} alt={app.name} data-app-logo={app.id} loading="lazy" width={size} height={size} onError={() => setBroken(true)}
+      className="app-logo shrink-0 rounded-lg bg-card object-contain ring-1 ring-border" style={{ width: size, height: size }} />
   );
 }
