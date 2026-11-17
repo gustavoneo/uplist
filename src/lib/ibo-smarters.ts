@@ -17,7 +17,8 @@ export async function iboSmartersPortal(data: PortalInput, mac: string, request:
   });
   const accepted = (r: Reply) => r.ok && object(r.body)?.["success"] !== false && object(r.body)?.["error"] !== true;
   const failure = (r: Reply, fallback: string): PortalResult => ({ ok: false,
-    error: friendlyPortalError(extractMessage(r.body) || fallback) });
+    error: r.status === 401 || r.status === 403 ? "A sessão do IBO Smarters expirou (dura 30 minutos). Conecte o aparelho novamente."
+      : friendlyPortalError(extractMessage(r.body) || fallback) });
   switch (data.action) {
     case "login": {
       if (!data.key?.trim()) return { ok: false, error: "Informe a Device Key do aparelho." };
@@ -63,6 +64,22 @@ export async function iboSmartersPortal(data: PortalInput, mac: string, request:
           mac, playlistName: p.name.trim(), playlistUrl: p.url.trim(), ...(p.pin ? { webPin: p.pin } : {}),
         });
       if (!accepted(r) || (!p.id && object(r.body)?.["success"] !== true)) return failure(r, "Não foi possível salvar a playlist.");
+      // Official portal follow-ups: associate links a new list to the device, select forces TV sync.
+      // Each is a distinct step sent once; never replay register/PATCH.
+      let playlistId = p.id;
+      if (!p.id) {
+        const hash = object(r.body)?.["playlistHash"];
+        if (typeof hash !== "string" || !hash) return { ok: false, error: "A playlist foi registrada, mas o portal não confirmou o vínculo com a TV. Verifique antes de reenviar." };
+        const assoc = await send("/playlist/associate", "POST", { mac, playlistHash: hash });
+        if (!accepted(assoc)) return failure(assoc, "A playlist foi registrada, mas não foi vinculada à TV. Verifique antes de reenviar.");
+        const b = object(assoc.body);
+        const id = b?.["id"] ?? object(b?.["playlist"])?.["id"] ?? b?.["playlistId"];
+        playlistId = typeof id === "string" || typeof id === "number" ? String(id) : undefined;
+      }
+      if (playlistId) {
+        const sel = await send(`/web/device/playlists/${encodeURIComponent(playlistId)}/select`, "POST", {});
+        if (!accepted(sel)) return failure(sel, "A playlist foi salva, mas a TV não confirmou a troca. Reinicie o app na TV.");
+      }
       return { ok: true };
     }
     case "delete": {

@@ -49,13 +49,17 @@ it("rejects a mismatched session device before revealing playlists", async () =>
   expect(m.fetch).toHaveBeenCalledTimes(1);
 });
 it("sends the captured register-direct fields once and requires provider success", async () => {
-  m.fetch.mockResolvedValue(response({ success: true, playlistHash: "sample-hash" }));
+  m.fetch.mockResolvedValueOnce(response({ success: true, playlistHash: "sample-hash" }))
+    .mockResolvedValueOnce(response({ success: true, id: "new1" })).mockResolvedValueOnce(response({ success: true }));
   expect(await call({ action: "save", token: "sample-device-token", playlist: { name: " Sala ", url: "https://example.com/list" } })).toEqual({ ok: true });
   const [url, req] = m.fetch.mock.calls[0] ?? [];
   expect(url).toBe(`${host}/playlist/register-direct`);
   expect(req).toMatchObject({ method: "POST", redirect: "manual" });
   expect(JSON.parse(req.body)).toEqual({ mac: "AA:BB:CC:DD:EE:FF", playlistName: "Sala", playlistUrl: "https://example.com/list" });
-  expect(m.fetch).toHaveBeenCalledTimes(1);
+  expect(m.fetch.mock.calls[1]?.[0]).toBe(`${host}/playlist/associate`);
+  expect(JSON.parse(m.fetch.mock.calls[1]?.[1].body)).toEqual({ mac: "AA:BB:CC:DD:EE:FF", playlistHash: "sample-hash" });
+  expect(m.fetch.mock.calls[2]?.[0]).toBe(`${host}/web/device/playlists/new1/select`);
+  m.fetch.mockReset();
   m.fetch.mockResolvedValue(response({ message: "unknown" }));
   expect(await call({ action: "save", token: "sample-device-token", playlist: { name: "Sala", url: "https://example.com/list" } })).toMatchObject({ ok: false });
 });
@@ -66,9 +70,10 @@ it("uses PATCH with current and new PINs for edits, and DELETE for removal", asy
   expect(url).toBe(`${host}/web/device/playlists/p%2F1`);
   expect(req.method).toBe("PATCH");
   expect(JSON.parse(req.body)).toEqual({ name: "Sala", url: "https://example.com/list", pin: "1234", protect: true, newPin: "5678" });
+  expect(m.fetch.mock.calls[1]?.[0]).toBe(`${host}/web/device/playlists/p%2F1/select`);
   expect(await call({ action: "delete", token: "sample-device-token", playlistId: "p1", pin: "1234" })).toEqual({ ok: true });
-  expect(m.fetch.mock.calls[1]?.[1].method).toBe("DELETE");
-  expect(JSON.parse(m.fetch.mock.calls[1]?.[1].body)).toEqual({ pin: "1234" });
+  expect(m.fetch.mock.calls[2]?.[1].method).toBe("DELETE");
+  expect(JSON.parse(m.fetch.mock.calls[2]?.[1].body)).toEqual({ pin: "1234" });
 });
 it("never retries rejected, redirected or uncertain playlist sends", async () => {
   for (const result of [response({ success: false }), response({ success: true }, 302), new Error("Connection closed")]) {
@@ -79,7 +84,7 @@ it("never retries rejected, redirected or uncertain playlist sends", async () =>
   }
 });
 it("accepts the existing playlist PIN used by DNS changes and the playlist editor", async () => {
-  m.fetch.mockResolvedValue(response({ success: true }));
+  m.fetch.mockImplementation(async () => response({ success: true }));
   expect(await call({ action: "save", token: "sample-device-token", playlist: { id: "p1", name: "Sala", url: "https://example.com/list", pin: "1234" } })).toEqual({ ok: true });
   expect(JSON.parse(m.fetch.mock.calls[0]?.[1].body)).toMatchObject({ pin: "1234", newPin: "1234" });
 });
@@ -88,4 +93,7 @@ it("checks feature access and session before any provider action", async () => {
   m.access.mockRejectedValue(new Error("Denied"));
   await expect(call({ action: "login", key: "sample-key" })).rejects.toThrow("Denied");
   expect(m.fetch).not.toHaveBeenCalled();
+});it("reports an expired 30-minute session clearly", async () => {
+  m.fetch.mockResolvedValue(response({ message: "jwt expired" }, 401));
+  expect(await call({ action: "delete", token: "old", playlistId: "p1" })).toMatchObject({ ok: false, error: expect.stringContaining("expirou") });
 });
