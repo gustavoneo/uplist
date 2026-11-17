@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { friendlyPortalError as fpe, externalPortal as ext, getDriver, isUploadSession, macFor, parseAbeList, parseAbeExpiry } from "./portal-drivers";
+import { friendlyPortalError as fpe, externalPortal as ext, getDriver, isUploadOnlyApp, isUploadSession, macFor, parseAbeList, parseAbeExpiry } from "./portal-drivers";
 import { enabledApps } from "./app-catalog";
 describe("portal error and external portals", () => {
   it("hides raw anti-bot strings", () => {
@@ -19,6 +19,21 @@ describe("portal error and external portals", () => {
 });
 
 describe("upload-page session", () => {
+  it.each([
+    "iptv-4k", "fast-player", "box-player", "core-player", "brasil-iptv",
+    "hd-player", "prime-iptv", "assist-plus", "dream-tv", "iptv-duplex-play",
+    "iptv-ott-player", "iptv-player", "iptv-playerio", "smart-iptv-player", "ultra-player",
+  ])("%s disallows remote edit/delete/read independently of login state", (appId) => {
+    expect(isUploadOnlyApp(appId)).toBe(true);
+  });
+  it.each([
+    "bob-player", "bob-premium", "ibo-player", "ibo-player-pro", "ibo-pro-player",
+    "ib-player-pro", "ibo-smarters", "fun-play", "quick-player", "quickpro", "qplay",
+    "big-player", "playsim", "9xtream-4k-player", "abe-player", "cap-player", "vu-player-pro",
+  ])("%s retains full playlist management", (appId) => {
+    expect(getDriver(appId)).toBeDefined();
+    expect(isUploadOnlyApp(appId)).toBe(false);
+  });
   it("CORE PLAYER uses the official MAC/Device Key upload API and is available for selection", () => {
     const driver = getDriver("core-player");
     expect(driver).toEqual({ family: "quick", host: "https://api.coreplayer.io", macCase: "lower", uploadPage: true });

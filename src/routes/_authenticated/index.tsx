@@ -23,7 +23,7 @@ import { TrialLocked } from "@/components/TrialLocked";
 import { trialLimitReached } from "@/lib/clients";
 import { solveCaptcha } from "@/lib/captcha.functions";
 import { captchaPng } from "@/lib/captcha-image";
-import { externalPortal, friendlyPortalError, getDriver, isUploadSession, needsCaptcha, needsDeviceKey } from "@/lib/portal-drivers";
+import { externalPortal, friendlyPortalError, getDriver, isUploadOnlyApp, isUploadSession, needsCaptcha, needsDeviceKey } from "@/lib/portal-drivers";
 import type { PortalInput as FullPortalInput } from "@/lib/portal.functions";
 import { queuedPortalAction } from "@/lib/queued-portal";
 import { sendPlaylistTo } from "@/lib/device-session";
@@ -530,6 +530,7 @@ function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote
   const [busy, setBusy] = useState(false);
   const run = async (fn: () => Promise<unknown>) => { setBusy(true); try { await fn(); } finally { setBusy(false); } };
   const app = findApp(client.appId) ?? DEFAULT_APP;
+  const uploadOnly = isUploadOnlyApp(client.appId) || remote?.uploadOnly === true;
   const [editing, setEditing] = useState<Playlist | null>(null);
   const [adding, setAdding] = useState(false);
   const openedFor = useRef<string | null>(null);
@@ -572,7 +573,7 @@ function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote
             <a href={externalPortal(client.appId)} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> Abrir Portal Oficial</a>
           </Button>
         )}
-        {remote && !remote.uploadOnly && <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => run(remote.refresh)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Atualizar</Button>}
+        {remote && !uploadOnly && <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => run(remote.refresh)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Atualizar</Button>}
         <Button variant="outline" className="rounded-xl" onClick={onDisconnect}><LogOut className="h-4 w-4" /> Desconectar</Button>
       </div>
       <div ref={playlistsRef} key={`arrive-${connectionRevision}`} className="playlist-arrive -mx-2 flex rounded-xl px-2 py-1 scroll-mt-[calc(var(--license-banner-height,0px)+6.5rem)] flex-col gap-2 md:scroll-mt-[calc(var(--license-banner-height,0px)+2rem)] sm:flex-row sm:items-center sm:justify-between">
@@ -593,11 +594,11 @@ function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote
                 </div>
               </div>
               <StatusBadge s={p.pin || p.locked ? "protected" : p.status} />
-              <div className="col-span-2 grid grid-cols-4 gap-1.5 sm:flex sm:gap-1">
+              <div className={`col-span-2 grid ${uploadOnly ? "grid-cols-2" : "grid-cols-4"} gap-1.5 sm:flex sm:gap-1`}>
                 <IconBtn label="Mostrar URL" onClick={() => setReveal((r) => ({ ...r, [p.id]: !r[p.id] }))}>{reveal[p.id] ? <EyeOff /> : <Eye />}</IconBtn>
                 <IconBtn label="Copiar" onClick={() => { navigator.clipboard.writeText(p.url); toast.success("URL copiada"); }}><Copy /></IconBtn>
-                {!remote?.uploadOnly && <IconBtn label="Editar" onClick={() => setEditing(p)}><Pencil /></IconBtn>}
-                {!remote?.uploadOnly && <IconBtn label="Excluir" onClick={() => { setPinTry(""); setToDelete(p); }}><Trash2 /></IconBtn>}
+                {!uploadOnly && <IconBtn label="Editar" onClick={() => setEditing(p)}><Pencil /></IconBtn>}
+                {!uploadOnly && <IconBtn label="Excluir" onClick={() => { setPinTry(""); setToDelete(p); }}><Trash2 /></IconBtn>}
               </div>
             </div>
           ))}

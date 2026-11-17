@@ -76,6 +76,9 @@ export const isUploadSession = (token?: string) => !!token && token.startsWith(U
 
 export const getDriver = (appId: string): PortalDriver | undefined => PORTAL_DRIVERS[appId];
 
+/** Upload-only capabilities are fixed by the app, even without a portal session. */
+export const isUploadOnlyApp = (appId: string): boolean => getDriver(appId)?.uploadPage === true;
+
 export const needsCaptcha = (appId: string) => getDriver(appId)?.family === "bob";
 export const needsDeviceKey = (appId: string) => !getDriver(appId)?.macOnly;
 
