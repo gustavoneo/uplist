@@ -1,5 +1,5 @@
 import type { Client, Playlist } from "@/lib/clients";
-import { getDriver, needsCaptcha, friendlyPortalError } from "@/lib/portal-drivers";
+import { getDriver, needsCaptcha, friendlyPortalError, isUploadSession } from "@/lib/portal-drivers";
 import type { PortalInput } from "@/lib/portal.functions";
 import { queuedPortalAction } from "@/lib/queued-portal";
 import { solveCaptcha } from "@/lib/captcha.functions";
@@ -40,6 +40,7 @@ export async function sendPlaylistTo(c: Client, p: Playlist): Promise<Playlist[]
   const token = await autoLogin(c);
   const r = await deviceCall(c, { action: "save", token, playlist: { name: p.name, url: p.url, ...(p.pin ? { pin: p.pin } : {}) } });
   if (!r.ok) throw new Error(r.error);
+  if (isUploadSession(token)) return local;
   const l = await deviceCall(c, { action: "list", token });
   if (!l.ok || !l.playlists?.length) return local;
   return l.playlists.map((x) => ({ id: x.id, name: x.name, url: x.url, locked: x.protected, status: x.protected ? "protected" as const : "active" as const, ...(c.playlists.find((y) => y.id === x.id)?.pin ? { pin: c.playlists.find((y) => y.id === x.id)?.pin } : {}) }));
@@ -47,7 +48,8 @@ export async function sendPlaylistTo(c: Client, p: Playlist): Promise<Playlist[]
 
 /** Logs into a device and returns its current playlists, or null when the app has no automatic portal. */
 export async function readPlaylistsFrom(c: Client): Promise<Playlist[] | null> {
-  if (!getDriver(c.appId)) return null;
+  const driver = getDriver(c.appId);
+  if (!driver || driver.uploadPage) return null;
   const token = await autoLogin(c);
   const l = await deviceCall(c, { action: "list", token });
   if (!l.ok) throw new Error(l.error);

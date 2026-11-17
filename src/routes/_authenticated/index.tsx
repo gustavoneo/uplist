@@ -203,7 +203,9 @@ function PlaylistsPage() {
 
   const remoteOps = session && remote ? {
     expires: remote.expires,
+    uploadOnly: isUploadSession(remote.token),
     refresh: async () => {
+      if (isUploadSession(remote.token)) return;
       const list = await fetchRemoteList(session, remote.token);
       if (list) { updateSession({ ...session, playlists: list.playlists }); toast.success("Lista atualizada do portal"); }
     },
@@ -517,6 +519,7 @@ function ClientDialog({ open, onClose, onSave, defaultAppId }: { open: boolean; 
 
 interface RemoteOps {
   expires: string | null;
+  uploadOnly: boolean;
   refresh: () => Promise<void>;
   save: (p: Playlist, isEdit: boolean) => Promise<void>;
   remove: (p: Playlist, pin: string) => Promise<boolean>;
@@ -569,7 +572,7 @@ function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote
             <a href={externalPortal(client.appId)} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" /> Abrir Portal Oficial</a>
           </Button>
         )}
-        {remote && <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => run(remote.refresh)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Atualizar</Button>}
+        {remote && !remote.uploadOnly && <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => run(remote.refresh)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Atualizar</Button>}
         <Button variant="outline" className="rounded-xl" onClick={onDisconnect}><LogOut className="h-4 w-4" /> Desconectar</Button>
       </div>
       <div ref={playlistsRef} key={`arrive-${connectionRevision}`} className="playlist-arrive -mx-2 flex rounded-xl px-2 py-1 scroll-mt-[calc(var(--license-banner-height,0px)+6.5rem)] flex-col gap-2 md:scroll-mt-[calc(var(--license-banner-height,0px)+2rem)] sm:flex-row sm:items-center sm:justify-between">
@@ -593,8 +596,8 @@ function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote
               <div className="col-span-2 grid grid-cols-4 gap-1.5 sm:flex sm:gap-1">
                 <IconBtn label="Mostrar URL" onClick={() => setReveal((r) => ({ ...r, [p.id]: !r[p.id] }))}>{reveal[p.id] ? <EyeOff /> : <Eye />}</IconBtn>
                 <IconBtn label="Copiar" onClick={() => { navigator.clipboard.writeText(p.url); toast.success("URL copiada"); }}><Copy /></IconBtn>
-                <IconBtn label="Editar" onClick={() => setEditing(p)}><Pencil /></IconBtn>
-                <IconBtn label="Excluir" onClick={() => { setPinTry(""); setToDelete(p); }}><Trash2 /></IconBtn>
+                {!remote?.uploadOnly && <IconBtn label="Editar" onClick={() => setEditing(p)}><Pencil /></IconBtn>}
+                {!remote?.uploadOnly && <IconBtn label="Excluir" onClick={() => { setPinTry(""); setToDelete(p); }}><Trash2 /></IconBtn>}
               </div>
             </div>
           ))}

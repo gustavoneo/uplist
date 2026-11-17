@@ -6,6 +6,25 @@ import { autoLogin, deviceCall, readPlaylistsFrom, sendPlaylistTo } from "./devi
 beforeEach(() => vi.clearAllMocks());
 const smarters = { id: "tv", name: "Test", appId: "ibo-smarters", mac: "AA:BB:CC:DD:EE:FF", key: "sample-key", lastAccess: 0, playlists: [] };
 const funplay = { ...smarters, appId: "fun-play", mac: "SR:UN:NZ:QM:91:2J" };
+it("skips read-only sync for every upload-only app without replacing saved IPTV 4K lists", async () => {
+  const existing = { id: "saved", name: "Atual", url: "https://example.com/old", status: "active" as const };
+  const client = { ...smarters, appId: "iptv-4k", playlists: [existing] };
+  expect(await readPlaylistsFrom(client)).toBeNull();
+  expect(await readPlaylistsFrom({ ...client, appId: "fast-player" })).toBeNull();
+  expect(m.call).not.toHaveBeenCalled();
+  expect(client.playlists).toEqual([existing]);
+});
+it("sends IPTV 4K from Clientes, replication and migration without fake readback or losing saved lists", async () => {
+  const existing = { id: "saved", name: "Atual", url: "https://example.com/old", status: "active" as const };
+  const client = { ...smarters, appId: "iptv-4k", playlists: [existing] };
+  m.call.mockResolvedValueOnce({ ok: true, token: "upload:sample-key" }).mockResolvedValueOnce({ ok: true });
+  const result = await sendPlaylistTo(client, { id: "draft", name: "Nova", url: "https://example.com/new", status: "active" });
+  expect(result).toHaveLength(2);
+  expect(result[0]).toEqual(existing);
+  expect(result[1]).toMatchObject({ name: "Nova", url: "https://example.com/new" });
+  expect(m.call.mock.calls.map(([input]) => [input.data.appId, input.data.action])).toEqual([["iptv-4k", "login"], ["iptv-4k", "save"]]);
+  expect(client.playlists).toEqual([existing]);
+});
 it("preserves Vanessa's FunPlay MAC through shared send, replication and migration TV delivery", async () => {
   m.call.mockResolvedValueOnce({ ok: true, token: "sample-token" }).mockResolvedValueOnce({ ok: true })
     .mockResolvedValueOnce({ ok: true, playlists: [] });
