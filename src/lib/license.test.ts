@@ -7,6 +7,19 @@ const blocked = { valid: false, status: "expired", expires_at: null, message: "x
 
 describe("subscription presentation", () => {
   const license: LicenseState = { valid: true, status: "active", expires_at: null, message: "", token: null, trial: false, offline: false };
+  it.each(["UpLIST Vitalício", "Plano vitalicio"])("recognizes the explicit lifetime plan %s", (plan_name) => {
+    expect(subscriptionDetails({ ...license, plan_name }, now).lifetime).toBe(true);
+  });
+  it("recognizes Central's lifetime expiry for the Master plan", () => {
+    expect(subscriptionDetails({ ...license, plan_name: "UpLIST Master", expires_at: "2099-12-31T23:59:59Z", days_until_due: 9999 }, now).lifetime).toBe(true);
+  });
+  it("does not interpret a missing payment link or an ordinary subscription as lifetime", () => {
+    expect(subscriptionDetails({ ...license, renew_url: null }, now).lifetime).toBe(false);
+    expect(subscriptionDetails({ ...license, plan_name: "UpLIST Pro", paid_until: "2026-11-24T12:00:00Z" }, now).lifetime).toBe(false);
+  });
+  it.each([{ trial: true }, { valid: false }, { allowed: false }, { status: "expired" }, { status: "pending" }])("does not label trials or denied/pending access lifetime: %j", (override) => {
+    expect(subscriptionDetails({ ...license, plan_name: "Plano Vitalício", ...override }, now).lifetime).toBe(false);
+  });
   it("retains Central plan, payment date and renewal link", () => {
     expect(parseCentralLicense({ valid: true, plan_name: "UpLIST Pro", paid_until: "2026-11-24T12:00:00Z", renew_url: "https://painel.forgent.pro/assinatura/account" })).toMatchObject({ plan_name: "UpLIST Pro", paid_until: "2026-11-24T12:00:00Z", expires_at: "2026-11-24T12:00:00Z", renew_url: "https://painel.forgent.pro/assinatura/account" });
   });

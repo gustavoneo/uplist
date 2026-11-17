@@ -45,6 +45,11 @@ export interface LicenseState extends LicenseResult { token: string | null; offl
 export function subscriptionDetails(license: LicenseState, now = new Date()) {
   const date = license.trial ? license.expires_at : license.paid_until ?? license.expires_at;
   const timestamp = date ? Date.parse(date) : NaN;
+  // Central represents lifetime access with a named plan or its 2099 expiry sentinel.
+  // This is presentation only; never infer lifetime from a missing payment link.
+  const plan = license.plan_name?.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase() ?? "";
+  const lifetime = !license.trial && license.valid && license.allowed !== false && license.status === "active"
+    && (/\bvitalicio\b/.test(plan) || (Number.isFinite(timestamp) && new Date(timestamp).getUTCFullYear() === 2099));
   const days = license.days_until_due ?? (Number.isFinite(timestamp) ? Math.ceil((timestamp - +now) / 864e5) : null);
   const tone = license.status === "expired" || (days !== null && days <= 0) ? "expired"
     : license.status === "pending" ? "pending"
@@ -54,7 +59,7 @@ export function subscriptionDetails(license: LicenseState, now = new Date()) {
     const url = new URL(license.renew_url ?? "");
     if (url.protocol === "https:" && url.origin === CENTRAL && !url.username && !url.password) renewalUrl = url.href;
   } catch { /* Missing or invalid Central link: do not invent an account destination. */ }
-  return { days, tone, date: Number.isFinite(timestamp) ? date : null, renewalUrl };
+  return { days, tone, date: Number.isFinite(timestamp) ? date : null, renewalUrl, lifetime };
 }
 
 export const payUrl = (token: string | null) => `${CENTRAL}/assinatura/${token ?? ""}`;
