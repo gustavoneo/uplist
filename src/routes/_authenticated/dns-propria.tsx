@@ -1,9 +1,10 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState } from "react";
 import { toast } from "sonner";
-import { Copy, Globe, Plus, Trash2 } from "lucide-react";
+import { Copy, Globe, Pencil, Plus, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { usePlan } from "@/hooks/use-trial";
 import { dnsLimitError } from "@/lib/license-plans";
@@ -28,6 +29,23 @@ function OwnDnsPage() {
   const [items, setItems, ready] = useCloudStore<OwnDns[]>(OWN_DNS_KEY, []);
   const [name, setName] = useState("");
   const [url, setUrl] = useState("");
+  const [editing, setEditing] = useState<OwnDns | null>(null);
+  const [saving, setSaving] = useState(false);
+
+  const saveEdit = async () => {
+    if (!ready || !editing || saving) return;
+    const d = dnsOf(editing.url);
+    if (!editing.name.trim() || !d) { toast.error("Informe o servidor e uma DNS válida"); return; }
+    if (items.some((i) => i.id !== editing.id && dnsOf(i.url) === d)) { toast.error("Essa DNS já está salva"); return; }
+    if (!items.some((i) => i.id === editing.id)) { toast.error("Essa DNS não está mais disponível"); return; }
+    setSaving(true);
+    try {
+      const saved = await setItems((all) => all.map((i) => i.id === editing.id ? { ...i, name: editing.name.trim(), url: d } : i));
+      if (!saved) return;
+      setEditing(null);
+      toast.success("DNS atualizada");
+    } finally { setSaving(false); }
+  };
 
   const plan = usePlan();
   const add = () => {
@@ -62,14 +80,32 @@ function OwnDnsPage() {
         {items.map((i) => (
           <div key={i.id} className="flex items-center gap-3 p-3">
             <div className="min-w-0 flex-1">
-              <div className="font-bold">{i.name}</div>
+              <div className="break-words font-bold">{i.name}</div>
               <div className="break-all text-xs text-muted-foreground">{i.url}</div>
             </div>
             <Button size="icon" variant="ghost" aria-label="Copiar DNS" onClick={() => { navigator.clipboard.writeText(i.url); toast.success("DNS copiada"); }}><Copy className="h-4 w-4" /></Button>
+            <Button disabled={!ready} size="icon" variant="ghost" aria-label={`Editar DNS ${i.name}`} title="Editar DNS" onClick={() => setEditing({ ...i })}><Pencil className="h-4 w-4" /></Button>
             <Button size="icon" variant="ghost" aria-label="Excluir DNS" onClick={() => setItems((all) => all.filter((x) => x.id !== i.id))}><Trash2 className="h-4 w-4 text-destructive" /></Button>
           </div>
         ))}
       </div>
+      <Dialog open={!!editing} onOpenChange={(open) => { if (!open && !saving) setEditing(null); }}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>Editar DNS própria</DialogTitle></DialogHeader>
+          <form className="space-y-4" onSubmit={(e) => { e.preventDefault(); void saveEdit(); }}>
+            <label className="block space-y-1 text-sm font-semibold">Servidor
+              <Input disabled={saving || !ready} value={editing?.name ?? ""} onChange={(e) => setEditing((item) => item ? { ...item, name: e.target.value } : null)} />
+            </label>
+            <label className="block space-y-1 text-sm font-semibold">DNS
+              <Input disabled={saving || !ready} value={editing?.url ?? ""} onChange={(e) => setEditing((item) => item ? { ...item, url: e.target.value } : null)} />
+            </label>
+            <DialogFooter>
+              <Button type="button" variant="secondary" disabled={saving} onClick={() => setEditing(null)}>Cancelar</Button>
+              <Button type="submit" disabled={saving || !ready}>{saving ? "Salvando…" : "Salvar alterações"}</Button>
+            </DialogFooter>
+          </form>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
