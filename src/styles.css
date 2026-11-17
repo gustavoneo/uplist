@@ -49,11 +49,6 @@
   --color-license-payment: #000000;
   --color-license-payment-foreground: #ffffff;
   --color-license-payment-hover: #262626;
-  --color-app-logo-dark: #202020;
-}
-
-.app-logo:is([data-app-logo="ib-player-pro"], [data-app-logo="ibo-player"], [data-app-logo="ibo-pro-player"]) {
-  background-color: var(--color-app-logo-dark);
 }
 
 .license-warning {

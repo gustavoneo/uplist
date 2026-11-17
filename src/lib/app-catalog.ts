@@ -9,9 +9,8 @@ import iptvPlayerLogo from "@/assets/iptv-player-logo.png.asset.json";
 import capPlayerLogo from "@/assets/cap-player-logo.png.asset.json";
 import fastPlayerLogo from "@/assets/fast-player-logo.png.asset.json";
 import iboPlayerProLogo from "@/assets/ibo-player-pro.png.asset.json";
-import iboProPlayerLogo from "@/assets/ibo-pro-player-dark.jpg.asset.json";
-import ibPlayerProLogo from "@/assets/ib-player-pro-dark.jpg.asset.json";
-import iboPlayerLogo from "@/assets/ibo-player-dark.jpg.asset.json";
+import iboProPlayerLogo from "@/assets/ibo-pro-player.png.asset.json";
+import ibPlayerProLogo from "@/assets/ib-player-pro.jpg.asset.json";
 import iboSmartersLogo from "@/assets/ibo-smarters-player-logo.jpg.asset.json";
 import vuPlayerLogo from "@/assets/vu-player-pro.png.asset.json";
 
@@ -35,7 +34,7 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "ibo-player",
   "name": "IBO PLAYER",
-  "logo": iboPlayerLogo.url,
+  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051752402x571396282355654400/IBO%20player.png",
   "direct": true
  },
  {
