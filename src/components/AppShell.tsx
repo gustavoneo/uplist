@@ -8,6 +8,9 @@ import { useCloudStore } from "@/hooks/use-cloud-store";
 import { BRAND_LOGO_KEY, BRANDING_KEY, brandingVars, type Branding } from "@/lib/brand-logo";
 import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
 import { areaAvailable } from "@/lib/admin";
+import { Button } from "@/components/ui/button";
+import { MySubscription } from "@/components/MySubscription";
+import type { LicenseState } from "@/lib/license";
 
 const NAV = [
   { to: "/clientes", label: "Clientes", hint: "Cadastro e dispositivos", icon: Users },
@@ -43,11 +46,12 @@ function useTheme() {
   return { dark, toggle };
 }
 
-export function AppShell({ children, email, access }: { children: ReactNode; email: string; access: Access & { allowed: true } }) {
+export function AppShell({ children, email, access, license = null }: { children: ReactNode; email: string; access: Access & { allowed: true }; license?: LicenseState | null }) {
   const { master, settings, permissions } = useAdministrativeAccess();
   const navigate = useNavigate();
   const signOut = async () => { await supabase.auth.signOut(); navigate({ to: "/auth", replace: true }); };
   const [open, setOpen] = useState(false);
+  const [subscriptionOpen, setSubscriptionOpen] = useState(false);
   const pathname = useLocation({ select: (l) => l.pathname });
   const [collapsed, setCollapsed] = useState(false);
   const { dark, toggle } = useTheme();
@@ -116,10 +120,11 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
         {brandName && !collapsed && <div className="-mt-3 truncate text-center text-lg font-black text-sidebar-foreground">{brandName}</div>}
         {nav(collapsed)}
         <div className="mt-auto shrink-0 space-y-3">
+          <Button variant="ghost" title="Minha Assinatura" onClick={() => setSubscriptionOpen(true)} className={`w-full text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground ${collapsed ? "px-0" : "justify-start"}`}><Sparkles className="h-4 w-4 shrink-0" />{!collapsed && "Minha Assinatura"}</Button>
           <ThemeBtn mini={collapsed} />
           {!collapsed && (
             <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/60 p-4">
-              <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 text-highlight" /> {access.kind === "trial" ? "Teste grátis" : "Plano Premium"}</div>
+              <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 shrink-0 text-highlight" /> {license?.plan_name || (access.kind === "trial" ? "Teste grátis" : "Minha Assinatura")}</div>
               <p className="mt-1 text-xs text-sidebar-foreground/55">
                 {access.kind === "trial" ? `${access.daysLeft} dia(s) restante(s) de teste.` : `Ativo até ${access.endsAt.toLocaleDateString("pt-BR")}.`}
               </p>
@@ -155,9 +160,10 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
             {nav(false)}
             <div className="mt-auto shrink-0 space-y-2">
               <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/60 p-3">
-                <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 text-highlight" /> {access.kind === "trial" ? "Teste grátis" : "Plano Premium"}</div>
+                <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 shrink-0 text-highlight" /> {license?.plan_name || (access.kind === "trial" ? "Teste grátis" : "Minha Assinatura")}</div>
                 <p className="mt-1 truncate text-[11px] text-sidebar-foreground/55">{email}</p>
               </div>
+              <Button variant="ghost" className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" onClick={() => { setOpen(false); setSubscriptionOpen(true); }}><Sparkles className="h-4 w-4" />Minha Assinatura</Button>
               <ThemeBtn mini={false} />
               <button onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-sidebar-foreground/70 hover:bg-sidebar-accent">
                 <span className="grid h-9 w-9 place-items-center rounded-lg bg-sidebar-foreground/5"><LogOut className="h-4 w-4" /></span> Sair
@@ -167,6 +173,7 @@ export function AppShell({ children, email, access }: { children: ReactNode; ema
         </div>
       )}
       <main className="mx-auto w-full min-w-0 p-3 pb-10 sm:p-4 md:p-8">{children}</main>
+      <MySubscription license={license} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} />
     </div>
   );
 }

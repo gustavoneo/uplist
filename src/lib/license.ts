@@ -6,6 +6,7 @@ export interface LicenseResult {
   allowed?: boolean;
   status: string;
   expires_at: string | null;
+  paid_until?: string | null;
   message: string;
   plan_name?: string | null;
   reminder?: string | null;
@@ -20,7 +21,8 @@ export function parseCentralLicense(v: Record<string, unknown>): LicenseResult {
     valid: v["valid"] === true && v["allowed"] !== false,
     ...(typeof v["allowed"] === "boolean" ? { allowed: v["allowed"] } : {}),
     status: String(v["status"] ?? ""),
-    expires_at: typeof v["expires_at"] === "string" ? v["expires_at"] : null,
+    expires_at: typeof v["expires_at"] === "string" ? v["expires_at"] : typeof v["paid_until"] === "string" ? v["paid_until"] : null,
+    paid_until: typeof v["paid_until"] === "string" ? v["paid_until"] : null,
     message: String(v["message"] ?? ""),
     plan_name: typeof v["plan_name"] === "string" ? v["plan_name"] : null,
     reminder: typeof v["reminder"] === "string" ? v["reminder"].trim() : "",
@@ -38,6 +40,22 @@ export function licenseWarning(l: LicenseResult) {
 }
 
 export interface LicenseState extends LicenseResult { token: string | null; offline: boolean; trial: boolean; needsPhone?: boolean; phoneVerified?: boolean }
+
+/** Presentation only: never changes the authenticated license gate. */
+export function subscriptionDetails(license: LicenseState, now = new Date()) {
+  const date = license.trial ? license.expires_at : license.paid_until ?? license.expires_at;
+  const timestamp = date ? Date.parse(date) : NaN;
+  const days = license.days_until_due ?? (Number.isFinite(timestamp) ? Math.ceil((timestamp - +now) / 864e5) : null);
+  const tone = license.status === "expired" || (days !== null && days <= 0) ? "expired"
+    : license.status === "pending" ? "pending"
+    : days !== null && days <= 3 ? "warning" : "normal";
+  let renewalUrl: string | null = null;
+  try {
+    const url = new URL(license.renew_url ?? "");
+    if (url.protocol === "https:" && url.origin === CENTRAL && !url.username && !url.password) renewalUrl = url.href;
+  } catch { /* Missing or invalid Central link: do not invent an account destination. */ }
+  return { days, tone, date: Number.isFinite(timestamp) ? date : null, renewalUrl };
+}
 
 export const payUrl = (token: string | null) => `${CENTRAL}/assinatura/${token ?? ""}`;
 

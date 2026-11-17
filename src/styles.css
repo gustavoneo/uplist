@@ -75,6 +75,30 @@
   --license-notice-border: #F87171;
 }
 
+.subscription-status {
+  --subscription-ink: var(--foreground);
+  --subscription-tint: var(--muted);
+  color: var(--subscription-ink);
+  background: var(--subscription-tint);
+  border-color: color-mix(in oklab, var(--subscription-ink) 25%, var(--border));
+}
+.subscription-status[data-tone="warning"], .subscription-status[data-tone="pending"] {
+  --subscription-ink: #854d0e;
+  --subscription-tint: #fef3c7;
+}
+.subscription-status[data-tone="expired"] {
+  --subscription-ink: #991b1b;
+  --subscription-tint: #fee2e2;
+}
+.dark .subscription-status[data-tone="warning"], .dark .subscription-status[data-tone="pending"] {
+  --subscription-ink: #fde68a;
+  --subscription-tint: #422d12;
+}
+.dark .subscription-status[data-tone="expired"] {
+  --subscription-ink: #fecaca;
+  --subscription-tint: #451a1a;
+}
+
 :root {
   --radius: 0.85rem;
   --background: oklch(0.965 0.012 255);

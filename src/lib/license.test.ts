@@ -1,8 +1,42 @@
 import { describe, expect, it } from "vitest";
+import { subscriptionDetails, type LicenseState } from "./license";
 import { offlineFallback, warningText, licenseWarning, parseCentralLicense, LICENSE_POLL_MS, bannerDismissValue, isBannerDismissed, localDateKey } from "./license";
 
 const now = new Date("2026-11-06T12:00:00Z");
 const blocked = { valid: false, status: "expired", expires_at: null, message: "x" };
+
+describe("subscription presentation", () => {
+  const license: LicenseState = { valid: true, status: "active", expires_at: null, message: "", token: null, trial: false, offline: false };
+  it("retains Central plan, payment date and renewal link", () => {
+    expect(parseCentralLicense({ valid: true, plan_name: "UpLIST Pro", paid_until: "2026-11-24T12:00:00Z", renew_url: "https://painel.forgent.pro/assinatura/account" })).toMatchObject({ plan_name: "UpLIST Pro", paid_until: "2026-11-24T12:00:00Z", expires_at: "2026-11-24T12:00:00Z", renew_url: "https://painel.forgent.pro/assinatura/account" });
+  });
+  it("keeps 18 remaining days neutral", () => {
+    expect(subscriptionDetails({ ...license, days_until_due: 18 }, now)).toMatchObject({ days: 18, tone: "normal" });
+  });
+  it.each([1, 2, 3])("warns at %i days", (days) => {
+    expect(subscriptionDetails({ ...license, days_until_due: days }, now).tone).toBe("warning");
+  });
+  it.each([0, -1])("marks %i days expired", (days) => {
+    expect(subscriptionDetails({ ...license, days_until_due: days }, now).tone).toBe("expired");
+  });
+  it.each([4, 5, 6])("keeps the unspecified %i-day range neutral", (days) => {
+    expect(subscriptionDetails({ ...license, days_until_due: days }, now).tone).toBe("normal");
+  });
+  it("uses paid_until for paid accounts", () => {
+    expect(subscriptionDetails({ ...license, paid_until: "2026-11-24T12:00:00Z", expires_at: "2026-11-07T12:00:00Z" }, now)).toMatchObject({ days: 18, date: "2026-11-24T12:00:00Z" });
+  });
+  it("retains expired and pending Central statuses", () => {
+    expect(subscriptionDetails({ ...license, status: "expired", days_until_due: 18 }, now).tone).toBe("expired");
+    expect(subscriptionDetails({ ...license, status: "pending", days_until_due: 18 }, now).tone).toBe("pending");
+  });
+  it("opens the exact Central account link without substituting the license token", () => {
+    expect(subscriptionDetails({ ...license, token: "different", renew_url: "https://painel.forgent.pro/assinatura/account" }, now).renewalUrl).toBe("https://painel.forgent.pro/assinatura/account");
+    expect(subscriptionDetails(license, now).renewalUrl).toBeNull();
+  });
+  it.each(["javascript:alert(1)", "https://other.example/assinatura/account", "https://painel.forgent.pro.other.example/", "http://painel.forgent.pro/assinatura/account"])("rejects unsafe renewal destination %s", (renew_url) => {
+    expect(subscriptionDetails({ ...license, renew_url }, now).renewalUrl).toBeNull();
+  });
+});
 
 describe("progressive Central warnings", () => {
   const active = { ...blocked, valid: true, reminder: "Renove sua licença" };
