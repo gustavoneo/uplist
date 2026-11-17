@@ -13,6 +13,7 @@ import iboProPlayerLogo from "@/assets/ibo-pro-player.png.asset.json";
 import ibPlayerProLogo from "@/assets/ib-player-pro.jpg.asset.json";
 import iboSmartersLogo from "@/assets/ibo-smarters-player-logo.jpg.asset.json";
 import vuPlayerLogo from "@/assets/vu-player-pro.png.asset.json";
+import iptv4kLogo from "@/assets/iptv-4k-logo.png.asset.json";
 
 // App catalog supplied by the user (name + logo URL).
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
@@ -364,8 +365,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "iptv-4k",
   "name": "IPTV 4K",
-  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1724353751941x623023354738147000/logo%20iptv%204k.png",
-  "direct": false
+  "logo": iptv4kLogo.url,
+  "direct": true
  },
  {
   "id": "iptv-duplex-play",
