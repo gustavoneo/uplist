@@ -57,7 +57,7 @@ export function SigmaMigration({ connectionId, connectionName = "", session, ini
     <TransferSectionTitle number="01">Listas M3U de origem</TransferSectionTitle>
     <Textarea aria-label="Listas de origem" placeholder="Cole o link M3U do cliente, um por linha" value={urls} readOnly={playlistOnly} disabled={busy || !!batch}
       onChange={(e) => setUrls(e.target.value)} />
-    {!batch && <Button disabled={busy || !urls.trim()} onClick={() => void run(async () => {
+    {!batch && <Button data-transfer-target="verify" disabled={busy || !urls.trim()} onClick={() => void run(async () => {
       await checkDestination();
       const destinations = await sigmaMigration.servers(await authorize(), session.token);
       setServers(destinations);

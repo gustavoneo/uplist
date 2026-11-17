@@ -71,7 +71,7 @@ export function ProgestorMigration({ connectionId, connectionName = "", initialU
           }}
           disabled={busy}
         />
-        <Button type="submit" disabled={busy || uncertain || !url.trim()}>
+        <Button data-transfer-target="verify" type="submit" disabled={busy || uncertain || !url.trim()}>
           <FileCheck2 className="size-4" />
           {busy && !preview ? "Verificando…" : "Verificar"}
         </Button>
