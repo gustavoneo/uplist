@@ -51,3 +51,13 @@ it("checks feature access before provider requests", async () => {
   await expect(call({ action: "login", key: "sample-key" })).rejects.toThrow("Denied");
   expect(m.fetch).not.toHaveBeenCalled();
 });
+it.each([
+  "iptv-4k", "fast-player", "box-player", "core-player", "brasil-iptv",
+  "hd-player", "prime-iptv", "assist-plus", "dream-tv", "iptv-duplex-play",
+  "iptv-ott-player", "iptv-player", "iptv-playerio", "smart-iptv-player", "ultra-player",
+])("%s never falls through to full-management endpoints with a stale or foreign token", async (appId) => {
+  expect(await call({ appId, action: "list", token: "old-bearer" })).toMatchObject({ ok: false });
+  expect(await call({ appId, action: "delete", token: "old-bearer", playlistId: "p1" })).toMatchObject({ ok: false });
+  expect(await call({ appId, action: "save", token: "old-bearer", playlist: { id: "p1", name: "Sala", url: "https://example.com/list" } })).toMatchObject({ ok: false });
+  expect(m.fetch).not.toHaveBeenCalled();
+});

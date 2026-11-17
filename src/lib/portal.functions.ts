@@ -302,7 +302,10 @@ async function uploadPage(d: PortalDriver, data: Input, mac: string) {
 // ---------- QuickPlayer engine ----------
 async function quick(d: PortalDriver, data: Input, mac: string) {
   const h = d.host;
-  if (d.uploadPage && isUploadSession(data.token)) return uploadPage(d, data, mac);
+  if (d.uploadPage && data.action !== "login") {
+    if (!isUploadSession(data.token)) return { ok: false as const, error: "Sessão expirada. Conecte novamente." };
+    return uploadPage(d, data, mac);
+  }
   if (d.macOnly && data.action !== "login") return { ok: false as const, error: "Sessão expirada. Conecte novamente." };
   const auth = { Authorization: `Bearer ${data.token ?? ""}` };
   const add = async (p: NonNullable<Input["playlist"]>) => {
