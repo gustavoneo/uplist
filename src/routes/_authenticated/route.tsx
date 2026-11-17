@@ -13,7 +13,9 @@ import type { Access } from "@/lib/subscription";
 import { TrialContext } from "@/hooks/use-trial";
 import { planFor } from "@/lib/license-plans";
 import { NewAccountNotice } from "@/components/NewAccountNotice";
-import { AdministrativeAccess, CommonAreaContent, PublishedAnnouncements } from "@/components/AdministrativeAccess";
+import { AdministrativeAccess, CommonAreaContent, PublishedAnnouncements, useAdministrativeAccess } from "@/components/AdministrativeAccess";
+import { areaAvailable } from "@/lib/admin";
+import { useLoginBackup } from "@/hooks/use-login-backup";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -32,6 +34,7 @@ function AccountGate() {
 
 function Gate() {
   const { user } = Route.useRouteContext();
+  const { settings, master, permissions } = useAdministrativeAccess();
   const check = useServerFn(checkLicense);
   const q = useQuery({
     queryKey: ["license", user.id],
@@ -40,6 +43,7 @@ function Gate() {
     refetchIntervalInBackground: false,
   });
   const lic = q.data;
+  useLoginBackup(user.id, !!lic?.valid && lic.allowed !== false && !lic.needsPhone && areaAvailable("/backups", settings, master, permissions));
 
   if (q.isLoading) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
 
