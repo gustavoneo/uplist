@@ -86,7 +86,7 @@ function Panels() {
     prepareOffice = useServerFn(prepareKofficeConnection),
     saveOffice = useServerFn(saveKofficeConnection);
   const { sessions: sigmaSessions, setSessions: setSigmaSessions } = usePanelSessions();
-  const { health, refresh, paused, togglePause } = usePanelRecovery();
+  const { health, remaining, refresh, paused, togglePause } = usePanelRecovery();
   const [adding, setAdding] = useState(false),
     [selected, setSelected] = useState<PanelServer | null>(null),
     [removing, setRemoving] = useState<PanelServer | null>(null);
@@ -158,7 +158,7 @@ function Panels() {
       <div className="grid items-start gap-6 lg:grid-cols-2">
         {connection.data.map((server) => (
           <PanelServerCard key={server.id} server={server} session={sigmaSessions[server.id]} health={health[server.id]} busy={busy}
-            syncPaused={paused[server.id] ?? false} onToggleSync={() => togglePause(server.id)}
+            syncPaused={paused[server.id] ?? false} syncRemaining={remaining[server.id] ?? 0} onToggleSync={() => togglePause(server.id)}
             onConnect={async (username, password) => {
               setBusy(true); setError("");
               try {

@@ -7,11 +7,12 @@ import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/comp
 import { PANEL_CATALOG, panelConnectionUnavailable, type PanelServer } from "@/lib/panels";
 import type { PanelHealth } from "@/lib/panel-recovery";
 import type { SigmaSession } from "@/lib/sigma-browser";
+import { syncCountdown } from "@/lib/panel-sync";
 
-export function PanelServerCard({ server, session, health, busy, syncPaused = false, onToggleSync, onConnect, onOpen, onRefresh, onDisconnect, onRemove }: {
+export function PanelServerCard({ server, session, health, busy, syncPaused = false, syncRemaining = 0, onToggleSync, onConnect, onOpen, onRefresh, onDisconnect, onRemove }: {
   server: PanelServer; session?: SigmaSession | undefined; health?: PanelHealth | undefined; busy: boolean;
   onConnect: (username: string, password: string) => Promise<void>;
-  syncPaused?: boolean; onToggleSync?: () => void;
+  syncPaused?: boolean; syncRemaining?: number; onToggleSync?: () => void;
   onOpen: () => void; onRefresh: () => void; onDisconnect: () => void; onRemove: () => void;
 }) {
   const [username, setUsername] = useState<string | null>(null);
@@ -39,7 +40,7 @@ export function PanelServerCard({ server, session, health, busy, syncPaused = fa
         <span className="mr-auto text-xs text-muted-foreground">Conexão</span>
         {ready && saved && onToggleSync && <Tooltip><TooltipTrigger asChild><Button className="size-8 text-warning" size="icon" variant="ghost" aria-label={`${syncPaused ? "Retomar" : "Pausar"} sincronização de ${server.name}`} onClick={onToggleSync}>{syncPaused ? <Play /> : <Pause />}</Button></TooltipTrigger><TooltipContent>{syncPaused ? "Retomar sincronização" : "Pausar sincronização"}</TooltipContent></Tooltip>}
         {saved && <Tooltip><TooltipTrigger asChild><Button className="panel-server-icon size-8" size="icon" variant="ghost" aria-label={`Editar acesso de ${server.name}`} disabled={busy || !ready} onClick={() => setEditing((value) => !value)}><Pencil /></Button></TooltipTrigger><TooltipContent>Editar acesso</TooltipContent></Tooltip>}
-        {saved && <Tooltip><TooltipTrigger asChild><Button className="panel-server-icon size-8" size="icon" variant="ghost" aria-label={`Reconectar ${server.name}`} disabled={busy || checking || !ready} onClick={onRefresh}><RefreshCw className={checking ? "animate-spin motion-reduce:animate-none" : ""} /></Button></TooltipTrigger><TooltipContent>Atualizar conexão</TooltipContent></Tooltip>}
+        {saved && <Tooltip><TooltipTrigger asChild><Button className="panel-server-icon size-8" size="icon" variant="ghost" aria-label={`Reconectar ${server.name}`} disabled={busy || checking || !ready || syncRemaining > 0} onClick={onRefresh}><RefreshCw className={checking ? "animate-spin motion-reduce:animate-none" : ""} /></Button></TooltipTrigger><TooltipContent>{syncRemaining > 0 ? `Disponível em ${syncCountdown(syncRemaining)}` : "Atualizar conexão"}</TooltipContent></Tooltip>}
         <Tooltip><TooltipTrigger asChild><Button className="panel-server-icon size-8" size="icon" variant="ghost" asChild><a href={server.panel_url} target="_blank" rel="noopener noreferrer" aria-label={`Abrir painel ${server.name}`}><ExternalLink /></a></Button></TooltipTrigger><TooltipContent>Abrir painel</TooltipContent></Tooltip>
         {saved && <Tooltip><TooltipTrigger asChild><Button className="panel-server-icon size-8" size="icon" variant="ghost" aria-label={`Desconectar ${server.name}`} disabled={busy || checking} onClick={onDisconnect}><Unplug /></Button></TooltipTrigger><TooltipContent>Desconectar</TooltipContent></Tooltip>}
         <Tooltip><TooltipTrigger asChild><Button className="size-8 text-destructive" size="icon" variant="ghost" aria-label={`Remover ${server.name}`} disabled={busy} onClick={onRemove}><Trash2 /></Button></TooltipTrigger><TooltipContent>Remover servidor</TooltipContent></Tooltip>
@@ -48,7 +49,7 @@ export function PanelServerCard({ server, session, health, busy, syncPaused = fa
       <div className="flex min-w-0 items-center gap-3"><Globe className="size-4 shrink-0 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="mb-1 text-xs text-muted-foreground">URL principal</p><a className="break-all font-mono text-xs font-medium text-foreground transition-colors hover:text-primary" href={server.panel_url} target="_blank" rel="noopener noreferrer">{server.panel_url}</a></div><ArrowUpRight className="size-4 shrink-0 text-muted-foreground" /></div>
       {unavailable ? <p role="status" className="border-b pb-4 text-sm text-muted-foreground">{unavailable}</p> : saved && !editing ? <div className="grid grid-cols-2 gap-4 border-b pb-5"><div><p className="mb-2 text-xs text-muted-foreground">Usuário</p><p className="break-all text-sm font-semibold">{currentUsername || "—"}</p></div><div><p className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground"><LockKeyhole className="size-3" />Senha</p><p className="break-words text-sm font-semibold">{server.has_credentials ? "••••••••" : "Não armazenada"}</p></div></div> : <form className="space-y-3 border-b pb-4" onSubmit={async (event) => {
         event.preventDefault();
-        if (busy || connecting || checking || !ready || !currentUsername.trim() || !password) return;
+        if (busy || connecting || checking || syncRemaining > 0 || !ready || !currentUsername.trim() || !password) return;
         setConnecting(true); setError("");
         try { await onConnect(currentUsername.trim(), password); setEditing(false); }
         catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível conectar."); }
@@ -60,7 +61,7 @@ export function PanelServerCard({ server, session, health, busy, syncPaused = fa
         </div>
         {server.has_credentials && <p className="text-xs text-success">Senha salva com proteção</p>}
         {error && <p role="alert" className="break-words text-xs text-destructive">{error}</p>}
-        <Button type="submit" variant="outline" className="w-full" disabled={busy || connecting || checking || !ready || !currentUsername.trim() || !password}><Cable />{connecting ? "Conectando…" : saved ? "Conectar novamente" : "Conectar conta"}</Button>
+        <Button type="submit" variant="outline" className="w-full" disabled={busy || connecting || checking || syncRemaining > 0 || !ready || !currentUsername.trim() || !password}><Cable />{connecting ? "Conectando…" : saved ? "Conectar novamente" : "Conectar conta"}</Button>
       </form>}
       <dl className="panel-server-metrics grid grid-cols-3 gap-3 py-1">
         <div className="min-w-0"><dt className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"><Users className="size-3.5" />Clientes</dt><dd className="mt-2 break-all text-2xl font-extrabold tabular-nums text-primary">{health?.total ?? "—"}</dd></div>
@@ -69,6 +70,7 @@ export function PanelServerCard({ server, session, health, busy, syncPaused = fa
       </dl>
       {health?.message && <p role="alert" className="break-words text-xs text-destructive">{health.message}</p>}
       <footer className="mt-auto space-y-3 border-t pt-3">
+        {ready && <p className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><Clock3 className="size-3.5 shrink-0" /><span>{syncRemaining > 0 ? "Próxima sincronização em" : "Sincronização disponível"}</span>{syncRemaining > 0 && <strong className="ml-auto font-mono text-sm tabular-nums text-primary">{syncCountdown(syncRemaining)}</strong>}</p>}
         {ready && saved && onToggleSync && <Button variant="ghost" className={`h-auto min-h-9 w-full justify-start whitespace-normal px-2 text-xs ${syncPaused ? "text-warning" : "text-muted-foreground"}`} onClick={onToggleSync}>{syncPaused ? <Pause /> : <RefreshCw className={checking ? "animate-spin motion-reduce:animate-none" : "text-success"} />}{syncPaused ? "Sync automática pausada" : checking ? "Sincronizando…" : "Sync automática ativa"}<span className="ml-auto shrink-0 text-[10px] text-muted-foreground">30 min</span></Button>}
         {saved && health?.status !== "expired" && <Button className="h-10 w-full rounded-lg" disabled={busy || connecting || !ready || checking} onClick={onOpen}><Search />Linhas / Clientes<ArrowUpRight className="ml-auto" /></Button>}
       </footer>

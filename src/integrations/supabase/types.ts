@@ -395,6 +395,41 @@ export type Database = {
           },
         ]
       }
+      panel_sync_state: {
+        Row: {
+          claim_id: string | null
+          connection_id: string
+          health: Json | null
+          next_sync_at: string | null
+          recovery_after: string | null
+          user_id: string
+        }
+        Insert: {
+          claim_id?: string | null
+          connection_id: string
+          health?: Json | null
+          next_sync_at?: string | null
+          recovery_after?: string | null
+          user_id: string
+        }
+        Update: {
+          claim_id?: string | null
+          connection_id?: string
+          health?: Json | null
+          next_sync_at?: string | null
+          recovery_after?: string | null
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "panel_sync_state_connection_id_fkey"
+            columns: ["connection_id"]
+            isOneToOne: true
+            referencedRelation: "panel_servers"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       playlists: {
         Row: {
           created_at: string
@@ -1018,6 +1053,10 @@ export type Database = {
         Returns: string
       }
       reseller_send_invite: { Args: { _email: string }; Returns: string }
+      reserve_panel_sync: {
+        Args: { _connection: string; _owner: string; _recovery?: boolean }
+        Returns: Json
+      }
       uplist_commercial_app_allowed: { Args: never; Returns: boolean }
       uplist_commercial_license: { Args: never; Returns: Json }
       uplist_commercial_store_allowed: {

@@ -26,6 +26,8 @@ import { kofficeSessionSchema } from "./koffice-browser";
 import { DEFAULT_OFFICE_BRIDGE_URL, officeBridgeUrl } from "./office-bridge";
 import { z } from "zod";
 import { openSession, sealSession } from "./panel-session.server";
+import { synchronizePanelAccount } from "./panel-sync.server";
+import { withProgestorRecovery } from "./progestor-recovery.server";
 
 type Context = { supabase: SupabaseClient<Database>; userId: string };
 export const getPanelConnection = createServerFn({ method: "GET" })
@@ -257,15 +259,19 @@ function progestorOnly(s: { engine: string; session: string }) {
 export const getPanelAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => panelConnectionInput.parse(data))
-  .handler(async ({ context, data }) =>
-    panelRead(await progestorSession(context, data.connectionId), readWarezAccount, readProgestorAccount),
-  );
+  .handler(async ({ context, data }) => {
+    const health = await synchronizePanelAccount(context, data.connectionId);
+    if (health.status !== "active" || health.total === undefined) throw new Error(health.message ?? "Aguarde a próxima sincronização.");
+    return { total: health.total, ...(health.balance !== undefined ? { balance: health.balance } : {}), ...(health.username ? { username: health.username } : {}) };
+  });
 export const getPanelCustomers = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => panelCustomersInput.parse(data))
-  .handler(async ({ context, data }) =>
-    panelRead(await progestorSession(context, data.connectionId), (s) => readWarez(s, data.page, data.search), (s) => readProgestor(s, data.page, data.search)),
-  );
+  .handler(async ({ context, data }) => {
+    const session = await progestorSession(context, data.connectionId);
+    return panelRead(session, (s) => readWarez(s, data.page, data.search),
+      (s) => withProgestorRecovery(context, data.connectionId, s, (renewed) => readProgestor(renewed, data.page, data.search)));
+  });
 export const checkPanelMigration = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => panelServerMigrationInput.parse(data))

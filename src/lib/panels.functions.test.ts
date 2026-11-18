@@ -42,6 +42,16 @@ vi.mock("./progestor.server", () => ({
   importProgestorMigration: m.migrate,
 }));
 vi.mock("./panel-session.server", () => ({ openSession: m.open, sealSession: m.seal }));
+vi.mock("./panel-sync.server", () => ({ synchronizePanelAccount: async (context: { supabase: unknown; userId: string }, id: string) => {
+  const { assertAnyFeature } = await import("./feature-access");
+  await assertAnyFeature(context.supabase as Parameters<typeof assertAnyFeature>[0], ["paineis"]);
+  const q = m.from("panel_servers").select("id").eq("user_id", context.userId).eq("id", id);
+  const result = await q.maybeSingle();
+  if (!result.data) throw new Error("Servidor não encontrado");
+  const binding = `${id}:progestor:https://progestor.net`;
+  if (result.data.session_binding !== binding) throw new Error("Conecte sua conta novamente");
+  return { status: "active", ...await m.account(m.open(result.data.session_ciphertext, context.userId, binding)) };
+} }));
 import {
   connectPanel,
   disconnectPanel,

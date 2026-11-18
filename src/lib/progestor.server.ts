@@ -5,6 +5,7 @@ import { PANEL_PAGE_SIZE, panelCustomerName, type PanelCustomer, type PanelMigra
 import { findM3u } from "./x3";
 
 const endpoint = "https://progestor.net/core/api.php";
+export class ProgestorSessionExpiredError extends Error {}
 const scalar = z.union([z.string(), z.number(), z.null()]).optional().transform((value) => value == null ? "" : String(value));
 const directorySchema = z.object({ recordsFiltered: z.coerce.number().int().nonnegative(), data: z.array(z.object({ id: scalar, display_username: scalar, username: scalar, password: scalar, exp_date: scalar, max_connections: scalar, status: scalar }).passthrough()) });
 
@@ -23,12 +24,15 @@ async function request(url: string, init: RequestInit, stage: "login" | "custome
   }
   if (response.type === "opaqueredirect" || (response.status >= 300 && response.status < 400)) {
     console.error("ProGestor request failed", { stage, category: "redirect", status: response.status });
+    const location = response.headers.get("location") ?? "";
+    if (stage !== "login" && /(?:^|\/)login(?:[/?#]|$)/i.test(location))
+      throw new ProgestorSessionExpiredError("Sessão não aceita ou expirada. Conecte sua conta novamente.");
     throw new Error("O ProGestor redirecionou a solicitação para outro endereço. A conexão não foi confirmada.");
   }
   if (!response.ok) {
     console.error("ProGestor request failed", { stage, category: "http", status: response.status });
     if (response.status === 401 || response.status === 419)
-      throw new Error(`O ProGestor recusou o acesso ou a sessão (HTTP ${response.status}). Conecte sua conta novamente.`);
+      throw new ProgestorSessionExpiredError(`O ProGestor recusou o acesso ou a sessão (HTTP ${response.status}). Conecte sua conta novamente.`);
     if (response.status === 403)
       throw new Error("O ProGestor bloqueou o acesso do UpLIST (HTTP 403). A conexão não foi confirmada.");
     if (response.status === 429)
@@ -45,7 +49,7 @@ export async function readProgestorAccount(session: string) {
     headers: { Cookie: session, Accept: "application/json", "X-Requested-With": "XMLHttpRequest" },
   }, "stats");
   const stats = statsSchema.safeParse(await statsResponse.json().catch(() => null));
-  if (!stats.success) throw new Error("Sessão não aceita ou expirada. Conecte sua conta novamente.");
+  if (!stats.success) throw new ProgestorSessionExpiredError("Sessão não aceita ou expirada. Conecte sua conta novamente.");
   const dashboard = await request("https://progestor.net/dashboard", {
     headers: { Cookie: session, Accept: "text/html", "Cache-Control": "no-cache" },
   }, "account");
@@ -69,7 +73,7 @@ export async function readProgestor(session: string, page: number, search: strin
   const response = await request(`${endpoint}?${params}`, { headers: { Cookie: session, Accept: "application/json", "X-Requested-With": "XMLHttpRequest" } }, "customers");
   let parsed: z.infer<typeof directorySchema>;
   try { parsed = directorySchema.parse(await response.json()); }
-  catch { throw new Error("Sessão não aceita ou expirada. Conecte sua conta novamente."); }
+  catch { throw new ProgestorSessionExpiredError("Sessão não aceita ou expirada. Conecte sua conta novamente."); }
   const customers: PanelCustomer[] = parsed.data.map((row) => {
     const username = row.display_username || row.username;
     // Match the provider's confirmed link popup; never invent missing customer credentials.
@@ -81,7 +85,7 @@ export async function readProgestor(session: string, page: number, search: strin
   });
   return { customers, total: parsed.recordsFiltered, page, pages: Math.max(1, Math.ceil(parsed.recordsFiltered / PANEL_PAGE_SIZE)) };
 }
-export async function loginProgestor(username: string, password: string) {
+export async function loginProgestor(username: string, password: string, validate = true) {
   const response = await request(endpoint, { method: "POST", headers: { "Content-Type": "application/x-www-form-urlencoded", Accept: "application/json", "X-Requested-With": "XMLHttpRequest" }, body: new URLSearchParams({ action: "login", username, password }) }, "login");
   const body = await response.clone().json().catch(() => null) as { success?: boolean } | null;
   if (body?.success !== true) throw new Error("Login não confirmado. Confira usuário e senha.");
@@ -89,7 +93,7 @@ export async function loginProgestor(username: string, password: string) {
   const match = cookies.join(";").match(/(?:^|[;,]\s*)PHPSESSID=([a-zA-Z0-9,-]{8,128})(?:;|,|$)/);
   if (!match?.[1]) throw new Error("Login não confirmado. Confira usuário e senha.");
   const session = `PHPSESSID=${match[1]}`;
-  await readProgestor(session, 1, "");
+  if (validate) await readProgestor(session, 1, "");
   return session;
 }
 const migrationSchema = z.object({ ok: z.boolean(), msg: scalar, usuario: scalar, origem: scalar, telas: z.coerce.number().optional(), dias: z.coerce.number().optional(), custo: z.coerce.number().optional(), id: scalar, saldo: z.coerce.number().optional() }).passthrough();

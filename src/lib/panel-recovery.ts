@@ -1,15 +1,16 @@
 import { SigmaSessionExpiredError, type SigmaSession, type SigmaDirectory } from "./sigma-browser";
 import { panelCanConnect, panelCanTrySigma, type PanelServer } from "./panels";
 
-export const PANEL_SYNC_INTERVAL_MS = 30 * 60 * 1000;
+export { PANEL_SYNC_INTERVAL_MS } from "./panel-sync";
 
 export type PanelHealth = {
   status: "checking" | "active" | "expired" | "unavailable";
-  total?: number;
-  username?: string;
-  balance?: string;
-  checkedAt?: string;
-  message?: string;
+  total?: number | undefined;
+  username?: string | undefined;
+  balance?: string | undefined;
+  checkedAt?: string | undefined;
+  message?: string | undefined;
+  nextSyncAt?: string | undefined;
 };
 export type RecoveryReads = {
   prepare: (id: string) => Promise<{ origin: string }>;
@@ -18,7 +19,7 @@ export type RecoveryReads = {
   progestor: (id: string) => Promise<{ total: number; balance?: string; username?: string }>;
 };
 
-/** Reuse existing sessions through reads only; no credentials, logins or paid actions. */
+/** Browser-only saved session reads; server adapters may renew rejected read sessions separately. */
 export async function recoverPanelConnection(server: PanelServer, session: SigmaSession | undefined, reads: RecoveryReads): Promise<PanelHealth> {
   try {
     if (session && panelCanTrySigma(server)) {

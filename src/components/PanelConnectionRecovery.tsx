@@ -1,26 +1,31 @@
 import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { getPanelConnection, getPanelAccount, prepareSigmaConnection, prepareKofficeConnection } from "@/lib/panels.functions";
+import { getPanelConnection, prepareSigmaConnection, prepareKofficeConnection } from "@/lib/panels.functions";
+import { beginPanelSync, finishPanelSync, syncPanelAccount } from "@/lib/panel-sync.functions";
+import { syncRemainingSeconds } from "@/lib/panel-sync";
 import { readKofficeAccount } from "@/lib/koffice-browser";
 import { readSigma, readSigmaAccount } from "@/lib/sigma-browser";
 import { PANEL_SYNC_INTERVAL_MS, recoverPanelConnection, type PanelHealth } from "@/lib/panel-recovery";
 import { usePanelSessions } from "./PanelSessions";
 
-const Context = createContext<{ health: Record<string, PanelHealth>; refresh: (id: string) => Promise<void>; paused: Record<string, boolean>; togglePause: (id: string) => void }>({ health: {}, refresh: async () => {}, paused: {}, togglePause: () => {} });
+const Context = createContext<{ health: Record<string, PanelHealth>; remaining: Record<string, number>; refresh: (id: string) => Promise<void>; paused: Record<string, boolean>; togglePause: (id: string) => void }>({ health: {}, remaining: {}, refresh: async () => {}, paused: {}, togglePause: () => {} });
 export const usePanelRecovery = () => useContext(Context);
 
 export function PanelConnectionRecovery({ userId, allowed, children }: { userId: string; allowed: boolean; children: ReactNode }) {
   const { sessions, setSessions } = usePanelSessions();
   const readConnections = useServerFn(getPanelConnection);
   const prepare = useServerFn(prepareSigmaConnection);
-  const account = useServerFn(getPanelAccount);
+  const beginSync = useServerFn(beginPanelSync);
+  const finishSync = useServerFn(finishPanelSync);
+  const accountSync = useServerFn(syncPanelAccount);
   const prepareOffice = useServerFn(prepareKofficeConnection);
   const connections = useQuery({ queryKey: ["panel-connection", userId], queryFn: () => readConnections(), enabled: allowed });
   const [health, setHealth] = useState<Record<string, PanelHealth>>({});
   const attempts = useRef(new Map<string, Promise<PanelHealth>>());
   const inFlight = useRef(new Set<string>());
-  const lastCheck = useRef(new Map<string, number>());
+  const nextSync = useRef(new Map<string, string>());
+  const [now, setNow] = useState(Date.now());
   const [paused, setPaused] = useState<Record<string, boolean>>({});
   const pausedRef = useRef(paused);
   pausedRef.current = paused;
@@ -35,30 +40,42 @@ export function PanelConnectionRecovery({ userId, allowed, children }: { userId:
     const session = latest.current.sessions[id];
     if (!session && !server.connected_at) return;
     if (inFlight.current.has(id)) return;
+    if (syncRemainingSeconds(nextSync.current.get(id)) > 0) return;
     const fingerprint = session?.token ?? server.connected_at;
     const key = JSON.stringify([id, server.engine, server.panel_url, fingerprint]);
     let pending = attempts.current.get(key);
     if (!pending || force) {
       // All saved connections share one sequential startup queue in this mounted browser provider.
       const preceding = Array.from(attempts.current.values());
-      pending = Promise.allSettled(preceding).then(() => recoverPanelConnection(server, session, {
-        prepare: (connectionId) => prepare({ data: { connectionId } }),
-        account: readSigmaAccount,
-        sigma: (origin, token) => readSigma(origin, token, 1, ""),
-        progestor: async (connectionId) => {
-          if (server.engine !== "koffice") return account({ data: { connectionId } });
-          const authorized = await prepareOffice({ data: { connectionId } });
-          if (!authorized.session) throw new Error("Conecte sua conta novamente.");
-          return readKofficeAccount(authorized.session);
-        },
-      }));
+      pending = Promise.allSettled(preceding).then(async (): Promise<PanelHealth> => {
+        try {
+          if (server.engine === "progestor" || server.engine === "warez") return await accountSync({ data: { connectionId: id } });
+          const claim = await beginSync({ data: { connectionId: id } });
+          if (claim.nextSyncAt) nextSync.current.set(id, claim.nextSyncAt);
+          if (!claim.allowed) return { ...(claim.health ?? { status: "unavailable", message: "Sincronização em andamento. Aguarde o contador." }), nextSyncAt: claim.nextSyncAt };
+          const result = await recoverPanelConnection(server, session, {
+            prepare: (connectionId) => prepare({ data: { connectionId } }),
+            account: readSigmaAccount,
+            sigma: (origin, token) => readSigma(origin, token, 1, ""),
+            progestor: async (connectionId) => {
+              const authorized = await prepareOffice({ data: { connectionId } });
+              if (!authorized.session) throw new Error("Conecte sua conta novamente.");
+              return readKofficeAccount(authorized.session);
+            },
+          });
+          if (claim.claimId) await finishSync({ data: { connectionId: id, claimId: claim.claimId, health: result } });
+          return { ...result, nextSyncAt: claim.nextSyncAt };
+        } catch (error) {
+          return { status: "unavailable", message: error instanceof Error ? error.message : "Não foi possível sincronizar.", nextSyncAt: nextSync.current.get(id) };
+        }
+      });
       attempts.current.set(key, pending);
     }
     setHealth((previous) => ({ ...previous, [id]: { ...previous[id], status: "checking" } }));
     inFlight.current.add(id);
     const result = await pending;
     inFlight.current.delete(id);
-    lastCheck.current.set(id, Date.now());
+    if (result.nextSyncAt) nextSync.current.set(id, result.nextSyncAt);
     const currentServer = latest.current.servers?.find((row) => row.id === id);
     if (!mounted.current || !latest.current.allowed || !currentServer || currentServer.panel_url !== server.panel_url || (latest.current.sessions[id]?.token ?? currentServer.connected_at) !== fingerprint) return;
     setHealth((previous) => ({ ...previous, [id]: result }));
@@ -68,7 +85,7 @@ export function PanelConnectionRecovery({ userId, allowed, children }: { userId:
         const next = { ...previous }; delete next[id]; return next;
       });
     }
-  }, [prepare, account, prepareOffice, setSessions]);
+  }, [prepare, beginSync, finishSync, accountSync, prepareOffice, setSessions]);
 
   useEffect(() => {
     if (!allowed) return;
@@ -81,11 +98,16 @@ export function PanelConnectionRecovery({ userId, allowed, children }: { userId:
     const timer = window.setInterval(() => {
       if (document.visibilityState === "hidden" || !navigator.onLine) return;
       for (const server of latest.current.servers ?? []) {
-        if (pausedRef.current[server.id] || Date.now() - (lastCheck.current.get(server.id) ?? 0) < PANEL_SYNC_INTERVAL_MS) continue;
+        if (pausedRef.current[server.id] || syncRemainingSeconds(nextSync.current.get(server.id)) > 0) continue;
         void check(server.id, true);
       }
-    }, PANEL_SYNC_INTERVAL_MS);
+    }, 1000);
     return () => window.clearInterval(timer);
   }, [allowed, check]);
-  return <Context.Provider value={{ health, refresh: (id) => check(id, true), paused, togglePause: (id) => setPaused((previous) => ({ ...previous, [id]: !previous[id] })) }}>{children}</Context.Provider>;
+  useEffect(() => {
+    const timer = window.setInterval(() => setNow(Date.now()), 1000);
+    return () => window.clearInterval(timer);
+  }, []);
+  const remaining = Object.fromEntries(Array.from(nextSync.current, ([id, end]) => [id, syncRemainingSeconds(end, now)]));
+  return <Context.Provider value={{ health, remaining, refresh: (id) => check(id, true), paused, togglePause: (id) => setPaused((previous) => ({ ...previous, [id]: !previous[id] })) }}>{children}</Context.Provider>;
 }
