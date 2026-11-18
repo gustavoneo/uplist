@@ -565,11 +565,36 @@
 .resale-workspace .dashboard-attention button:nth-child(even) { border-inline-start-color: var(--dashboard-gray); }
 .resale-workspace .dashboard-finance { background: var(--dashboard-blue-soft); }
 .resale-workspace .commercial-overview > .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-.resale-plan-row { padding-block: 16px; border-bottom: 1px solid var(--border); }
-.resale-workspace .resale-plan-row[data-tone="1"] progress::-webkit-progress-value { background: var(--dashboard-gray); }
-.resale-workspace .resale-plan-row[data-tone="2"] progress::-webkit-progress-value { background: var(--foreground); }
-.resale-workspace .resale-plan-row[data-tone="1"] progress::-moz-progress-bar { background: var(--dashboard-gray); }
-.resale-workspace .resale-plan-row[data-tone="2"] progress::-moz-progress-bar { background: var(--foreground); }
+.resale-charts {
+  --resale-chart-1: oklch(0.58 0.2 255);
+  --resale-chart-2: oklch(0.65 0.13 205);
+  --resale-chart-3: oklch(0.65 0.19 295);
+  --resale-chart-4: oklch(0.75 0.16 70);
+}
+.dark .resale-charts {
+  --resale-chart-1: oklch(0.72 0.17 255);
+  --resale-chart-2: oklch(0.78 0.13 205);
+  --resale-chart-3: oklch(0.75 0.16 295);
+  --resale-chart-4: oklch(0.83 0.15 70);
+}
+.resale-chart-row { --chart-tone: var(--resale-chart-1); padding-block: 10px; }
+.resale-chart-row[data-color="2"] { --chart-tone: var(--resale-chart-2); }
+.resale-chart-row[data-color="3"] { --chart-tone: var(--resale-chart-3); }
+.resale-chart-row[data-color="4"] { --chart-tone: var(--resale-chart-4); }
+.resale-chart-swatch { background: var(--chart-tone); width: 10px; height: 10px; flex-shrink: 0; border-radius: 3px; }
+.resale-workspace .resale-charts progress { border-radius: 4px; overflow: hidden; }
+.resale-workspace .resale-charts progress::-webkit-progress-value { background: var(--chart-tone); border-radius: 4px; }
+.resale-workspace .resale-charts progress::-moz-progress-bar { background: var(--chart-tone); border-radius: 4px; }
+.resale-donut { height: 220px; width: 100%; margin-top: 12px; }
+.resale-donut-total { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; pointer-events: none; }
+.resale-donut-total strong { font-size: 32px; font-weight: 900; }
+.resale-donut-total span { font-size: 12px; color: var(--muted-foreground); }
+.directory-field-label { display: block; }
+.directory-filter-heading { display: none; }
+.resale-workspace .directory-filter-heading { display: flex; }
+.resale-workspace .directory-toolbar { background: var(--card); padding: 20px 16px; border: 1px solid var(--border); border-top: 3px solid var(--primary); }
+.resale-workspace .directory-quick-filters { border-bottom: 1px solid var(--border); padding-bottom: 12px; }
+.resale-workspace .directory-quick-filters button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
 @media(max-width:767px) {
   .resale-workspace .dashboard-tabs > [role="tablist"] { border-inline-start: 0; padding-inline-start: 0; }
   .resale-workspace .commercial-overview > .grid { grid-template-columns: minmax(0,1fr); }

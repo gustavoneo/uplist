@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ChevronLeft, ChevronRight, RotateCcw, Search } from "lucide-react";
+import { ChevronLeft, ChevronRight, ListFilter, RotateCcw, Search, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -51,7 +51,7 @@ export function DirectoryToolbar({
   numeric?: boolean;
 }) {
   const picker = (key: keyof DirectoryFilter, title: string, options: Option[]) => (
-    <Select
+    <div className="min-w-0 space-y-1.5"><span className="directory-field-label text-xs font-semibold text-muted-foreground">{title}</span><Select
       value={String(directory.filter[key])}
       onValueChange={(value) => directory.change(key, value)}
     >
@@ -65,24 +65,36 @@ export function DirectoryToolbar({
           </SelectItem>
         ))}
       </SelectContent>
-    </Select>
+    </Select></div>
   );
+  const activeFilters = [
+    ...(directory.filter.search ? [{ key: "search" as const, label: `Busca: ${directory.filter.search}`, reset: "" }] : []),
+    ...(["status", "plan", "master", "period", "sort"] as const).flatMap((key) => {
+      const value = String(directory.filter[key]);
+      if (value === "all" || value === "original") return [];
+      const options = key === "status" ? statuses : key === "plan" ? plans : key === "master" ? masters : undefined;
+      const text = options?.find((o) => o.value === value)?.label ?? (key === "period" ? `Últimos ${value} dias` : "Ordenação personalizada");
+      return [{ key, label: text, reset: key === "sort" ? "original" : "all" }];
+    }),
+  ];
   return (
     <div className="directory-toolbar space-y-3 border-y py-4">
+      <div className="directory-filter-heading flex items-center gap-2 text-sm font-bold"><ListFilter className="h-4 w-4 text-primary" />Filtros<span className="ml-auto text-xs font-normal text-muted-foreground">{activeFilters.length ? `${activeFilters.length} selecionado${activeFilters.length === 1 ? "" : "s"}` : "Todos os registros"}</span></div>
       {statuses && <div className="directory-quick-filters flex flex-wrap gap-2" role="group" aria-label={`Status rápidos · ${label}`}>
         {[{ value: "all", label: "Todos" }, ...statuses].map((option) => <Button key={option.value} variant={directory.filter.status === option.value ? "secondary" : "ghost"} size="sm" aria-pressed={directory.filter.status === option.value} onClick={() => directory.change("status", option.value)}>{option.label}</Button>)}
       </div>}
       <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
-        <div className="relative min-w-0 sm:col-span-2">
+        <div className="min-w-0 space-y-1.5 sm:col-span-2"><label htmlFor={`directory-search-${label}`} className="directory-field-label text-xs font-semibold text-muted-foreground">Buscar {label}</label><div className="relative">
           <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
           <Input
+            id={`directory-search-${label}`}
             aria-label={`Buscar ${label}`}
             placeholder="Buscar nome, e-mail ou informação"
             className="pl-9"
             value={directory.filter.search}
             onChange={(e) => directory.change("search", e.target.value)}
           />
-        </div>
+        </div></div>
         {statuses &&
           picker("status", "Status", [{ value: "all", label: "Todos os status" }, ...statuses])}
         {plans && picker("plan", "Plano", [{ value: "all", label: "Todos os planos" }, ...plans])}
@@ -107,7 +119,8 @@ export function DirectoryToolbar({
           ...(numeric ? [{ value: "value", label: "Maior quantidade" }] : []),
         ])}
       </div>
-      <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
+      {activeFilters.length > 0 && <div className="flex flex-wrap gap-2" aria-label="Filtros selecionados">{activeFilters.map((item) => <Button key={item.key} size="sm" variant="secondary" className="h-auto min-h-7 max-w-full whitespace-normal break-all text-xs" aria-label={`Remover filtro ${item.label}`} onClick={() => directory.change(item.key, item.reset)}>{item.label}<X className="h-3 w-3 shrink-0" /></Button>)}</div>}
+      <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
         <span>
           <strong className="text-foreground">{total}</strong> resultado{total === 1 ? "" : "s"}
         </span>
