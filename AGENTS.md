@@ -62,3 +62,4 @@ use the editor.
 - WhatsApp confirmation shares a browser-safe phone schema and mask with server validation so generation accepts the same complete numbers on both sides.
 - Panel UI uses shared availability checks so registration never implies adapter support.
 - Global administration belongs only to the single OWNER row in user_roles (check constraint + unique role); is_uplist_master() is a legacy alias of is_uplist_owner() so existing RLS keeps working, and commercial MASTER/RESELLER roles must live in separate reseller tables, never user_roles, so they can never gain admin privileges.
+- Reseller commerce lives in reseller_* tables: wallets/statements are read-only to clients and change only through security-definer functions (row locks + request_id idempotency), and a guard trigger keeps masters from setting reseller status/validity/plan directly, so credits cannot be bypassed or double-spent.

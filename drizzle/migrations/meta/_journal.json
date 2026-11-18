@@ -204,6 +204,13 @@
       "when": 1794973998189,
       "tag": "0028_owner_role_separation",
       "breakpoints": true
+    },
+    {
+      "idx": 29,
+      "version": "7",
+      "when": 1794974513296,
+      "tag": "0029_reseller_module_structure",
+      "breakpoints": true
     }
   ]
 }

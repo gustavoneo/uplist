@@ -496,6 +496,197 @@ export type Database = {
         }
         Relationships: []
       }
+      reseller_accounts: {
+        Row: {
+          created_at: string
+          id: string
+          master_id: string
+          notes: string | null
+          plan: string
+          reseller_id: string
+          status: string
+          updated_at: string
+          valid_until: string | null
+        }
+        Insert: {
+          created_at?: string
+          id?: string
+          master_id: string
+          notes?: string | null
+          plan?: string
+          reseller_id: string
+          status?: string
+          updated_at?: string
+          valid_until?: string | null
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          master_id?: string
+          notes?: string | null
+          plan?: string
+          reseller_id?: string
+          status?: string
+          updated_at?: string
+          valid_until?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reseller_accounts_master_id_fkey"
+            columns: ["master_id"]
+            isOneToOne: false
+            referencedRelation: "reseller_masters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reseller_credit_orders: {
+        Row: {
+          amount_cents: number
+          created_at: string
+          credits_count: number
+          external_id: string | null
+          id: string
+          master_id: string
+          paid_at: string | null
+          payment_provider: string | null
+          status: string
+        }
+        Insert: {
+          amount_cents: number
+          created_at?: string
+          credits_count: number
+          external_id?: string | null
+          id?: string
+          master_id: string
+          paid_at?: string | null
+          payment_provider?: string | null
+          status?: string
+        }
+        Update: {
+          amount_cents?: number
+          created_at?: string
+          credits_count?: number
+          external_id?: string | null
+          id?: string
+          master_id?: string
+          paid_at?: string | null
+          payment_provider?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reseller_credit_orders_master_id_fkey"
+            columns: ["master_id"]
+            isOneToOne: false
+            referencedRelation: "reseller_masters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reseller_credit_transactions: {
+        Row: {
+          amount: number
+          balance_after: number
+          created_at: string
+          description: string | null
+          id: string
+          master_id: string
+          operation: string
+          reference_id: string | null
+          request_id: string | null
+        }
+        Insert: {
+          amount: number
+          balance_after: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          master_id: string
+          operation: string
+          reference_id?: string | null
+          request_id?: string | null
+        }
+        Update: {
+          amount?: number
+          balance_after?: number
+          created_at?: string
+          description?: string | null
+          id?: string
+          master_id?: string
+          operation?: string
+          reference_id?: string | null
+          request_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reseller_credit_transactions_master_id_fkey"
+            columns: ["master_id"]
+            isOneToOne: false
+            referencedRelation: "reseller_masters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reseller_credit_wallets: {
+        Row: {
+          balance: number
+          created_at: string
+          id: string
+          master_id: string
+          updated_at: string
+        }
+        Insert: {
+          balance?: number
+          created_at?: string
+          id?: string
+          master_id: string
+          updated_at?: string
+        }
+        Update: {
+          balance?: number
+          created_at?: string
+          id?: string
+          master_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reseller_credit_wallets_master_id_fkey"
+            columns: ["master_id"]
+            isOneToOne: true
+            referencedRelation: "reseller_masters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      reseller_masters: {
+        Row: {
+          created_at: string
+          created_by: string
+          id: string
+          status: string
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          id?: string
+          status?: string
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -558,6 +749,23 @@ export type Database = {
       is_uplist_owner: { Args: never; Returns: boolean }
       master_usage_report: { Args: never; Returns: Json }
       record_feature_visit: { Args: { _area: string }; Returns: undefined }
+      reseller_activate: {
+        Args: { _account_id: string; _plan: string; _request_id: string }
+        Returns: Json
+      }
+      reseller_active_master_id: { Args: never; Returns: string }
+      reseller_adjust_credits: {
+        Args: {
+          _amount: number
+          _description: string
+          _master_id: string
+          _request_id: string
+        }
+        Returns: number
+      }
+      reseller_confirm_order: { Args: { _order_id: string }; Returns: number }
+      reseller_own_master_id: { Args: never; Returns: string }
+      reseller_plan_cost: { Args: { _plan: string }; Returns: number }
       uplist_feature_enabled: { Args: { _area: string }; Returns: boolean }
       uplist_store_write_allowed: { Args: { _key: string }; Returns: boolean }
     }
