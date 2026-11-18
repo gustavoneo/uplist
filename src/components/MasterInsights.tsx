@@ -4,6 +4,7 @@ import { ADMIN_AREAS, areaAvailable, type usageReportSchema } from "@/lib/admin"
 import type { z } from "zod";
 import { Button } from "@/components/ui/button";
 import { Switch } from "@/components/ui/switch";
+import { UsageInsights } from "@/components/UsageInsights";
 import {
   Select,
   SelectContent,
@@ -26,7 +27,6 @@ type Account = {
   visits?: number;
 };
 export function MasterOverview({ usage, accounts, compact = false }: { usage: Usage; accounts: Account[]; compact?: boolean }) {
-  const max = Math.max(1, ...usage.ranking.map((row) => row.visits));
   return (
     <div className="space-y-8 pt-5">
       {!compact && <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
@@ -42,32 +42,8 @@ export function MasterOverview({ usage, accounts, compact = false }: { usage: Us
           </div>
         ))}
       </div>}
-      <div className="grid gap-8 lg:grid-cols-2">
-        <section>
-          <h2 className="mb-4 text-lg font-bold">Funções mais acessadas</h2>
-          <p className="mb-4 text-xs text-muted-foreground">
-            Últimos 30 dias · acessos registrados a partir desta atualização
-          </p>
-          {usage.ranking.length ? (
-            usage.ranking.map((row) => (
-              <div className="mb-5" key={row.area}>
-                <div className="mb-2 flex justify-between gap-3 text-sm">
-                  <span className="font-medium">
-                    {ADMIN_AREAS.find((area) => area.id === row.area)?.label ?? row.area}
-                  </span>
-                  <span className="shrink-0 text-muted-foreground">
-                    {row.visits} acessos · {row.users} usuários
-                  </span>
-                </div>
-                <progress className="h-2 w-full accent-primary" value={row.visits} max={max} />
-              </div>
-            ))
-          ) : (
-            <p className="border-y py-8 text-sm text-muted-foreground">
-              Nenhum acesso registrado ainda.
-            </p>
-          )}
-        </section>
+      <UsageInsights accounts={accounts} />
+      <div className="grid gap-8">
         <section>
           <h2 className="mb-4 text-lg font-bold">Atividade recente</h2>
           {accounts

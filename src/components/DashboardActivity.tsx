@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
 
 export function DashboardActivity({
   entries,
@@ -7,6 +7,7 @@ export function DashboardActivity({
   entries: { date: string; value?: number }[];
   title: string;
 }) {
+  const [selected, setSelected] = useState<{ label: string; value: number } | null>(null);
   const days = useMemo(() => {
     const end = new Date();
     end.setHours(0, 0, 0, 0);
@@ -47,12 +48,18 @@ export function DashboardActivity({
                 className="dashboard-bar"
                 style={{ height: `${Math.max(2, (day.value / max) * 100)}%` }}
                 title={`${day.label} · ${day.value}`}
+                tabIndex={0}
+                aria-label={`${day.label}: ${day.value} registros`}
+                onMouseEnter={() => setSelected(day)}
+                onFocus={() => setSelected(day)}
+                onClick={() => setSelected(day)}
               />
             </div>
             <span>{index % 3 === 0 || index === 13 ? day.label : ""}</span>
           </div>
         ))}
       </div>
+      <p className="mt-3 min-h-5 text-xs text-muted-foreground" aria-live="polite">{selected ? `${selected.label} · ${selected.value.toLocaleString("pt-BR")} registros · ${title}` : `${title} · ${days.reduce((sum, day) => sum + day.value, 0).toLocaleString("pt-BR")} registros em 14 dias`}</p>
       {!days.some((day) => day.value) && (
         <p className="mt-3 text-xs text-muted-foreground">Nenhum registro neste período.</p>
       )}

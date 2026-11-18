@@ -553,6 +553,46 @@
 }
 .master-workspace h1, .master-workspace h2, .master-workspace h3 { letter-spacing: 0; }
 .master-tabs [data-state="active"] { background: var(--card); color: var(--primary); }
+.usage-charts {
+  --usage-clientes: oklch(0.57 0.2 255);
+  --usage-playlists: oklch(0.52 0.16 165);
+  --usage-troca-dns: oklch(0.62 0.17 65);
+  --usage-dns-propria: oklch(0.54 0.2 300);
+  --usage-m3u: oklch(0.55 0.19 25);
+  --usage-manual-apps: oklch(0.53 0.13 215);
+  --usage-backups: oklch(0.57 0.18 345);
+  --usage-personalizacao: oklch(0.57 0.12 115);
+  --usage-painel-x3: oklch(0.53 0.2 280);
+  --usage-migracao: oklch(0.54 0.12 185);
+  --usage-paineis: oklch(0.65 0.12 90);
+  min-width: 0;
+}
+.dark .usage-charts {
+  --usage-clientes: oklch(0.73 0.15 255);
+  --usage-playlists: oklch(0.77 0.16 165);
+  --usage-troca-dns: oklch(0.79 0.15 65);
+  --usage-dns-propria: oklch(0.74 0.16 300);
+  --usage-m3u: oklch(0.72 0.16 25);
+  --usage-manual-apps: oklch(0.78 0.12 215);
+  --usage-backups: oklch(0.74 0.15 345);
+  --usage-personalizacao: oklch(0.78 0.14 115);
+  --usage-painel-x3: oklch(0.72 0.16 280);
+  --usage-migracao: oklch(0.76 0.12 185);
+  --usage-paineis: oklch(0.84 0.15 90);
+}
+.usage-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
+.usage-swatch[data-area="clientes"] { background: var(--usage-clientes); }
+.usage-swatch[data-area="playlists"] { background: var(--usage-playlists); }
+.usage-swatch[data-area="troca-dns"] { background: var(--usage-troca-dns); }
+.usage-swatch[data-area="dns-propria"] { background: var(--usage-dns-propria); }
+.usage-swatch[data-area="m3u"] { background: var(--usage-m3u); }
+.usage-swatch[data-area="manual-apps"] { background: var(--usage-manual-apps); }
+.usage-swatch[data-area="backups"] { background: var(--usage-backups); }
+.usage-swatch[data-area="personalizacao"] { background: var(--usage-personalizacao); }
+.usage-swatch[data-area="painel-x3"] { background: var(--usage-painel-x3); }
+.usage-swatch[data-area="migracao"] { background: var(--usage-migracao); }
+.usage-swatch[data-area="paineis"] { background: var(--usage-paineis); }
+.usage-charts .recharts-pie-label-text { fill: var(--foreground); font-size: 12px; font-weight: 700; paint-order: stroke; stroke: var(--card); stroke-width: 3px; }
 .resale-table-wrap { min-width: 0; width: 100%; }
 .resale-table-wrap table { table-layout: fixed; }
 .resale-table-wrap th, .resale-table-wrap td { overflow-wrap: anywhere; }
