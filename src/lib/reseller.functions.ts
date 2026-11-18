@@ -5,6 +5,7 @@ import { cancelInviteInput, inviteListSchema, respondInviteInput, sendInviteInpu
 import { cancelMasterInviteInput, hashMasterInvite, masterInviteDetails, masterInviteEmail, masterInviteInput } from "./master-registration";
 import { resellerLinkInput, resellerLinkDetails } from "./reseller-registration";
 import { z } from "zod";
+import { resellerContactInput } from "./reseller-contact";
 
 // Identity always comes from the session; the database functions re-validate who may act on each invite.
 const fail = (error: { message?: string } | null, fallback: string) => { throw new Error(error?.message || fallback); };
@@ -231,6 +232,21 @@ export const setResellerMasterStatus = createServerFn({ method: "POST" }).middle
   const { error } = await context.supabase.from("reseller_masters").update({ status: data.status }).eq("id", data.masterId);
   if (error) fail(error, "Não foi possível alterar o Master.");
   return { ok: true };
+});
+
+export const editResellerMasterContact = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => resellerContactInput.parse(input)).handler(async ({ data, context }) => {
+  await requireOwner(context);
+  const result = await context.supabase.from("reseller_masters").update({ display_name: data.name, contact_phone: data.phone }).eq("id", data.id).select("id,display_name,contact_phone").single();
+  if (result.error || !result.data) throw new Error("Não foi possível salvar os dados do Master.");
+  return { id: result.data.id, name: result.data.display_name, phone: result.data.contact_phone };
+});
+
+export const editResellerClientContact = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => resellerContactInput.parse(input)).handler(async ({ data, context }) => {
+  const master = await context.supabase.from("reseller_masters").select("id,status").eq("user_id", context.userId).maybeSingle();
+  if (master.error || !master.data || master.data.status !== "active") throw new Error("Acesso exclusivo de Master ativo.");
+  const result = await context.supabase.from("reseller_accounts").update({ display_name: data.name, contact_phone: data.phone }).eq("id", data.id).eq("master_id", master.data.id).select("id,display_name,contact_phone").single();
+  if (result.error || !result.data) throw new Error("Não foi possível salvar: cliente não encontrado ou sem permissão.");
+  return { id: result.data.id, name: result.data.display_name, phone: result.data.contact_phone };
 });
 
 export const adjustMasterCredits = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => adjustCreditsInput.parse(input)).handler(async ({ data, context }) => {

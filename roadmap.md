@@ -1,4 +1,5 @@
 # Reseller registration and panel
+- [x] Add Owner editing of Master name/phone and active Master editing of own linked client contacts using caller RLS; preserve login, plans, validity and credits. Permission/preservation tests pass; live temporary Master edited a client and read it back after reload without runtime errors. Owner UI readback is unavailable without an authorized Owner session; temporary commercial records removed.
 - [x] Allow active commercial Masters to open UpLIST from management without direct subscriptions or Owner privileges; live temporary Master opened Clientes, saved a demonstration client and read it back.
 - [x] Set Master demonstration access to the user's chosen 300 devices, including protected relational/mirror guards and Pro plan display; 32 focused tests pass, preview build OK.
 - [x] Collect and display Master name/email/phone in invitation registration and Owner lists; signup/contact tests pass, existing accounts and verified-email binding preserved. Real email delivery remains unverified below.

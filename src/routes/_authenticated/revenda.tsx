@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, CalendarClock, Check, Clock, Coins, Handshake, Mail, RefreshCw, Send, ShieldCheck, Users, X, Zap, Link2, LayoutDashboard, ReceiptText, Search } from "lucide-react";
+import { AlertTriangle, CalendarClock, Check, Clock, Coins, Handshake, Mail, Pencil, RefreshCw, Send, ShieldCheck, Users, X, Zap, Link2, LayoutDashboard, ReceiptText, Search } from "lucide-react";
 import { ResellerRegistrationLinks } from "@/components/ResellerRegistrationLinks";
 import { CreditPurchaseOptions, formatCreditPrice } from "@/components/CreditPurchaseOptions";
 import { ResellerPlanSummary } from "@/components/ResellerPlanSummary";
@@ -18,6 +18,9 @@ import { Empty, fmtDate, Stat, Statement, StatusBadge } from "@/components/Resel
 import { activateReseller, cancelResellerInvite, getMasterPanel, getMyResellerAccount, getResellerProfile, listResellerInvites, respondResellerInvite, sendResellerInvite, requestMasterCredits } from "@/lib/reseller.functions";
 import { activationPreview, effectiveStatus, planCredits, planLabel, RESELLER_PLANS, creditPackageCents, creditDiscountPercent, type ResellerPlan } from "@/lib/reseller";
 import { planFor } from "@/lib/license-plans";
+import { ResellerContactDialog } from "@/components/ResellerContactDialog";
+import { editResellerClientContact } from "@/lib/reseller.functions";
+import type { ResellerContact } from "@/lib/reseller-contact";
 
 export const Route = createFileRoute("/_authenticated/revenda")({
   head: () => ({ meta: [
@@ -63,6 +66,9 @@ function MasterPanel({ userId }: { userId: string }) {
   const send = useServerFn(sendResellerInvite);
   const cancel = useServerFn(cancelResellerInvite);
   const request = useServerFn(requestMasterCredits);
+  const editContact = useServerFn(editResellerClientContact);
+  const cache = useQueryClient();
+  const [editing, setEditing] = useState<ResellerContact | null>(null);
   const panelKey = ["master-panel", userId]; const invitesKey = ["reseller-invites", userId];
   const q = useQuery({ queryKey: panelKey, queryFn: () => read() });
   const inv = useQuery({ queryKey: invitesKey, queryFn: () => readInvites() });
@@ -105,7 +111,7 @@ function MasterPanel({ userId }: { userId: string }) {
           <td data-label="Revendedor" className="max-w-64 break-words py-4 pr-4"><p className="font-semibold">{a.name ?? a.email ?? "—"}</p>{a.name && <p className="mt-1 text-xs text-muted-foreground">{a.email}</p>}{a.phone && <p className="mt-1 text-xs text-muted-foreground">{maskVerificationPhone(a.phone)}</p>}</td><td data-label="Plano" className="py-3 pr-4">{a.validUntil ? planLabel(a.plan) : "A definir"}</td>
           <td data-label="Status" className="py-3 pr-4"><StatusBadge status={a.effective} /></td><td data-label="Vencimento" className="py-3 pr-4">{fmtDate(a.validUntil)}</td>
           <td data-label="Créditos" className="py-3 pr-4 text-right tabular-nums">{planCredits(a.plan)}</td>
-          <td data-label="Ação" className="py-3 text-right"><Button size="sm" disabled={busy || suspended || a.status === "suspended"} onClick={() => setConfirm({ account: a, plan: a.plan as ResellerPlan, requestId: crypto.randomUUID() })}>{a.validUntil ? <><RefreshCw className="mr-1 h-4 w-4" />Renovar</> : <><Zap className="mr-1 h-4 w-4" />Ativar</>}</Button></td>
+          <td data-label="Ação" className="py-3 text-right"><div className="flex flex-wrap justify-start gap-2 lg:justify-end"><Button size="icon" variant="outline" disabled={busy || suspended} title="Editar cliente" aria-label={`Editar cliente ${a.email ?? a.id}`} onClick={() => setEditing(a)}><Pencil className="h-4 w-4" /></Button><Button size="sm" disabled={busy || suspended || a.status === "suspended"} onClick={() => setConfirm({ account: a, plan: a.plan as ResellerPlan, requestId: crypto.randomUUID() })}>{a.validUntil ? <><RefreshCw className="mr-1 h-4 w-4" />Renovar</> : <><Zap className="mr-1 h-4 w-4" />Ativar</>}</Button></div></td>
         </tr>)}</tbody></table></div> : <Empty>{search ? "Nenhum revendedor encontrado." : "Nenhum revendedor vinculado."}</Empty>}</TabsContent>
       <TabsContent value="invites" className="space-y-4 pt-4">
         <ResellerRegistrationLinks userId={userId} suspended={suspended} />
@@ -130,6 +136,7 @@ function MasterPanel({ userId }: { userId: string }) {
     </Tabs>
 
     <ResellerPlanSummary />
+    {editing && <ResellerContactDialog key={editing.id} contact={editing} title="Editar cliente" onClose={() => setEditing(null)} onSave={async (data) => { await editContact({ data }); await cache.invalidateQueries({ queryKey: panelKey }); }} />}
 
     <Dialog open={!!purchase} onOpenChange={(o) => !o && !busy && setPurchase(null)}><DialogContent><DialogHeader><DialogTitle>Solicitar créditos</DialogTitle><DialogDescription>O pedido não altera seu saldo. Combine o pagamento diretamente com o Owner.</DialogDescription></DialogHeader>{purchase && <div className="space-y-2"><p>{purchase.credits.toLocaleString("pt-BR")} créditos · {formatCreditPrice(creditPackageCents(purchase.credits))}</p>{creditDiscountPercent(purchase.credits) > 0 && <p className="text-sm text-success">Desconto de {creditDiscountPercent(purchase.credits)}% aplicado</p>}</div>}<DialogFooter><Button variant="outline" disabled={busy} onClick={() => setPurchase(null)}>Cancelar</Button><Button disabled={busy || suspended} onClick={async () => { if (purchase && await run(() => request({ data: purchase }), "Pedido enviado ao Owner.")) setPurchase(null); }}>Confirmar pedido</Button></DialogFooter></DialogContent></Dialog>
     <Dialog open={!!confirm} onOpenChange={(o) => !o && !busy && setConfirm(null)}>

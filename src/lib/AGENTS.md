@@ -1,4 +1,5 @@
 # Connected panels
+- Commercial contact edits use authenticated caller-RLS updates of name/phone only: Owner edits Masters, active Masters edit explicit own linked account IDs; login and entitlement remain untouched.
 - Sent registration invite removal archives only the authorized issuer's row and cancels pending tokens in a locked RPC; accepted identities/licenses remain intact, and lists filter hidden_at.
 - Master registration invites use hashed one-use tokens, Owner-only issuance and verified email-bound consumption; server-resolved commercial Masters re-enter Revenda, never direct trial. Keep commercial roles outside user_roles and preserve direct signup.
 - Login entry sends Masters to Revenda; the license gate admits active Masters to app pages using database entitlement and cap guards, while suspended Masters retain management only. Unlinked invitees retain consent; linked clients enter UpLIST with Minha Assinatura.

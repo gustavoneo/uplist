@@ -3,7 +3,7 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Coins, Handshake, History, Mail, Plus, ShieldCheck, Trash2, UserCheck, UserX, Users } from "lucide-react";
+import { ArrowLeft, Coins, Handshake, History, Mail, Pencil, Plus, ShieldCheck, Trash2, UserCheck, UserX, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -14,6 +14,9 @@ import { adjustMasterCredits, createResellerMaster, deleteResellerMaster, getOwn
 import { effectiveStatus, planLabel } from "@/lib/reseller";
 import { MasterRegistrationInvites } from "@/components/MasterRegistrationInvites";
 import { formatPhone } from "@/lib/iptv";
+import { ResellerContactDialog } from "@/components/ResellerContactDialog";
+import { editResellerMasterContact } from "@/lib/reseller.functions";
+import type { ResellerContact } from "@/lib/reseller-contact";
 
 export const Route = createFileRoute("/_authenticated/owner/revendedores")({
   head: () => ({ meta: [
@@ -34,6 +37,8 @@ function OwnerResellersPage() {
   const setStatus = useServerFn(setResellerMasterStatus);
   const adjust = useServerFn(adjustMasterCredits);
   const confirmOrder = useServerFn(confirmMasterCreditOrder);
+  const editContact = useServerFn(editResellerMasterContact);
+  const [editing, setEditing] = useState<ResellerContact | null>(null);
   const cache = useQueryClient();
   const key = ["owner-resellers", user.id];
   const q = useQuery({ queryKey: key, queryFn: () => read() });
@@ -86,6 +91,7 @@ function OwnerResellersPage() {
             <td data-label="Master" className="max-w-64 break-words py-3 pr-4"><div className="space-y-1">{m.name && <p className="font-semibold">{m.name}</p>}<p>{m.email ?? "—"}</p>{m.phone && <p className="text-xs text-muted-foreground">{formatPhone(m.phone)}</p>}</div></td><td data-label="Status" className="py-3 pr-4"><StatusBadge status={m.status} /></td>
             <td data-label="Saldo" className="py-3 pr-4 text-right font-semibold tabular-nums">{m.balance}</td><td data-label="Revendedores" className="py-3 pr-4 text-right tabular-nums">{m.resellers}</td><td data-label="Desde" className="py-3 pr-4">{fmtDate(m.createdAt)}</td>
             <td data-label="Ações" className="py-3"><div className="flex flex-wrap justify-start gap-2 lg:justify-end">
+              <Button size="icon" variant="outline" disabled={busy} title="Editar Master" aria-label={`Editar Master ${m.email ?? m.id}`} onClick={() => setEditing(m)}><Pencil className="h-4 w-4" /></Button>
               <Button size="sm" variant="outline" disabled={busy} onClick={() => setCredit({ master: m, amount: "", description: "", requestId: crypto.randomUUID() })}><Coins className="mr-1 h-4 w-4" />Créditos</Button>
               <Button size="sm" variant={m.status === "active" ? "destructive" : "default"} disabled={busy} onClick={() => setToggle(m)}>{m.status === "active" ? <><UserX className="mr-1 h-4 w-4" />Suspender</> : <><UserCheck className="mr-1 h-4 w-4" />Reativar</>}</Button>
               <Button size="icon" variant="ghost" className="text-destructive" disabled={busy} title="Excluir Master" aria-label={`Excluir Master ${m.email ?? m.id}`} onClick={() => setDeleting(m)}><Trash2 className="h-4 w-4" /></Button>
@@ -133,6 +139,7 @@ function OwnerResellersPage() {
       </AlertDialogContent>
     </AlertDialog>
 
+    {editing && <ResellerContactDialog key={editing.id} contact={editing} title="Editar Master" onClose={() => setEditing(null)} onSave={async (data) => { await editContact({ data }); await cache.invalidateQueries({ queryKey: key }); }} />}
     <Dialog open={!!credit} onOpenChange={(o) => !o && !busy && setCredit(null)}>
       <DialogContent>
         <DialogHeader><DialogTitle>Ajuste manual de créditos</DialogTitle><DialogDescription>{credit?.master.email} · saldo atual {credit?.master.balance}. Use valores negativos para retirar.</DialogDescription></DialogHeader>
