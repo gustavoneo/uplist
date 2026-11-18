@@ -1,7 +1,7 @@
 # Connected panels
 - Sent registration invite removal archives only the authorized issuer's row and cancels pending tokens in a locked RPC; accepted identities/licenses remain intact, and lists filter hidden_at.
 - Master registration invites use hashed one-use tokens, Owner-only issuance and verified email-bound consumption; server-resolved commercial Masters re-enter Revenda, never direct trial. Keep commercial roles outside user_roles and preserve direct signup.
-- Shared entry sends only commercial Masters and unlinked pending invitees to Revenda; linked clients enter UpLIST with subscription details in Minha Assinatura. Consumed registration links offer ordinary sign-in recovery.
+- Shared entry and the app license gate redirect commercial Masters straight to Revenda without an intermediate screen; unlinked invitees retain consent, while linked clients enter UpLIST with Minha Assinatura. Consumed links offer ordinary sign-in recovery.
 - MAC-only upload drivers hide/omit Device Key in registration and use only documented name/mac/url multipart submission with no redirects, write retries or unverified read/edit/delete; provider contracts differ from key-based uploads.
 - Device-bound Bob-family adapters confirm the session device MAC via the fixed provider before playlist calls and use its ID, POST reads and separate PUT edits; never trust a browser-supplied device ID or replay writes.
 - ProGestor account reads use fixed getDashStats and authenticated dashboard rk-wallet/rk-user-txt through the owner-bound session, never login replay or missing-balance zero; the observed provider renders credits in HTML, not customer JSON.
