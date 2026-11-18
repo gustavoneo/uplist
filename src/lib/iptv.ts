@@ -80,10 +80,21 @@ export function relativeTime(ts: number): string {
   return `há ${Math.floor(s / 86400)} d`;
 }
 
-/** Formats a Brazilian phone, removing country code only from complete international numbers. */
+/** Keeps international numbers intact; normalizes complete Brazilian numbers to DDD + local number. */
 export function formatPhone(input: string): string {
   const digits = input.replace(/\D/g, "");
-  const national = digits.startsWith("55") && (digits.length === 12 || digits.length === 13) ? digits.slice(2) : digits;
+  const completeBrazilian = digits.startsWith("55") && (digits.length === 12 || digits.length === 13);
+  if (!completeBrazilian && input.trimStart().startsWith("+")) {
+    // Keep a typed '+' (and partial DDI) so controlled inputs can be entered digit by digit.
+    let count = 0;
+    const international = input.trimStart().slice(1).replace(/[^\d ()-]/g, "");
+    return "+" + Array.from(international).filter((char) => {
+      if (/\d/.test(char)) count++;
+      return count <= 15;
+    }).join("");
+  }
+  if (!completeBrazilian && digits.length > 11) return `+${digits.slice(0, 15)}`;
+  const national = completeBrazilian ? digits.slice(2) : digits;
   const d = national.slice(0, 11);
   if (d.length <= 2) return d ? `(${d}` : "";
   const ddd = d.slice(0, 2), rest = d.slice(2);
