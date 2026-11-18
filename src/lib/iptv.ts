@@ -80,9 +80,11 @@ export function relativeTime(ts: number): string {
   return `há ${Math.floor(s / 86400)} d`;
 }
 
-/** Formats a Brazilian phone as (21)99999-9999 (or (21)9999-9999 for 10 digits). */
+/** Formats a Brazilian phone, removing country code only from complete international numbers. */
 export function formatPhone(input: string): string {
-  const d = input.replace(/\D/g, "").slice(0, 11);
+  const digits = input.replace(/\D/g, "");
+  const national = digits.startsWith("55") && (digits.length === 12 || digits.length === 13) ? digits.slice(2) : digits;
+  const d = national.slice(0, 11);
   if (d.length <= 2) return d ? `(${d}` : "";
   const ddd = d.slice(0, 2), rest = d.slice(2);
   if (rest.length <= 4) return `(${ddd})${rest}`;
