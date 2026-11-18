@@ -34,7 +34,7 @@ export const CREDIT_PACKAGES = [5, 10, 20, 50, 100] as const;
 // Largest quantity whose discounted total fits the existing integer cents field.
 export const MAX_CREDIT_QUANTITY = 2045222;
 export const creditQuantityInput = z.number().int("Informe uma quantidade inteira.").min(1, "Informe pelo menos 1 crédito.").max(MAX_CREDIT_QUANTITY, "Quantidade acima do limite por pedido.");
-export const creditDiscountPercent = (credits: number) => credits >= 1000 ? 30 : credits >= 500 ? 20 : credits >= 300 ? 15 : credits > 200 ? 10 : 0;
+export const creditDiscountPercent = (credits: number) => credits >= 1000 ? 30 : credits >= 500 ? 20 : credits >= 300 ? 15 : credits >= 200 ? 10 : 0;
 export const creditPackageCents = (credits: number) => credits * 1500 * (100 - creditDiscountPercent(credits)) / 100;
 export const requestCreditsInput = z.object({ credits: creditQuantityInput, requestId: z.string().uuid() }).strict();
 export const confirmOrderInput = z.object({ orderId: z.string().uuid() }).strict();

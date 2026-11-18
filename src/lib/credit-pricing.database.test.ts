@@ -17,7 +17,7 @@ beforeAll(async () => {
 }, 30000);
 afterAll(async () => { await db.close(); });
 
-it.each([[200, 300000], [201, 271350], [300, 382500], [500, 600000], [1000, 1050000], [1250, 1312500]])("stores %i credits at %i cents independently of the browser", async (credits, cents) => {
+it.each([[199, 298500], [200, 270000], [201, 271350], [300, 382500], [500, 600000], [1000, 1050000], [1250, 1312500]])("stores %i credits at %i cents independently of the browser", async (credits, cents) => {
   const requestId = crypto.randomUUID();
   await db.query("SELECT reseller_request_credits($1,$2)", [credits, requestId]);
   const { rows } = await db.query("SELECT credits_count,amount_cents,status FROM reseller_credit_orders WHERE request_id=$1", [requestId]);

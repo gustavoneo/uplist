@@ -23,7 +23,7 @@ export function CreditPurchaseOptions({ disabled, onSelect }: { disabled: boolea
         <div className="space-y-2"><label htmlFor="custom-credits" className="text-sm font-medium">Quantidade de créditos</label>
           <Input id="custom-credits" type="number" inputMode="numeric" min={1} max={MAX_CREDIT_QUANTITY} step={1} required disabled={disabled} value={quantity} onChange={(event) => setQuantity(event.target.value)} aria-invalid={!parsed.success} aria-describedby={!parsed.success ? "credit-quantity-error" : undefined} />
           {!parsed.success && <p id="credit-quantity-error" role="alert" className="text-sm text-destructive">{parsed.error.issues[0]?.message}</p>}
-          <div className="grid grid-cols-2 gap-2 pt-2 text-xs text-muted-foreground"><p>Acima de 200 · 10%</p><p>300 ou mais · 15%</p><p>500 ou mais · 20%</p><p>1.000 ou mais · 30%</p></div>
+          <div className="grid grid-cols-2 gap-2 pt-2 text-xs text-muted-foreground"><p>200 ou mais · 10%</p><p>300 ou mais · 15%</p><p>500 ou mais · 20%</p><p>1.000 ou mais · 30%</p></div>
         </div>
         <div className="min-w-0 space-y-3" aria-live="polite">
           {credits !== null && <><div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-muted-foreground">Valor sem desconto</span><span>{formatCreditPrice(credits * 1500)}</span></div>

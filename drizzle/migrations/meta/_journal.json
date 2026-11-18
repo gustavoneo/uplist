@@ -295,6 +295,13 @@
       "when": 1795000483710,
       "tag": "0041_master_referral_links",
       "breakpoints": true
+    },
+    {
+      "idx": 42,
+      "version": "7",
+      "when": 1795002058398,
+      "tag": "0042_credit_discount_from_200",
+      "breakpoints": true
     }
   ]
 }
