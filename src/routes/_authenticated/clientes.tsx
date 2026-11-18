@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AppLogo } from "@/components/AppLogo";
+import { CustomerCountryFlag } from "@/components/CustomerCountryFlag";
 import { APP_CATALOG, enabledApps, findApp } from "@/lib/app-catalog";
 import { useIsTrial, usePlan } from "@/hooks/use-trial";
 import { planLimitError } from "@/lib/license-plans";
@@ -201,7 +202,7 @@ function ClientsPage() {
                     <div className="h-14 w-14 shrink-0 overflow-hidden rounded-2xl bg-card shadow-[0_0_18px_-4px_var(--color-primary)] ring-1 ring-primary/50 [&>*]:h-full! [&>*]:w-full! [&>*]:rounded-none"><AppLogo app={first} size={56} /></div>
                     <div className="min-w-0 flex-1 border-l border-border pl-3">
                       <div className="truncate text-lg font-extrabold">{g.name}</div>
-                      <div className="mt-0.5 flex items-center gap-1.5 text-xs text-muted-foreground"><Phone className="h-3 w-3" /> {g.whatsapp ? formatPhone(g.whatsapp) : "Sem telefone"}</div>
+                      <div className="mt-0.5 flex min-w-0 items-center gap-1.5 text-xs text-muted-foreground"><Phone className="h-3 w-3 shrink-0" /><CustomerCountryFlag phone={g.whatsapp} /><span className="min-w-0 break-words">{g.whatsapp ? formatPhone(g.whatsapp) : "Sem telefone"}</span></div>
                     </div>
                     <span className="rounded-full bg-primary px-2.5 py-0.5 text-xs font-extrabold text-primary-foreground">{g.apps.length} {g.apps.length === 1 ? "app" : "apps"}</span>
                   </div>
