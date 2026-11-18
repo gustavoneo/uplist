@@ -11,7 +11,7 @@ export const getAdminAccess = createServerFn({ method: "GET" }).middleware([requ
   if (settings.error) throw new Error("Não foi possível carregar as configurações.");
   const permissions = await context.supabase.from("admin_user_features").select("area,enabled").eq("user_id", context.userId);
   if (permissions.error) throw new Error("Não foi possível carregar as permissões individuais.");
-  return { master: data?.role === "master", settings: settings.data ?? [], permissions: permissions.data ?? [] };
+  return { master: data?.role === "owner", settings: settings.data ?? [], permissions: permissions.data ?? [] };
 });
 
 export const getMasterDashboard = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {

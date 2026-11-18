@@ -19,15 +19,15 @@ beforeEach(() => {
   m.adminFrom.mockImplementation(() => { const q = { select: () => q, order: () => q, limit: () => q, then: (resolve: (value: unknown) => unknown) => Promise.resolve({ data: [], count: 0, error: null }).then(resolve) }; return q; });
 });
 it("denies global account reads before loading privileged queries", async () => {
-  await expect(getMasterDashboard()).rejects.toThrow("Acesso exclusivo do Master.");
+  await expect(getMasterDashboard()).rejects.toThrow("Acesso exclusivo do Owner.");
   expect(m.adminFrom).not.toHaveBeenCalled();
 });
 it("ordinary users cannot change the Office bridge URL", async () => {
-  await expect(saveOfficeBridge({ data: { url: "https://new-bridge.trycloudflare.com" } })).rejects.toThrow("Acesso exclusivo do Master.");
+  await expect(saveOfficeBridge({ data: { url: "https://new-bridge.trycloudflare.com" } })).rejects.toThrow("Acesso exclusivo do Owner.");
   expect(m.writes).not.toHaveBeenCalled();
 });
 it("Master saves the replacement bridge with authenticated attribution", async () => {
-  m.role = { role: "master" };
+  m.role = { role: "owner" };
   await saveOfficeBridge({ data: { url: "https://new-bridge.trycloudflare.com/" } });
   expect(m.writes).toHaveBeenCalledWith("upsert", { key: "office_bridge_url", value: "https://new-bridge.trycloudflare.com", updated_by: "owner-a" });
 });
@@ -40,11 +40,11 @@ it("denies settings changes for ordinary accounts", async () => {
   expect(m.writes).not.toHaveBeenCalled();
 });
 it("ordinary accounts cannot activate Koffice", async () => {
-  await expect(savePanelTypeSetting({ data: { area: "panel-type:koffice", enabled: true } })).rejects.toThrow("Acesso exclusivo do Master.");
+  await expect(savePanelTypeSetting({ data: { area: "panel-type:koffice", enabled: true } })).rejects.toThrow("Acesso exclusivo do Owner.");
   expect(m.writes).not.toHaveBeenCalled();
 });
 it("Master can activate and deactivate each panel type with attributed writes", async () => {
-  m.role = { role: "master" };
+  m.role = { role: "owner" };
   for (const area of ["panel-type:koffice", "panel-type:sigma", "panel-type:progestor"] as const) {
     for (const enabled of [true, false]) {
       await savePanelTypeSetting({ data: { area, enabled } });
@@ -53,27 +53,27 @@ it("Master can activate and deactivate each panel type with attributed writes", 
   }
 });
 it("does not perform privileged reads on a failed role check", async () => {
-  m.role = { role: "master" }; m.roleError = new Error("offline");
+  m.role = { role: "owner" }; m.roleError = new Error("offline");
   await expect(getMasterDashboard()).rejects.toThrow();
   expect(m.adminFrom).not.toHaveBeenCalled();
 });
 it("saves a Master announcement as the authenticated owner", async () => {
-  m.role = { role: "master" };
+  m.role = { role: "owner" };
   await expect(saveAnnouncement({ data: { title: "Aviso", body: "Mensagem", published: true } })).resolves.toEqual({ success: true });
   expect(m.writes).toHaveBeenCalledWith("insert", { title: "Aviso", body: "Mensagem", published: true, created_by: "owner-a" });
 });
 it("withdraws an announcement through a Master-authorized update", async () => {
-  m.role = { role: "master" };
+  m.role = { role: "owner" };
   await saveAnnouncement({ data: { id: "11111111-1111-4111-8111-111111111111", title: "Aviso", body: "Mensagem", published: false } });
   expect(m.writes).toHaveBeenCalledWith("update", { title: "Aviso", body: "Mensagem", published: false });
 });
 it("saves area availability with the authenticated Master as author", async () => {
-  m.role = { role: "master" };
+  m.role = { role: "owner" };
   await saveAreaSetting({ data: { area: "clientes", enabled: false } });
   expect(m.writes).toHaveBeenCalledWith("upsert", { area: "clientes", enabled: false, updated_by: "owner-a" });
 });
 it("Master can shut down panel access globally", async () => {
-  m.role = { role: "master" };
+  m.role = { role: "owner" };
   await saveAreaSetting({ data: { area: "paineis", enabled: false } });
   expect(m.writes).toHaveBeenCalledWith("upsert", { area: "paineis", enabled: false, updated_by: "owner-a" });
 });
@@ -82,29 +82,29 @@ it("ordinary account notices filter out drafts", async () => {
   expect(m.published).toHaveBeenCalledWith("published", true);
 });
 it("Master dashboard returns audit history and only safe account fields", async () => {
-  m.role = { role: "master" };
+  m.role = { role: "owner" };
   const result = await getMasterDashboard();
   expect(result.audit).toEqual([]);
   expect(m.adminFrom).toHaveBeenCalledWith("profiles");
   expect(m.adminFrom).not.toHaveBeenCalledWith("user_store");
 });
 it("ordinary users cannot change another account's features", async () => {
-  await expect(saveUserFeature({ data: { userId: "11111111-1111-4111-8111-111111111111", area: "clientes", enabled: true } })).rejects.toThrow("Acesso exclusivo do Master.");
+  await expect(saveUserFeature({ data: { userId: "11111111-1111-4111-8111-111111111111", area: "clientes", enabled: true } })).rejects.toThrow("Acesso exclusivo do Owner.");
   expect(m.writes).not.toHaveBeenCalled();
 });
 it("Master saves an individual release attributed to the signed-in author", async () => {
-  m.role = { role: "master" };
+  m.role = { role: "owner" };
   await saveUserFeature({ data: { userId: "11111111-1111-4111-8111-111111111111", area: "clientes", enabled: true } });
   expect(m.writes).toHaveBeenCalledWith("upsert", { user_id: "11111111-1111-4111-8111-111111111111", area: "clientes", enabled: true, updated_by: "owner-a" });
 });
 it("Master restores general defaults by removing only an override", async () => {
-  m.role = { role: "master" };
+  m.role = { role: "owner" };
   await saveUserFeature({ data: { userId: "11111111-1111-4111-8111-111111111111", area: "clientes", enabled: null } });
   expect(m.writes).toHaveBeenCalledWith("delete");
   expect(m.from).toHaveBeenCalledWith("admin_user_features");
 });
 it("Master can grant Migração to a specific account without granting the X3 panel", async () => {
-  m.role = { role: "master" };
+  m.role = { role: "owner" };
   await saveUserFeature({ data: { userId: "11111111-1111-4111-8111-111111111111", area: "migracao", enabled: true } });
   expect(m.writes).toHaveBeenCalledWith("upsert", { user_id: "11111111-1111-4111-8111-111111111111", area: "migracao", enabled: true, updated_by: "owner-a" });
 });

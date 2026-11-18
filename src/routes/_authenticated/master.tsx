@@ -46,7 +46,7 @@ function MasterPage() {
     catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível salvar."); return false; }
     finally { setBusy(false); }
   };
-  if (!master) return <p role="alert">Acesso exclusivo do Master.</p>;
+  if (!master) return <p role="alert">Acesso exclusivo do Owner.</p>;
   if (q.isPending) return <p className="py-12 text-muted-foreground">Carregando painel…</p>;
   if (q.isError || !q.data) return <div className="space-y-4"><p role="alert">Não foi possível carregar o painel.</p><Button onClick={() => q.refetch()}>Tentar novamente</Button></div>;
   const data = q.data;

@@ -555,6 +555,7 @@ export type Database = {
         Returns: Json
       }
       is_uplist_master: { Args: never; Returns: boolean }
+      is_uplist_owner: { Args: never; Returns: boolean }
       master_usage_report: { Args: never; Returns: Json }
       record_feature_visit: { Args: { _area: string }; Returns: undefined }
       uplist_feature_enabled: { Args: { _area: string }; Returns: boolean }

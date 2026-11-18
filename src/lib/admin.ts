@@ -26,7 +26,7 @@ export const usageReportSchema = z.object({
 });
 
 export function assertMaster(role: { role: string } | null, error?: unknown) {
-  if (error || role?.role !== "master") throw new Error("Acesso exclusivo do Master.");
+  if (error || role?.role !== "owner") throw new Error("Acesso exclusivo do Owner.");
 }
 
 export function areaAvailable(path: string, settings: { area: string; enabled: boolean }[], master: boolean, permissions: { area: string; enabled: boolean }[] = []): boolean {

@@ -28,7 +28,7 @@ export function CommonAreaContent({ children }: { children: ReactNode }) {
   const allowed = areaAvailable(path, settings, master, permissions);
   const area = ADMIN_AREAS.find((item) => item.path === path)?.id;
   useEffect(() => { if (area && allowed && !master) void record({ data: { area } }).catch(() => {}); }, [area, allowed, master, record]);
-  if (path === "/master" && !master) return <div className="py-16 text-center"><h1 className="text-2xl font-bold">Acesso restrito</h1><p className="mt-2 text-muted-foreground">Esta área é exclusiva do Master.</p></div>;
+  if (path === "/master" && !master) return <div className="py-16 text-center"><h1 className="text-2xl font-bold">Acesso restrito</h1><p className="mt-2 text-muted-foreground">Esta área é exclusiva do Owner.</p></div>;
   if (!allowed) return <div className="py-16 text-center"><h1 className="text-2xl font-bold">Área temporariamente indisponível</h1><p className="mt-2 text-muted-foreground">Seus dados continuam salvos.</p></div>;
   return <>{children}</>;
 }

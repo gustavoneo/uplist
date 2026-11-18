@@ -19,6 +19,7 @@ import { Route as AuthenticatedM3uRouteImport } from './routes/_authenticated/m3
 import { Route as AuthenticatedManualAppsRouteImport } from './routes/_authenticated/manual-apps'
 import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated/master'
 import { Route as AuthenticatedMigracaoRouteImport } from './routes/_authenticated/migracao'
+import { Route as AuthenticatedOwnerRouteImport } from './routes/_authenticated/owner'
 import { Route as AuthenticatedPaineisRouteImport } from './routes/_authenticated/paineis'
 import { Route as AuthenticatedPainelX3RouteImport } from './routes/_authenticated/painel-x3'
 import { Route as AuthenticatedPersonalizacaoRouteImport } from './routes/_authenticated/personalizacao'
@@ -76,6 +77,11 @@ const AuthenticatedMigracaoRoute = AuthenticatedMigracaoRouteImport.update({
   path: '/migracao',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
+const AuthenticatedOwnerRoute = AuthenticatedOwnerRouteImport.update({
+  id: '/owner',
+  path: '/owner',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedPaineisRoute = AuthenticatedPaineisRouteImport.update({
   id: '/paineis',
   path: '/paineis',
@@ -125,6 +131,7 @@ export interface FileRoutesByFullPath {
   '/manual-apps': typeof AuthenticatedManualAppsRoute
   '/master': typeof AuthenticatedMasterRoute
   '/migracao': typeof AuthenticatedMigracaoRoute
+  '/owner': typeof AuthenticatedOwnerRoute
   '/paineis': typeof AuthenticatedPaineisRoute
   '/painel-x3': typeof AuthenticatedPainelX3Route
   '/personalizacao': typeof AuthenticatedPersonalizacaoRoute
@@ -142,6 +149,7 @@ export interface FileRoutesByTo {
   '/manual-apps': typeof AuthenticatedManualAppsRoute
   '/master': typeof AuthenticatedMasterRoute
   '/migracao': typeof AuthenticatedMigracaoRoute
+  '/owner': typeof AuthenticatedOwnerRoute
   '/paineis': typeof AuthenticatedPaineisRoute
   '/painel-x3': typeof AuthenticatedPainelX3Route
   '/personalizacao': typeof AuthenticatedPersonalizacaoRoute
@@ -162,6 +170,7 @@ export interface FileRoutesById {
   '/_authenticated/manual-apps': typeof AuthenticatedManualAppsRoute
   '/_authenticated/master': typeof AuthenticatedMasterRoute
   '/_authenticated/migracao': typeof AuthenticatedMigracaoRoute
+  '/_authenticated/owner': typeof AuthenticatedOwnerRoute
   '/_authenticated/paineis': typeof AuthenticatedPaineisRoute
   '/_authenticated/painel-x3': typeof AuthenticatedPainelX3Route
   '/_authenticated/personalizacao': typeof AuthenticatedPersonalizacaoRoute
@@ -183,6 +192,7 @@ export interface FileRouteTypes {
     | '/manual-apps'
     | '/master'
     | '/migracao'
+    | '/owner'
     | '/paineis'
     | '/painel-x3'
     | '/personalizacao'
@@ -200,6 +210,7 @@ export interface FileRouteTypes {
     | '/manual-apps'
     | '/master'
     | '/migracao'
+    | '/owner'
     | '/paineis'
     | '/painel-x3'
     | '/personalizacao'
@@ -219,6 +230,7 @@ export interface FileRouteTypes {
     | '/_authenticated/manual-apps'
     | '/_authenticated/master'
     | '/_authenticated/migracao'
+    | '/_authenticated/owner'
     | '/_authenticated/paineis'
     | '/_authenticated/painel-x3'
     | '/_authenticated/personalizacao'
@@ -308,6 +320,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedMigracaoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/owner': {
+      id: '/_authenticated/owner'
+      path: '/owner'
+      fullPath: '/owner'
+      preLoaderRoute: typeof AuthenticatedOwnerRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/paineis': {
       id: '/_authenticated/paineis'
       path: '/paineis'
@@ -368,6 +387,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedManualAppsRoute: typeof AuthenticatedManualAppsRoute
   AuthenticatedMasterRoute: typeof AuthenticatedMasterRoute
   AuthenticatedMigracaoRoute: typeof AuthenticatedMigracaoRoute
+  AuthenticatedOwnerRoute: typeof AuthenticatedOwnerRoute
   AuthenticatedPaineisRoute: typeof AuthenticatedPaineisRoute
   AuthenticatedPainelX3Route: typeof AuthenticatedPainelX3Route
   AuthenticatedPersonalizacaoRoute: typeof AuthenticatedPersonalizacaoRoute
@@ -384,6 +404,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedManualAppsRoute: AuthenticatedManualAppsRoute,
   AuthenticatedMasterRoute: AuthenticatedMasterRoute,
   AuthenticatedMigracaoRoute: AuthenticatedMigracaoRoute,
+  AuthenticatedOwnerRoute: AuthenticatedOwnerRoute,
   AuthenticatedPaineisRoute: AuthenticatedPaineisRoute,
   AuthenticatedPainelX3Route: AuthenticatedPainelX3Route,
   AuthenticatedPersonalizacaoRoute: AuthenticatedPersonalizacaoRoute,

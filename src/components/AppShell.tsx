@@ -95,7 +95,7 @@ export function AppShell({ children, email, access, license = null }: { children
           )}
         </Link>
       ))}
-      {master && <Link to="/master" onClick={() => setOpen(false)} title="Master" className="mt-3 flex items-center gap-3 border-t border-sidebar-border px-3 py-3 text-sm font-bold text-sidebar-foreground"><Users className="h-5 w-5 shrink-0" />{!mini && "Master"}</Link>}
+      {master && <Link to="/master" onClick={() => setOpen(false)} title="Owner" className="mt-3 flex items-center gap-3 border-t border-sidebar-border px-3 py-3 text-sm font-bold text-sidebar-foreground"><Users className="h-5 w-5 shrink-0" />{!mini && "Owner"}</Link>}
     </nav>
   );
 
