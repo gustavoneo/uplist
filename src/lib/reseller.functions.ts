@@ -279,7 +279,7 @@ export const confirmMasterCreditOrder = createServerFn({ method: "POST" }).middl
   return { balance: result.data };
 });
 
-/** Fixed Master referral link: code plus the clients who signed up through it (trial kept). */
+/** Fixed Master referral link: code plus the clients who signed up through it (linked to the Master wallet). */
 export const getMasterReferrals = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const master = await context.supabase.from("reseller_masters").select("id,referral_code").eq("user_id", context.userId).maybeSingle();
   if (master.error || !master.data) throw new Error("Acesso exclusivo de Masters.");
