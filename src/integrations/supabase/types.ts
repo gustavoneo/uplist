@@ -936,6 +936,10 @@ export type Database = {
         Args: { _token_hash: string }
         Returns: string
       }
+      reseller_credit_price_cents: {
+        Args: { _credits: number }
+        Returns: number
+      }
       reseller_delete_master: {
         Args: { _master_id: string }
         Returns: undefined

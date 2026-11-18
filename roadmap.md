@@ -1,4 +1,7 @@
 # Reseller registration and panel
+- [x] Add custom credit quantities and volume discounts; 45 focused tests pass, applied pricing functions verified, custom controls checked at five widths in light/dark with no overflow. Existing orders/wallets preserved.
+- [x] Keep plan information visible across Master tabs: Start 1 credit, Pro 2 credits, Master 3 credits, with device limits and 30-day activation/renewal details.
+- [ ] Verify custom credit order through an authorized live Master and read it back in Meus pedidos — blocked: requester session is an ordinary account without Master access; no live order or payment created.
 - [x] Add confirmed removal of sent Master invitations and registration links from their lists through issuer-scoped archival; pending tokens cancelled and accepted accounts/licenses preserved. Applied function confirmed; isolated permission/preservation tests pass. No real invitation was removed; authorized Owner/Master UI readback remains unavailable.
 - [x] Correct Master-client login, signup return and navigation; retain unlinked invite consent and route commercial recovery/limit details to Minha Assinatura, never management.
 - [x] Refine Master mobile tables/tabs/credit packages and add saved light/dark switch. 28 focused tests pass; populated isolated tabs checked at 320/390/768/1280/1920 in both themes without horizontal overflow. Real requester session has neither Master nor linked-client identity, so live role-specific readback remains unverified; no commercial records changed.

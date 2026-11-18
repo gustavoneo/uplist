@@ -31,6 +31,10 @@ export const masterStatusInput = z.object({ masterId: z.string().uuid(), status:
 export const deleteMasterInput = z.object({ masterId: z.string().uuid() }).strict();
 export const adjustCreditsInput = z.object({ masterId: z.string().uuid(), amount: z.number().int().min(-100000).max(100000).refine((n) => n !== 0), description: z.string().trim().min(1).max(200), requestId: z.string().uuid() }).strict();
 export const CREDIT_PACKAGES = [5, 10, 20, 50, 100] as const;
-export const creditPackageCents = (credits: number) => credits * 1500;
-export const requestCreditsInput = z.object({ credits: z.number().refine((n) => CREDIT_PACKAGES.some((p) => p === n)), requestId: z.string().uuid() }).strict();
+// Largest quantity whose discounted total fits the existing integer cents field.
+export const MAX_CREDIT_QUANTITY = 2045222;
+export const creditQuantityInput = z.number().int("Informe uma quantidade inteira.").min(1, "Informe pelo menos 1 crédito.").max(MAX_CREDIT_QUANTITY, "Quantidade acima do limite por pedido.");
+export const creditDiscountPercent = (credits: number) => credits >= 1000 ? 30 : credits >= 500 ? 20 : credits >= 300 ? 15 : credits > 200 ? 10 : 0;
+export const creditPackageCents = (credits: number) => credits * 1500 * (100 - creditDiscountPercent(credits)) / 100;
+export const requestCreditsInput = z.object({ credits: creditQuantityInput, requestId: z.string().uuid() }).strict();
 export const confirmOrderInput = z.object({ orderId: z.string().uuid() }).strict();

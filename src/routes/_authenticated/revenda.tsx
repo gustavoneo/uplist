@@ -5,6 +5,8 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, CalendarClock, Check, Clock, Coins, Handshake, Mail, RefreshCw, Send, ShieldCheck, Users, X, Zap, Link2, LayoutDashboard, ReceiptText, Search } from "lucide-react";
 import { ResellerRegistrationLinks } from "@/components/ResellerRegistrationLinks";
+import { CreditPurchaseOptions, formatCreditPrice } from "@/components/CreditPurchaseOptions";
+import { ResellerPlanSummary } from "@/components/ResellerPlanSummary";
 import { maskVerificationPhone } from "@/lib/phone-verification";
 import iconAsset from "@/assets/uplist_mark.png.asset.json";
 import { Button } from "@/components/ui/button";
@@ -14,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Empty, fmtDate, Stat, Statement, StatusBadge } from "@/components/ResellerUI";
 import { activateReseller, cancelResellerInvite, getMasterPanel, getMyResellerAccount, getResellerProfile, listResellerInvites, respondResellerInvite, sendResellerInvite, requestMasterCredits } from "@/lib/reseller.functions";
-import { activationPreview, effectiveStatus, planCredits, planLabel, RESELLER_PLANS, CREDIT_PACKAGES, creditPackageCents, type ResellerPlan } from "@/lib/reseller";
+import { activationPreview, effectiveStatus, planCredits, planLabel, RESELLER_PLANS, creditPackageCents, creditDiscountPercent, type ResellerPlan } from "@/lib/reseller";
 import { planFor } from "@/lib/license-plans";
 
 export const Route = createFileRoute("/_authenticated/revenda")({
@@ -121,13 +123,15 @@ function MasterPanel({ userId }: { userId: string }) {
       </TabsContent>
       <TabsContent value="wallet" className="space-y-4 pt-4">
         <div className="flex flex-col justify-between gap-5 border-b pb-6 sm:flex-row sm:items-center"><div><Coins className="h-6 w-6 text-primary" /><p className="mt-4 text-5xl font-bold tabular-nums">{d.balance}</p><p className="text-muted-foreground">créditos disponíveis</p></div><div className="grid grid-cols-3 gap-4 text-center text-sm sm:gap-8">{RESELLER_PLANS.map((p) => <div key={p.id}><p className="font-bold">{p.label}</p><p className="mt-1 text-muted-foreground">{p.credits} crédito{p.credits > 1 ? "s" : ""}</p><p className="text-xs text-muted-foreground">30 dias</p></div>)}</div></div>
-        <section className="space-y-3"><h2 className="text-lg font-bold">Comprar créditos</h2><div className="grid grid-cols-2 gap-3 lg:grid-cols-5">{CREDIT_PACKAGES.map((credits) => <article key={credits} className="space-y-3 rounded-lg border bg-card p-4"><h3 className="font-bold">{credits} créditos</h3><p>{(creditPackageCents(credits) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p><Button className="w-full" disabled={busy || suspended} onClick={() => setPurchase({ credits, requestId: crypto.randomUUID() })}><Coins className="h-4 w-4" />Solicitar</Button></article>)}</div><p className="text-sm text-muted-foreground">Pagamento diretamente ao Owner. Créditos liberados após confirmação do recebimento.</p></section>
+        <CreditPurchaseOptions disabled={busy || suspended} onSelect={(credits) => setPurchase({ credits, requestId: crypto.randomUUID() })} />
         <section><h2 className="mb-3 text-lg font-bold">Meus pedidos</h2>{d.orders.length ? <div className="resale-table-wrap"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="p-3">Créditos</th><th className="p-3">Valor</th><th className="p-3">Status</th><th className="p-3">Data</th></tr></thead><tbody>{d.orders.map((o) => <tr key={o.id} className="border-b"><td data-label="Créditos" className="p-3">{o.credits_count}</td><td data-label="Valor" className="p-3">{(o.amount_cents/100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td><td data-label="Status" className="p-3">{o.status === "paid" ? "Pago" : o.status === "cancelled" ? "Cancelado" : "Pendente"}</td><td data-label="Data" className="p-3">{fmtDate(o.created_at)}</td></tr>)}</tbody></table></div> : <Empty>Nenhum pedido de créditos.</Empty>}</section>
       </TabsContent>
       <TabsContent value="statement" className="pt-4"><Statement rows={d.transactions} /></TabsContent>
     </Tabs>
 
-    <Dialog open={!!purchase} onOpenChange={(o) => !o && !busy && setPurchase(null)}><DialogContent><DialogHeader><DialogTitle>Solicitar créditos</DialogTitle><DialogDescription>O pedido não altera seu saldo. Combine o pagamento diretamente com o Owner.</DialogDescription></DialogHeader><p>{purchase?.credits} créditos · {((purchase?.credits ?? 0)*15).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p><DialogFooter><Button variant="outline" disabled={busy} onClick={() => setPurchase(null)}>Cancelar</Button><Button disabled={busy || suspended} onClick={async () => { if (purchase && await run(() => request({ data: purchase }), "Pedido enviado ao Owner.")) setPurchase(null); }}>Confirmar pedido</Button></DialogFooter></DialogContent></Dialog>
+    <ResellerPlanSummary />
+
+    <Dialog open={!!purchase} onOpenChange={(o) => !o && !busy && setPurchase(null)}><DialogContent><DialogHeader><DialogTitle>Solicitar créditos</DialogTitle><DialogDescription>O pedido não altera seu saldo. Combine o pagamento diretamente com o Owner.</DialogDescription></DialogHeader>{purchase && <div className="space-y-2"><p>{purchase.credits.toLocaleString("pt-BR")} créditos · {formatCreditPrice(creditPackageCents(purchase.credits))}</p>{creditDiscountPercent(purchase.credits) > 0 && <p className="text-sm text-success">Desconto de {creditDiscountPercent(purchase.credits)}% aplicado</p>}</div>}<DialogFooter><Button variant="outline" disabled={busy} onClick={() => setPurchase(null)}>Cancelar</Button><Button disabled={busy || suspended} onClick={async () => { if (purchase && await run(() => request({ data: purchase }), "Pedido enviado ao Owner.")) setPurchase(null); }}>Confirmar pedido</Button></DialogFooter></DialogContent></Dialog>
     <Dialog open={!!confirm} onOpenChange={(o) => !o && !busy && setConfirm(null)}>
       <DialogContent>
         <DialogHeader><DialogTitle>{confirm?.account.validUntil ? "Confirmar renovação" : "Confirmar ativação"}</DialogTitle><DialogDescription>Esta operação adiciona 30 dias e desconta créditos da sua carteira.</DialogDescription></DialogHeader>

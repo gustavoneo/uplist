@@ -267,6 +267,13 @@
       "when": 1794982399520,
       "tag": "0037_archive_sent_registration_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 38,
+      "version": "7",
+      "when": 1794983012659,
+      "tag": "0038_custom_credit_volume_pricing",
+      "breakpoints": true
     }
   ]
 }
