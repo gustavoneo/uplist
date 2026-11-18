@@ -29,6 +29,7 @@ import { Route as AuthenticatedRevendaRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedTrocaDnsRouteImport } from './routes/_authenticated/troca-dns'
 import { Route as AuthenticatedTrocaServidorRouteImport } from './routes/_authenticated/troca-servidor'
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated/owner.index'
+import { Route as AuthenticatedOwnerAppsRouteImport } from './routes/_authenticated/owner.apps'
 import { Route as AuthenticatedOwnerRevendedoresRouteImport } from './routes/_authenticated/owner.revendedores'
 import { Route as ApiPublicCentralBackupRouteImport } from './routes/api/public/central/backup'
 import { Route as ApiPublicJobsDailyBackupRouteImport } from './routes/api/public/jobs/daily-backup'
@@ -134,6 +135,11 @@ const AuthenticatedOwnerIndexRoute = AuthenticatedOwnerIndexRouteImport.update({
   path: '/',
   getParentRoute: () => AuthenticatedOwnerRoute,
 } as any)
+const AuthenticatedOwnerAppsRoute = AuthenticatedOwnerAppsRouteImport.update({
+  id: '/apps',
+  path: '/apps',
+  getParentRoute: () => AuthenticatedOwnerRoute,
+} as any)
 const AuthenticatedOwnerRevendedoresRoute =
   AuthenticatedOwnerRevendedoresRouteImport.update({
     id: '/revendedores',
@@ -171,6 +177,7 @@ export interface FileRoutesByFullPath {
   '/revenda': typeof AuthenticatedRevendaRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/troca-servidor': typeof AuthenticatedTrocaServidorRoute
+  '/owner/apps': typeof AuthenticatedOwnerAppsRoute
   '/owner/revendedores': typeof AuthenticatedOwnerRevendedoresRoute
   '/owner/': typeof AuthenticatedOwnerIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
@@ -194,6 +201,7 @@ export interface FileRoutesByTo {
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/troca-servidor': typeof AuthenticatedTrocaServidorRoute
   '/': typeof AuthenticatedIndexRoute
+  '/owner/apps': typeof AuthenticatedOwnerAppsRoute
   '/owner/revendedores': typeof AuthenticatedOwnerRevendedoresRoute
   '/owner': typeof AuthenticatedOwnerIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
@@ -220,6 +228,7 @@ export interface FileRoutesById {
   '/_authenticated/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/_authenticated/troca-servidor': typeof AuthenticatedTrocaServidorRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/owner/apps': typeof AuthenticatedOwnerAppsRoute
   '/_authenticated/owner/revendedores': typeof AuthenticatedOwnerRevendedoresRoute
   '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
@@ -246,6 +255,7 @@ export interface FileRouteTypes {
     | '/revenda'
     | '/troca-dns'
     | '/troca-servidor'
+    | '/owner/apps'
     | '/owner/revendedores'
     | '/owner/'
     | '/api/public/central/backup'
@@ -269,6 +279,7 @@ export interface FileRouteTypes {
     | '/troca-dns'
     | '/troca-servidor'
     | '/'
+    | '/owner/apps'
     | '/owner/revendedores'
     | '/owner'
     | '/api/public/central/backup'
@@ -294,6 +305,7 @@ export interface FileRouteTypes {
     | '/_authenticated/troca-dns'
     | '/_authenticated/troca-servidor'
     | '/_authenticated/'
+    | '/_authenticated/owner/apps'
     | '/_authenticated/owner/revendedores'
     | '/_authenticated/owner/'
     | '/api/public/central/backup'
@@ -451,6 +463,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOwnerIndexRouteImport
       parentRoute: typeof AuthenticatedOwnerRoute
     }
+    '/_authenticated/owner/apps': {
+      id: '/_authenticated/owner/apps'
+      path: '/apps'
+      fullPath: '/owner/apps'
+      preLoaderRoute: typeof AuthenticatedOwnerAppsRouteImport
+      parentRoute: typeof AuthenticatedOwnerRoute
+    }
     '/_authenticated/owner/revendedores': {
       id: '/_authenticated/owner/revendedores'
       path: '/revendedores'
@@ -476,11 +495,13 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedOwnerRouteChildren {
+  AuthenticatedOwnerAppsRoute: typeof AuthenticatedOwnerAppsRoute
   AuthenticatedOwnerRevendedoresRoute: typeof AuthenticatedOwnerRevendedoresRoute
   AuthenticatedOwnerIndexRoute: typeof AuthenticatedOwnerIndexRoute
 }
 
 const AuthenticatedOwnerRouteChildren: AuthenticatedOwnerRouteChildren = {
+  AuthenticatedOwnerAppsRoute: AuthenticatedOwnerAppsRoute,
   AuthenticatedOwnerRevendedoresRoute: AuthenticatedOwnerRevendedoresRoute,
   AuthenticatedOwnerIndexRoute: AuthenticatedOwnerIndexRoute,
 }

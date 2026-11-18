@@ -1,4 +1,5 @@
 # Connected panels
+- Activation commerce preparation stays separate from portal app-catalog adapters; authenticated Owner-only functions persist catalog preferences in owner-scoped user_store, with no purchase handler or activation records until rollout is authorized.
 - Commercial plan-change previews mirror the locked reseller_activate RPC; immutable requested plan/result expiry metadata makes upgrades replay-safe despite later renewals or edited descriptions.
 - Commercial contact edits use authenticated caller-RLS updates of name/phone only: Owner edits Masters, active Masters edit explicit own linked account IDs; login and entitlement remain untouched.
 - Sent registration invite removal archives only the authorized issuer's row and cancels pending tokens in a locked RPC; accepted identities/licenses remain intact, and lists filter hidden_at.

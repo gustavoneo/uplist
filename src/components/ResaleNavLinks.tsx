@@ -1,7 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Handshake } from "lucide-react";
+import { Handshake, Store } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import { getResellerProfile } from "@/lib/reseller.functions";
 import { useEffect, useState } from "react";
@@ -19,5 +19,6 @@ export function ResaleNavLinks({ mini, owner, onNavigate }: { mini: boolean; own
   return <>
     {showResale && p && <Link to="/revenda" onClick={onNavigate} title="Revenda" className={cls}><Handshake className="h-5 w-5 shrink-0" />{!mini && <>Revenda{p.pendingInvites > 0 && <span className="ml-auto rounded-full bg-primary px-2 text-xs text-primary-foreground">{p.pendingInvites}</span>}</>}</Link>}
     {owner && <Link to="/owner/revendedores" onClick={onNavigate} title="Revendedores" className={cls}><Handshake className="h-5 w-5 shrink-0" />{!mini && "Revendedores"}</Link>}
+    {owner && <Link to="/owner/apps" onClick={onNavigate} title="Ativar Apps" className={cls}><Store className="h-5 w-5 shrink-0" />{!mini && "Ativar Apps"}</Link>}
   </>;
 }

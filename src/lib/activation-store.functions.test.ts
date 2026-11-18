@@ -1,0 +1,35 @@
+import { beforeEach, expect, it, vi } from "vitest";
+const m = vi.hoisted(() => ({ role: "owner" as string | null, rows: [] as unknown[], from: vi.fn(), writes: vi.fn(), filters: vi.fn(), readError: null as unknown }));
+vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
+  let validate = (input: unknown) => input;
+  const builder = { middleware: () => builder, inputValidator: (fn: typeof validate) => { validate = fn; return builder; }, handler: (fn: (args: unknown) => unknown) => (args: { data?: unknown } = {}) => fn({ data: validate(args.data), context: { userId: "owner-a", supabase: { from: m.from } } }) };
+  return builder;
+} }));
+vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
+import { readActivationCatalog, saveActivationPreference } from "./activation-store.functions";
+beforeEach(() => {
+  vi.clearAllMocks(); m.role = "owner"; m.rows = []; m.readError = null;
+  m.from.mockImplementation((table: string) => {
+    const q = { select: () => q, eq: (key: string, value: unknown) => { m.filters(table, key, value); return q; }, maybeSingle: async () => table === "user_roles" ? { data: m.role ? { role: m.role } : null, error: null } : { data: { value: m.rows }, error: m.readError }, upsert: async (value: unknown) => { m.writes(value); return { error: null }; } };
+    return q;
+  });
+});
+it.each([null, "master", "reseller"])("rejects catalog reads and writes for %s before accessing saved catalog", async (role) => {
+  m.role = role;
+  await expect(readActivationCatalog()).rejects.toThrow("Owner");
+  await expect(saveActivationPreference({ data: { slug: "bob-player", salePrice: 30, enabled: true } })).rejects.toThrow("Owner");
+  expect(m.from.mock.calls.some(([table]) => table === "user_store")).toBe(false);
+  expect(m.writes).not.toHaveBeenCalled();
+});
+it("saves only the authenticated Owner's preparation and preserves other app settings", async () => {
+  m.rows = [{ slug: "ibo-player", salePrice: 40, enabled: false }];
+  const result = await saveActivationPreference({ data: { slug: "bob-player", salePrice: 30, enabled: true } });
+  expect(result).toEqual([{ slug: "ibo-player", salePrice: 40, enabled: false }, { slug: "bob-player", salePrice: 30, enabled: true }]);
+  expect(m.filters).toHaveBeenCalledWith("user_store", "user_id", "owner-a");
+  expect(m.writes).toHaveBeenCalledWith(expect.objectContaining({ user_id: "owner-a", key: "activation-store-catalog-v1", value: result }));
+});
+it("does not overwrite preferences after a failed read", async () => {
+  m.readError = new Error("offline");
+  await expect(saveActivationPreference({ data: { slug: "bob-player", salePrice: 30, enabled: true } })).rejects.toThrow("ler");
+  expect(m.writes).not.toHaveBeenCalled();
+});
