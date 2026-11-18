@@ -692,7 +692,7 @@ function MasterPanel({ userId }: { userId: string }) {
                 {formatCreditPrice(creditPackageCents(purchase.credits))}
               </p>
               {creditDiscountPercent(purchase.credits) > 0 && (
-                <p className="text-sm text-success">
+                <p className="text-sm text-primary">
                   Desconto de {creditDiscountPercent(purchase.credits)}% aplicado
                 </p>
               )}

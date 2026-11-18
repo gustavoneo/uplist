@@ -27,7 +27,7 @@ export function CreditPurchaseOptions({ disabled, onSelect }: { disabled: boolea
         </div>
         <div className="min-w-0 space-y-3" aria-live="polite">
           {credits !== null && <><div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-muted-foreground">Valor sem desconto</span><span>{formatCreditPrice(credits * 1500)}</span></div>
-            <div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-muted-foreground">Desconto {discount}%</span><strong className="text-success">− {formatCreditPrice(credits * 1500 - creditPackageCents(credits))}</strong></div>
+            <div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-muted-foreground">Desconto {discount}%</span><strong className="text-primary">− {formatCreditPrice(credits * 1500 - creditPackageCents(credits))}</strong></div>
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-t pt-3"><span className="font-medium">Total</span><strong className="break-all text-2xl tabular-nums">{formatCreditPrice(creditPackageCents(credits))}</strong></div></>}
           <Button type="submit" className="w-full" disabled={disabled || credits === null}><Coins className="h-4 w-4" />Solicitar créditos</Button>
         </div>

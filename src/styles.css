@@ -460,6 +460,8 @@
   --primary: var(--dashboard-blue);
   --ring: var(--dashboard-blue);
   --success: var(--dashboard-blue);
+  --accent: var(--dashboard-blue-soft);
+  --accent-foreground: var(--dashboard-blue);
   --background: var(--dashboard-surface);
   --card: oklch(1 0 0);
   --muted: oklch(0.95 0.003 260);
@@ -490,6 +492,8 @@
 .dashboard-workspace .dashboard-stat { position: relative; border: 0; border-radius: 0; background: transparent; padding: 22px; border-inline-end: 1px solid var(--border); }
 .dashboard-workspace .dashboard-stat:nth-child(2) > svg { color: var(--dashboard-gray); }
 .dashboard-workspace .dashboard-stat:nth-child(3) > svg { color: var(--foreground); }
+.dashboard-workspace .dashboard-attention .text-warning { color: var(--dashboard-gray); }
+.dashboard-workspace .border-warning { border-color: var(--dashboard-gray); }
 .dashboard-workspace .dashboard-stat > svg { position: absolute; top: 24px; right: 22px; }
 .dashboard-workspace .dashboard-stat > p:first-of-type { margin-top: 0; padding-right: 26px; font-size: 38px; font-weight: 900; line-height: 1.25; }
 .dashboard-workspace .dashboard-tabs { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 28px; align-items: start; }
