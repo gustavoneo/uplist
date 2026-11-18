@@ -1,4 +1,5 @@
 # Commercial licensing separation
+- [x] Sweep Master deletion through Owner tabs, Revenda, navigation/licensing, consent/credit functions and backup jobs. Read each listed path; fixed local stale commercial caches and selected dialogs after removal. 64 focused tests pass; preview build OK. No live deletion or settled-record change; signed-in Owner UI and linked-reseller decision remain blocked below.
 - [x] Allow confirmed zero-balance Master deletion with commercial-history cleanup; preserve login/client data. Live function verified, 52 focused tests pass and preview build OK. Current Master has no linked resellers; no live deletion executed.
 - [ ] Decide deletion behavior for Masters with linked resellers — waiting for user's answer; linked accounts remain protected meanwhile.
 - [x] Add confirmed Owner-only removal of unused Masters, protecting balances, related history and user accounts. Live removal function readback succeeds; 55 focused tests pass and preview build OK. No existing Master removed; reported Window method is absent.

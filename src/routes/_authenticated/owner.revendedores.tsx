@@ -117,7 +117,16 @@ function OwnerResellersPage() {
     <AlertDialog open={!!deleting} onOpenChange={(o) => !o && !busy && setDeleting(null)}>
       <AlertDialogContent>
         <AlertDialogHeader><AlertDialogTitle>Excluir Master e histórico?</AlertDialogTitle><AlertDialogDescription>{deleting?.email}. O cadastro Master, a carteira, os convites, as compras e todas as movimentações comerciais serão apagados definitivamente. A conta de acesso e os clientes pessoais serão mantidos. É necessário saldo zero e nenhum revendedor vinculado. Esta ação não pode ser desfeita.</AlertDialogDescription></AlertDialogHeader>
-        <AlertDialogFooter><AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel><Button variant="destructive" disabled={busy} onClick={async () => { if (deleting && await run(() => remove({ data: { masterId: deleting.id } }), "Master excluído.")) setDeleting(null); }}>{busy ? "Excluindo…" : "Excluir Master"}</Button></AlertDialogFooter>
+        <AlertDialogFooter><AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel><Button variant="destructive" disabled={busy} onClick={async () => {
+          if (!deleting) return;
+          const id = deleting.id;
+          if (await run(() => remove({ data: { masterId: id } }), "Master excluído.")) {
+            setDeleting(null);
+            if (credit?.master.id === id) setCredit(null);
+            if (toggle?.id === id) setToggle(null);
+            await cache.invalidateQueries({ predicate: (query) => ["reseller-profile", "master-panel", "reseller-invites", "reseller-account", "license"].includes(String(query.queryKey[0])) });
+          }
+        }}>{busy ? "Excluindo…" : "Excluir Master"}</Button></AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
 
