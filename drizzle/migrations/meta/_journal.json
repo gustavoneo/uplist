@@ -260,6 +260,13 @@
       "when": 1794980327315,
       "tag": "0036_reseller_registration_links",
       "breakpoints": true
+    },
+    {
+      "idx": 37,
+      "version": "7",
+      "when": 1794982399520,
+      "tag": "0037_archive_sent_registration_invites",
+      "breakpoints": true
     }
   ]
 }

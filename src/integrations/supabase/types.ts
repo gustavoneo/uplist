@@ -714,6 +714,7 @@ export type Database = {
           created_by: string
           email: string
           expires_at: string
+          hidden_at: string | null
           id: string
           invited_user_id: string | null
           status: string
@@ -725,6 +726,7 @@ export type Database = {
           created_by: string
           email: string
           expires_at?: string
+          hidden_at?: string | null
           id?: string
           invited_user_id?: string | null
           status?: string
@@ -736,6 +738,7 @@ export type Database = {
           created_by?: string
           email?: string
           expires_at?: string
+          hidden_at?: string | null
           id?: string
           invited_user_id?: string | null
           status?: string
@@ -775,6 +778,7 @@ export type Database = {
           accepted_at: string | null
           created_at: string
           expires_at: string
+          hidden_at: string | null
           id: string
           invited_email: string | null
           invited_user_id: string | null
@@ -786,6 +790,7 @@ export type Database = {
           accepted_at?: string | null
           created_at?: string
           expires_at?: string
+          hidden_at?: string | null
           id?: string
           invited_email?: string | null
           invited_user_id?: string | null
@@ -797,6 +802,7 @@ export type Database = {
           accepted_at?: string | null
           created_at?: string
           expires_at?: string
+          hidden_at?: string | null
           id?: string
           invited_email?: string | null
           invited_user_id?: string | null
@@ -941,6 +947,10 @@ export type Database = {
       reseller_read_registration_link: {
         Args: { _token: string }
         Returns: Json
+      }
+      reseller_remove_registration_invite: {
+        Args: { _invite_id: string; _kind: string }
+        Returns: undefined
       }
       reseller_request_credits: {
         Args: { _credits: number; _request_id: string }

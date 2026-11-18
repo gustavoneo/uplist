@@ -33,10 +33,10 @@ it("prevents rapid duplicate signup submissions", async () => {
   await waitFor(() => expect(mocks.signup).toHaveBeenCalledTimes(1));
   await act(async () => { resolve?.({ data: { session: null }, error: null }); });
 });
-it("accepts the verified invitation before entering Revenda", async () => {
+it("accepts the verified invitation before entering UpLIST", async () => {
   mocks.signup.mockResolvedValue({ data: { session: {} }, error: null }); mocks.accept.mockResolvedValue({ ok: true });
   fireEvent.submit(await form());
-  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/revenda", replace: true }));
+  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/", replace: true }));
   expect(mocks.accept).toHaveBeenCalledWith({ data: { token } });
 });
 it("allows an already signed-in matching account to finish an explicit acceptance", async () => {
@@ -45,7 +45,7 @@ it("allows an already signed-in matching account to finish an explicit acceptanc
   mocks.getUser.mockResolvedValue({ data: { user: { email: "novo@example.test" } } });
   mocks.accept.mockResolvedValue({ ok: true });
   fireEvent.submit(element);
-  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/revenda", replace: true }));
+  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/", replace: true }));
   expect(mocks.signin).not.toHaveBeenCalled();
 });
 it("lets confirmed users sign in after their invitation token has already been consumed", async () => {

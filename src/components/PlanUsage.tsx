@@ -1,6 +1,6 @@
 import { Button } from "@/components/ui/button";
 import { usePlan, useLicenseToken, useCommercialAccount } from "@/hooks/use-trial";
-import { Link } from "@tanstack/react-router";
+import { CommercialSubscriptionButton } from "@/components/CommercialSubscriptionButton";
 import { planUsage } from "@/lib/license-plans";
 import { payUrl } from "@/lib/license";
 import type { Client } from "@/lib/clients";
@@ -19,7 +19,7 @@ export function PlanUsage({ clients = [], macs }: { clients?: Client[]; macs?: n
         <div className="mb-1 flex justify-between text-sm"><span className="font-semibold">Plano {plan.label}</span><span className="text-muted-foreground">{used} de {plan.macs} MACs</span></div>
         <div className="h-2 overflow-hidden rounded-full bg-muted"><div className={`h-full ${tone} transition-all`} style={{ width: `${pct}%` }} /></div>
       </div>
-      {pct >= 80 && <Button asChild size="sm" className="bg-cta text-primary-foreground">{commercial ? <Link to="/revenda">Falar com meu Master</Link> : <a href={payUrl(token)} target="_blank" rel="noreferrer">{plan.id === "trial" ? "Ativar assinatura" : "Fazer upgrade"}</a>}</Button>}
+      {pct >= 80 && (commercial ? <CommercialSubscriptionButton /> : <Button asChild size="sm" className="bg-cta text-primary-foreground"><a href={payUrl(token)} target="_blank" rel="noreferrer">{plan.id === "trial" ? "Ativar assinatura" : "Fazer upgrade"}</a></Button>)}
     </div>
   );
 }

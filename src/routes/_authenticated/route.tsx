@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect, Link, useLocation } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, Link, useLocation, Navigate } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Lock } from "lucide-react";
@@ -18,6 +18,9 @@ import { areaAvailable } from "@/lib/admin";
 import { useLoginBackup } from "@/hooks/use-login-backup";
 import { commercialManagementPath, isDirectLicense } from "@/lib/commercial-license";
 import { getResellerProfile } from "@/lib/reseller.functions";
+import { AppearanceToggle } from "@/components/AppearanceToggle";
+import { MySubscription } from "@/components/MySubscription";
+import { useState } from "react";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -35,6 +38,7 @@ function AccountGate() {
 }
 
 function Gate() {
+  const [subscriptionOpen, setSubscriptionOpen] = useState(false);
   const { user } = Route.useRouteContext();
   const { settings, master, permissions } = useAdministrativeAccess();
   const path = useLocation({ select: (l) => l.pathname });
@@ -55,14 +59,15 @@ function Gate() {
   if (management) {
     if (commercialQ.isPending) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
     if (commercialQ.isError) return <div className="p-8"><p role="alert">Não foi possível verificar seu acesso comercial.</p><Button onClick={() => commercialQ.refetch()}>Tentar novamente</Button></div>;
-    return <div className="min-h-screen bg-background p-4 sm:p-8"><div className="mx-auto w-full min-w-0"><div className="mb-6 flex flex-wrap justify-end gap-3">{!commercialQ.data?.master && <Button variant="outline" asChild><Link to={master ? "/owner" : "/clientes"}>{master ? "Administração Owner" : "Abrir UpList"}</Link></Button>}<Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></div><Outlet /></div></div>;
+    if (commercialQ.data?.reseller && !commercialQ.data.master) return <Navigate to="/" replace />;
+    return <div className="min-h-screen bg-background p-3 sm:p-8"><div className="mx-auto w-full min-w-0"><div className="mb-4 flex justify-end gap-2">{!commercialQ.data?.master && <Button variant="outline" asChild><Link to={master ? "/owner" : "/clientes"}>{master ? "Administração Owner" : "Abrir UpList"}</Link></Button>}<AppearanceToggle /><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></div><Outlet /></div></div>;
   }
 
   if (q.isLoading) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
 
   if (q.isError) return <div className="grid min-h-screen place-items-center bg-background p-4"><div className="space-y-4 text-center"><p role="alert">Não foi possível verificar seu acesso.</p><Button disabled={q.isFetching} onClick={() => q.refetch()}>Tentar novamente</Button><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></div></div>;
 
-  if (lic?.scope === "management" || (lic && !isDirectLicense(lic) && !lic.valid)) return <div className="grid min-h-screen place-items-center bg-background p-4"><section className="w-full max-w-lg space-y-4 rounded-lg border bg-card p-6 text-center"><h1 className="text-2xl font-bold">{lic.model === "commercial_master" ? "Área comercial" : "Licença comercial"}</h1><p>{lic.message}</p>{lic.masterContact && <p className="break-words text-sm text-muted-foreground">Master responsável: {lic.masterContact}</p>}<Button asChild><Link to="/revenda">Abrir área comercial</Link></Button><Button variant="outline" disabled={q.isFetching} onClick={() => q.refetch()}>Verificar acesso</Button><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></section></div>;
+  if (lic?.scope === "management" || (lic && !isDirectLicense(lic) && !lic.valid)) return <div className="grid min-h-screen place-items-center bg-background p-4"><section className="w-full max-w-lg space-y-4 rounded-lg border bg-card p-6 text-center"><h1 className="text-2xl font-bold">{lic.model === "commercial_master" ? "Área comercial" : "Licença comercial"}</h1><p>{lic.message}</p>{lic.masterContact && <p className="break-words text-sm text-muted-foreground">Master responsável: {lic.masterContact}</p>}{lic.model === "commercial_master" ? <Button asChild><Link to="/revenda">Abrir área comercial</Link></Button> : <Button onClick={() => setSubscriptionOpen(true)}>Minha Assinatura</Button>}<Button variant="outline" disabled={q.isFetching} onClick={() => q.refetch()}>Verificar acesso</Button><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></section><MySubscription license={lic} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} /></div>;
 
   if (lic?.needsPhone) return <div><PhoneVerificationGate key={user.id} verified={!!lic.phoneVerified} provisionMessage={lic.message} onDone={() => q.refetch()} /><div className="fixed bottom-4 inset-x-0 flex justify-center"><Button variant="outline" asChild><Link to="/revenda">Convites e área comercial</Link></Button></div></div>;
 

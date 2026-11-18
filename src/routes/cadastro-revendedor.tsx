@@ -45,7 +45,7 @@ function ResellerRegistrationPage() {
       const { data } = await supabase.auth.getUser();
       if (!active) return;
       if (data.user) {
-        try { const p = await profile(); if (active && p.reseller && data.user.user_metadata?.['reseller_registration_token'] === token) { await navigate({ to: "/revenda", replace: true }); return; } }
+        try { const p = await profile(); if (active && p.reseller && data.user.user_metadata?.['reseller_registration_token'] === token) { await navigate({ to: "/", replace: true }); return; } }
         catch { /* Read-only confirmation polling never replays a write. */ }
       }
       if (active && attempts++ < 15) timer = setTimeout(() => { void check(); }, 500);
@@ -55,7 +55,7 @@ function ResellerRegistrationPage() {
   const finish = async () => {
     await accept({ data: { token } });
     await cache.invalidateQueries({ predicate: (query) => ["reseller-profile", "reseller-account", "license", "master-panel"].includes(String(query.queryKey[0])) });
-    await navigate({ to: "/revenda", replace: true });
+    await navigate({ to: "/", replace: true });
   };
   const submit = async (e: FormEvent) => {
     e.preventDefault(); if (lock.current || !q.data) return;

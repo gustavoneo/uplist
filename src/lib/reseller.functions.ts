@@ -4,6 +4,7 @@ import { activateInput, adjustCreditsInput, createMasterInput, masterStatusInput
 import { cancelInviteInput, inviteListSchema, respondInviteInput, sendInviteInput } from "./reseller-invites";
 import { cancelMasterInviteInput, hashMasterInvite, masterInviteDetails, masterInviteEmail, masterInviteInput } from "./master-registration";
 import { resellerLinkInput, resellerLinkDetails } from "./reseller-registration";
+import { z } from "zod";
 
 // Identity always comes from the session; the database functions re-validate who may act on each invite.
 const fail = (error: { message?: string } | null, fallback: string) => { throw new Error(error?.message || fallback); };
@@ -51,7 +52,7 @@ export const createMasterRegistrationInvite = createServerFn({ method: "POST" })
 
 export const listMasterRegistrationInvites = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await requireOwner(context);
-  const result = await context.supabase.from("reseller_master_invites").select("id,email,status,created_at,expires_at").order("created_at", { ascending: false }).limit(100);
+  const result = await context.supabase.from("reseller_master_invites").select("id,email,status,created_at,expires_at").is("hidden_at", null).order("created_at", { ascending: false }).limit(100);
   if (result.error) fail(result.error, "Não foi possível carregar os convites de Master.");
   return result.data ?? [];
 });
@@ -94,13 +95,18 @@ export const createResellerRegistrationLink = createServerFn({ method: "POST" })
 export const listResellerRegistrationLinks = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const master = await context.supabase.from("reseller_masters").select("id").eq("user_id", context.userId).maybeSingle();
   if (master.error || !master.data) throw new Error("Acesso exclusivo de Masters.");
-  const result = await context.supabase.from("reseller_registration_links").select("id,status,created_at,expires_at,invited_email").eq("master_id", master.data.id).order("created_at", { ascending: false }).limit(100);
+  const result = await context.supabase.from("reseller_registration_links").select("id,status,created_at,expires_at,invited_email").eq("master_id", master.data.id).is("hidden_at", null).order("created_at", { ascending: false }).limit(100);
   if (result.error) fail(result.error, "Não foi possível carregar os links.");
   return result.data ?? [];
 });
 export const cancelResellerRegistrationLink = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => cancelMasterInviteInput.parse(input)).handler(async ({ data, context }) => {
   const result = await context.supabase.rpc("reseller_cancel_registration_link", { _invite_id: data.inviteId });
   if (result.error) fail(result.error, "Não foi possível cancelar o link.");
+  return { ok: true };
+});
+export const removeRegistrationInvite = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => z.object({ inviteId: z.string().uuid(), kind: z.enum(["master", "client"]) }).parse(input)).handler(async ({ data, context }) => {
+  const result = await context.supabase.rpc("reseller_remove_registration_invite", { _invite_id: data.inviteId, _kind: data.kind });
+  if (result.error) fail(result.error, "Não foi possível apagar o convite.");
   return { ok: true };
 });
 export const readResellerRegistrationLink = createServerFn({ method: "POST" }).inputValidator((input) => resellerLinkInput.parse(input)).handler(async ({ data }) => {
