@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { effectiveStatus, RESELLER_PLANS } from "@/lib/reseller";
 import { expiresSoon } from "@/lib/dashboard-directory";
 import { fmtDate } from "@/components/ResellerUI";
+import { DashboardActivity } from "@/components/DashboardActivity";
 
 export function CommercialOverview({
   accounts,
@@ -18,7 +19,7 @@ export function CommercialOverview({
     status: string;
     validUntil: string | null;
   }[];
-  orders: { status: string; amount_cents: number; credits_count: number }[];
+  orders: { status: string; amount_cents: number; credits_count: number; created_at?: string }[];
   onAccounts: (status: string) => void;
   onOrders: () => void;
 }) {
@@ -30,8 +31,38 @@ export function CommercialOverview({
   const unpaid = orders.filter((o) => o.status === "pending");
   const paid = orders.filter((o) => o.status === "paid");
   return (
-    <div className="space-y-6">
-      <section className="border-y py-5">
+    <div className="commercial-overview space-y-6">
+      <div className="dashboard-finance-layout">
+        <section className="dashboard-finance">
+          <p className="dashboard-kicker">Compras de créditos · histórico disponível</p>
+          <h2>Volume confirmado</h2>
+          <p className="dashboard-finance-value">
+            {(paid.reduce((sum, order) => sum + order.amount_cents, 0) / 100).toLocaleString(
+              "pt-BR",
+              { style: "currency", currency: "BRL" },
+            )}
+          </p>
+          <div className="dashboard-finance-details">
+            <div>
+              <span>Créditos comprados</span>
+              <strong>
+                {paid.reduce((sum, order) => sum + order.credits_count, 0).toLocaleString("pt-BR")}
+              </strong>
+            </div>
+            <div>
+              <span>Pedidos aguardando</span>
+              <strong>{unpaid.length}</strong>
+            </div>
+          </div>
+        </section>
+        <DashboardActivity
+          title="Pedidos de créditos"
+          entries={orders.flatMap((order) =>
+            order.created_at ? [{ date: order.created_at }] : [],
+          )}
+        />
+      </div>
+      <section className="dashboard-attention border-y py-5">
         <h2 className="mb-4 text-lg font-bold">Precisa de atenção</h2>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {[

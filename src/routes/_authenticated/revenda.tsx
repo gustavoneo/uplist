@@ -222,9 +222,9 @@ function MasterPanel({ userId }: { userId: string }) {
   }));
 
   return (
-    <div className="master-workspace min-w-0 space-y-6">
+    <div className="dashboard-workspace master-workspace min-w-0 space-y-7">
       <header className="flex flex-col justify-between gap-5 border-b pb-6 sm:flex-row sm:items-center">
-        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
+        <div className="dashboard-brand flex min-w-0 items-center gap-3 sm:gap-4">
           <img src={iconAsset.url} alt="UpLIST" className="h-10 w-auto shrink-0 sm:h-12" />
           <div className="min-w-0">
             <p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">
@@ -273,7 +273,7 @@ function MasterPanel({ userId }: { userId: string }) {
             : `Saldo baixo: ${d.balance} crédito(s). Solicite créditos para continuar comercializando todos os planos.`}
         </div>
       )}
-      <Tabs value={tab} onValueChange={setTab} className="min-w-0">
+      <Tabs value={tab} onValueChange={setTab} className="dashboard-tabs min-w-0">
         <TabsList className="master-tabs grid h-auto w-full grid-cols-3 gap-1 rounded-lg border bg-muted p-1 sm:grid-cols-5 sm:p-2">
           <TabsTrigger
             value="overview"
@@ -312,7 +312,7 @@ function MasterPanel({ userId }: { userId: string }) {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="space-y-6 pt-4">
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">
+          <div className="dashboard-metrics grid grid-cols-2 lg:grid-cols-5">
             <Stat label="Saldo de créditos" value={d.balance} icon={Coins} />
             <Stat label="Revendedores" value={d.accounts.length} icon={Users} />
             <Stat label="Ativos" value={count("active")} icon={ShieldCheck} />

@@ -36,6 +36,9 @@ import {
   savePanelTypeSetting,
   saveOfficeBridge,
 } from "@/lib/admin.functions";
+import iconAsset from "@/assets/uplist_mark.png.asset.json";
+import { DashboardActivity } from "@/components/DashboardActivity";
+import { Stat } from "@/components/ResellerUI";
 import { PANEL_CATALOG, panelTypeEnabled, panelTypeSettingInput } from "@/lib/panels";
 
 import {
@@ -137,14 +140,18 @@ function MasterPage() {
     status: n.published ? "published" : "draft",
   }));
   return (
-    <div className="space-y-6">
+    <div className="dashboard-workspace space-y-7">
       <header className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="flex items-center gap-2 text-2xl font-bold">
-            <ShieldCheck className="h-6 w-6 text-primary" />
-            Painel Owner
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">UpList · Administração</p>
+        <div className="dashboard-brand">
+          <img src={iconAsset.url} alt="UpLIST" />
+          <div>
+            <p className="dashboard-kicker">UpLIST · Central de controle</p>
+            <h1 className="flex items-center gap-2 text-2xl font-bold">
+              <ShieldCheck className="h-6 w-6 text-primary" />
+              Painel Owner
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">Administração da plataforma</p>
+          </div>
         </div>
         <div className="flex flex-wrap gap-2">
           <Button
@@ -167,21 +174,17 @@ function MasterPage() {
           </Button>
         </div>
       </header>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="dashboard-metrics grid grid-cols-2 lg:grid-cols-4">
         {[
           { name: "Contas", count: data.counts.accounts, icon: Users },
           { name: "Clientes", count: data.counts.customers, icon: Users },
           { name: "TVs", count: data.counts.devices, icon: Monitor },
           { name: "Playlists", count: data.counts.playlists, icon: ListVideo },
         ].map((stat) => (
-          <div key={stat.name} className="rounded-lg border bg-card p-4">
-            <stat.icon className="h-5 w-5 text-primary" />
-            <p className="mt-3 text-3xl font-bold">{stat.count}</p>
-            <p className="text-sm text-muted-foreground">{stat.name}</p>
-          </div>
+          <Stat key={stat.name} label={stat.name} value={stat.count} icon={stat.icon} />
         ))}
       </div>
-      <Tabs value={tab} onValueChange={setTab}>
+      <Tabs value={tab} onValueChange={setTab} className="dashboard-tabs">
         <TabsList className="master-tabs grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-5 [&>button]:min-w-0 [&>button]:whitespace-normal [&>button]:px-2 [&>button]:text-xs sm:[&>button]:text-sm">
           <TabsTrigger value="overview">
             <Monitor className="mr-2 h-4 w-4" />
@@ -205,6 +208,35 @@ function MasterPage() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="space-y-6 pt-5">
+          <div className="dashboard-finance-layout">
+            <section className="dashboard-finance">
+              <p className="dashboard-kicker">Presença na plataforma</p>
+              <h2>Atividade dos usuários</h2>
+              <p className="dashboard-finance-value">
+                {data.usage.activeToday}
+                <span className="ml-3 text-sm font-semibold text-muted-foreground">
+                  ativos hoje
+                </span>
+              </p>
+              <div className="dashboard-finance-details">
+                <div>
+                  <span>Ativos em 30 dias</span>
+                  <strong>{data.usage.active30Days}</strong>
+                </div>
+                <div>
+                  <span>Acessos em 30 dias</span>
+                  <strong>{data.usage.visits30Days.toLocaleString("pt-BR")}</strong>
+                </div>
+              </div>
+            </section>
+            <DashboardActivity
+              title="Acessos às funções"
+              entries={data.usage.daily.map((day) => ({
+                date: `${day.day}T12:00:00`,
+                value: day.visits,
+              }))}
+            />
+          </div>
           <section className="border-y py-5">
             <h2 className="mb-4 text-lg font-bold">Central de administração</h2>
             <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">

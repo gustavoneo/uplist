@@ -17,6 +17,9 @@ import {
   UserX,
   Users,
   RefreshCw,
+  LayoutDashboard,
+  ReceiptText,
+  Link2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -73,6 +76,7 @@ export const Route = createFileRoute("/_authenticated/owner/revendedores")({
   component: OwnerResellersPage,
 });
 
+import iconAsset from "@/assets/uplist_mark.png.asset.json";
 import { CommercialOverview } from "@/components/CommercialOverview";
 import {
   ACCOUNT_FILTERS,
@@ -194,14 +198,18 @@ function OwnerResellersPage() {
     (credit ? credit.master.balance + amount >= 0 : false);
 
   return (
-    <div className="min-w-0 space-y-6">
+    <div className="dashboard-workspace min-w-0 space-y-7">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
-        <div className="min-w-0">
-          <h1 className="flex min-w-0 items-center gap-2 text-xl font-bold sm:text-2xl">
-            <Handshake className="h-6 w-6 shrink-0 text-primary" />
-            <span className="truncate">Revendedores</span>
-          </h1>
-          <p className="mt-1 text-sm text-muted-foreground">Owner · Rede de revenda</p>
+        <div className="dashboard-brand min-w-0">
+          <img src={iconAsset.url} alt="UpLIST" />
+          <div className="min-w-0">
+            <p className="dashboard-kicker">Owner · Gestão comercial</p>
+            <h1 className="flex min-w-0 items-center gap-2 text-xl font-bold sm:text-2xl">
+              <Handshake className="h-6 w-6 shrink-0 text-primary" />
+              <span className="truncate">Revendedores</span>
+            </h1>
+            <p className="mt-1 text-sm text-muted-foreground">Masters, clientes e créditos</p>
+          </div>
         </div>
         <div className="flex gap-2">
           <Button
@@ -224,20 +232,38 @@ function OwnerResellersPage() {
           </Button>
         </div>
       </header>
-      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <div className="dashboard-metrics grid grid-cols-2 lg:grid-cols-4">
         <Stat label="Masters ativos" value={active} icon={ShieldCheck} />
         <Stat label="Masters suspensos" value={d.masters.length - active} icon={UserX} />
         <Stat label="Clientes dos Masters" value={d.accounts.length} icon={Users} />
         <Stat label="Créditos em circulação" value={circulating} icon={Coins} />
       </div>
-      <Tabs value={tab} onValueChange={setTab} className="min-w-0">
+      <Tabs value={tab} onValueChange={setTab} className="dashboard-tabs min-w-0">
         <TabsList className="master-tabs grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-6 [&>button]:min-w-0 [&>button]:px-1 [&>button]:text-xs sm:[&>button]:text-sm">
-          <TabsTrigger value="overview">Visão geral</TabsTrigger>
-          <TabsTrigger value="masters">Masters</TabsTrigger>
-          <TabsTrigger value="accounts">Clientes</TabsTrigger>
-          <TabsTrigger value="tx">Movimentações</TabsTrigger>
-          <TabsTrigger value="orders">Compras</TabsTrigger>
-          <TabsTrigger value="invites">Convites</TabsTrigger>
+          <TabsTrigger value="overview">
+            <LayoutDashboard className="h-4 w-4 shrink-0" />
+            Visão geral
+          </TabsTrigger>
+          <TabsTrigger value="masters">
+            <ShieldCheck className="h-4 w-4 shrink-0" />
+            Masters
+          </TabsTrigger>
+          <TabsTrigger value="accounts">
+            <Users className="h-4 w-4 shrink-0" />
+            Clientes
+          </TabsTrigger>
+          <TabsTrigger value="tx">
+            <ReceiptText className="h-4 w-4 shrink-0" />
+            Movimentações
+          </TabsTrigger>
+          <TabsTrigger value="orders">
+            <Coins className="h-4 w-4 shrink-0" />
+            Compras
+          </TabsTrigger>
+          <TabsTrigger value="invites">
+            <Link2 className="h-4 w-4 shrink-0" />
+            Convites
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="space-y-6 pt-4">
           <CommercialOverview

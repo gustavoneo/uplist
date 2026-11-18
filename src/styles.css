@@ -451,6 +451,90 @@
 
 /* Commercial workspaces use the saved app theme, with no sideways table scrolling. */
 .master-workspace { color: var(--foreground); }
+.dashboard-workspace {
+  --dashboard-mint: oklch(0.48 0.12 163);
+  --dashboard-mint-soft: oklch(0.94 0.035 163);
+  --dashboard-rose: oklch(0.57 0.17 5);
+  --dashboard-rose-soft: oklch(0.95 0.028 5);
+  --dashboard-surface: oklch(0.985 0.002 260);
+  --dashboard-ink: oklch(0.24 0.01 260);
+  --primary: var(--dashboard-mint);
+  --ring: var(--dashboard-mint);
+  --background: var(--dashboard-surface);
+  --card: oklch(1 0 0);
+  --muted: oklch(0.95 0.003 260);
+  --foreground: var(--dashboard-ink);
+  color: var(--foreground);
+  background: var(--dashboard-surface);
+  margin: -16px;
+  padding: 24px;
+  min-height: calc(100dvh - 80px);
+  letter-spacing: 0;
+}
+.dark .dashboard-workspace {
+  --dashboard-mint: oklch(0.78 0.13 163);
+  --dashboard-mint-soft: oklch(0.25 0.035 163);
+  --dashboard-rose: oklch(0.78 0.12 5);
+  --dashboard-rose-soft: oklch(0.25 0.03 5);
+  --dashboard-surface: oklch(0.17 0.004 260);
+  --dashboard-ink: oklch(0.95 0.005 260);
+  --card: oklch(0.21 0.004 260);
+  --muted: oklch(0.255 0.005 260);
+  --border: oklch(0.32 0.004 260);
+}
+.dashboard-workspace > header { border-bottom: 1px solid var(--border); padding-bottom: 24px; }
+.dashboard-workspace > header h1 { font-size: 30px; font-weight: 900; letter-spacing: 0; }
+.dashboard-brand { display: flex; gap: 14px; align-items: center; }
+.dashboard-brand > img { width: 46px; height: 46px; object-fit: contain; }
+.dashboard-kicker { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0; color: var(--muted-foreground); margin-bottom: 8px; }
+.dashboard-metrics { gap: 0; border-block: 1px solid var(--border); }
+.dashboard-workspace .dashboard-stat { position: relative; border: 0; border-radius: 0; background: transparent; padding: 22px; border-inline-end: 1px solid var(--border); }
+.dashboard-workspace .dashboard-stat:nth-child(2) > svg { color: var(--dashboard-rose); }
+.dashboard-workspace .dashboard-stat:nth-child(3) > svg { color: var(--warning); }
+.dashboard-workspace .dashboard-stat > svg { position: absolute; top: 24px; right: 22px; }
+.dashboard-workspace .dashboard-stat > p:first-of-type { margin-top: 0; padding-right: 26px; font-size: 38px; font-weight: 900; line-height: 1.25; }
+.dashboard-workspace .dashboard-tabs { display: grid; grid-template-columns: 172px minmax(0, 1fr); gap: 28px; align-items: start; }
+.dashboard-workspace .dashboard-tabs > [role="tablist"] { display: flex; flex-direction: column; align-items: stretch; background: transparent; border: 0; border-radius: 0; padding: 0; gap: 6px; height: auto; position: sticky; top: 100px; }
+.dashboard-workspace .dashboard-tabs > [role="tablist"] > button { flex: none; min-height: 46px; justify-content: flex-start; flex-direction: row; gap: 9px; padding: 12px; font-size: 13px; border-radius: 6px; white-space: normal; text-align: left; }
+.dashboard-workspace .dashboard-tabs > [role="tablist"] > button[data-state="active"] { background: var(--dashboard-mint-soft); color: var(--dashboard-mint); box-shadow: none; font-weight: 800; }
+.dashboard-workspace .dashboard-tabs > [role="tabpanel"] { margin-top: 0; padding-top: 0; min-width: 0; }
+.dashboard-workspace h2 { font-size: 17px; font-weight: 800; }
+.dashboard-workspace .resale-table-wrap thead { background: var(--muted); color: var(--muted-foreground); }
+.dashboard-workspace .resale-table-wrap th { padding-inline: 10px; font-size: 11px; text-transform: uppercase; }
+.dashboard-workspace .resale-table-wrap td { padding-inline: 10px; }
+.dashboard-workspace .resale-table-wrap tbody tr:nth-child(even) { background: color-mix(in oklab, var(--muted) 40%, transparent); }
+.dashboard-finance-layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); gap: 28px; border-bottom: 1px solid var(--border); padding-bottom: 26px; }
+.dashboard-finance { padding: 26px; background: var(--dashboard-mint-soft); border-inline-start: 4px solid var(--dashboard-mint); }
+.dashboard-finance-value { font-size: 36px; font-weight: 900; line-height: 1.3; margin-top: 12px; overflow-wrap: anywhere; }
+.dashboard-finance-details { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 12px; margin-top: 24px; padding-top: 18px; border-top: 1px solid var(--border); }
+.dashboard-finance-details span { display: block; font-size: 11px; color: var(--muted-foreground); }
+.dashboard-finance-details strong { display: block; font-size: 22px; margin-top: 5px; }
+.dashboard-section-heading { display: flex; justify-content: space-between; gap: 12px; align-items: center; }
+.dashboard-section-heading > strong { font-size: 30px; font-weight: 900; }
+.dashboard-bars { display: grid; grid-template-columns: repeat(14,minmax(0,1fr)); height: 160px; gap: 7px; margin-top: 24px; }
+.dashboard-bar-column { display: flex; flex-direction: column; min-width: 0; gap: 8px; }
+.dashboard-bar-track { display: flex; align-items: end; height: 130px; border-bottom: 1px solid var(--border); }
+.dashboard-bar { width: 100%; background: var(--dashboard-mint); border-radius: 3px 3px 0 0; min-height: 2px; }
+.dashboard-bar-column:nth-child(3n) .dashboard-bar { background: var(--dashboard-rose); }
+.dashboard-bar-column > span { min-height: 14px; font-size: 9px; color: var(--muted-foreground); white-space: nowrap; }
+.dashboard-workspace .dashboard-attention { border-top: 0; }
+.dashboard-workspace .dashboard-attention button { border: 0; border-radius: 0; border-inline-start: 2px solid var(--border); background: transparent; padding: 12px; }
+.dashboard-workspace .dashboard-attention button:hover { background: var(--muted); }
+@media (max-width: 767px) {
+  .dashboard-workspace { padding: 16px; margin: -12px; }
+  .dashboard-workspace > header h1 { font-size: 24px; }
+  .dashboard-workspace .dashboard-tabs { display: block; }
+  .dashboard-workspace .dashboard-tabs > [role="tablist"] { position: static; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 4px; padding-bottom: 18px; margin-bottom: 22px; border-bottom: 1px solid var(--border); }
+  .dashboard-workspace .dashboard-tabs > [role="tablist"] > button { min-height: 40px; padding: 9px; font-size: 12px; }
+  .dashboard-workspace .dashboard-stat { padding: 16px 10px; }
+  .dashboard-workspace .dashboard-stat > svg { width: 16px; top: 18px; right: 10px; }
+  .dashboard-workspace .dashboard-stat > p:first-of-type { font-size: 30px; }
+  .dashboard-finance-layout { grid-template-columns: minmax(0,1fr); gap: 22px; }
+  .dashboard-finance { padding: 20px; }
+  .dashboard-finance-value { font-size: 30px; }
+  .dashboard-workspace .resale-table-wrap td { padding-inline: 0; }
+  .dashboard-brand > img { width: 36px; height: 36px; }
+}
 .master-workspace h1, .master-workspace h2, .master-workspace h3 { letter-spacing: 0; }
 .master-tabs [data-state="active"] { background: var(--card); color: var(--primary); }
 .resale-table-wrap { min-width: 0; width: 100%; }

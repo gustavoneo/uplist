@@ -21,7 +21,7 @@ export function Stat({
   hint?: string;
 }) {
   return (
-    <div className="min-w-0 rounded-lg border bg-card p-3 sm:p-5">
+    <div className="dashboard-stat min-w-0 rounded-lg border bg-card p-3 sm:p-5">
       <Icon className="h-5 w-5 text-primary" />
       <p className="mt-3 break-words text-3xl font-bold tabular-nums">{value}</p>
       <p className="text-sm text-muted-foreground">{label}</p>
