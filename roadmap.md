@@ -1,7 +1,12 @@
+# Master invitation registration
+- [x] Add Owner-issued, hashed one-use Master registration links, cancellation and dedicated public signup. Preserve direct signup and email confirmation; confirmed invited accounts become commercial Masters without Forgent provisioning.
+- [x] Validate invite permissions, email binding, confirmation, replay, cancellation, expiry and signup with 107 passing focused tests; preview build OK, desktop/mobile invalid-invite view has no runtime errors or overflow.
+- [ ] Verify Owner-issued invitation through live signup/email confirmation and Revenda readback — blocked: requester has no matching app account and no authorized Owner session; real confirmation email delivery unverified. Confirmation remains on pending user's answer.
+
 # Commercial licensing separation
 - [x] Sweep Master deletion through Owner tabs, Revenda, navigation/licensing, consent/credit functions and backup jobs. Read each listed path; fixed local stale commercial caches and selected dialogs after removal. 64 focused tests pass; preview build OK. No live deletion or settled-record change; signed-in Owner UI and linked-reseller decision remain blocked below.
 - [x] Allow confirmed zero-balance Master deletion with commercial-history cleanup; preserve login/client data. Live function verified, 52 focused tests pass and preview build OK. Current Master has no linked resellers; no live deletion executed.
-- [ ] Decide deletion behavior for Masters with linked resellers — waiting for user's answer; linked accounts remain protected meanwhile.
+- [x] Masters with linked resellers require transfer before removal, as confirmed by the user; linked accounts remain protected.
 - [x] Add confirmed Owner-only removal of unused Masters, protecting balances, related history and user accounts. Live removal function readback succeeds; 55 focused tests pass and preview build OK. No existing Master removed; reported Window method is absent.
 - [ ] Verify Master removal in signed-in Owner UI — blocked: requesting user has no matching app account for session minting; real Owner session unavailable. Database removal/preservation exercised in isolated tests.
 - [x] Sweep commercial billing/access surfaces, shared prompts, trial verification, portal/panel actions, automatic backups and live database guards. Commercial cap/recovery actions now lead to Revenda; direct-trial functions reject commercial identities before Central calls; commercial reminders are suppressed. Latest licensing/client/backup/security suite: 183 tests passed and preview build OK. Settled records and existing settings/permissions unchanged; role-specific production UI limitations below remain.

@@ -701,6 +701,42 @@ export type Database = {
           },
         ]
       }
+      reseller_master_invites: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          created_by: string
+          email: string
+          expires_at: string
+          id: string
+          invited_user_id: string | null
+          status: string
+          token_hash: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          created_by: string
+          email: string
+          expires_at?: string
+          id?: string
+          invited_user_id?: string | null
+          status?: string
+          token_hash: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          created_by?: string
+          email?: string
+          expires_at?: string
+          id?: string
+          invited_user_id?: string | null
+          status?: string
+          token_hash?: string
+        }
+        Relationships: []
+      }
       reseller_masters: {
         Row: {
           created_at: string
@@ -790,6 +826,10 @@ export type Database = {
       is_uplist_owner: { Args: never; Returns: boolean }
       master_usage_report: { Args: never; Returns: Json }
       record_feature_visit: { Args: { _area: string }; Returns: undefined }
+      reseller_accept_master_invite: {
+        Args: { _token: string }
+        Returns: string
+      }
       reseller_activate: {
         Args: { _account_id: string; _plan: string; _request_id: string }
         Returns: Json
@@ -808,7 +848,15 @@ export type Database = {
         Args: { _invite_id: string }
         Returns: undefined
       }
+      reseller_cancel_master_invite: {
+        Args: { _invite_id: string }
+        Returns: undefined
+      }
       reseller_confirm_order: { Args: { _order_id: string }; Returns: number }
+      reseller_create_master_invite: {
+        Args: { _email: string; _token_hash: string }
+        Returns: string
+      }
       reseller_delete_master: {
         Args: { _master_id: string }
         Returns: undefined
@@ -816,6 +864,7 @@ export type Database = {
       reseller_list_invites: { Args: never; Returns: Json }
       reseller_own_master_id: { Args: never; Returns: string }
       reseller_plan_cost: { Args: { _plan: string }; Returns: number }
+      reseller_read_master_invite: { Args: { _token: string }; Returns: Json }
       reseller_request_credits: {
         Args: { _credits: number; _request_id: string }
         Returns: string

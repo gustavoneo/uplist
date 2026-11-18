@@ -11,6 +11,7 @@
 import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
+import { Route as CadastroMasterRouteImport } from './routes/cadastro-master'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedBackupsRouteImport } from './routes/_authenticated/backups'
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
@@ -38,6 +39,11 @@ const AuthenticatedRouteRoute = AuthenticatedRouteRouteImport.update({
 const AuthRoute = AuthRouteImport.update({
   id: '/auth',
   path: '/auth',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastroMasterRoute = CadastroMasterRouteImport.update({
+  id: '/cadastro-master',
+  path: '/cadastro-master',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
@@ -143,6 +149,7 @@ const ApiPublicJobsDailyBackupRoute =
 export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
+  '/cadastro-master': typeof CadastroMasterRoute
   '/backups': typeof AuthenticatedBackupsRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
@@ -164,6 +171,7 @@ export interface FileRoutesByFullPath {
 }
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
+  '/cadastro-master': typeof CadastroMasterRoute
   '/backups': typeof AuthenticatedBackupsRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
@@ -187,6 +195,7 @@ export interface FileRoutesById {
   __root__: typeof rootRouteImport
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
+  '/cadastro-master': typeof CadastroMasterRoute
   '/_authenticated/backups': typeof AuthenticatedBackupsRoute
   '/_authenticated/clientes': typeof AuthenticatedClientesRoute
   '/_authenticated/dns-propria': typeof AuthenticatedDnsPropriaRoute
@@ -212,6 +221,7 @@ export interface FileRouteTypes {
   fullPaths:
     | '/'
     | '/auth'
+    | '/cadastro-master'
     | '/backups'
     | '/clientes'
     | '/dns-propria'
@@ -233,6 +243,7 @@ export interface FileRouteTypes {
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/auth'
+    | '/cadastro-master'
     | '/backups'
     | '/clientes'
     | '/dns-propria'
@@ -255,6 +266,7 @@ export interface FileRouteTypes {
     | '__root__'
     | '/_authenticated'
     | '/auth'
+    | '/cadastro-master'
     | '/_authenticated/backups'
     | '/_authenticated/clientes'
     | '/_authenticated/dns-propria'
@@ -279,6 +291,7 @@ export interface FileRouteTypes {
 export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
+  CadastroMasterRoute: typeof CadastroMasterRoute
   ApiPublicCentralBackupRoute: typeof ApiPublicCentralBackupRoute
   ApiPublicJobsDailyBackupRoute: typeof ApiPublicJobsDailyBackupRoute
 }
@@ -297,6 +310,13 @@ declare module '@tanstack/react-router' {
       path: '/auth'
       fullPath: '/auth'
       preLoaderRoute: typeof AuthRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastro-master': {
+      id: '/cadastro-master'
+      path: '/cadastro-master'
+      fullPath: '/cadastro-master'
+      preLoaderRoute: typeof CadastroMasterRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/': {
@@ -490,6 +510,7 @@ const AuthenticatedRouteRouteWithChildren =
 const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
+  CadastroMasterRoute: CadastroMasterRoute,
   ApiPublicCentralBackupRoute: ApiPublicCentralBackupRoute,
   ApiPublicJobsDailyBackupRoute: ApiPublicJobsDailyBackupRoute,
 }

@@ -246,6 +246,13 @@
       "when": 1794977952996,
       "tag": "0034_owner_delete_master_commercial_history",
       "breakpoints": true
+    },
+    {
+      "idx": 35,
+      "version": "7",
+      "when": 1794978590069,
+      "tag": "0035_owner_master_registration_invites",
+      "breakpoints": true
     }
   ]
 }

@@ -12,6 +12,7 @@ import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, 
 import { Empty, fmtDate, fmtDateTime, Stat, Statement, StatusBadge } from "@/components/ResellerUI";
 import { adjustMasterCredits, createResellerMaster, deleteResellerMaster, getOwnerResellers, setResellerMasterStatus, confirmMasterCreditOrder } from "@/lib/reseller.functions";
 import { effectiveStatus, planLabel } from "@/lib/reseller";
+import { MasterRegistrationInvites } from "@/components/MasterRegistrationInvites";
 
 export const Route = createFileRoute("/_authenticated/owner/revendedores")({
   head: () => ({ meta: [
@@ -73,6 +74,7 @@ function OwnerResellersPage() {
       </TabsList>
       <TabsContent value="overview" className="pt-4"><h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><History className="h-5 w-5 text-primary" />Movimentações recentes</h2><Statement rows={d.transactions.slice(0, 10)} showMaster /></TabsContent>
       <TabsContent value="masters" className="space-y-4 pt-4">
+        <MasterRegistrationInvites userId={user.id} />
         <form className="flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end" onSubmit={async (e) => { e.preventDefault(); if (await run(() => create({ data: { email } }), "Master cadastrado.")) setEmail(""); }}>
           <div className="min-w-0 flex-1"><label htmlFor="new-master" className="mb-2 block text-sm font-medium">E-mail de uma conta existente</label><Input id="new-master" type="email" required disabled={busy} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="revendedor@exemplo.com" /></div>
           <Button type="submit" disabled={busy}><Plus className="mr-2 h-4 w-4" />Cadastrar Master</Button>

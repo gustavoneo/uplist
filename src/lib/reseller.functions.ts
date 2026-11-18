@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { activateInput, adjustCreditsInput, createMasterInput, masterStatusInput, deleteMasterInput, requestCreditsInput, confirmOrderInput } from "./reseller";
 import { cancelInviteInput, inviteListSchema, respondInviteInput, sendInviteInput } from "./reseller-invites";
+import { cancelMasterInviteInput, hashMasterInvite, masterInviteDetails, masterInviteEmail, masterInviteInput } from "./master-registration";
 
 // Identity always comes from the session; the database functions re-validate who may act on each invite.
 const fail = (error: { message?: string } | null, fallback: string) => { throw new Error(error?.message || fallback); };
@@ -38,6 +39,50 @@ const isOwner = async (ctx: Ctx) => {
   return data?.role === "owner";
 };
 const requireOwner = async (ctx: Ctx) => { if (!(await isOwner(ctx))) throw new Error("Acesso exclusivo do Owner."); };
+
+export const createMasterRegistrationInvite = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => masterInviteEmail.parse(input)).handler(async ({ data, context }) => {
+  await requireOwner(context);
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const result = await context.supabase.rpc("reseller_create_master_invite", { _email: data.email, _token_hash: await hashMasterInvite(token) });
+  if (result.error) fail(result.error, "Não foi possível gerar o convite.");
+  return { path: `/cadastro-master?token=${token}` };
+});
+
+export const listMasterRegistrationInvites = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await requireOwner(context);
+  const result = await context.supabase.from("reseller_master_invites").select("id,email,status,created_at,expires_at").order("created_at", { ascending: false }).limit(100);
+  if (result.error) fail(result.error, "Não foi possível carregar os convites de Master.");
+  return result.data ?? [];
+});
+
+export const cancelMasterRegistrationInvite = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => cancelMasterInviteInput.parse(input)).handler(async ({ data, context }) => {
+  await requireOwner(context);
+  const result = await context.supabase.rpc("reseller_cancel_master_invite", { _invite_id: data.inviteId });
+  if (result.error) fail(result.error, "Não foi possível cancelar o convite.");
+  return { ok: true };
+});
+
+export const readMasterRegistrationInvite = createServerFn({ method: "POST" }).inputValidator((input) => masterInviteInput.parse(input)).handler(async ({ data }) => {
+  const { createClient } = await import("@supabase/supabase-js");
+  const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
+  const url = process.env['SUPABASE_URL'];
+  if (!key || !url) throw new Error("Não foi possível verificar o convite.");
+  const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: (input, init) => {
+    const headers = new Headers(init?.headers);
+    if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
+    headers.set("apikey", key);
+    return fetch(input, { ...init, headers });
+  } } });
+  const result = await client.rpc("reseller_read_master_invite", { _token: data.token });
+  if (result.error) throw new Error("Não foi possível verificar o convite.");
+  return masterInviteDetails.parse(result.data);
+});
+
+export const acceptMasterRegistrationInvite = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => masterInviteInput.parse(input)).handler(async ({ data, context }) => {
+  const result = await context.supabase.rpc("reseller_accept_master_invite", { _token: data.token });
+  if (result.error) fail(result.error, "Não foi possível aceitar o convite.");
+  return { ok: true };
+});
 /** E-mails only for user IDs the caller could already read through RLS. */
 const emailsFor = async (ids: string[]) => {
   const unique = [...new Set(ids.filter(Boolean))];
