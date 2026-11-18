@@ -8,6 +8,9 @@ export const requestPhoneCode = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: unknown) => phoneInput.parse(input))
   .handler(async ({ context, data }): Promise<PhoneRequestResponse> => {
+    const commercial = await context.supabase.rpc("uplist_commercial_license");
+    if (commercial.error) return { success: false, message: "Não foi possível verificar seu modelo de acesso." };
+    if (commercial.data !== null) return { success: false, message: "Sua conta não utiliza o teste da assinatura direta." };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: profile, error } = await supabaseAdmin.from("profiles").select("license_token, phone_verified_at").eq("id", context.userId).single();
     if (error || !profile) return { success: false, message: "Não foi possível carregar sua conta. Tente novamente." };
@@ -36,6 +39,8 @@ export const requestPhoneCode = createServerFn({ method: "POST" })
 export const checkPhoneStatus = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<PhoneStatusResponse> => {
+    const commercial = await context.supabase.rpc("uplist_commercial_license");
+    if (commercial.error || commercial.data !== null) return { verified: false, expired: true, message: "A confirmação do teste direto não se aplica à sua conta." };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: profile } = await supabaseAdmin.from("profiles").select("phone_verification_id, phone_verified_at").eq("id", context.userId).single();
     if (profile?.phone_verified_at) return { verified: true, expired: false };

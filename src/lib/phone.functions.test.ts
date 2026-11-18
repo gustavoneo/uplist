@@ -1,9 +1,9 @@
 import { beforeEach, expect, it, vi } from "vitest";
 
-const m = vi.hoisted(() => ({ request: vi.fn(), from: vi.fn(), profile: {} as Record<string, unknown>, update: vi.fn(), single: vi.fn(), maybe: vi.fn() }));
+const m = vi.hoisted(() => ({ request: vi.fn(), from: vi.fn(), rpc: vi.fn(), profile: {} as Record<string, unknown>, update: vi.fn(), single: vi.fn(), maybe: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   let validator = (input: unknown) => input;
-  const builder = { middleware: () => builder, inputValidator: (fn: typeof validator) => { validator = fn; return builder; }, handler: (fn: (args: unknown) => unknown) => (args: { data?: unknown } = {}) => fn({ data: validator(args.data), context: { userId: "account-a", supabase: { rpc: async () => ({ data: null, error: null }) }, claims: { email: "owner@example.test" } } }) };
+  const builder = { middleware: () => builder, inputValidator: (fn: typeof validator) => { validator = fn; return builder; }, handler: (fn: (args: unknown) => unknown) => (args: { data?: unknown } = {}) => fn({ data: validator(args.data), context: { userId: "account-a", supabase: { rpc: m.rpc }, claims: { email: "owner@example.test" } } }) };
   return builder;
 } }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
@@ -14,6 +14,7 @@ import { checkLicense } from "./license.functions";
 
 beforeEach(() => {
   vi.clearAllMocks();
+  m.rpc.mockResolvedValue({ data: null, error: null });
   m.profile = { phone_verified_at: null, email: "owner@example.test", license_token: null, phone_verification_id: "owned-id", phone: "11987654321", phone_code_sent_at: "2026-11-12T12:00:00Z" };
   m.single.mockImplementation(async () => ({ data: m.profile, error: null }));
   m.maybe.mockImplementation(async () => ({ data: m.profile, error: null }));
@@ -64,4 +65,16 @@ it("reports expired codes without saving", async () => {
   const r = await checkPhoneStatus();
   expect(r).toEqual({ verified: false, expired: true });
   expect(m.update).not.toHaveBeenCalled();
+});
+it.each(["owner", "commercial_master", "commercial_reseller"])("%s cannot invoke direct trial confirmation", async (model) => {
+  m.rpc.mockResolvedValue({ data: { model }, error: null });
+  expect((await requestPhoneCode({ data: { phone: "11987654321" } })).success).toBe(false);
+  expect((await checkPhoneStatus()).verified).toBe(false);
+  expect(m.request).not.toHaveBeenCalled();
+  expect(m.update).not.toHaveBeenCalled();
+});
+it("commercial identity errors cannot call direct trial confirmation", async () => {
+  m.rpc.mockResolvedValue({ data: null, error: { message: "offline" } });
+  expect((await requestPhoneCode({ data: { phone: "11987654321" } })).success).toBe(false);
+  expect(m.request).not.toHaveBeenCalled();
 });

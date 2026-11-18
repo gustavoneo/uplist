@@ -1,12 +1,14 @@
 import { Link } from "@tanstack/react-router";
 import { Lock, Radar } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { useLicenseToken } from "@/hooks/use-trial";
+import { useLicenseToken, useCommercialAccount } from "@/hooks/use-trial";
 import { payUrl } from "@/lib/license";
 import { TRIAL_LIMITS } from "@/lib/clients";
 
 export function TrialLocked() {
   const token = useLicenseToken();
+  const { commercial } = useCommercialAccount();
+  if (commercial) return <div className="grid min-h-[60vh] place-items-center p-4"><section className="max-w-md space-y-4 text-center"><h1 className="text-2xl font-bold">Limite do plano comercial</h1><p>Fale com seu Master para ajustar seu plano.</p><Button asChild><Link to="/revenda">Meu vínculo comercial</Link></Button></section></div>;
   return (
     <div className="grid min-h-[60vh] place-items-center p-4">
       <div className="panel w-full max-w-md p-8 text-center">

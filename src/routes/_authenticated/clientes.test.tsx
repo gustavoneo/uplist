@@ -6,6 +6,7 @@ import type { ComponentType } from "react";
 
 const mocks = vi.hoisted(() => ({ read: vi.fn() }));
 vi.mock("@/lib/client-directory.functions", () => ({ readClientDirectory: mocks.read }));
+vi.mock("@/lib/reseller.functions", () => ({ getResellerProfile: vi.fn(async () => ({ master: null, reseller: false })) }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/hooks/use-cloud-store", () => ({ useCloudStore: () => [[], vi.fn(), false, vi.fn()] }));
 vi.mock("@/hooks/use-trial", () => ({ useIsTrial: () => false, usePlan: () => "premium" }));

@@ -32,6 +32,7 @@ export function parseCentralLicense(v: Record<string, unknown>): LicenseResult {
 }
 
 export function licenseWarning(l: LicenseResult) {
+  if ("model" in l && l.model && l.model !== "direct") return null;
   const message = l.reminder?.trim();
   if (!l.valid || l.allowed === false || !message) return null;
   const test = message.includes("AVISO DE TESTE");

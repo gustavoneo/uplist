@@ -1,6 +1,6 @@
 import { expect, it } from "vitest";
 import { commercialLicense } from "./commercial-license";
-import { subscriptionDetails } from "./license";
+import { subscriptionDetails, licenseWarning } from "./license";
 import { creditPackageCents, CREDIT_PACKAGES } from "./reseller";
 import { planFor } from "./license-plans";
 
@@ -29,4 +29,9 @@ it("commercial reseller never receives trial or Forgent checkout", () => {
 it.each([[5, 7500], [10, 15000], [20, 30000], [50, 75000], [100, 150000]])("%i credits cost exactly %i cents", (credits, cents) => {
   expect(CREDIT_PACKAGES).toContain(credits);
   expect(creditPackageCents(credits)).toBe(cents);
+});
+it("commercial accounts cannot receive Central payment reminder actions", () => {
+  const license = commercialLicense({ model: "commercial_reseller", scope: "app", valid: true, status: "active", plan: "start", device_limit: 50 });
+  if (!license) throw new Error("Missing license");
+  expect(licenseWarning({ ...license, reminder: "Pagar agora", renew_url: "https://painel.forgent.pro/assinatura/test", days_until_due: 1 })).toBeNull();
 });
