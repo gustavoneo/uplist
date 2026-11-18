@@ -1,3 +1,7 @@
+# Commercial licensing separation
+- [x] Audit live commercial schema, licensing, RLS, management screens and direct-account compatibility; 122 existing regression tests pass. Reported main.tsx/applyAttachedFileSpec is absent.
+- [ ] Implement and validate the audited direct/commercial separation — awaiting approval of the audit-first implementation plan; no application code or live data changed during audit.
+
 # Growth readiness
 - [x] Trigger the existing owner-scoped Central cloud backup once on authenticated app entry after license/feature admission, without blocking access or replaying on navigation/token refresh. Twenty-seven focused tests pass and preview build OK; reported src/main.tsx/applyAttachedFileSpec is absent.
 - [ ] Verify login-triggered cloud upload/status and Google Drive arrival — blocked: requester has no matching app account; temporary authenticated account reaches mandatory WhatsApp verification, which was preserved. No real account backup or external Drive delivery was claimed.
