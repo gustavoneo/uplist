@@ -37,7 +37,6 @@ import {
   saveOfficeBridge,
 } from "@/lib/admin.functions";
 import iconAsset from "@/assets/uplist_mark.png.asset.json";
-import { DashboardActivity } from "@/components/DashboardActivity";
 import { Stat } from "@/components/ResellerUI";
 import { PANEL_CATALOG, panelTypeEnabled, panelTypeSettingInput } from "@/lib/panels";
 
@@ -229,13 +228,40 @@ function MasterPage() {
                 </div>
               </div>
             </section>
-            <DashboardActivity
-              title="Acessos às funções"
-              entries={data.usage.daily.map((day) => ({
-                date: `${day.day}T12:00:00`,
-                value: day.visits,
-              }))}
-            />
+            <section className="dashboard-activity">
+              <div className="dashboard-section-heading">
+                <div>
+                  <p className="dashboard-kicker">Últimos 30 dias</p>
+                  <h2>Funções mais usadas</h2>
+                </div>
+              </div>
+              {data.usage.ranking.length === 0 ? (
+                <p className="text-sm text-muted-foreground">Nenhum acesso registrado ainda.</p>
+              ) : (
+                <ol className="space-y-3">
+                  {(() => {
+                    const top = Math.max(1, ...data.usage.ranking.map((r) => r.visits));
+                    return [...data.usage.ranking]
+                      .sort((a, b) => b.visits - a.visits)
+                      .map((row, index) => (
+                        <li key={row.area} className="space-y-1">
+                          <div className="flex items-center justify-between gap-3 text-sm">
+                            <span className="font-semibold">
+                              {index + 1}º {ADMIN_AREAS.find((a) => a.id === row.area)?.label ?? row.area}
+                            </span>
+                            <span className="tabular-nums text-muted-foreground">
+                              {row.visits.toLocaleString("pt-BR")} acessos · {row.users} {row.users === 1 ? "usuário" : "usuários"}
+                            </span>
+                          </div>
+                          <div className="h-2 rounded-full bg-muted">
+                            <div className="h-2 rounded-full bg-primary" style={{ width: `${(row.visits / top) * 100}%` }} />
+                          </div>
+                        </li>
+                      ));
+                  })()}
+                </ol>
+              )}
+            </section>
           </div>
           <section className="border-y py-5">
             <h2 className="mb-4 text-lg font-bold">Central de administração</h2>
