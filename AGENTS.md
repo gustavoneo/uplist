@@ -66,4 +66,4 @@ use the editor.
 - Reseller links are created only when the invitee accepts a reseller_invites row through security-definer functions (session identity, never browser IDs); masters cannot insert reseller_accounts directly, so no account is linked without consent.
 - Reseller screens (/revenda for masters/resellers, /owner/revendedores for the owner) call only src/lib/reseller.functions.ts; server functions read through the caller's RLS client and use the admin client solely to resolve e-mails for IDs already visible to the caller.
 - Resolve commercial entitlement before direct license provisioning; keep management-only access separate, and enforce commercial expiry/device caps through database guards and restrictive RLS so direct calls cannot bypass the screen.
-- Master removal uses an Owner-only row-locked RPC and refuses balances or related history; this preserves commercial records and user accounts.
+- Master removal uses an Owner-only row-locked RPC to clear commercial history at zero balance; linked resellers block deletion and login/client data stays intact.

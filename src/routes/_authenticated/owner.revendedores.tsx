@@ -116,7 +116,7 @@ function OwnerResellersPage() {
 
     <AlertDialog open={!!deleting} onOpenChange={(o) => !o && !busy && setDeleting(null)}>
       <AlertDialogContent>
-        <AlertDialogHeader><AlertDialogTitle>Excluir Master?</AlertDialogTitle><AlertDialogDescription>{deleting?.email}. A conta de acesso e os dados pessoais serão mantidos. A exclusão só é permitida sem saldo, revendedores, convites, compras ou movimentações. Se houver histórico, use Suspender.</AlertDialogDescription></AlertDialogHeader>
+        <AlertDialogHeader><AlertDialogTitle>Excluir Master e histórico?</AlertDialogTitle><AlertDialogDescription>{deleting?.email}. O cadastro Master, a carteira, os convites, as compras e todas as movimentações comerciais serão apagados definitivamente. A conta de acesso e os clientes pessoais serão mantidos. É necessário saldo zero e nenhum revendedor vinculado. Esta ação não pode ser desfeita.</AlertDialogDescription></AlertDialogHeader>
         <AlertDialogFooter><AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel><Button variant="destructive" disabled={busy} onClick={async () => { if (deleting && await run(() => remove({ data: { masterId: deleting.id } }), "Master excluído.")) setDeleting(null); }}>{busy ? "Excluindo…" : "Excluir Master"}</Button></AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
