@@ -28,6 +28,7 @@ export function activationPreview(balance: number, plan: string) {
 export const activateInput = z.object({ accountId: z.string().uuid(), plan: z.enum(["start", "pro", "master"]), requestId: z.string().uuid() }).strict();
 export const createMasterInput = z.object({ email: z.string().trim().email().max(254) }).strict();
 export const masterStatusInput = z.object({ masterId: z.string().uuid(), status: z.enum(["active", "suspended"]) }).strict();
+export const deleteMasterInput = z.object({ masterId: z.string().uuid() }).strict();
 export const adjustCreditsInput = z.object({ masterId: z.string().uuid(), amount: z.number().int().min(-100000).max(100000).refine((n) => n !== 0), description: z.string().trim().min(1).max(200), requestId: z.string().uuid() }).strict();
 export const CREDIT_PACKAGES = [5, 10, 20, 50, 100] as const;
 export const creditPackageCents = (credits: number) => credits * 1500;

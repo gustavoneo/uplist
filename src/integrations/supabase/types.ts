@@ -809,6 +809,10 @@ export type Database = {
         Returns: undefined
       }
       reseller_confirm_order: { Args: { _order_id: string }; Returns: number }
+      reseller_delete_master: {
+        Args: { _master_id: string }
+        Returns: undefined
+      }
       reseller_list_invites: { Args: never; Returns: Json }
       reseller_own_master_id: { Args: never; Returns: string }
       reseller_plan_cost: { Args: { _plan: string }; Returns: number }

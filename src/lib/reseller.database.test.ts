@@ -35,6 +35,7 @@ beforeAll(async () => {
     INSERT INTO public.admin_audit(note) VALUES ('global');`);
   await db.exec(readFileSync("drizzle/migrations/0029_reseller_module_structure.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0030_reseller_invites.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0033_owner_remove_unused_master.sql", "utf8"));
   master1 = (await as<{ id: string }>(OWNER, "INSERT INTO reseller_masters(user_id) VALUES ($1) RETURNING id", [M1]))[0]!.id;
   master2 = (await as<{ id: string }>(OWNER, "INSERT INTO reseller_masters(user_id) VALUES ($1) RETURNING id", [M2]))[0]!.id;
   const i1 = (await as<{ id: string }>(M1, "SELECT reseller_send_invite('r1@x') AS id"))[0]!.id;
@@ -130,4 +131,40 @@ it("a paid order credits the wallet only once", async () => {
   await as(OWNER, "SELECT reseller_confirm_order($1)", [o.id]);
   expect(await balance(master2)).toBe(10);
   await expect(db.query("INSERT INTO reseller_credit_orders(master_id,credits_count,amount_cents,external_id) VALUES ($1,1,1500,'pix-1')", [master2])).rejects.toThrow();
+});
+
+it("only Owner can remove an unused Master and keeps the user's account", async () => {
+  const [master] = await as<{ id: string }>(OWNER, "INSERT INTO reseller_masters(user_id) VALUES ($1) RETURNING id", [R3]);
+  if (!master) throw new Error("Master fixture missing");
+  await expect(as(M1, "SELECT reseller_delete_master($1)", [master.id])).rejects.toThrow("Owner");
+  await expect(as(R1, "SELECT reseller_delete_master($1)", [master.id])).rejects.toThrow("Owner");
+  await as(OWNER, "SELECT reseller_delete_master($1)", [master.id]);
+  expect((await db.query("SELECT id FROM reseller_masters WHERE id=$1", [master.id])).rows).toHaveLength(0);
+  expect((await db.query("SELECT id FROM reseller_credit_wallets WHERE master_id=$1", [master.id])).rows).toHaveLength(0);
+  expect((await db.query("SELECT email FROM profiles WHERE id=$1", [R3])).rows).toEqual([{ email: "r3@x" }]);
+});
+
+it("Master removal refuses a nonzero balance without losing credits", async () => {
+  await expect(as(OWNER, "SELECT reseller_delete_master($1)", [master1])).rejects.toThrow("créditos");
+  expect(await balance(master1)).toBe(5);
+});
+
+it("Master removal refuses linked resellers and credit history even at zero balance", async () => {
+  await db.query("UPDATE reseller_credit_wallets SET balance=0 WHERE master_id=$1", [master1]);
+  const before = (await db.query("SELECT id FROM reseller_credit_transactions WHERE master_id=$1", [master1])).rows;
+  await expect(as(OWNER, "SELECT reseller_delete_master($1)", [master1])).rejects.toThrow("histórico");
+  expect((await db.query("SELECT id FROM reseller_accounts WHERE master_id=$1", [master1])).rows).toEqual([{ id: acc1 }]);
+  expect((await db.query("SELECT id FROM reseller_credit_transactions WHERE master_id=$1", [master1])).rows).toEqual(before);
+});
+
+it.each(["reseller_invites", "reseller_credit_orders", "reseller_credit_transactions"])("Master removal preserves isolated %s history", async (table) => {
+  const [master] = await as<{ id: string }>(OWNER, "INSERT INTO reseller_masters(user_id) VALUES ($1) RETURNING id", [R3]);
+  if (!master) throw new Error("Master fixture missing");
+  if (table === "reseller_invites") await db.query("INSERT INTO reseller_invites(master_id,invitee_id,status) VALUES ($1,$2,'rejected')", [master.id, R1]);
+  if (table === "reseller_credit_orders") await db.query("INSERT INTO reseller_credit_orders(master_id,credits_count,amount_cents,status) VALUES ($1,5,7500,'cancelled')", [master.id]);
+  if (table === "reseller_credit_transactions") await db.query("INSERT INTO reseller_credit_transactions(master_id,amount,balance_after,operation) VALUES ($1,1,1,'adjustment')", [master.id]);
+  await expect(as(OWNER, "SELECT reseller_delete_master($1)", [master.id])).rejects.toThrow("histórico");
+  expect((await db.query(`SELECT id FROM ${table} WHERE master_id=$1`, [master.id])).rows).toHaveLength(1);
+  await db.query(`DELETE FROM ${table} WHERE master_id=$1`, [master.id]);
+  await as(OWNER, "SELECT reseller_delete_master($1)", [master.id]);
 });

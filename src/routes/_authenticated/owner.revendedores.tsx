@@ -3,14 +3,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { toast } from "sonner";
-import { ArrowLeft, Coins, Handshake, History, Mail, Plus, ShieldCheck, UserCheck, UserX, Users } from "lucide-react";
+import { ArrowLeft, Coins, Handshake, History, Mail, Plus, ShieldCheck, Trash2, UserCheck, UserX, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Empty, fmtDate, fmtDateTime, Stat, Statement, StatusBadge } from "@/components/ResellerUI";
-import { adjustMasterCredits, createResellerMaster, getOwnerResellers, setResellerMasterStatus, confirmMasterCreditOrder } from "@/lib/reseller.functions";
+import { adjustMasterCredits, createResellerMaster, deleteResellerMaster, getOwnerResellers, setResellerMasterStatus, confirmMasterCreditOrder } from "@/lib/reseller.functions";
 import { effectiveStatus, planLabel } from "@/lib/reseller";
 
 export const Route = createFileRoute("/_authenticated/owner/revendedores")({
@@ -28,6 +28,7 @@ function OwnerResellersPage() {
   const { user } = Route.useRouteContext();
   const read = useServerFn(getOwnerResellers);
   const create = useServerFn(createResellerMaster);
+  const remove = useServerFn(deleteResellerMaster);
   const setStatus = useServerFn(setResellerMasterStatus);
   const adjust = useServerFn(adjustMasterCredits);
   const confirmOrder = useServerFn(confirmMasterCreditOrder);
@@ -38,6 +39,7 @@ function OwnerResellersPage() {
   const [busy, setBusy] = useState(false);
   const [payment, setPayment] = useState<{ id: string; credits_count: number; amount_cents: number; masterEmail: string | null } | null>(null);
   const [toggle, setToggle] = useState<Master | null>(null);
+  const [deleting, setDeleting] = useState<Master | null>(null);
   const [credit, setCredit] = useState<{ master: Master; amount: string; description: string; requestId: string } | null>(null);
   const run = async (op: () => Promise<unknown>, ok: string) => {
     setBusy(true);
@@ -83,6 +85,7 @@ function OwnerResellersPage() {
             <td className="py-3"><div className="flex justify-end gap-2">
               <Button size="sm" variant="outline" disabled={busy} onClick={() => setCredit({ master: m, amount: "", description: "", requestId: crypto.randomUUID() })}><Coins className="mr-1 h-4 w-4" />Créditos</Button>
               <Button size="sm" variant={m.status === "active" ? "destructive" : "default"} disabled={busy} onClick={() => setToggle(m)}>{m.status === "active" ? <><UserX className="mr-1 h-4 w-4" />Suspender</> : <><UserCheck className="mr-1 h-4 w-4" />Reativar</>}</Button>
+              <Button size="icon" variant="ghost" className="text-destructive" disabled={busy} title="Excluir Master" aria-label={`Excluir Master ${m.email ?? m.id}`} onClick={() => setDeleting(m)}><Trash2 className="h-4 w-4" /></Button>
             </div></td>
           </tr>)}</tbody></table></div> : <Empty>Nenhum Master cadastrado.</Empty>}
       </TabsContent>
@@ -108,6 +111,13 @@ function OwnerResellersPage() {
           <AlertDialogDescription>{toggle?.email} {toggle?.status === "active" ? "não poderá enviar convites nem ativar revendedores enquanto estiver suspenso." : "voltará a convidar e ativar revendedores."}</AlertDialogDescription></AlertDialogHeader>
         <AlertDialogFooter><AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
           <AlertDialogAction disabled={busy} onClick={async () => { if (toggle) await run(() => setStatus({ data: { masterId: toggle.id, status: toggle.status === "active" ? "suspended" : "active" } }), "Status atualizado."); setToggle(null); }}>Confirmar</AlertDialogAction></AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+
+    <AlertDialog open={!!deleting} onOpenChange={(o) => !o && !busy && setDeleting(null)}>
+      <AlertDialogContent>
+        <AlertDialogHeader><AlertDialogTitle>Excluir Master?</AlertDialogTitle><AlertDialogDescription>{deleting?.email}. A conta de acesso e os dados pessoais serão mantidos. A exclusão só é permitida sem saldo, revendedores, convites, compras ou movimentações. Se houver histórico, use Suspender.</AlertDialogDescription></AlertDialogHeader>
+        <AlertDialogFooter><AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel><Button variant="destructive" disabled={busy} onClick={async () => { if (deleting && await run(() => remove({ data: { masterId: deleting.id } }), "Master excluído.")) setDeleting(null); }}>{busy ? "Excluindo…" : "Excluir Master"}</Button></AlertDialogFooter>
       </AlertDialogContent>
     </AlertDialog>
 

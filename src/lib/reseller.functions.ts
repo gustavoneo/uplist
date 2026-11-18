@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { activateInput, adjustCreditsInput, createMasterInput, masterStatusInput, requestCreditsInput, confirmOrderInput } from "./reseller";
+import { activateInput, adjustCreditsInput, createMasterInput, masterStatusInput, deleteMasterInput, requestCreditsInput, confirmOrderInput } from "./reseller";
 import { cancelInviteInput, inviteListSchema, respondInviteInput, sendInviteInput } from "./reseller-invites";
 
 // Identity always comes from the session; the database functions re-validate who may act on each invite.
@@ -152,6 +152,12 @@ export const requestMasterCredits = createServerFn({ method: "POST" }).middlewar
   const result = await context.supabase.rpc("reseller_request_credits", { _credits: data.credits, _request_id: data.requestId });
   if (result.error) fail(result.error, "Não foi possível solicitar créditos.");
   return { id: result.data };
+});
+export const deleteResellerMaster = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => deleteMasterInput.parse(input)).handler(async ({ data, context }) => {
+  await requireOwner(context);
+  const { error } = await context.supabase.rpc("reseller_delete_master", { _master_id: data.masterId });
+  if (error) fail(error, "Não foi possível excluir o Master.");
+  return { ok: true };
 });
 export const confirmMasterCreditOrder = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => confirmOrderInput.parse(input)).handler(async ({ data, context }) => {
   await requireOwner(context);
