@@ -5,7 +5,7 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from:
 vi.mock("./panel-session.server", () => ({ openSession: m.open }));
 vi.mock("./progestor.server", () => ({ readProgestorAccount: m.account }));
 vi.mock("./progestor-recovery.server", () => ({ withProgestorRecovery: async (_c: unknown, _id: unknown, session: string, read: (s: string) => unknown) => read(session) }));
-import { synchronizePanelAccount } from "./panel-sync.server";
+import { synchronizePanelAccount, assertPanelLoginAvailable } from "./panel-sync.server";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 const id = "11111111-1111-4111-8111-111111111111";
@@ -24,4 +24,11 @@ it("revoked permission denies synchronization before reservation and provider re
   m.allowed = false;
   await expect(synchronizePanelAccount(context, id)).rejects.toThrow("Forbidden");
   expect(m.from).not.toHaveBeenCalled(); expect(m.rpc).not.toHaveBeenCalled(); expect(m.account).not.toHaveBeenCalled();
+});
+it("reconnecting cannot bypass an existing 30-minute synchronization lock", async () => {
+  const q = m.from("panel_sync_state");
+  q.maybeSingle.mockResolvedValue({ data: { next_sync_at: new Date(Date.now() + 1800000).toISOString() }, error: null });
+  await expect(assertPanelLoginAvailable(context, id)).rejects.toThrow("Aguarde 30:00");
+  expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
+  expect(q.eq).toHaveBeenCalledWith("connection_id", id);
 });

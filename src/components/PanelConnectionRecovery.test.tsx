@@ -74,3 +74,11 @@ it("reload restores cached health without repeating provider reads", async () =>
   await screen.findByText("active");
   expect(m.recover).not.toHaveBeenCalled();
 });
+it("reservation failures never become an automatic request every second", async () => {
+  vi.useFakeTimers();
+  vi.mocked(beginPanelSync).mockRejectedValueOnce(new Error("offline"));
+  render(<PanelConnectionRecovery userId="a" allowed><State /></PanelConnectionRecovery>);
+  await act(async () => { await vi.advanceTimersByTimeAsync(10000); });
+  expect(beginPanelSync).toHaveBeenCalledTimes(1);
+  expect(m.recover).not.toHaveBeenCalled();
+});

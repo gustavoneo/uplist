@@ -1,5 +1,5 @@
 # Panel synchronization protection
-- [ ] Follow-up audit: verify all engine cards in both themes/mobile/desktop and close reconnect/failure-retry gaps.
+- [x] Follow-up audit: checked all four engine cards at 320/390/1280 in light/dark with countdown, blocked refresh and next action; added reconnect preflight and fail-closed reservation error pacing. Temporary signed-in account reaches the new-account notice, so real saved-provider flow remains unverified.
 - [x] Enforce a persistent owner/connection 30-minute synchronization lock, including manual refresh/reloads, with visible countdown and cached health; migration 0046 applies service-only reservations and owner-read state.
 - [x] Recover rejected ProGestor sessions once with encrypted saved credentials for reads only; preserve transient failures and never replay paid writes. Recovery skips redundant customer validation and persists the new session without changing connection identity.
 - [x] Run cooldown/recovery regressions and verify isolated desktop/mobile countdown and refresh release at zero; database reservations survive repeated requests and browser resets are denied. Reported implementAttachedRequirements is absent and preview build OK.

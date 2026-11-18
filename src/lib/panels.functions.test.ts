@@ -42,7 +42,7 @@ vi.mock("./progestor.server", () => ({
   importProgestorMigration: m.migrate,
 }));
 vi.mock("./panel-session.server", () => ({ openSession: m.open, sealSession: m.seal }));
-vi.mock("./panel-sync.server", () => ({ synchronizePanelAccount: async (context: { supabase: unknown; userId: string }, id: string) => {
+vi.mock("./panel-sync.server", () => ({ assertPanelLoginAvailable: async () => {}, synchronizePanelAccount: async (context: { supabase: unknown; userId: string }, id: string) => {
   const { assertAnyFeature } = await import("./feature-access");
   await assertAnyFeature(context.supabase as Parameters<typeof assertAnyFeature>[0], ["paineis"]);
   const q = m.from("panel_servers").select("id").eq("user_id", context.userId).eq("id", id);
