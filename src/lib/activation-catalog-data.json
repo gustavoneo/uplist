@@ -1136,6 +1136,22 @@
     "enabled": false
   },
   {
+    "slug": "iptv-activation",
+    "name": "IPTV ACTIVATION",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "iptv-entertainment",
+    "name": "IPTV ENTERTAINMENT",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
     "slug": "iptv-player-smart-pro-tv",
     "name": "IPTV PLAYER - SMART PRO TV",
     "fieldType": "MAC",
@@ -1152,11 +1168,83 @@
     "enabled": false
   },
   {
+    "slug": "iptv-pro-player",
+    "name": "IPTV PRO PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "iptv-xtream-player",
+    "name": "IPTV XTREAM PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "kemet-tv",
+    "name": "KEMET TV",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "messitv",
+    "name": "MESSITV",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "ora-pro",
+    "name": "ORA PRO",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "orion-play",
+    "name": "ORION PLAY",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "ott-plus",
+    "name": "OTT PLUS",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
     "slug": "play-ibo",
     "name": "PLAY IBO",
     "fieldType": "MAC",
     "costPrice": 11,
     "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "rien-tv-star",
+    "name": "RIEN TV STAR",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "shamel-tv",
+    "name": "SHAMEL TV",
+    "fieldType": "MAC",
+    "costPrice": 11.5,
+    "salePrice": 26.5,
     "enabled": false
   },
   {
@@ -1200,6 +1288,62 @@
     "enabled": false
   },
   {
+    "slug": "stream-media-player",
+    "name": "STREAM MEDIA PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "stream-xtream",
+    "name": "STREAM XTREAM",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "strimo",
+    "name": "STRIMO",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "stz-player",
+    "name": "STZ PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "sw4tv",
+    "name": "SW4TV",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "televizo-iptv-player",
+    "name": "TELEVIZO IPTV PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11.5,
+    "salePrice": 26.5,
+    "enabled": false
+  },
+  {
+    "slug": "tivimate",
+    "name": "TIVIMATE",
+    "fieldType": "MAC",
+    "costPrice": 11.5,
+    "salePrice": 26.5,
+    "enabled": false
+  },
+  {
     "slug": "top-iptv-smarters",
     "name": "TOP IPTV SMARTERS",
     "fieldType": "MAC",
@@ -1208,11 +1352,67 @@
     "enabled": false
   },
   {
+    "slug": "uni-stream-tv",
+    "name": "UNI STREAM TV",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "ytv-4k-player",
+    "name": "YTV 4K PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11.5,
+    "salePrice": 26.5,
+    "enabled": false
+  },
+  {
     "slug": "smarters-pro-player",
     "name": "SMARTERS PRO PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
     "salePrice": 26.5,
+    "enabled": false
+  },
+  {
+    "slug": "hd-media-player",
+    "name": "HD MEDIA PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "max-pro",
+    "name": "MAX PRO",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "big-player",
+    "name": "BIG PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 15,
+    "salePrice": 30,
+    "enabled": false
+  },
+  {
+    "slug": "ninja-plus",
+    "name": "NINJA PLUS",
+    "fieldType": "MAC_KEY",
+    "costPrice": 15,
+    "salePrice": 30,
+    "enabled": false
+  },
+  {
+    "slug": "qplay",
+    "name": "QPLAY",
+    "fieldType": "MAC",
+    "costPrice": 15,
+    "salePrice": 30,
     "enabled": false
   },
   {
@@ -1229,6 +1429,30 @@
     "fieldType": "MAC",
     "costPrice": 15,
     "salePrice": 30,
+    "enabled": false
+  },
+  {
+    "slug": "kodi-iptv-player",
+    "name": "KODI IPTV PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11.5,
+    "salePrice": 26.5,
+    "enabled": false
+  },
+  {
+    "slug": "xciptv-pro-player",
+    "name": "XCIPTV PRO PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "turbo-media-player",
+    "name": "TURBO MEDIA PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11.5,
+    "salePrice": 26.5,
     "enabled": false
   },
   {
@@ -1264,235 +1488,75 @@
     "enabled": false
   },
   {
-    "slug": "ninja-plus",
-    "name": "NINJA PLUS",
-    "fieldType": "MAC_KEY",
+    "slug": "iptv-stream-player",
+    "name": "IPTV STREAM PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "osplayer",
+    "name": "OSPLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "llm-player",
+    "name": "LLM PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "rv3-play",
+    "name": "RV3 PLAY",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "luma-play",
+    "name": "LUMA PLAY",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "muv-player",
+    "name": "MUV PLAYER",
+    "fieldType": "MAC",
+    "costPrice": 11,
+    "salePrice": 26,
+    "enabled": false
+  },
+  {
+    "slug": "aliplayer",
+    "name": "ALIPLAYER",
+    "fieldType": "MAC",
     "costPrice": 15,
     "salePrice": 30,
     "enabled": false
   },
   {
-    "slug": "smart-tv-club",
-    "name": "SMART TV CLUB",
+    "slug": "parkplayer",
+    "name": "PARKPLAYER",
     "fieldType": "MAC",
     "costPrice": 15,
     "salePrice": 30,
     "enabled": false
   },
   {
-    "slug": "prime-player",
-    "name": "PRIME PLAYER",
+    "slug": "assist-pro",
+    "name": "ASSIST PRO",
     "fieldType": "MAC",
     "costPrice": 11,
     "salePrice": 26,
-    "enabled": false
-  },
-  {
-    "slug": "smarters-pro-iptv",
-    "name": "SMARTERS PRO IPTV",
-    "fieldType": "MAC",
-    "costPrice": 11.5,
-    "salePrice": 26.5,
-    "enabled": false
-  },
-  {
-    "slug": "tv-brasil-play",
-    "name": "TV BRASIL PLAY",
-    "fieldType": "MAC",
-    "costPrice": 11,
-    "salePrice": 26,
-    "enabled": false
-  },
-  {
-    "slug": "virgilia-iptv-player",
-    "name": "VIRGILIA IPTV PLAYER",
-    "fieldType": "MAC",
-    "costPrice": 11,
-    "salePrice": 26,
-    "enabled": false
-  },
-  {
-    "slug": "vortex-player",
-    "name": "VORTEX PLAYER",
-    "fieldType": "MAC",
-    "costPrice": 11,
-    "salePrice": 26,
-    "enabled": false
-  },
-  {
-    "slug": "xpro-player",
-    "name": "XPRO PLAYER",
-    "fieldType": "MAC",
-    "costPrice": 11,
-    "salePrice": 26,
-    "enabled": false
-  },
-  {
-    "slug": "yoyo-player",
-    "name": "YOYO PLAYER",
-    "fieldType": "MAC",
-    "costPrice": 11,
-    "salePrice": 26,
-    "enabled": false
-  },
-  {
-    "slug": "clouddy",
-    "name": "CLOUDDY",
-    "fieldType": "MAC",
-    "costPrice": 11.5,
-    "salePrice": 26.5,
-    "enabled": false
-  },
-  {
-    "slug": "clouddy-1-ano-sem-teste",
-    "name": "CLOUDDY (1 ANO SEM TESTE)",
-    "fieldType": "MAC",
-    "costPrice": 11.5,
-    "salePrice": 26.5,
-    "enabled": false
-  },
-  {
-    "slug": "clouddy-vitalicio",
-    "name": "CLOUDDY VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "clouddy-vitalicio-sem-teste",
-    "name": "CLOUDDY VITALICIO (SEM TESTE)",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "vu-player-pro-vitalicio",
-    "name": "VU PLAYER PRO VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "easy-player-vitalicio",
-    "name": "EASY PLAYER VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "abe-player-vitalicio",
-    "name": "ABE PLAYER VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "mika-player-vitalicio",
-    "name": "MIKA PLAYER VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "all-player-vitalicio",
-    "name": "ALL PLAYER VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "bay-iptv-vitalicio",
-    "name": "BAY IPTV VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "mac-media-player-vitalicio",
-    "name": "MAC MEDIA PLAYER VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "king-4k-vitalicio",
-    "name": "KING 4K VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "virginia-player-vitalicio",
-    "name": "VIRGINIA PLAYER VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "ktn-vitalicio",
-    "name": "KTN VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "ora-player-vitalicio",
-    "name": "ORA PLAYER VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "family-4k-vitalicio",
-    "name": "FAMILY 4K VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "flixnet-player-vitalicio",
-    "name": "FLIXNET PLAYER VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "hushplay-vitalicio",
-    "name": "HUSHPLAY VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "duplextv-player-vitalicio",
-    "name": "DUPLEXTV PLAYER VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
-    "enabled": false
-  },
-  {
-    "slug": "cap-player-vitalicio",
-    "name": "CAP PLAYER VITALICIO",
-    "fieldType": "MAC",
-    "costPrice": 20,
-    "salePrice": 35,
     "enabled": false
   }
 ]

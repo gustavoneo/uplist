@@ -33,3 +33,9 @@ it("does not overwrite preferences after a failed read", async () => {
   await expect(saveActivationPreference({ data: { slug: "bob-player", salePrice: 30, enabled: true } })).rejects.toThrow("ler");
   expect(m.writes).not.toHaveBeenCalled();
 });
+it("preserves saved settings for removed supplier apps when saving a new official app", async () => {
+  m.rows = [{ slug: "clouddy", salePrice: 50, enabled: true }];
+  expect(await readActivationCatalog()).toEqual(m.rows);
+  const result = await saveActivationPreference({ data: { slug: "assist-pro", salePrice: 40, enabled: true } });
+  expect(result).toEqual([{ slug: "clouddy", salePrice: 50, enabled: true }, { slug: "assist-pro", salePrice: 40, enabled: true }]);
+});
