@@ -39,3 +39,19 @@ it("accepts the verified invitation before entering Revenda", async () => {
   await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/revenda", replace: true }));
   expect(mocks.accept).toHaveBeenCalledWith({ data: { token } });
 });
+it("allows an already signed-in matching account to finish an explicit acceptance", async () => {
+  const element = await form();
+  fireEvent.click(screen.getByRole("button", { name: "Já tenho conta, entrar" }));
+  mocks.getUser.mockResolvedValue({ data: { user: { email: "novo@example.test" } } });
+  mocks.accept.mockResolvedValue({ ok: true });
+  fireEvent.submit(element);
+  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/revenda", replace: true }));
+  expect(mocks.signin).not.toHaveBeenCalled();
+});
+it("lets confirmed users sign in after their invitation token has already been consumed", async () => {
+  mocks.read.mockResolvedValue(null);
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><Page /></QueryClientProvider>);
+  fireEvent.click(await screen.findByRole("button", { name: "Já confirmei meu cadastro, entrar" }));
+  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/auth" }));
+  expect(mocks.accept).not.toHaveBeenCalled();
+});

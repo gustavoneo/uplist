@@ -66,3 +66,21 @@ it("Google sign-in completion also sends Masters to Revenda", async () => {
   fireEvent.click(screen.getByRole("button", { name: "Continuar com Google" }));
   await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/revenda", replace: true }));
 });
+it.each([{ reseller: true }, { pendingInvites: 1 }])("ordinary sign-in sends a commercial reseller or invitee to Revenda: %j", async (profile) => {
+  mocks.signin.mockResolvedValue({ error: null });
+  mocks.profile.mockResolvedValue({ master: null, ...profile });
+  render(<AuthPage />);
+  fireEvent.change(screen.getByPlaceholderText("E-mail"), { target: { value: "reseller@example.test" } });
+  fireEvent.change(screen.getByPlaceholderText("Senha"), { target: { value: "test-only-password" } });
+  const form = screen.getByPlaceholderText("Senha").closest("form");
+  if (!form) throw new Error("Missing form");
+  fireEvent.submit(form);
+  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/revenda", replace: true }));
+});
+it("Google sign-in completion sends linked resellers to Revenda", async () => {
+  mocks.google.mockResolvedValue({ error: null, redirected: false });
+  mocks.profile.mockResolvedValue({ master: null, reseller: true });
+  render(<AuthPage />);
+  fireEvent.click(screen.getByRole("button", { name: "Continuar com Google" }));
+  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/revenda", replace: true }));
+});

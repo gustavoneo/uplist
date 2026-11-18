@@ -62,7 +62,10 @@ function ResellerRegistrationPage() {
     lock.current = true; setBusy(true); setError("");
     try {
       const current = await supabase.auth.getUser();
-      if (current.data.user) throw new Error("Saia da conta atual antes de cadastrar ou entrar como revendedor.");
+      if (current.data.user) {
+        if (mode !== "signin" || current.data.user.email?.toLowerCase() !== email.trim().toLowerCase()) throw new Error("Saia da conta atual antes de cadastrar ou entrar como revendedor.");
+        await finish(); return;
+      }
       if (mode === "signin") {
         const result = await supabase.auth.signInWithPassword({ email: email.trim(), password });
         if (result.error) throw result.error;
@@ -95,6 +98,7 @@ function ResellerRegistrationPage() {
         <Button type="submit" className="w-full" disabled={busy} aria-busy={busy}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}{busy ? "Aguarde…" : mode === "signup" ? "Criar minha conta de revendedor" : "Entrar e aceitar convite"}</Button>
         <Button variant="link" type="button" className="h-auto w-full whitespace-normal" disabled={busy} onClick={() => { setMode(mode === "signup" ? "signin" : "signup"); setError(""); }}>{mode === "signup" ? "Já tenho conta, entrar" : "Criar nova conta"}</Button>
       </form>}
+      {!q.data && !q.isPending && <Button variant="outline" className="w-full" onClick={() => navigate({ to: "/auth" })}>Já confirmei meu cadastro, entrar</Button>}
       <Button variant="ghost" className="w-full" onClick={async () => { await supabase.auth.signOut(); await navigate({ to: "/auth" }); }}>Voltar para entrar</Button>
     </section>
   </main>;

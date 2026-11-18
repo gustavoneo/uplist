@@ -1,0 +1,21 @@
+# Reseller registration flow review
+
+## Rule
+An invited reseller registers with name, phone, email and their own password, confirms email and joins the issuing Master as pending, without direct Forgent provisioning or credit debit. Commercial identity never grants Owner access. Existing completed records and settings remain unchanged.
+
+## Inventory read in this review
+- Master Revenda overview, tabs, search, registration-link generation/list/cancellation, existing-account invitations and activation dialogs: read `revenda.tsx`, `ResellerRegistrationLinks`, and `reseller.functions`. Correct. Creation is permitted at zero credits; activation stays separate and confirmed. Links are copied for manual sharing, not automatically emailed.
+- Public reseller signup and confirmation: read `cadastro-revendedor.tsx`, validation schemas and signup tests. Correct name/10-or-11-digit phone/email/password capture, duplicate-submit lock and confirmation requirement. Fixed same-email signed-in explicit acceptance and added sign-in recovery for consumed links.
+- Master signup/Owner issuance: read `cadastro-master.tsx`, `MasterRegistrationInvites`, Owner Revendedores and server functions. Correct; no changes to Owner permissions or Master signup.
+- Normal password login, returning session and Google completion: read `auth.tsx`, `account-entry.ts`, `auth.test.tsx`. Fixed shared entry so linked Resellers and pending invitees also enter Revenda, avoiding an unnecessary direct-app detour. Ordinary direct accounts retain their existing destination.
+- Root identity events, bearer attachment, authenticated route, NewAccountNotice: read `__root`, `start`, authenticated gate and notice. Correct; notice acknowledgement is still awaited, commercial management bypasses direct-license provisioning, and protected app access remains checked.
+- Commercial billing/limits: read `license.functions`, `phone.functions`, `commercial-license`, `MySubscription`, `TrialLocked`, `license-plans`, reseller plan helpers. Correct; commercial identity is resolved before direct provisioning, WhatsApp trial verification is denied commercially, renewal stays with the Master.
+- Navigation: read `ResaleNavLinks` and commercial management links. Correct; server-resolved identity determines visibility, no browser role grant.
+- Backup entry, exports/restores, daily and Central jobs: read `use-login-backup`, `backup.functions`, `backup.server`, `backup-data`, both public job handlers. Correct; login backup skips management, authenticated operations require entitlement, account data remains owner-scoped, scheduled jobs verify their caller and do not create or restore commercial roles/links.
+- Database: read migration 0036 and live definitions for registration issue/accept/signup, activation, commercial license, feature access and Master deletion. Correct; private helper consumes token with account binding, verified email, row locks and pending status. Activation requires wallet debit/idempotency; Master deletion refuses linked resellers and registration links cascade only with their Master.
+
+## Verification
+- 78 focused tests passed across account entry, normal signup/login, both registration routes, invitation SQL, commercial licensing and backups.
+- Previous turn: a temporary signed-in zero-credit Master generated a real link; desktop/mobile layouts were checked. A temporary confirmed Reseller accepted it and read back pending commercial status. Real data readback verified name, phone and unchanged zero balance. Test commercial records were removed.
+- This sweep does not claim real signup/email delivery: the user-provided address already has an existing account and no commercial role. Its account/password were not changed and no email was sent. Choosing the issuing Master and authorized access is required for a real invitation; a new unused email is required to exercise new-account confirmation rather than existing-account acceptance.
+- Paid transactions, accepted production invitations, subscriptions, permissions, settings and client data were not modified.
