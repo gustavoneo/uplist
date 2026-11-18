@@ -660,6 +660,44 @@ export type Database = {
           },
         ]
       }
+      reseller_invites: {
+        Row: {
+          created_at: string
+          expires_at: string
+          id: string
+          invitee_id: string
+          master_id: string
+          responded_at: string | null
+          status: string
+        }
+        Insert: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invitee_id: string
+          master_id: string
+          responded_at?: string | null
+          status?: string
+        }
+        Update: {
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invitee_id?: string
+          master_id?: string
+          responded_at?: string | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reseller_invites_master_id_fkey"
+            columns: ["master_id"]
+            isOneToOne: false
+            referencedRelation: "reseller_masters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reseller_masters: {
         Row: {
           created_at: string
@@ -763,9 +801,19 @@ export type Database = {
         }
         Returns: number
       }
+      reseller_cancel_invite: {
+        Args: { _invite_id: string }
+        Returns: undefined
+      }
       reseller_confirm_order: { Args: { _order_id: string }; Returns: number }
+      reseller_list_invites: { Args: never; Returns: Json }
       reseller_own_master_id: { Args: never; Returns: string }
       reseller_plan_cost: { Args: { _plan: string }; Returns: number }
+      reseller_respond_invite: {
+        Args: { _accept: boolean; _invite_id: string }
+        Returns: string
+      }
+      reseller_send_invite: { Args: { _email: string }; Returns: string }
       uplist_feature_enabled: { Args: { _area: string }; Returns: boolean }
       uplist_store_write_allowed: { Args: { _key: string }; Returns: boolean }
     }

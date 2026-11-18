@@ -25,6 +25,8 @@ beforeAll(async () => {
     CREATE FUNCTION auth.uid() RETURNS uuid LANGUAGE sql AS $$ SELECT nullif(current_setting('app.uid',true),'')::uuid $$;
     GRANT EXECUTE ON FUNCTION auth.uid() TO authenticated;
     CREATE TABLE public.user_roles(user_id uuid, role text);
+    CREATE TABLE public.profiles(id uuid PRIMARY KEY, email text);
+    INSERT INTO public.profiles VALUES ('${OWNER}','owner@x'),('${M1}','m1@x'),('${M2}','m2@x'),('${R1}','r1@x'),('${R2}','r2@x'),('${R3}','r3@x');
     INSERT INTO public.user_roles VALUES ('${OWNER}','owner');
     CREATE FUNCTION public.is_uplist_owner() RETURNS boolean LANGUAGE sql STABLE SECURITY DEFINER AS $$ SELECT EXISTS(SELECT 1 FROM public.user_roles WHERE user_id=auth.uid() AND role='owner') $$;
     CREATE TABLE public.admin_audit(id serial, note text);
@@ -32,10 +34,14 @@ beforeAll(async () => {
     CREATE POLICY a ON public.admin_audit FOR SELECT TO authenticated USING (public.is_uplist_owner());
     INSERT INTO public.admin_audit(note) VALUES ('global');`);
   await db.exec(readFileSync("drizzle/migrations/0029_reseller_module_structure.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0030_reseller_invites.sql", "utf8"));
   master1 = (await as<{ id: string }>(OWNER, "INSERT INTO reseller_masters(user_id) VALUES ($1) RETURNING id", [M1]))[0]!.id;
   master2 = (await as<{ id: string }>(OWNER, "INSERT INTO reseller_masters(user_id) VALUES ($1) RETURNING id", [M2]))[0]!.id;
-  acc1 = (await as<{ id: string }>(M1, "INSERT INTO reseller_accounts(reseller_id, master_id, plan, status, valid_until) VALUES ($1,$2,'pro','active',now()+interval '1 year') RETURNING id", [R1, master1]))[0]!.id;
-  await as(M2, "INSERT INTO reseller_accounts(reseller_id, master_id) VALUES ($1,$2)", [R2, master2]);
+  const i1 = (await as<{ id: string }>(M1, "SELECT reseller_send_invite('r1@x') AS id"))[0]!.id;
+  await as(R1, "SELECT reseller_respond_invite($1, true)", [i1]);
+  acc1 = (await as<{ id: string }>(R1, "SELECT id FROM reseller_accounts"))[0]!.id;
+  const i2 = (await as<{ id: string }>(M2, "SELECT reseller_send_invite('r2@x') AS id"))[0]!.id;
+  await as(R2, "SELECT reseller_respond_invite($1, true)", [i2]);
 }, 30000);
 afterAll(async () => { await db.close(); });
 
@@ -58,7 +64,8 @@ it("a master sees only its own master row, wallet and resellers", async () => {
   await expect(as(M1, "INSERT INTO reseller_accounts(reseller_id, master_id) VALUES ($1,$2)", [R3, master2])).rejects.toThrow();
 });
 
-it("a new reseller starts pending without validity even if the master asks otherwise", async () => {
+it("a new reseller starts pending without validity and the master cannot activate it directly", async () => {
+  await expect(as(M1, "INSERT INTO reseller_accounts(reseller_id, master_id) VALUES ($1,$2)", [R3, master1])).rejects.toThrow();
   expect(await as(M1, "SELECT status, valid_until FROM reseller_accounts WHERE id=$1", [acc1])).toEqual([{ status: "pending", valid_until: null }]);
   await as(M1, "UPDATE reseller_accounts SET status='active', valid_until=now()+interval '1 year', notes='ok' WHERE id=$1", [acc1]);
   expect(await as(M1, "SELECT status, notes FROM reseller_accounts WHERE id=$1", [acc1])).toEqual([{ status: "pending", notes: "ok" }]);
