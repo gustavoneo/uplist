@@ -1,5 +1,5 @@
 # Reseller registration and panel
-- [ ] Implement and verify commercial upgrades by credit difference without extending expiry, full-price renewals, active downgrade blocking, confirmation and statement labels.
+- [x] Implement commercial upgrades by credit difference without extending expiry, full-price renewals, active downgrade blocking, confirmation and statement labels. 49 tests pass; temporary live Master activated Start, upgraded to Pro for 1 credit, reloaded the result and verified blocked downgrade on mobile. Exact activation/upgrade expiry matched; temporary data removed.
 - [x] Add Owner editing of Master name/phone and active Master editing of own linked client contacts using caller RLS; preserve login, plans, validity and credits. Permission/preservation tests pass; live temporary Master edited a client and read it back after reload without runtime errors. Owner UI readback is unavailable without an authorized Owner session; temporary commercial records removed.
 - [x] Allow active commercial Masters to open UpLIST from management without direct subscriptions or Owner privileges; live temporary Master opened Clientes, saved a demonstration client and read it back.
 - [x] Set Master demonstration access to the user's chosen 300 devices, including protected relational/mirror guards and Pro plan display; 32 focused tests pass, preview build OK.
