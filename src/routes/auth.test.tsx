@@ -1,14 +1,16 @@
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ signup: vi.fn(), signin: vi.fn(), navigate: vi.fn(), google: vi.fn() }));
+const mocks = vi.hoisted(() => ({ signup: vi.fn(), signin: vi.fn(), navigate: vi.fn(), google: vi.fn(), profile: vi.fn(), getUser: vi.fn() }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/reseller.functions", () => ({ getResellerProfile: mocks.profile }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options, useNavigate: () => mocks.navigate }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { signUp: mocks.signup, signInWithPassword: mocks.signin, getUser: async () => ({ data: { user: null } }) } } }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { signUp: mocks.signup, signInWithPassword: mocks.signin, getUser: mocks.getUser } } }));
 vi.mock("@/integrations/lovable/index", () => ({ lovable: { auth: { signInWithOAuth: mocks.google } } }));
 import { Route } from "./auth";
 const AuthPage = (Route as unknown as { component: () => React.JSX.Element }).component;
 
-beforeEach(() => { vi.clearAllMocks(); });
+beforeEach(() => { vi.clearAllMocks(); mocks.getUser.mockResolvedValue({ data: { user: null } }); mocks.profile.mockResolvedValue({ master: null }); });
 
 function signupForm(phone: string) {
   render(<AuthPage />);
@@ -39,4 +41,28 @@ it.each(["6299589616", "11911113118"])("accepts %s and blocks rapid duplicate si
   expect(screen.getByRole("button", { name: "Aguarde…" })).toBeDisabled();
   await act(async () => { finish?.({ data: { session: null }, error: null }); });
   expect(screen.getByRole("button", { name: "Criar conta grátis" })).toBeEnabled();
+});
+it.each(["active", "suspended"])("ordinary sign-in sends a %s Master straight to Revenda", async (status) => {
+  mocks.signin.mockResolvedValue({ error: null });
+  mocks.profile.mockResolvedValue({ master: { id: "master", status } });
+  render(<AuthPage />);
+  fireEvent.change(screen.getByPlaceholderText("E-mail"), { target: { value: "master@example.test" } });
+  fireEvent.change(screen.getByPlaceholderText("Senha"), { target: { value: "test-only-password" } });
+  const form = screen.getByPlaceholderText("Senha").closest("form");
+  if (!form) throw new Error("Missing form");
+  fireEvent.submit(form);
+  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/revenda", replace: true }));
+});
+it("a returning signed-in Master does not enter the direct app flow", async () => {
+  mocks.getUser.mockResolvedValue({ data: { user: { id: "master" } } });
+  mocks.profile.mockResolvedValue({ master: { id: "master", status: "active" } });
+  render(<AuthPage />);
+  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/revenda", replace: true }));
+});
+it("Google sign-in completion also sends Masters to Revenda", async () => {
+  mocks.google.mockResolvedValue({ error: null, redirected: false });
+  mocks.profile.mockResolvedValue({ master: { id: "master", status: "active" } });
+  render(<AuthPage />);
+  fireEvent.click(screen.getByRole("button", { name: "Continuar com Google" }));
+  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/revenda", replace: true }));
 });

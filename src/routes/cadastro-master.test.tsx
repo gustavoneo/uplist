@@ -2,14 +2,14 @@ import { act, fireEvent, render, screen, waitFor } from "@testing-library/react"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { beforeEach, expect, it, vi } from "vitest";
 const token = "a".repeat(64);
-const mocks = vi.hoisted(() => ({ signup: vi.fn(), signin: vi.fn(), accept: vi.fn(), read: vi.fn(), profile: vi.fn(), navigate: vi.fn() }));
+const mocks = vi.hoisted(() => ({ signup: vi.fn(), signin: vi.fn(), accept: vi.fn(), read: vi.fn(), profile: vi.fn(), navigate: vi.fn(), getUser: vi.fn() }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => ({ ...options as object, useSearch: () => ({ token: "a".repeat(64) }) }), useNavigate: () => mocks.navigate }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/reseller.functions", () => ({ readMasterRegistrationInvite: mocks.read, acceptMasterRegistrationInvite: mocks.accept, getResellerProfile: mocks.profile }));
-vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getUser: async () => ({ data: { user: null } }), signUp: mocks.signup, signInWithPassword: mocks.signin, signOut: vi.fn() } } }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getUser: mocks.getUser, signUp: mocks.signup, signInWithPassword: mocks.signin, signOut: vi.fn() } } }));
 import { Route } from "./cadastro-master";
 const Page = (Route as unknown as { component: () => React.JSX.Element }).component;
-beforeEach(() => { vi.clearAllMocks(); mocks.read.mockResolvedValue({ email: "partner@example.test", expiresAt: "2027-01-01" }); });
+beforeEach(() => { vi.clearAllMocks(); mocks.getUser.mockResolvedValue({ data: { user: null } }); mocks.profile.mockResolvedValue({ master: null }); mocks.read.mockResolvedValue({ email: "partner@example.test", expiresAt: "2027-01-01" }); });
 async function form() {
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><Page /></QueryClientProvider>);
   await screen.findByLabelText("Nome");
@@ -44,4 +44,11 @@ it("accepts the invitation before entering Revenda for an existing account", asy
   await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/revenda", replace: true }));
   expect(mocks.accept).toHaveBeenCalledWith({ data: { token } });
   expect(mocks.signup).not.toHaveBeenCalled();
+});
+it("waits for email-confirmation session hydration without replaying acceptance", async () => {
+  mocks.getUser.mockResolvedValueOnce({ data: { user: null } }).mockResolvedValue({ data: { user: { id: "confirmed-partner" } } });
+  mocks.profile.mockResolvedValue({ master: { id: "master", status: "active" } });
+  render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><Page /></QueryClientProvider>);
+  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/revenda", replace: true }));
+  expect(mocks.accept).not.toHaveBeenCalled();
 });

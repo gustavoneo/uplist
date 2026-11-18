@@ -1,5 +1,5 @@
 # Connected panels
-- Master registration invites use hashed one-use tokens, Owner-only issuance and verified email-bound consumption; keep commercial roles outside user_roles and preserve direct signup.
+- Master registration invites use hashed one-use tokens, Owner-only issuance and verified email-bound consumption; server-resolved commercial Masters re-enter Revenda, never direct trial. Keep commercial roles outside user_roles and preserve direct signup.
 - MAC-only upload drivers hide/omit Device Key in registration and use only documented name/mac/url multipart submission with no redirects, write retries or unverified read/edit/delete; provider contracts differ from key-based uploads.
 - Device-bound Bob-family adapters confirm the session device MAC via the fixed provider before playlist calls and use its ID, POST reads and separate PUT edits; never trust a browser-supplied device ID or replay writes.
 - ProGestor account reads use fixed getDashStats and authenticated dashboard rk-wallet/rk-user-txt through the owner-bound session, never login replay or missing-balance zero; the observed provider renders credits in HTML, not customer JSON.

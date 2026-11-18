@@ -8,6 +8,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, Moon, Sun } from "lucide-react";
 import iconAsset from "@/assets/uplist_mark.png.asset.json";
+import { useServerFn } from "@tanstack/react-start";
+import { getResellerProfile } from "@/lib/reseller.functions";
+import { accountEntryPath } from "@/lib/account-entry";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -29,6 +32,11 @@ const GoogleG = () => (
 
 function AuthPage() {
   const navigate = useNavigate();
+  const readProfile = useServerFn(getResellerProfile);
+  const enterAccount = async () => {
+    const profile = await readProfile();
+    await navigate({ to: accountEntryPath(profile), replace: true });
+  };
   const [mode, setMode] = useState<"in" | "up">("in");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -50,8 +58,14 @@ function AuthPage() {
   };
 
   useEffect(() => {
-    supabase.auth.getUser().then(({ data }) => { if (data.user) navigate({ to: "/", replace: true }); });
-  }, [navigate]);
+    let active = true;
+    void supabase.auth.getUser().then(async ({ data }) => {
+      if (!data.user) return;
+      try { const profile = await readProfile(); if (active) await navigate({ to: accountEntryPath(profile), replace: true }); }
+      catch { if (active) toast.error("Não foi possível verificar seu acesso. Tente entrar novamente."); }
+    });
+    return () => { active = false; };
+  }, [navigate, readProfile]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -66,11 +80,11 @@ function AuthPage() {
         const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { phone: digits } } });
         if (error) throw error;
         if (!data.session) toast.success("Conta criada! Confirme pelo link enviado ao seu e-mail.");
-        else navigate({ to: "/", replace: true });
+        else await enterAccount();
       } else {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
-        navigate({ to: "/", replace: true });
+        await enterAccount();
       }
     } catch (err) {
       const m = err instanceof Error ? err.message : "";
@@ -84,7 +98,7 @@ function AuthPage() {
     const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
     if (r.error) { toast.error("Não foi possível entrar com Google."); return; }
     if (r.redirected) return;
-    navigate({ to: "/", replace: true });
+    try { await enterAccount(); } catch { toast.error("Não foi possível verificar seu acesso. Tente entrar novamente."); }
   };
 
   return (

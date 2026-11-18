@@ -43,13 +43,20 @@ function MasterRegistrationPage() {
   // Confirmation may consume the invite before returning here. Only a server-resolved Master can continue.
   useEffect(() => {
     let active = true;
-    void supabase.auth.getUser().then(async ({ data }) => {
-      if (!data.user) return;
-      try { const current = await profile(); if (active && current.master) await navigate({ to: "/revenda", replace: true }); }
-      catch { /* The explicit acceptance action offers recovery. */ }
-    });
-    return () => { active = false; };
-  }, [profile, navigate]);
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    let attempts = 0;
+    const checkConfirmed = async () => {
+      const { data } = await supabase.auth.getUser();
+      if (!active) return;
+      if (data.user) {
+        try { const current = await profile(); if (active && current.master) { await navigate({ to: "/revenda", replace: true }); return; } }
+        catch { /* Explicit sign-in remains available; never replay acceptance writes. */ }
+      }
+      if (active && attempts++ < 15) timer = setTimeout(() => { void checkConfirmed(); }, 500);
+    };
+    void checkConfirmed();
+    return () => { active = false; if (timer) clearTimeout(timer); };
+  }, [profile, navigate, waiting]);
 
   const finish = async () => {
     await accept({ data: { token } });
