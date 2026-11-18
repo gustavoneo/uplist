@@ -552,6 +552,30 @@
   .dashboard-workspace .dashboard-attention button { align-items: start; }
 }
 .master-workspace h1, .master-workspace h2, .master-workspace h3 { letter-spacing: 0; }
+.resale-workspace .dashboard-tabs > [role="tablist"] { border-inline-start: 1px solid var(--border); padding-inline-start: 12px; }
+.resale-workspace .dashboard-tabs > [role="tablist"] > button[data-state="active"] { border-inline-start: 3px solid var(--primary); }
+.resale-workspace .dashboard-metrics { background: var(--card); border-top: 3px solid var(--primary); }
+.resale-workspace .dashboard-stat:last-child { background: var(--dashboard-blue-soft); }
+.resale-workspace .directory-toolbar { border-top: 3px solid var(--primary); padding-top: 16px; }
+.directory-quick-filters { display: none; }
+.resale-workspace .directory-quick-filters { display: flex; }
+.resale-workspace .directory-quick-filters button { border-radius: 6px; height: 32px; font-size: 12px; }
+.resale-workspace .directory-quick-filters button[aria-pressed="true"] { background: var(--dashboard-blue-soft); color: var(--primary); }
+.resale-workspace .dashboard-attention button { border-inline-start: 3px solid var(--primary); background: var(--card); }
+.resale-workspace .dashboard-attention button:nth-child(even) { border-inline-start-color: var(--dashboard-gray); }
+.resale-workspace .dashboard-finance { background: var(--dashboard-blue-soft); }
+.resale-workspace .commercial-overview > .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+.resale-plan-row { padding-block: 16px; border-bottom: 1px solid var(--border); }
+.resale-workspace .resale-plan-row[data-tone="1"] progress::-webkit-progress-value { background: var(--dashboard-gray); }
+.resale-workspace .resale-plan-row[data-tone="2"] progress::-webkit-progress-value { background: var(--foreground); }
+.resale-workspace .resale-plan-row[data-tone="1"] progress::-moz-progress-bar { background: var(--dashboard-gray); }
+.resale-workspace .resale-plan-row[data-tone="2"] progress::-moz-progress-bar { background: var(--foreground); }
+@media(max-width:767px) {
+  .resale-workspace .dashboard-tabs > [role="tablist"] { border-inline-start: 0; padding-inline-start: 0; }
+  .resale-workspace .commercial-overview > .grid { grid-template-columns: minmax(0,1fr); }
+  .resale-workspace .directory-quick-filters { gap: 4px; }
+  .resale-workspace .directory-quick-filters button { max-width: 100%; white-space: normal; height: auto; min-height: 32px; }
+}
 .master-tabs [data-state="active"] { background: var(--card); color: var(--primary); }
 .usage-charts {
   --usage-clientes: oklch(0.57 0.2 255);

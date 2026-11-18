@@ -1,3 +1,7 @@
+# Reseller dashboard polish
+- [x] Improve Owner resale and Master management organization with blue/gray metric bands, clearer navigation, quick status filters and labeled client-plan bars instead of generic credit-order activity charts; commerce and permissions unchanged.
+- [x] Verify 11 populated tabs at 320/390/1280 in light/dark with no horizontal overflow, inspect screenshots and run directory/management tests. Owner search interaction verified in isolated test; real Owner/Master data flow remains unavailable without an authorized management session. Reported applyAttachedRequirements is absent; preview build OK.
+
 # Panel synchronization protection
 - [x] Follow-up audit: checked all four engine cards at 320/390/1280 in light/dark with countdown, blocked refresh and next action; added reconnect preflight and fail-closed reservation error pacing. Temporary signed-in account reaches the new-account notice, so real saved-provider flow remains unverified.
 - [x] Enforce a persistent owner/connection 30-minute synchronization lock, including manual refresh/reloads, with visible countdown and cached health; migration 0046 applies service-only reservations and owner-read state.

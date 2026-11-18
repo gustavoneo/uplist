@@ -198,7 +198,7 @@ function OwnerResellersPage() {
     (credit ? credit.master.balance + amount >= 0 : false);
 
   return (
-    <div className="dashboard-workspace min-w-0 space-y-7">
+    <div className="dashboard-workspace resale-workspace min-w-0 space-y-7">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
         <div className="dashboard-brand min-w-0">
           <img src={iconAsset.url} alt="UpLIST" />
@@ -267,6 +267,7 @@ function OwnerResellersPage() {
         </TabsList>
         <TabsContent value="overview" className="space-y-6 pt-4">
           <CommercialOverview
+            presentation="resale"
             accounts={d.accounts}
             orders={d.orders}
             onAccounts={(status) => {

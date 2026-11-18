@@ -222,7 +222,7 @@ function MasterPanel({ userId }: { userId: string }) {
   }));
 
   return (
-    <div className="dashboard-workspace master-workspace min-w-0 space-y-7">
+    <div className="dashboard-workspace resale-workspace master-workspace min-w-0 space-y-7">
       <header className="flex flex-col justify-between gap-5 border-b pb-6 sm:flex-row sm:items-center">
         <div className="dashboard-brand flex min-w-0 items-center gap-3 sm:gap-4">
           <img src={iconAsset.url} alt="UpLIST" className="h-10 w-auto shrink-0 sm:h-12" />
@@ -320,6 +320,7 @@ function MasterPanel({ userId }: { userId: string }) {
             <Stat label="Vencidos" value={count("expired")} icon={CalendarClock} />
           </div>
           <CommercialOverview
+            presentation="resale"
             accounts={d.accounts}
             orders={d.orders}
             onAccounts={(status) => {

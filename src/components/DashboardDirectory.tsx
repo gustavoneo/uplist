@@ -68,7 +68,10 @@ export function DirectoryToolbar({
     </Select>
   );
   return (
-    <div className="space-y-3 border-y py-4">
+    <div className="directory-toolbar space-y-3 border-y py-4">
+      {statuses && <div className="directory-quick-filters flex flex-wrap gap-2" role="group" aria-label={`Status rápidos · ${label}`}>
+        {[{ value: "all", label: "Todos" }, ...statuses].map((option) => <Button key={option.value} variant={directory.filter.status === option.value ? "secondary" : "ghost"} size="sm" aria-pressed={directory.filter.status === option.value} onClick={() => directory.change("status", option.value)}>{option.label}</Button>)}
+      </div>}
       <div className="grid min-w-0 grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
         <div className="relative min-w-0 sm:col-span-2">
           <Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" />
@@ -106,7 +109,7 @@ export function DirectoryToolbar({
       </div>
       <div className="flex items-center justify-between gap-3 text-xs text-muted-foreground">
         <span>
-          {total} resultado{total === 1 ? "" : "s"}
+          <strong className="text-foreground">{total}</strong> resultado{total === 1 ? "" : "s"}
         </span>
         <Button size="sm" variant="ghost" onClick={directory.reset}>
           <RotateCcw className="h-3.5 w-3.5" />

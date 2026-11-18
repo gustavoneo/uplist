@@ -10,6 +10,7 @@ export function CommercialOverview({
   orders,
   onAccounts,
   onOrders,
+  presentation = "default",
 }: {
   accounts: {
     id: string;
@@ -22,6 +23,7 @@ export function CommercialOverview({
   orders: { status: string; amount_cents: number; credits_count: number; created_at?: string }[];
   onAccounts: (status: string) => void;
   onOrders: () => void;
+  presentation?: "default" | "resale";
 }) {
   const pending = accounts.filter((a) => effectiveStatus(a.status, a.validUntil) === "pending");
   const expired = accounts.filter((a) => effectiveStatus(a.status, a.validUntil) === "expired");
@@ -55,12 +57,23 @@ export function CommercialOverview({
             </div>
           </div>
         </section>
-        <DashboardActivity
+        {presentation === "resale" ? <section className="resale-plan-ranking min-w-0">
+          <p className="dashboard-kicker">Carteira de clientes</p>
+          <h2>Planos na sua rede</h2>
+          {RESELLER_PLANS.map((plan, index) => {
+            const count = accounts.filter((a) => a.plan === plan.id && !!a.validUntil).length;
+            return <div key={plan.id} className="resale-plan-row" data-tone={index}>
+              <div className="flex items-center justify-between gap-3 text-sm"><span className="font-semibold">{plan.label}</span><strong className="tabular-nums">{count} clientes</strong></div>
+              <progress aria-label={`Clientes no plano ${plan.label}`} value={count} max={Math.max(1, accounts.length)} className="mt-3 h-2 w-full" />
+            </div>;
+          })}
+          <p className="mt-4 text-xs text-muted-foreground">{accounts.filter((a) => !a.validUntil).length} clientes aguardando o primeiro plano</p>
+        </section> : <DashboardActivity
           title="Pedidos de créditos"
           entries={orders.flatMap((order) =>
             order.created_at ? [{ date: order.created_at }] : [],
           )}
-        />
+        />}
       </div>
       <section className="dashboard-attention border-y py-5">
         <h2 className="mb-4 text-lg font-bold">Precisa de atenção</h2>
@@ -114,7 +127,7 @@ export function CommercialOverview({
         </div>
       </section>
       <div className="grid gap-6 xl:grid-cols-3">
-        <section className="min-w-0">
+        {presentation !== "resale" && <section className="min-w-0">
           <h2 className="mb-4 text-lg font-bold">Clientes por plano</h2>
           {RESELLER_PLANS.map((plan) => {
             const count = accounts.filter((a) => a.plan === plan.id && !!a.validUntil).length;
@@ -135,7 +148,7 @@ export function CommercialOverview({
           <p className="text-xs text-muted-foreground">
             {accounts.filter((a) => !a.validUntil).length} sem plano ativado
           </p>
-        </section>
+        </section>}
         <section className="min-w-0 border-t pt-5 xl:border-l xl:border-t-0 xl:pl-6 xl:pt-0">
           <h2 className="mb-4 text-lg font-bold">Próximos vencimentos</h2>
           {due.slice(0, 5).map((a) => (
