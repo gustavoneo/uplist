@@ -56,10 +56,10 @@ function OwnerResellersPage() {
   const amount = Number(credit?.amount);
   const validAmount = Number.isInteger(amount) && amount !== 0 && (credit ? credit.master.balance + amount >= 0 : false);
 
-  return <div className="space-y-6">
-    <header className="flex flex-wrap items-center justify-between gap-3">
-      <div><h1 className="flex items-center gap-2 text-2xl font-bold"><Handshake className="h-6 w-6 text-primary" />Revendedores</h1><p className="mt-1 text-sm text-muted-foreground">Owner · Rede de revenda</p></div>
-      <Button variant="outline" asChild><Link to="/master"><ArrowLeft className="mr-2 h-4 w-4" />Painel Owner</Link></Button>
+  return <div className="min-w-0 space-y-6">
+    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
+      <div className="min-w-0"><h1 className="flex min-w-0 items-center gap-2 text-xl font-bold sm:text-2xl"><Handshake className="h-6 w-6 shrink-0 text-primary" /><span className="truncate">Revendedores</span></h1><p className="mt-1 text-sm text-muted-foreground">Owner · Rede de revenda</p></div>
+      <Button variant="outline" asChild className="shrink-0"><Link to="/master" aria-label="Painel Owner"><ArrowLeft className="h-4 w-4 sm:mr-2" /><span className="hidden sm:inline">Painel Owner</span></Link></Button>
     </header>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
       <Stat label="Masters ativos" value={active} icon={ShieldCheck} />
@@ -67,8 +67,8 @@ function OwnerResellersPage() {
       <Stat label="Revendedores" value={d.accounts.length} icon={Users} />
       <Stat label="Créditos em circulação" value={circulating} icon={Coins} />
     </div>
-    <Tabs defaultValue="overview">
-      <TabsList className="h-auto w-full flex-wrap justify-start gap-1">
+    <Tabs defaultValue="overview" className="min-w-0">
+      <TabsList className="master-tabs grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-6 [&>button]:min-w-0 [&>button]:px-1 [&>button]:text-xs sm:[&>button]:text-sm">
         <TabsTrigger value="overview">Visão geral</TabsTrigger><TabsTrigger value="masters">Masters</TabsTrigger><TabsTrigger value="accounts">Revendedores</TabsTrigger>
         <TabsTrigger value="tx">Movimentações</TabsTrigger><TabsTrigger value="orders">Compras</TabsTrigger><TabsTrigger value="invites">Convites</TabsTrigger>
       </TabsList>
@@ -79,30 +79,30 @@ function OwnerResellersPage() {
           <div className="min-w-0 flex-1"><label htmlFor="new-master" className="mb-2 block text-sm font-medium">E-mail de uma conta existente</label><Input id="new-master" type="email" required disabled={busy} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="revendedor@exemplo.com" /></div>
           <Button type="submit" disabled={busy}><Plus className="mr-2 h-4 w-4" />Cadastrar Master</Button>
         </form>
-        {d.masters.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+        {d.masters.length ? <div className="resale-table-wrap"><table className="w-full text-left text-sm">
           <thead className="border-b"><tr><th className="py-3 pr-4">E-mail</th><th className="py-3 pr-4">Status</th><th className="py-3 pr-4 text-right">Saldo</th><th className="py-3 pr-4 text-right">Revendedores</th><th className="py-3 pr-4">Desde</th><th className="py-3 text-right">Ações</th></tr></thead>
           <tbody>{d.masters.map((m) => <tr key={m.id} className="border-b">
-            <td className="max-w-64 break-words py-3 pr-4">{m.email ?? "—"}</td><td className="py-3 pr-4"><StatusBadge status={m.status} /></td>
-            <td className="py-3 pr-4 text-right font-semibold tabular-nums">{m.balance}</td><td className="py-3 pr-4 text-right tabular-nums">{m.resellers}</td><td className="py-3 pr-4">{fmtDate(m.createdAt)}</td>
-            <td className="py-3"><div className="flex justify-end gap-2">
+            <td data-label="E-mail" className="max-w-64 break-words py-3 pr-4">{m.email ?? "—"}</td><td data-label="Status" className="py-3 pr-4"><StatusBadge status={m.status} /></td>
+            <td data-label="Saldo" className="py-3 pr-4 text-right font-semibold tabular-nums">{m.balance}</td><td data-label="Revendedores" className="py-3 pr-4 text-right tabular-nums">{m.resellers}</td><td data-label="Desde" className="py-3 pr-4">{fmtDate(m.createdAt)}</td>
+            <td data-label="Ações" className="py-3"><div className="flex flex-wrap justify-start gap-2 lg:justify-end">
               <Button size="sm" variant="outline" disabled={busy} onClick={() => setCredit({ master: m, amount: "", description: "", requestId: crypto.randomUUID() })}><Coins className="mr-1 h-4 w-4" />Créditos</Button>
               <Button size="sm" variant={m.status === "active" ? "destructive" : "default"} disabled={busy} onClick={() => setToggle(m)}>{m.status === "active" ? <><UserX className="mr-1 h-4 w-4" />Suspender</> : <><UserCheck className="mr-1 h-4 w-4" />Reativar</>}</Button>
               <Button size="icon" variant="ghost" className="text-destructive" disabled={busy} title="Excluir Master" aria-label={`Excluir Master ${m.email ?? m.id}`} onClick={() => setDeleting(m)}><Trash2 className="h-4 w-4" /></Button>
             </div></td>
           </tr>)}</tbody></table></div> : <Empty>Nenhum Master cadastrado.</Empty>}
       </TabsContent>
-      <TabsContent value="accounts" className="pt-4">{d.accounts.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+      <TabsContent value="accounts" className="pt-4">{d.accounts.length ? <div className="resale-table-wrap"><table className="w-full text-left text-sm">
         <thead className="border-b"><tr><th className="py-3 pr-4">Revendedor</th><th className="py-3 pr-4">Master</th><th className="py-3 pr-4">Plano</th><th className="py-3 pr-4">Status</th><th className="py-3">Vencimento</th></tr></thead>
-        <tbody>{d.accounts.map((a) => <tr key={a.id} className="border-b"><td className="max-w-56 break-words py-3 pr-4">{a.email ?? "—"}</td><td className="max-w-56 break-words py-3 pr-4">{a.masterEmail ?? "—"}</td><td className="py-3 pr-4">{a.validUntil ? planLabel(a.plan) : "—"}</td><td className="py-3 pr-4"><StatusBadge status={effectiveStatus(a.status, a.validUntil)} /></td><td className="py-3">{fmtDate(a.validUntil)}</td></tr>)}</tbody>
+        <tbody>{d.accounts.map((a) => <tr key={a.id} className="border-b"><td data-label="Revendedor" className="max-w-56 break-words py-3 pr-4">{a.email ?? "—"}</td><td data-label="Master" className="max-w-56 break-words py-3 pr-4">{a.masterEmail ?? "—"}</td><td data-label="Plano" className="py-3 pr-4">{a.validUntil ? planLabel(a.plan) : "—"}</td><td data-label="Status" className="py-3 pr-4"><StatusBadge status={effectiveStatus(a.status, a.validUntil)} /></td><td data-label="Vencimento" className="py-3">{fmtDate(a.validUntil)}</td></tr>)}</tbody>
       </table></div> : <Empty>Nenhum revendedor vinculado.</Empty>}</TabsContent>
       <TabsContent value="tx" className="pt-4"><Statement rows={d.transactions} showMaster /></TabsContent>
-      <TabsContent value="orders" className="pt-4">{d.orders.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+      <TabsContent value="orders" className="pt-4">{d.orders.length ? <div className="resale-table-wrap"><table className="w-full text-left text-sm">
         <thead className="border-b"><tr><th className="py-3 pr-4">Data</th><th className="py-3 pr-4">Master</th><th className="py-3 pr-4 text-right">Créditos</th><th className="py-3 pr-4 text-right">Valor</th><th className="py-3 pr-4">Status</th><th className="py-3">Pago em</th><th className="py-3">Confirmação</th></tr></thead>
-        <tbody>{d.orders.map((o) => <tr key={o.id} className="border-b"><td className="py-3 pr-4">{fmtDateTime(o.created_at)}</td><td className="py-3 pr-4">{o.masterEmail ?? "—"}</td><td className="py-3 pr-4 text-right tabular-nums">{o.credits_count}</td><td className="py-3 pr-4 text-right tabular-nums">{(o.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td><td className="py-3 pr-4">{o.status === "paid" ? "Pago" : o.status === "cancelled" ? "Cancelado" : "Pendente"}</td><td className="py-3">{fmtDateTime(o.paid_at)}</td><td className="py-3">{o.status === "pending" && <Button disabled={busy} size="sm" onClick={() => setPayment(o)}>Confirmar recebimento</Button>}</td></tr>)}</tbody>
+        <tbody>{d.orders.map((o) => <tr key={o.id} className="border-b"><td data-label="Data" className="py-3 pr-4">{fmtDateTime(o.created_at)}</td><td data-label="Master" className="py-3 pr-4">{o.masterEmail ?? "—"}</td><td data-label="Créditos" className="py-3 pr-4 text-right tabular-nums">{o.credits_count}</td><td data-label="Valor" className="py-3 pr-4 text-right tabular-nums">{(o.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td><td data-label="Status" className="py-3 pr-4">{o.status === "paid" ? "Pago" : o.status === "cancelled" ? "Cancelado" : "Pendente"}</td><td data-label="Pago em" className="py-3">{fmtDateTime(o.paid_at)}</td><td data-label="Confirmação" className="py-3">{o.status === "pending" ? <Button className="h-auto min-h-9 whitespace-normal text-left" disabled={busy} size="sm" onClick={() => setPayment(o)}>Confirmar recebimento</Button> : "—"}</td></tr>)}</tbody>
       </table></div> : <Empty>Nenhum pedido de créditos.</Empty>}</TabsContent>
-      <TabsContent value="invites" className="pt-4">{d.invites.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+      <TabsContent value="invites" className="pt-4">{d.invites.length ? <div className="resale-table-wrap"><table className="w-full text-left text-sm">
         <thead className="border-b"><tr><th className="py-3 pr-4">Master</th><th className="py-3 pr-4">Convidado</th><th className="py-3 pr-4">Enviado</th><th className="py-3 pr-4">Expira</th><th className="py-3">Status</th></tr></thead>
-        <tbody>{d.invites.map((i) => <tr key={i.id} className="border-b"><td className="py-3 pr-4">{i.master_email ?? "—"}</td><td className="py-3 pr-4"><Mail className="mr-1 inline h-4 w-4 text-muted-foreground" />{i.invitee_email ?? "—"}</td><td className="py-3 pr-4">{fmtDate(i.created_at)}</td><td className="py-3 pr-4">{fmtDate(i.expires_at)}</td><td className="py-3"><StatusBadge status={i.status} /></td></tr>)}</tbody>
+        <tbody>{d.invites.map((i) => <tr key={i.id} className="border-b"><td data-label="Master" className="py-3 pr-4">{i.master_email ?? "—"}</td><td data-label="Convidado" className="py-3 pr-4"><Mail className="mr-1 inline h-4 w-4 text-muted-foreground" />{i.invitee_email ?? "—"}</td><td data-label="Enviado" className="py-3 pr-4">{fmtDate(i.created_at)}</td><td data-label="Expira" className="py-3 pr-4">{fmtDate(i.expires_at)}</td><td data-label="Status" className="py-3"><StatusBadge status={i.status} /></td></tr>)}</tbody>
       </table></div> : <Empty>Nenhum convite enviado.</Empty>}</TabsContent>
     </Tabs>
 
