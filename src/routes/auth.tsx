@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Loader2, Moon, Sun } from "lucide-react";
 import iconAsset from "@/assets/uplist_mark.png.asset.json";
-import logoAsset from "@/assets/uplist_logo.png.asset.json";
 import { useServerFn } from "@tanstack/react-start";
 import { getResellerProfile } from "@/lib/reseller.functions";
 import { accountEntryPath } from "@/lib/account-entry";
@@ -106,7 +105,7 @@ function AuthPage() {
     <div className="relative grid min-h-screen lg:grid-cols-2">
       <aside className="relative hidden items-center justify-center overflow-hidden bg-sidebar-grad lg:flex">
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--primary)_35%,transparent),transparent_60%)]" />
-        <img src={logoAsset.url} alt="UpLIST" className="relative w-3/5 max-w-md drop-shadow-2xl" />
+        <img src={iconAsset.url} alt="UpLIST" className="relative w-3/5 max-w-md drop-shadow-2xl" />
       </aside>
       <main className="relative grid place-items-center bg-background px-4 pb-4 pt-16 sm:pt-20">
       <Button
