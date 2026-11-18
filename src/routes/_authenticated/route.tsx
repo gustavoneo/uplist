@@ -60,14 +60,14 @@ function Gate() {
     if (commercialQ.isPending) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
     if (commercialQ.isError) return <div className="p-8"><p role="alert">Não foi possível verificar seu acesso comercial.</p><Button onClick={() => commercialQ.refetch()}>Tentar novamente</Button></div>;
     if (commercialQ.data?.reseller && !commercialQ.data.master) return <Navigate to="/" replace />;
-    return <div className="min-h-screen bg-background p-3 sm:p-8"><div className="mx-auto w-full min-w-0"><div className="mb-4 flex justify-end gap-2">{!commercialQ.data?.master && <Button variant="outline" asChild><Link to={master ? "/owner" : "/clientes"}>{master ? "Administração Owner" : "Abrir UpList"}</Link></Button>}<AppearanceToggle /><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></div><Outlet /></div></div>;
+    return <div className="min-h-screen bg-background p-3 sm:p-8"><div className="mx-auto w-full min-w-0"><div className="mb-4 flex flex-wrap justify-end gap-2">{commercialQ.data?.master?.status !== "suspended" && <Button variant="outline" asChild><Link to={master ? "/owner" : "/clientes"}>{master ? "Administração Owner" : "Abrir UpList"}</Link></Button>}<AppearanceToggle /><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></div><Outlet /></div></div>;
   }
 
   if (q.isLoading) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
 
   if (q.isError) return <div className="grid min-h-screen place-items-center bg-background p-4"><div className="space-y-4 text-center"><p role="alert">Não foi possível verificar seu acesso.</p><Button disabled={q.isFetching} onClick={() => q.refetch()}>Tentar novamente</Button><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></div></div>;
 
-  if (lic?.model === "commercial_master") return <Navigate to="/revenda" replace />;
+  if (lic?.model === "commercial_master" && (lic.scope !== "app" || !lic.valid)) return <Navigate to="/revenda" replace />;
 
   if (lic?.scope === "management" || (lic && !isDirectLicense(lic) && !lic.valid)) return <div className="grid min-h-screen place-items-center bg-background p-4"><section className="w-full max-w-lg space-y-4 rounded-lg border bg-card p-6 text-center"><h1 className="text-2xl font-bold">Licença comercial</h1><p>{lic.message}</p>{lic.masterContact && <p className="break-words text-sm text-muted-foreground">Master responsável: {lic.masterContact}</p>}<Button onClick={() => setSubscriptionOpen(true)}>Minha Assinatura</Button><Button variant="outline" disabled={q.isFetching} onClick={() => q.refetch()}>Verificar acesso</Button><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></section><MySubscription license={lic} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} /></div>;
 

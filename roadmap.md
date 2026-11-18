@@ -1,4 +1,7 @@
 # Reseller registration and panel
+- [x] Allow active commercial Masters to open UpLIST from management without direct subscriptions or Owner privileges; live temporary Master opened Clientes, saved a demonstration client and read it back.
+- [x] Set Master demonstration access to the user's chosen 300 devices, including protected relational/mirror guards and Pro plan display; 32 focused tests pass, preview build OK.
+- [x] Collect and display Master name/email/phone in invitation registration and Owner lists; signup/contact tests pass, existing accounts and verified-email binding preserved. Real email delivery remains unverified below.
 - [x] Add custom credit quantities and volume discounts; 45 focused tests pass, applied pricing functions verified, custom controls checked at five widths in light/dark with no overflow. Existing orders/wallets preserved.
 - [x] Keep plan information visible across Master tabs: Start 1 credit, Pro 2 credits, Master 3 credits, with device limits and 30-day activation/renewal details.
 - [ ] Verify custom credit order through an authorized live Master and read it back in Meus pedidos — blocked: requester session is an ordinary account without Master access; no live order or payment created.

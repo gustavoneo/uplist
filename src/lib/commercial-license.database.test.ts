@@ -69,7 +69,7 @@ afterAll(async () => {
 });
 
 test("OWNER gets app access without a direct license", async () => { expect((await as(O, "SELECT public.uplist_commercial_license() AS l"))[0]?.['l']).toMatchObject({ model: "owner", valid: true }); });
-test("active zero-balance Master has management but not free app access", async () => {
+test("historical pre-demo migration keeps Master management-only", async () => {
   await reset(0);
   expect((await as(M, "SELECT public.uplist_commercial_license() AS l"))[0]?.['l']).toMatchObject({ model: "commercial_master", scope: "management", valid: true });
   expect((await as(M, "SELECT public.uplist_commercial_app_allowed() AS ok"))[0]?.['ok']).toBe(false);

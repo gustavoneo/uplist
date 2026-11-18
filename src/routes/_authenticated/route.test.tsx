@@ -17,6 +17,12 @@ vi.mock("@/components/PhoneVerificationGate", () => ({ PhoneVerificationGate: ()
 vi.mock("@/components/LicenseWarning", () => ({ LicenseWarning: () => null }));
 import { Route } from "./route";
 const Page = (Route as unknown as { component: () => React.JSX.Element }).component;
+it.each(["/", "/clientes", "/backups"])("active Master can open app page %s", (path) => {
+  m.navigate.mockClear(); m.path = path;
+  m.license = { model: "commercial_master", scope: "app", valid: true, allowed: true, plan_name: "UpList Start" };
+  render(<Page />);
+  expect(m.navigate).not.toHaveBeenCalled();
+});
 it.each(["/", "/clientes", "/backups"])("Master opening %s goes directly to its panel", async (path) => {
   m.navigate.mockClear(); m.path = path;
   m.license = { model: "commercial_master", scope: "management", valid: true, allowed: true };

@@ -13,6 +13,7 @@ import { Empty, fmtDate, fmtDateTime, Stat, Statement, StatusBadge } from "@/com
 import { adjustMasterCredits, createResellerMaster, deleteResellerMaster, getOwnerResellers, setResellerMasterStatus, confirmMasterCreditOrder } from "@/lib/reseller.functions";
 import { effectiveStatus, planLabel } from "@/lib/reseller";
 import { MasterRegistrationInvites } from "@/components/MasterRegistrationInvites";
+import { formatPhone } from "@/lib/iptv";
 
 export const Route = createFileRoute("/_authenticated/owner/revendedores")({
   head: () => ({ meta: [
@@ -82,7 +83,7 @@ function OwnerResellersPage() {
         {d.masters.length ? <div className="resale-table-wrap"><table className="w-full text-left text-sm">
           <thead className="border-b"><tr><th className="py-3 pr-4">E-mail</th><th className="py-3 pr-4">Status</th><th className="py-3 pr-4 text-right">Saldo</th><th className="py-3 pr-4 text-right">Revendedores</th><th className="py-3 pr-4">Desde</th><th className="py-3 text-right">Ações</th></tr></thead>
           <tbody>{d.masters.map((m) => <tr key={m.id} className="border-b">
-            <td data-label="E-mail" className="max-w-64 break-words py-3 pr-4">{m.email ?? "—"}</td><td data-label="Status" className="py-3 pr-4"><StatusBadge status={m.status} /></td>
+            <td data-label="Master" className="max-w-64 break-words py-3 pr-4"><div className="space-y-1">{m.name && <p className="font-semibold">{m.name}</p>}<p>{m.email ?? "—"}</p>{m.phone && <p className="text-xs text-muted-foreground">{formatPhone(m.phone)}</p>}</div></td><td data-label="Status" className="py-3 pr-4"><StatusBadge status={m.status} /></td>
             <td data-label="Saldo" className="py-3 pr-4 text-right font-semibold tabular-nums">{m.balance}</td><td data-label="Revendedores" className="py-3 pr-4 text-right tabular-nums">{m.resellers}</td><td data-label="Desde" className="py-3 pr-4">{fmtDate(m.createdAt)}</td>
             <td data-label="Ações" className="py-3"><div className="flex flex-wrap justify-start gap-2 lg:justify-end">
               <Button size="sm" variant="outline" disabled={busy} onClick={() => setCredit({ master: m, amount: "", description: "", requestId: crypto.randomUUID() })}><Coins className="mr-1 h-4 w-4" />Créditos</Button>

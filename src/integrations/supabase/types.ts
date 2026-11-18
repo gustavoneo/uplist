@@ -748,24 +748,33 @@ export type Database = {
       }
       reseller_masters: {
         Row: {
+          app_device_limit: number
+          contact_phone: string | null
           created_at: string
           created_by: string
+          display_name: string | null
           id: string
           status: string
           updated_at: string
           user_id: string
         }
         Insert: {
+          app_device_limit?: number
+          contact_phone?: string | null
           created_at?: string
           created_by?: string
+          display_name?: string | null
           id?: string
           status?: string
           updated_at?: string
           user_id: string
         }
         Update: {
+          app_device_limit?: number
+          contact_phone?: string | null
           created_at?: string
           created_by?: string
+          display_name?: string | null
           id?: string
           status?: string
           updated_at?: string

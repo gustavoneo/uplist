@@ -14,17 +14,18 @@ async function form() {
   render(<QueryClientProvider client={new QueryClient({ defaultOptions: { queries: { retry: false } } })}><Page /></QueryClientProvider>);
   await screen.findByLabelText("Nome");
   fireEvent.change(screen.getByLabelText("Nome"), { target: { value: "Parceiro" } });
+  fireEvent.change(screen.getByLabelText("Telefone"), { target: { value: "+55 85 9217-3306" } });
   fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "strong-test-password" } });
   const element = screen.getByLabelText("Nome").closest("form");
   if (!element) throw new Error("Form absent");
   return element;
 }
-it("binds signup to invite email, collects no phone, and does not admit unconfirmed signup", async () => {
+it("binds signup to invite email, saves name/phone and does not admit unconfirmed signup", async () => {
   mocks.signup.mockResolvedValue({ data: { session: null }, error: null });
   const element = await form();
   fireEvent.submit(element);
   await screen.findByRole("heading", { name: "Confirme seu e-mail" });
-  expect(mocks.signup).toHaveBeenCalledWith({ email: "partner@example.test", password: "strong-test-password", options: { emailRedirectTo: `${window.location.origin}/cadastro-master?token=${token}`, data: { display_name: "Parceiro", master_invite_token: token } } });
+  expect(mocks.signup).toHaveBeenCalledWith({ email: "partner@example.test", password: "strong-test-password", options: { emailRedirectTo: `${window.location.origin}/cadastro-master?token=${token}`, data: { display_name: "Parceiro", phone: "8592173306", master_invite_token: token } } });
   expect(mocks.accept).not.toHaveBeenCalled();
   expect(mocks.navigate).not.toHaveBeenCalled();
 });

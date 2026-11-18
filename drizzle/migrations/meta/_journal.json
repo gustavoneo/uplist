@@ -274,6 +274,20 @@
       "when": 1794983012659,
       "tag": "0038_custom_credit_volume_pricing",
       "breakpoints": true
+    },
+    {
+      "idx": 39,
+      "version": "7",
+      "when": 1794998922328,
+      "tag": "0039_master_app_access_and_contacts",
+      "breakpoints": true
+    },
+    {
+      "idx": 40,
+      "version": "7",
+      "when": 1794999062722,
+      "tag": "0040_master_demo_300_devices",
+      "breakpoints": true
     }
   ]
 }

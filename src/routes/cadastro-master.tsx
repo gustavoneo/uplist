@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { acceptMasterRegistrationInvite, readMasterRegistrationInvite, getResellerProfile } from "@/lib/reseller.functions";
 import { masterInviteToken, masterRegistrationInput } from "@/lib/master-registration";
 import iconAsset from "@/assets/uplist_mark.png.asset.json";
+import { formatPhone } from "@/lib/iptv";
 
 export const Route = createFileRoute("/cadastro-master")({
   validateSearch: (search: Record<string, unknown>) => ({ token: typeof search['token'] === "string" ? search['token'] : "" }),
@@ -31,6 +32,7 @@ function MasterRegistrationPage() {
   const navigate = useNavigate();
   const q = useQuery({ queryKey: ["master-registration", token], queryFn: () => read({ data: { token } }), enabled: validToken, retry: false });
   const [name, setName] = useState("");
+  const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [mode, setMode] = useState<"signup" | "signin">("signup");
   const [busy, setBusy] = useState(false);
@@ -78,10 +80,10 @@ function MasterRegistrationPage() {
         if (result.error) throw result.error;
         await finish();
       } else {
-        const values = masterRegistrationInput.parse({ name, password });
+        const values = masterRegistrationInput.parse({ name, phone, password });
         const result = await supabase.auth.signUp({ email: q.data.email, password: values.password, options: {
           emailRedirectTo: `${window.location.origin}/cadastro-master?token=${encodeURIComponent(token)}`,
-          data: { display_name: values.name, master_invite_token: token },
+          data: { display_name: values.name, phone: values.phone, master_invite_token: token },
         } });
         if (result.error) throw result.error;
         setPassword("");
@@ -100,6 +102,7 @@ function MasterRegistrationPage() {
       {!validToken || (!q.isPending && !q.isError && !q.data) ? <p role="alert">Convite inválido, expirado ou já utilizado. Peça um novo convite ao Owner.</p> : q.isPending ? <p role="status" className="text-center text-muted-foreground">Verificando convite…</p> : q.isError ? <div className="space-y-3"><p role="alert">Não foi possível verificar o convite.</p><Button variant="outline" onClick={() => q.refetch()}>Tentar novamente</Button></div> : waiting ? <div className="space-y-3"><h2 className="font-semibold">Confirme seu e-mail</h2><p className="break-words text-sm text-muted-foreground">Enviamos a confirmação para {q.data?.email}. Abra o link recebido para concluir seu cadastro como Master.</p><Button variant="outline" className="w-full" onClick={() => { setWaiting(false); setMode("signin"); }}>Já confirmei, entrar</Button></div> : <form onSubmit={submit} className="space-y-4">
         <div><label htmlFor="master-email" className="mb-1 block text-sm font-medium">E-mail do convite</label><Input id="master-email" type="email" readOnly value={q.data?.email ?? ""} autoComplete="username" /></div>
         {mode === "signup" && <div><label htmlFor="master-name" className="mb-1 block text-sm font-medium">Nome</label><Input id="master-name" required maxLength={100} disabled={busy} value={name} onChange={(event) => setName(event.target.value)} autoComplete="name" /></div>}
+        {mode === "signup" && <div><label htmlFor="master-phone" className="mb-1 block text-sm font-medium">Telefone</label><Input id="master-phone" required type="tel" inputMode="tel" disabled={busy} value={phone} onChange={(event) => setPhone(formatPhone(event.target.value))} placeholder="(XX) XXXXX-XXXX" autoComplete="tel-national" /></div>}
         <div><label htmlFor="master-password" className="mb-1 block text-sm font-medium">Senha</label><Input id="master-password" type="password" required minLength={6} disabled={busy} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete={mode === "signup" ? "new-password" : "current-password"} /></div>
         {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
         <Button type="submit" disabled={busy} aria-busy={busy} className="w-full">{busy && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}{busy ? "Aguarde…" : mode === "signup" ? "Criar conta Master" : "Entrar e aceitar convite"}</Button>
