@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { activateInput, adjustCreditsInput, createMasterInput, masterStatusInput } from "./reseller";
 import { cancelInviteInput, inviteListSchema, respondInviteInput, sendInviteInput } from "./reseller-invites";
 
 // Identity always comes from the session; the database functions re-validate who may act on each invite.
@@ -27,4 +28,118 @@ export const cancelResellerInvite = createServerFn({ method: "POST" }).middlewar
   const { error } = await context.supabase.rpc("reseller_cancel_invite", { _invite_id: data.inviteId });
   if (error) fail(error, "Não foi possível cancelar o convite.");
   return { ok: true };
+});
+
+
+type Ctx = { supabase: any; userId: string };
+const isOwner = async (ctx: Ctx) => {
+  const { data, error } = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId).maybeSingle();
+  if (error) throw new Error("Não foi possível verificar as permissões.");
+  return data?.role === "owner";
+};
+const requireOwner = async (ctx: Ctx) => { if (!(await isOwner(ctx))) throw new Error("Acesso exclusivo do Owner."); };
+/** E-mails only for user IDs the caller could already read through RLS. */
+const emailsFor = async (ids: string[]) => {
+  const unique = [...new Set(ids.filter(Boolean))];
+  if (!unique.length) return {} as Record<string, string | null>;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const { data, error } = await supabaseAdmin.from("profiles").select("id,email").in("id", unique);
+  if (error) throw new Error("Não foi possível carregar os e-mails.");
+  return Object.fromEntries((data ?? []).map((p) => [p.id, p.email])) as Record<string, string | null>;
+};
+
+export const getResellerProfile = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const [owner, master, account, invites] = await Promise.all([
+    isOwner(context),
+    context.supabase.from("reseller_masters").select("id,status").eq("user_id", context.userId).maybeSingle(),
+    context.supabase.from("reseller_accounts").select("id,status").eq("reseller_id", context.userId).maybeSingle(),
+    context.supabase.from("reseller_invites").select("id").eq("invitee_id", context.userId).eq("status", "pending").gt("expires_at", new Date().toISOString()),
+  ]);
+  if (master.error || account.error || invites.error) throw new Error("Não foi possível carregar o perfil comercial.");
+  return { owner, master: master.data ? { id: master.data.id, status: master.data.status } : null, reseller: !!account.data, pendingInvites: invites.data?.length ?? 0 };
+});
+
+export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const master = await context.supabase.from("reseller_masters").select("id,status").eq("user_id", context.userId).maybeSingle();
+  if (master.error) throw new Error("Não foi possível carregar a revenda.");
+  if (!master.data) throw new Error("Acesso exclusivo de Masters.");
+  const id = master.data.id;
+  const [wallet, accounts, tx] = await Promise.all([
+    context.supabase.from("reseller_credit_wallets").select("balance").eq("master_id", id).maybeSingle(),
+    context.supabase.from("reseller_accounts").select("id,reseller_id,plan,status,valid_until,created_at").eq("master_id", id).order("created_at", { ascending: false }),
+    context.supabase.from("reseller_credit_transactions").select("id,amount,balance_after,operation,description,created_at").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
+  ]);
+  if (wallet.error || accounts.error || tx.error) throw new Error("Não foi possível carregar a revenda.");
+  const emails = await emailsFor((accounts.data ?? []).map((a) => a.reseller_id));
+  return {
+    status: master.data.status as "active" | "suspended",
+    balance: wallet.data?.balance ?? 0,
+    accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, plan: a.plan, status: a.status, validUntil: a.valid_until, createdAt: a.created_at })),
+    transactions: tx.data ?? [],
+  };
+});
+
+export const activateReseller = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => activateInput.parse(input)).handler(async ({ data, context }) => {
+  const { data: result, error } = await context.supabase.rpc("reseller_activate", { _account_id: data.accountId, _plan: data.plan, _request_id: data.requestId });
+  if (error) fail(error, "Não foi possível ativar o revendedor.");
+  return result as { duplicate: boolean; balance: number; valid_until: string };
+});
+
+export const getMyResellerAccount = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { data, error } = await context.supabase.from("reseller_accounts").select("plan,status,valid_until,created_at,master_id").eq("reseller_id", context.userId).maybeSingle();
+  if (error) throw new Error("Não foi possível carregar seu vínculo.");
+  if (!data) return null;
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const m = await supabaseAdmin.from("reseller_masters").select("user_id").eq("id", data.master_id).maybeSingle();
+  const emails = await emailsFor(m.data ? [m.data.user_id] : []);
+  return { plan: data.plan, status: data.status, validUntil: data.valid_until, linkedAt: data.created_at, masterEmail: m.data ? emails[m.data.user_id] ?? null : null };
+});
+
+export const getOwnerResellers = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await requireOwner(context);
+  const [masters, wallets, accounts, tx, orders, invites] = await Promise.all([
+    context.supabase.from("reseller_masters").select("id,user_id,status,created_at").order("created_at", { ascending: false }),
+    context.supabase.from("reseller_credit_wallets").select("master_id,balance"),
+    context.supabase.from("reseller_accounts").select("id,reseller_id,master_id,plan,status,valid_until,created_at").order("created_at", { ascending: false }),
+    context.supabase.from("reseller_credit_transactions").select("id,master_id,amount,balance_after,operation,description,created_at").order("created_at", { ascending: false }).limit(300),
+    context.supabase.from("reseller_credit_orders").select("id,master_id,credits_count,amount_cents,status,created_at,paid_at").order("created_at", { ascending: false }).limit(200),
+    context.supabase.rpc("reseller_list_invites"),
+  ]);
+  if ([masters, wallets, accounts, tx, orders, invites].some((r) => r.error)) throw new Error("Não foi possível carregar a revenda.");
+  const emails = await emailsFor([...(masters.data ?? []).map((m) => m.user_id), ...(accounts.data ?? []).map((a) => a.reseller_id)]);
+  const balance = Object.fromEntries((wallets.data ?? []).map((w) => [w.master_id, w.balance]));
+  const masterEmail = Object.fromEntries((masters.data ?? []).map((m) => [m.id, emails[m.user_id] ?? null]));
+  return {
+    masters: (masters.data ?? []).map((m) => ({ id: m.id, email: emails[m.user_id] ?? null, status: m.status, balance: balance[m.id] ?? 0, createdAt: m.created_at, resellers: (accounts.data ?? []).filter((a) => a.master_id === m.id).length })),
+    accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, masterEmail: masterEmail[a.master_id] ?? null, plan: a.plan, status: a.status, validUntil: a.valid_until })),
+    transactions: (tx.data ?? []).map((t) => ({ ...t, masterEmail: masterEmail[t.master_id] ?? null })),
+    orders: (orders.data ?? []).map((o) => ({ ...o, masterEmail: masterEmail[o.master_id] ?? null })),
+    invites: inviteListSchema.parse(invites.data).all,
+  };
+});
+
+export const createResellerMaster = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => createMasterInput.parse(input)).handler(async ({ data, context }) => {
+  await requireOwner(context);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const found = await supabaseAdmin.from("profiles").select("id").ilike("email", data.email.replace(/[\\%_]/g, (c) => `\\${c}`)).limit(2);
+  if (found.error) throw new Error("Não foi possível procurar a conta.");
+  if (found.data?.length !== 1) throw new Error("Nenhuma conta encontrada com este e-mail.");
+  const userId = found.data[0]!.id;
+  if (userId === context.userId) throw new Error("O Owner não pode ser cadastrado como Master.");
+  const { error } = await context.supabase.from("reseller_masters").insert({ user_id: userId });
+  if (error) throw new Error(error.code === "23505" ? "Esta conta já é Master." : error.message || "Não foi possível cadastrar o Master.");
+  return { ok: true };
+});
+
+export const setResellerMasterStatus = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => masterStatusInput.parse(input)).handler(async ({ data, context }) => {
+  await requireOwner(context);
+  const { error } = await context.supabase.from("reseller_masters").update({ status: data.status }).eq("id", data.masterId);
+  if (error) fail(error, "Não foi possível alterar o Master.");
+  return { ok: true };
+});
+
+export const adjustMasterCredits = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => adjustCreditsInput.parse(input)).handler(async ({ data, context }) => {
+  const { data: balance, error } = await context.supabase.rpc("reseller_adjust_credits", { _master_id: data.masterId, _amount: data.amount, _description: data.description, _request_id: data.requestId });
+  if (error) fail(error, "Não foi possível ajustar os créditos.");
+  return { balance: balance as number };
 });

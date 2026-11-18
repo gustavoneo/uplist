@@ -23,8 +23,11 @@ import { Route as AuthenticatedOwnerRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedPaineisRouteImport } from './routes/_authenticated/paineis'
 import { Route as AuthenticatedPainelX3RouteImport } from './routes/_authenticated/painel-x3'
 import { Route as AuthenticatedPersonalizacaoRouteImport } from './routes/_authenticated/personalizacao'
+import { Route as AuthenticatedRevendaRouteImport } from './routes/_authenticated/revenda'
 import { Route as AuthenticatedTrocaDnsRouteImport } from './routes/_authenticated/troca-dns'
 import { Route as AuthenticatedTrocaServidorRouteImport } from './routes/_authenticated/troca-servidor'
+import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated/owner.index'
+import { Route as AuthenticatedOwnerRevendedoresRouteImport } from './routes/_authenticated/owner.revendedores'
 import { Route as ApiPublicCentralBackupRouteImport } from './routes/api/public/central/backup'
 import { Route as ApiPublicJobsDailyBackupRouteImport } from './routes/api/public/jobs/daily-backup'
 
@@ -98,6 +101,11 @@ const AuthenticatedPersonalizacaoRoute =
     path: '/personalizacao',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedRevendaRoute = AuthenticatedRevendaRouteImport.update({
+  id: '/revenda',
+  path: '/revenda',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedTrocaDnsRoute = AuthenticatedTrocaDnsRouteImport.update({
   id: '/troca-dns',
   path: '/troca-dns',
@@ -108,6 +116,17 @@ const AuthenticatedTrocaServidorRoute =
     id: '/troca-servidor',
     path: '/troca-servidor',
     getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedOwnerIndexRoute = AuthenticatedOwnerIndexRouteImport.update({
+  id: '/',
+  path: '/',
+  getParentRoute: () => AuthenticatedOwnerRoute,
+} as any)
+const AuthenticatedOwnerRevendedoresRoute =
+  AuthenticatedOwnerRevendedoresRouteImport.update({
+    id: '/revendedores',
+    path: '/revendedores',
+    getParentRoute: () => AuthenticatedOwnerRoute,
   } as any)
 const ApiPublicCentralBackupRoute = ApiPublicCentralBackupRouteImport.update({
   id: '/api/public/central/backup',
@@ -131,12 +150,15 @@ export interface FileRoutesByFullPath {
   '/manual-apps': typeof AuthenticatedManualAppsRoute
   '/master': typeof AuthenticatedMasterRoute
   '/migracao': typeof AuthenticatedMigracaoRoute
-  '/owner': typeof AuthenticatedOwnerRoute
+  '/owner': typeof AuthenticatedOwnerRouteWithChildren
   '/paineis': typeof AuthenticatedPaineisRoute
   '/painel-x3': typeof AuthenticatedPainelX3Route
   '/personalizacao': typeof AuthenticatedPersonalizacaoRoute
+  '/revenda': typeof AuthenticatedRevendaRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/troca-servidor': typeof AuthenticatedTrocaServidorRoute
+  '/owner/revendedores': typeof AuthenticatedOwnerRevendedoresRoute
+  '/owner/': typeof AuthenticatedOwnerIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
   '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
 }
@@ -149,13 +171,15 @@ export interface FileRoutesByTo {
   '/manual-apps': typeof AuthenticatedManualAppsRoute
   '/master': typeof AuthenticatedMasterRoute
   '/migracao': typeof AuthenticatedMigracaoRoute
-  '/owner': typeof AuthenticatedOwnerRoute
   '/paineis': typeof AuthenticatedPaineisRoute
   '/painel-x3': typeof AuthenticatedPainelX3Route
   '/personalizacao': typeof AuthenticatedPersonalizacaoRoute
+  '/revenda': typeof AuthenticatedRevendaRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/troca-servidor': typeof AuthenticatedTrocaServidorRoute
   '/': typeof AuthenticatedIndexRoute
+  '/owner/revendedores': typeof AuthenticatedOwnerRevendedoresRoute
+  '/owner': typeof AuthenticatedOwnerIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
   '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
 }
@@ -170,13 +194,16 @@ export interface FileRoutesById {
   '/_authenticated/manual-apps': typeof AuthenticatedManualAppsRoute
   '/_authenticated/master': typeof AuthenticatedMasterRoute
   '/_authenticated/migracao': typeof AuthenticatedMigracaoRoute
-  '/_authenticated/owner': typeof AuthenticatedOwnerRoute
+  '/_authenticated/owner': typeof AuthenticatedOwnerRouteWithChildren
   '/_authenticated/paineis': typeof AuthenticatedPaineisRoute
   '/_authenticated/painel-x3': typeof AuthenticatedPainelX3Route
   '/_authenticated/personalizacao': typeof AuthenticatedPersonalizacaoRoute
+  '/_authenticated/revenda': typeof AuthenticatedRevendaRoute
   '/_authenticated/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/_authenticated/troca-servidor': typeof AuthenticatedTrocaServidorRoute
   '/_authenticated/': typeof AuthenticatedIndexRoute
+  '/_authenticated/owner/revendedores': typeof AuthenticatedOwnerRevendedoresRoute
+  '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
   '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
 }
@@ -196,8 +223,11 @@ export interface FileRouteTypes {
     | '/paineis'
     | '/painel-x3'
     | '/personalizacao'
+    | '/revenda'
     | '/troca-dns'
     | '/troca-servidor'
+    | '/owner/revendedores'
+    | '/owner/'
     | '/api/public/central/backup'
     | '/api/public/jobs/daily-backup'
   fileRoutesByTo: FileRoutesByTo
@@ -210,13 +240,15 @@ export interface FileRouteTypes {
     | '/manual-apps'
     | '/master'
     | '/migracao'
-    | '/owner'
     | '/paineis'
     | '/painel-x3'
     | '/personalizacao'
+    | '/revenda'
     | '/troca-dns'
     | '/troca-servidor'
     | '/'
+    | '/owner/revendedores'
+    | '/owner'
     | '/api/public/central/backup'
     | '/api/public/jobs/daily-backup'
   id:
@@ -234,9 +266,12 @@ export interface FileRouteTypes {
     | '/_authenticated/paineis'
     | '/_authenticated/painel-x3'
     | '/_authenticated/personalizacao'
+    | '/_authenticated/revenda'
     | '/_authenticated/troca-dns'
     | '/_authenticated/troca-servidor'
     | '/_authenticated/'
+    | '/_authenticated/owner/revendedores'
+    | '/_authenticated/owner/'
     | '/api/public/central/backup'
     | '/api/public/jobs/daily-backup'
   fileRoutesById: FileRoutesById
@@ -348,6 +383,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPersonalizacaoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/revenda': {
+      id: '/_authenticated/revenda'
+      path: '/revenda'
+      fullPath: '/revenda'
+      preLoaderRoute: typeof AuthenticatedRevendaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/troca-dns': {
       id: '/_authenticated/troca-dns'
       path: '/troca-dns'
@@ -361,6 +403,20 @@ declare module '@tanstack/react-router' {
       fullPath: '/troca-servidor'
       preLoaderRoute: typeof AuthenticatedTrocaServidorRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/owner/': {
+      id: '/_authenticated/owner/'
+      path: '/'
+      fullPath: '/owner/'
+      preLoaderRoute: typeof AuthenticatedOwnerIndexRouteImport
+      parentRoute: typeof AuthenticatedOwnerRoute
+    }
+    '/_authenticated/owner/revendedores': {
+      id: '/_authenticated/owner/revendedores'
+      path: '/revendedores'
+      fullPath: '/owner/revendedores'
+      preLoaderRoute: typeof AuthenticatedOwnerRevendedoresRouteImport
+      parentRoute: typeof AuthenticatedOwnerRoute
     }
     '/api/public/central/backup': {
       id: '/api/public/central/backup'
@@ -379,6 +435,19 @@ declare module '@tanstack/react-router' {
   }
 }
 
+interface AuthenticatedOwnerRouteChildren {
+  AuthenticatedOwnerRevendedoresRoute: typeof AuthenticatedOwnerRevendedoresRoute
+  AuthenticatedOwnerIndexRoute: typeof AuthenticatedOwnerIndexRoute
+}
+
+const AuthenticatedOwnerRouteChildren: AuthenticatedOwnerRouteChildren = {
+  AuthenticatedOwnerRevendedoresRoute: AuthenticatedOwnerRevendedoresRoute,
+  AuthenticatedOwnerIndexRoute: AuthenticatedOwnerIndexRoute,
+}
+
+const AuthenticatedOwnerRouteWithChildren =
+  AuthenticatedOwnerRoute._addFileChildren(AuthenticatedOwnerRouteChildren)
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedBackupsRoute: typeof AuthenticatedBackupsRoute
   AuthenticatedClientesRoute: typeof AuthenticatedClientesRoute
@@ -387,10 +456,11 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedManualAppsRoute: typeof AuthenticatedManualAppsRoute
   AuthenticatedMasterRoute: typeof AuthenticatedMasterRoute
   AuthenticatedMigracaoRoute: typeof AuthenticatedMigracaoRoute
-  AuthenticatedOwnerRoute: typeof AuthenticatedOwnerRoute
+  AuthenticatedOwnerRoute: typeof AuthenticatedOwnerRouteWithChildren
   AuthenticatedPaineisRoute: typeof AuthenticatedPaineisRoute
   AuthenticatedPainelX3Route: typeof AuthenticatedPainelX3Route
   AuthenticatedPersonalizacaoRoute: typeof AuthenticatedPersonalizacaoRoute
+  AuthenticatedRevendaRoute: typeof AuthenticatedRevendaRoute
   AuthenticatedTrocaDnsRoute: typeof AuthenticatedTrocaDnsRoute
   AuthenticatedTrocaServidorRoute: typeof AuthenticatedTrocaServidorRoute
   AuthenticatedIndexRoute: typeof AuthenticatedIndexRoute
@@ -404,10 +474,11 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedManualAppsRoute: AuthenticatedManualAppsRoute,
   AuthenticatedMasterRoute: AuthenticatedMasterRoute,
   AuthenticatedMigracaoRoute: AuthenticatedMigracaoRoute,
-  AuthenticatedOwnerRoute: AuthenticatedOwnerRoute,
+  AuthenticatedOwnerRoute: AuthenticatedOwnerRouteWithChildren,
   AuthenticatedPaineisRoute: AuthenticatedPaineisRoute,
   AuthenticatedPainelX3Route: AuthenticatedPainelX3Route,
   AuthenticatedPersonalizacaoRoute: AuthenticatedPersonalizacaoRoute,
+  AuthenticatedRevendaRoute: AuthenticatedRevendaRoute,
   AuthenticatedTrocaDnsRoute: AuthenticatedTrocaDnsRoute,
   AuthenticatedTrocaServidorRoute: AuthenticatedTrocaServidorRoute,
   AuthenticatedIndexRoute: AuthenticatedIndexRoute,

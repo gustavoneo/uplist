@@ -1,0 +1,123 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { toast } from "sonner";
+import { ArrowLeft, Coins, Handshake, History, Mail, Plus, ShieldCheck, UserCheck, UserX, Users } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
+import { Empty, fmtDate, fmtDateTime, Stat, Statement, StatusBadge } from "@/components/ResellerUI";
+import { adjustMasterCredits, createResellerMaster, getOwnerResellers, setResellerMasterStatus } from "@/lib/reseller.functions";
+import { effectiveStatus, planLabel } from "@/lib/reseller";
+
+export const Route = createFileRoute("/_authenticated/owner/revendedores")({
+  head: () => ({ meta: [
+    { title: "Revendedores · Owner — UpList" }, { name: "description", content: "Administração de Masters, créditos e revendedores do UpList." },
+    { property: "og:title", content: "Revendedores · Owner — UpList" }, { property: "og:description", content: "Administração da rede de revenda do UpList." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex,nofollow" },
+  ] }),
+  component: OwnerResellersPage,
+});
+
+type Master = { id: string; email: string | null; status: string; balance: number };
+
+function OwnerResellersPage() {
+  const { user } = Route.useRouteContext();
+  const read = useServerFn(getOwnerResellers);
+  const create = useServerFn(createResellerMaster);
+  const setStatus = useServerFn(setResellerMasterStatus);
+  const adjust = useServerFn(adjustMasterCredits);
+  const cache = useQueryClient();
+  const key = ["owner-resellers", user.id];
+  const q = useQuery({ queryKey: key, queryFn: () => read() });
+  const [email, setEmail] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [toggle, setToggle] = useState<Master | null>(null);
+  const [credit, setCredit] = useState<{ master: Master; amount: string; description: string; requestId: string } | null>(null);
+  const run = async (op: () => Promise<unknown>, ok: string) => {
+    setBusy(true);
+    try { await op(); await cache.invalidateQueries({ queryKey: key }); toast.success(ok); return true; }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível concluir."); return false; }
+    finally { setBusy(false); }
+  };
+  if (q.isPending) return <p className="py-12 text-muted-foreground">Carregando revenda…</p>;
+  if (q.isError || !q.data) return <div className="space-y-4"><p role="alert">{q.error instanceof Error ? q.error.message : "Não foi possível carregar."}</p><Button onClick={() => q.refetch()}>Tentar novamente</Button></div>;
+  const d = q.data;
+  const active = d.masters.filter((m) => m.status === "active").length;
+  const circulating = d.masters.reduce((s, m) => s + m.balance, 0);
+  const amount = Number(credit?.amount);
+  const validAmount = Number.isInteger(amount) && amount !== 0 && (credit ? credit.master.balance + amount >= 0 : false);
+
+  return <div className="space-y-6">
+    <header className="flex flex-wrap items-center justify-between gap-3">
+      <div><h1 className="flex items-center gap-2 text-2xl font-bold"><Handshake className="h-6 w-6 text-primary" />Revendedores</h1><p className="mt-1 text-sm text-muted-foreground">Owner · Rede de revenda</p></div>
+      <Button variant="outline" asChild><Link to="/master"><ArrowLeft className="mr-2 h-4 w-4" />Painel Owner</Link></Button>
+    </header>
+    <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <Stat label="Masters ativos" value={active} icon={ShieldCheck} />
+      <Stat label="Masters suspensos" value={d.masters.length - active} icon={UserX} />
+      <Stat label="Revendedores" value={d.accounts.length} icon={Users} />
+      <Stat label="Créditos em circulação" value={circulating} icon={Coins} />
+    </div>
+    <Tabs defaultValue="overview">
+      <TabsList className="h-auto w-full flex-wrap justify-start gap-1">
+        <TabsTrigger value="overview">Visão geral</TabsTrigger><TabsTrigger value="masters">Masters</TabsTrigger><TabsTrigger value="accounts">Revendedores</TabsTrigger>
+        <TabsTrigger value="tx">Movimentações</TabsTrigger><TabsTrigger value="orders">Compras</TabsTrigger><TabsTrigger value="invites">Convites</TabsTrigger>
+      </TabsList>
+      <TabsContent value="overview" className="pt-4"><h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><History className="h-5 w-5 text-primary" />Movimentações recentes</h2><Statement rows={d.transactions.slice(0, 10)} showMaster /></TabsContent>
+      <TabsContent value="masters" className="space-y-4 pt-4">
+        <form className="flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end" onSubmit={async (e) => { e.preventDefault(); if (await run(() => create({ data: { email } }), "Master cadastrado.")) setEmail(""); }}>
+          <div className="min-w-0 flex-1"><label htmlFor="new-master" className="mb-2 block text-sm font-medium">E-mail de uma conta existente</label><Input id="new-master" type="email" required disabled={busy} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="revendedor@exemplo.com" /></div>
+          <Button type="submit" disabled={busy}><Plus className="mr-2 h-4 w-4" />Cadastrar Master</Button>
+        </form>
+        {d.masters.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+          <thead className="border-b"><tr><th className="py-3 pr-4">E-mail</th><th className="py-3 pr-4">Status</th><th className="py-3 pr-4 text-right">Saldo</th><th className="py-3 pr-4 text-right">Revendedores</th><th className="py-3 pr-4">Desde</th><th className="py-3 text-right">Ações</th></tr></thead>
+          <tbody>{d.masters.map((m) => <tr key={m.id} className="border-b">
+            <td className="max-w-64 break-words py-3 pr-4">{m.email ?? "—"}</td><td className="py-3 pr-4"><StatusBadge status={m.status} /></td>
+            <td className="py-3 pr-4 text-right font-semibold tabular-nums">{m.balance}</td><td className="py-3 pr-4 text-right tabular-nums">{m.resellers}</td><td className="py-3 pr-4">{fmtDate(m.createdAt)}</td>
+            <td className="py-3"><div className="flex justify-end gap-2">
+              <Button size="sm" variant="outline" disabled={busy} onClick={() => setCredit({ master: m, amount: "", description: "", requestId: crypto.randomUUID() })}><Coins className="mr-1 h-4 w-4" />Créditos</Button>
+              <Button size="sm" variant={m.status === "active" ? "destructive" : "default"} disabled={busy} onClick={() => setToggle(m)}>{m.status === "active" ? <><UserX className="mr-1 h-4 w-4" />Suspender</> : <><UserCheck className="mr-1 h-4 w-4" />Reativar</>}</Button>
+            </div></td>
+          </tr>)}</tbody></table></div> : <Empty>Nenhum Master cadastrado.</Empty>}
+      </TabsContent>
+      <TabsContent value="accounts" className="pt-4">{d.accounts.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+        <thead className="border-b"><tr><th className="py-3 pr-4">Revendedor</th><th className="py-3 pr-4">Master</th><th className="py-3 pr-4">Plano</th><th className="py-3 pr-4">Status</th><th className="py-3">Vencimento</th></tr></thead>
+        <tbody>{d.accounts.map((a) => <tr key={a.id} className="border-b"><td className="max-w-56 break-words py-3 pr-4">{a.email ?? "—"}</td><td className="max-w-56 break-words py-3 pr-4">{a.masterEmail ?? "—"}</td><td className="py-3 pr-4">{a.validUntil ? planLabel(a.plan) : "—"}</td><td className="py-3 pr-4"><StatusBadge status={effectiveStatus(a.status, a.validUntil)} /></td><td className="py-3">{fmtDate(a.validUntil)}</td></tr>)}</tbody>
+      </table></div> : <Empty>Nenhum revendedor vinculado.</Empty>}</TabsContent>
+      <TabsContent value="tx" className="pt-4"><Statement rows={d.transactions} showMaster /></TabsContent>
+      <TabsContent value="orders" className="pt-4">{d.orders.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+        <thead className="border-b"><tr><th className="py-3 pr-4">Data</th><th className="py-3 pr-4">Master</th><th className="py-3 pr-4 text-right">Créditos</th><th className="py-3 pr-4 text-right">Valor</th><th className="py-3 pr-4">Status</th><th className="py-3">Pago em</th></tr></thead>
+        <tbody>{d.orders.map((o) => <tr key={o.id} className="border-b"><td className="py-3 pr-4">{fmtDateTime(o.created_at)}</td><td className="py-3 pr-4">{o.masterEmail ?? "—"}</td><td className="py-3 pr-4 text-right tabular-nums">{o.credits_count}</td><td className="py-3 pr-4 text-right tabular-nums">{(o.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td><td className="py-3 pr-4">{o.status === "paid" ? "Pago" : o.status === "cancelled" ? "Cancelado" : "Pendente"}</td><td className="py-3">{fmtDateTime(o.paid_at)}</td></tr>)}</tbody>
+      </table></div> : <Empty>Nenhuma compra registrada. As compras aparecerão aqui quando o checkout for ativado.</Empty>}</TabsContent>
+      <TabsContent value="invites" className="pt-4">{d.invites.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+        <thead className="border-b"><tr><th className="py-3 pr-4">Master</th><th className="py-3 pr-4">Convidado</th><th className="py-3 pr-4">Enviado</th><th className="py-3 pr-4">Expira</th><th className="py-3">Status</th></tr></thead>
+        <tbody>{d.invites.map((i) => <tr key={i.id} className="border-b"><td className="py-3 pr-4">{i.master_email ?? "—"}</td><td className="py-3 pr-4"><Mail className="mr-1 inline h-4 w-4 text-muted-foreground" />{i.invitee_email ?? "—"}</td><td className="py-3 pr-4">{fmtDate(i.created_at)}</td><td className="py-3 pr-4">{fmtDate(i.expires_at)}</td><td className="py-3"><StatusBadge status={i.status} /></td></tr>)}</tbody>
+      </table></div> : <Empty>Nenhum convite enviado.</Empty>}</TabsContent>
+    </Tabs>
+
+    <AlertDialog open={!!toggle} onOpenChange={(o) => !o && setToggle(null)}>
+      <AlertDialogContent>
+        <AlertDialogHeader><AlertDialogTitle>{toggle?.status === "active" ? "Suspender Master?" : "Reativar Master?"}</AlertDialogTitle>
+          <AlertDialogDescription>{toggle?.email} {toggle?.status === "active" ? "não poderá enviar convites nem ativar revendedores enquanto estiver suspenso." : "voltará a convidar e ativar revendedores."}</AlertDialogDescription></AlertDialogHeader>
+        <AlertDialogFooter><AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel>
+          <AlertDialogAction disabled={busy} onClick={async () => { if (toggle) await run(() => setStatus({ data: { masterId: toggle.id, status: toggle.status === "active" ? "suspended" : "active" } }), "Status atualizado."); setToggle(null); }}>Confirmar</AlertDialogAction></AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+
+    <Dialog open={!!credit} onOpenChange={(o) => !o && !busy && setCredit(null)}>
+      <DialogContent>
+        <DialogHeader><DialogTitle>Ajuste manual de créditos</DialogTitle><DialogDescription>{credit?.master.email} · saldo atual {credit?.master.balance}. Use valores negativos para retirar.</DialogDescription></DialogHeader>
+        {credit && <form id="credit-form" className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (!validAmount) return; if (await run(() => adjust({ data: { masterId: credit.master.id, amount, description: credit.description, requestId: credit.requestId } }), "Créditos ajustados.")) setCredit(null); }}>
+          <div><label htmlFor="credit-amount" className="mb-2 block text-sm font-medium">Quantidade</label><Input id="credit-amount" type="number" step={1} required value={credit.amount} onChange={(e) => setCredit({ ...credit, amount: e.target.value })} placeholder="Ex.: 10 ou -2" /></div>
+          <div><label htmlFor="credit-desc" className="mb-2 block text-sm font-medium">Motivo</label><Input id="credit-desc" required maxLength={200} value={credit.description} onChange={(e) => setCredit({ ...credit, description: e.target.value })} placeholder="Ex.: Bonificação" /></div>
+          {credit.amount !== "" && <p className={`text-sm ${validAmount ? "text-muted-foreground" : "text-destructive"}`}>{validAmount ? `Saldo após o ajuste: ${credit.master.balance + amount}` : "Informe um número inteiro diferente de zero que não deixe o saldo negativo."}</p>}
+        </form>}
+        <DialogFooter><Button variant="outline" disabled={busy} onClick={() => setCredit(null)}>Cancelar</Button><Button type="submit" form="credit-form" disabled={busy || !validAmount}>Confirmar ajuste</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>;
+}

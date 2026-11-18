@@ -1,0 +1,167 @@
+import { createFileRoute, Link } from "@tanstack/react-router";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
+import { useState } from "react";
+import { toast } from "sonner";
+import { AlertTriangle, CalendarClock, Check, Clock, Coins, Handshake, Mail, RefreshCw, Send, ShieldCheck, Users, X, Zap } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Empty, fmtDate, Stat, Statement, StatusBadge } from "@/components/ResellerUI";
+import { activateReseller, cancelResellerInvite, getMasterPanel, getMyResellerAccount, getResellerProfile, listResellerInvites, respondResellerInvite, sendResellerInvite } from "@/lib/reseller.functions";
+import { activationPreview, effectiveStatus, planCredits, planLabel, RESELLER_PLANS, type ResellerPlan } from "@/lib/reseller";
+
+export const Route = createFileRoute("/_authenticated/revenda")({
+  head: () => ({ meta: [
+    { title: "Revenda — UpList" }, { name: "description", content: "Painel de revenda do UpList: revendedores, convites, créditos e extrato." },
+    { property: "og:title", content: "Revenda — UpList" }, { property: "og:description", content: "Gerencie sua rede de revenda UpList." },
+    { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex,nofollow" },
+  ] }),
+  component: ResalePage,
+});
+
+function useRun(keys: unknown[][]) {
+  const cache = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const run = async (op: () => Promise<unknown>, ok: string) => {
+    setBusy(true);
+    try { await op(); await Promise.all(keys.map((queryKey) => cache.invalidateQueries({ queryKey }))); toast.success(ok); return true; }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível concluir."); return false; }
+    finally { setBusy(false); }
+  };
+  return { busy, run };
+}
+
+function ResalePage() {
+  const { user } = Route.useRouteContext();
+  const read = useServerFn(getResellerProfile);
+  const q = useQuery({ queryKey: ["reseller-profile", user.id], queryFn: () => read() });
+  if (q.isPending) return <p className="py-12 text-muted-foreground">Carregando revenda…</p>;
+  if (q.isError || !q.data) return <div className="space-y-4"><p role="alert">Não foi possível carregar a revenda.</p><Button onClick={() => q.refetch()}>Tentar novamente</Button></div>;
+  if (q.data.master) return <MasterPanel userId={user.id} />;
+  return <ResellerArea userId={user.id} owner={q.data.owner} />;
+}
+
+type Account = { id: string; email: string | null; plan: string; status: string; validUntil: string | null };
+
+function MasterPanel({ userId }: { userId: string }) {
+  const read = useServerFn(getMasterPanel);
+  const readInvites = useServerFn(listResellerInvites);
+  const activate = useServerFn(activateReseller);
+  const send = useServerFn(sendResellerInvite);
+  const cancel = useServerFn(cancelResellerInvite);
+  const panelKey = ["master-panel", userId]; const invitesKey = ["reseller-invites", userId];
+  const q = useQuery({ queryKey: panelKey, queryFn: () => read() });
+  const inv = useQuery({ queryKey: invitesKey, queryFn: () => readInvites() });
+  const { busy, run } = useRun([panelKey, invitesKey]);
+  const [email, setEmail] = useState("");
+  const [confirm, setConfirm] = useState<{ account: Account; plan: ResellerPlan; requestId: string } | null>(null);
+  if (q.isPending) return <p className="py-12 text-muted-foreground">Carregando revenda…</p>;
+  if (q.isError || !q.data) return <div className="space-y-4"><p role="alert">{q.error instanceof Error ? q.error.message : "Não foi possível carregar."}</p><Button onClick={() => q.refetch()}>Tentar novamente</Button></div>;
+  const d = q.data;
+  const suspended = d.status !== "active";
+  const withStatus = d.accounts.map((a) => ({ ...a, effective: effectiveStatus(a.status, a.validUntil) }));
+  const count = (s: string) => withStatus.filter((a) => a.effective === s).length;
+  const preview = confirm ? activationPreview(d.balance, confirm.plan) : null;
+
+  return <div className="space-y-6">
+    <header><h1 className="flex items-center gap-2 text-2xl font-bold"><Handshake className="h-6 w-6 text-primary" />Revenda</h1><p className="mt-1 text-sm text-muted-foreground">Master · Sua rede de revendedores</p></header>
+    {suspended && <div role="alert" className="flex items-start gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />Sua conta Master está suspensa. Você pode consultar seus dados, mas não pode convidar nem ativar revendedores.</div>}
+    <Tabs defaultValue="overview">
+      <TabsList className="h-auto w-full flex-wrap justify-start gap-1">
+        <TabsTrigger value="overview">Visão geral</TabsTrigger><TabsTrigger value="resellers">Meus revendedores</TabsTrigger><TabsTrigger value="invites">Convites</TabsTrigger><TabsTrigger value="wallet">Carteira de créditos</TabsTrigger><TabsTrigger value="statement">Extrato</TabsTrigger>
+      </TabsList>
+      <TabsContent value="overview" className="space-y-6 pt-4">
+        <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5">
+          <Stat label="Saldo de créditos" value={d.balance} icon={Coins} />
+          <Stat label="Revendedores" value={d.accounts.length} icon={Users} />
+          <Stat label="Ativos" value={count("active")} icon={ShieldCheck} />
+          <Stat label="Pendentes" value={count("pending")} icon={Clock} />
+          <Stat label="Vencidos" value={count("expired")} icon={CalendarClock} />
+        </div>
+        <section><h2 className="mb-3 text-lg font-bold">Últimas movimentações</h2><Statement rows={d.transactions.slice(0, 8)} /></section>
+      </TabsContent>
+      <TabsContent value="resellers" className="pt-4">{withStatus.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+        <thead className="border-b"><tr><th className="py-3 pr-4">Revendedor</th><th className="py-3 pr-4">Plano</th><th className="py-3 pr-4">Status</th><th className="py-3 pr-4">Vencimento</th><th className="py-3 pr-4 text-right">Créditos</th><th className="py-3 text-right">Ação</th></tr></thead>
+        <tbody>{withStatus.map((a) => <tr key={a.id} className="border-b">
+          <td className="max-w-64 break-words py-3 pr-4">{a.email ?? "—"}</td><td className="py-3 pr-4">{a.validUntil ? planLabel(a.plan) : "A definir"}</td>
+          <td className="py-3 pr-4"><StatusBadge status={a.effective} /></td><td className="py-3 pr-4">{fmtDate(a.validUntil)}</td>
+          <td className="py-3 pr-4 text-right tabular-nums">{planCredits(a.plan)}</td>
+          <td className="py-3 text-right"><Button size="sm" disabled={busy || suspended || a.status === "suspended"} onClick={() => setConfirm({ account: a, plan: a.plan as ResellerPlan, requestId: crypto.randomUUID() })}>{a.validUntil ? <><RefreshCw className="mr-1 h-4 w-4" />Renovar</> : <><Zap className="mr-1 h-4 w-4" />Ativar</>}</Button></td>
+        </tr>)}</tbody></table></div> : <Empty>Nenhum revendedor vinculado. Envie um convite na aba Convites.</Empty>}</TabsContent>
+      <TabsContent value="invites" className="space-y-4 pt-4">
+        <form className="flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end" onSubmit={async (e) => { e.preventDefault(); if (await run(() => send({ data: { email } }), "Convite enviado.")) setEmail(""); }}>
+          <div className="min-w-0 flex-1"><label htmlFor="invite-email" className="mb-2 block text-sm font-medium">E-mail da conta UpList do revendedor</label><Input id="invite-email" type="email" required disabled={busy || suspended} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="revendedor@exemplo.com" /></div>
+          <Button type="submit" disabled={busy || suspended}><Send className="mr-2 h-4 w-4" />Enviar convite</Button>
+        </form>
+        <p className="text-sm text-muted-foreground">O revendedor precisa aceitar o convite dentro do UpList. Convites expiram em 7 dias.</p>
+        {inv.data?.sent.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+          <thead className="border-b"><tr><th className="py-3 pr-4">E-mail</th><th className="py-3 pr-4">Enviado</th><th className="py-3 pr-4">Expira</th><th className="py-3 pr-4">Status</th><th className="py-3 text-right">Ação</th></tr></thead>
+          <tbody>{inv.data.sent.map((i) => <tr key={i.id} className="border-b"><td className="max-w-64 break-words py-3 pr-4"><Mail className="mr-1 inline h-4 w-4 text-muted-foreground" />{i.invitee_email ?? "—"}</td><td className="py-3 pr-4">{fmtDate(i.created_at)}</td><td className="py-3 pr-4">{fmtDate(i.expires_at)}</td><td className="py-3 pr-4"><StatusBadge status={i.status} /></td>
+            <td className="py-3 text-right">{i.status === "pending" && <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => cancel({ data: { inviteId: i.id } }), "Convite cancelado.")}><X className="mr-1 h-4 w-4" />Cancelar</Button>}</td></tr>)}</tbody>
+        </table></div> : <Empty>{inv.isPending ? "Carregando convites…" : "Nenhum convite enviado."}</Empty>}
+      </TabsContent>
+      <TabsContent value="wallet" className="space-y-4 pt-4">
+        <div className="max-w-md rounded-lg border bg-card p-6"><Coins className="h-6 w-6 text-primary" /><p className="mt-4 text-5xl font-bold tabular-nums">{d.balance}</p><p className="text-muted-foreground">créditos disponíveis</p></div>
+        <div className="grid max-w-md grid-cols-3 gap-2 text-center text-sm">{RESELLER_PLANS.map((p) => <div key={p.id} className="rounded-md border p-3"><p className="font-bold">{p.label}</p><p className="text-muted-foreground">{p.credits} crédito{p.credits > 1 ? "s" : ""} · 30 dias</p></div>)}</div>
+        <p className="text-sm text-muted-foreground">O saldo só muda por compras, ativações, renovações ou ajustes do Owner. A compra de créditos estará disponível em breve.</p>
+      </TabsContent>
+      <TabsContent value="statement" className="pt-4"><Statement rows={d.transactions} /></TabsContent>
+    </Tabs>
+
+    <Dialog open={!!confirm} onOpenChange={(o) => !o && !busy && setConfirm(null)}>
+      <DialogContent>
+        <DialogHeader><DialogTitle>{confirm?.account.validUntil ? "Confirmar renovação" : "Confirmar ativação"}</DialogTitle><DialogDescription>Esta operação adiciona 30 dias e desconta créditos da sua carteira.</DialogDescription></DialogHeader>
+        {confirm && preview && <div className="space-y-4">
+          <dl className="grid grid-cols-2 gap-y-2 text-sm"><dt className="text-muted-foreground">Revendedor</dt><dd className="break-words font-medium">{confirm.account.email ?? "—"}</dd>
+            <dt className="self-center text-muted-foreground">Plano</dt><dd><Select value={confirm.plan} onValueChange={(plan) => setConfirm({ ...confirm, plan: plan as ResellerPlan })}><SelectTrigger aria-label="Plano"><SelectValue /></SelectTrigger><SelectContent>{RESELLER_PLANS.map((p) => <SelectItem key={p.id} value={p.id}>{p.label} · {p.credits} crédito{p.credits > 1 ? "s" : ""}</SelectItem>)}</SelectContent></Select></dd>
+            <dt className="text-muted-foreground">Créditos descontados</dt><dd className="font-semibold tabular-nums">{preview.cost}</dd>
+            <dt className="text-muted-foreground">Saldo atual</dt><dd className="tabular-nums">{d.balance}</dd>
+            <dt className="text-muted-foreground">Saldo após a operação</dt><dd className={`font-semibold tabular-nums ${preview.allowed ? "" : "text-destructive"}`}>{preview.remaining}</dd></dl>
+          {!preview.allowed && <p role="alert" className="text-sm text-destructive">Créditos insuficientes para este plano.</p>}
+        </div>}
+        <DialogFooter><Button variant="outline" disabled={busy} onClick={() => setConfirm(null)}>Cancelar</Button>
+          <Button disabled={busy || !preview?.allowed} onClick={async () => { if (confirm && await run(() => activate({ data: { accountId: confirm.account.id, plan: confirm.plan, requestId: confirm.requestId } }), "Revendedor liberado por 30 dias.")) setConfirm(null); }}><Check className="mr-2 h-4 w-4" />Confirmar</Button></DialogFooter>
+      </DialogContent>
+    </Dialog>
+  </div>;
+}
+
+function ResellerArea({ userId, owner }: { userId: string; owner: boolean }) {
+  const readInvites = useServerFn(listResellerInvites);
+  const readAccount = useServerFn(getMyResellerAccount);
+  const respond = useServerFn(respondResellerInvite);
+  const invitesKey = ["reseller-invites", userId]; const accountKey = ["reseller-account", userId];
+  const inv = useQuery({ queryKey: invitesKey, queryFn: () => readInvites() });
+  const acc = useQuery({ queryKey: accountKey, queryFn: () => readAccount() });
+  const { busy, run } = useRun([invitesKey, accountKey, ["reseller-profile", userId]]);
+  if (inv.isPending || acc.isPending) return <p className="py-12 text-muted-foreground">Carregando revenda…</p>;
+  if (inv.isError || acc.isError) return <div className="space-y-4"><p role="alert">Não foi possível carregar a revenda.</p><Button onClick={() => { void inv.refetch(); void acc.refetch(); }}>Tentar novamente</Button></div>;
+  const pending = (inv.data?.received ?? []).filter((i) => i.status === "pending");
+  const account = acc.data;
+  const status = account ? effectiveStatus(account.status, account.validUntil) : null;
+
+  return <div className="space-y-6">
+    <header><h1 className="flex items-center gap-2 text-2xl font-bold"><Handshake className="h-6 w-6 text-primary" />Revenda</h1><p className="mt-1 text-sm text-muted-foreground">{account ? "Seu vínculo comercial" : "Convites de revenda"}</p></header>
+    {owner && <div className="rounded-lg border bg-card p-4 text-sm">Você é o Owner da plataforma. <Link to="/owner/revendedores" className="font-semibold text-primary underline-offset-4 hover:underline">Abrir administração de revendedores</Link></div>}
+    {account && status && <section className="max-w-xl rounded-lg border bg-card p-6">
+      <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold">Seu vínculo</h2><StatusBadge status={status} /></div>
+      <dl className="mt-4 grid grid-cols-2 gap-y-2 text-sm"><dt className="text-muted-foreground">Master</dt><dd className="break-words">{account.masterEmail ?? "—"}</dd>
+        <dt className="text-muted-foreground">Plano</dt><dd>{account.validUntil ? planLabel(account.plan) : "A definir pelo Master"}</dd>
+        <dt className="text-muted-foreground">Vencimento</dt><dd>{fmtDate(account.validUntil)}</dd>
+        <dt className="text-muted-foreground">Vinculado em</dt><dd>{fmtDate(account.linkedAt)}</dd></dl>
+      {status === "pending" && <p className="mt-4 rounded-md bg-muted p-3 text-sm">Vínculo aceito. Aguardando a ativação pelo seu Master.</p>}
+      {status === "expired" && <p className="mt-4 rounded-md bg-muted p-3 text-sm">Sua assinatura venceu. Fale com seu Master para renovar.</p>}
+    </section>}
+    {!account && <section className="space-y-3">
+      <h2 className="text-lg font-bold">Convites recebidos</h2>
+      {pending.length ? pending.map((i) => <article key={i.id} className="flex flex-col gap-4 rounded-lg border bg-card p-5 sm:flex-row sm:items-center sm:justify-between">
+        <div><p className="font-semibold">Convite de revenda</p><p className="mt-1 break-words text-sm"><Mail className="mr-1 inline h-4 w-4 text-muted-foreground" />Master: {i.master_email ?? "—"}</p><p className="mt-1 text-xs text-muted-foreground">Recebido em {fmtDate(i.created_at)} · expira em {fmtDate(i.expires_at)}</p></div>
+        <div className="flex gap-2"><Button variant="outline" disabled={busy} onClick={() => run(() => respond({ data: { inviteId: i.id, accept: false } }), "Convite recusado.")}><X className="mr-1 h-4 w-4" />Recusar</Button>
+          <Button disabled={busy} onClick={() => run(() => respond({ data: { inviteId: i.id, accept: true } }), "Convite aceito.")}><Check className="mr-1 h-4 w-4" />Aceitar</Button></div>
+      </article>) : <Empty>Você não tem convites pendentes.</Empty>}
+    </section>}
+  </div>;
+}

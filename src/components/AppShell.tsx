@@ -10,6 +10,7 @@ import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
 import { areaAvailable } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
 import { MySubscription } from "@/components/MySubscription";
+import { ResaleNavLinks } from "@/components/ResaleNavLinks";
 import type { LicenseState } from "@/lib/license";
 
 const NAV = [
@@ -95,6 +96,7 @@ export function AppShell({ children, email, access, license = null }: { children
           )}
         </Link>
       ))}
+      <ResaleNavLinks mini={mini} owner={master} onNavigate={() => setOpen(false)} />
       {master && <Link to="/master" onClick={() => setOpen(false)} title="Owner" className="mt-3 flex items-center gap-3 border-t border-sidebar-border px-3 py-3 text-sm font-bold text-sidebar-foreground"><Users className="h-5 w-5 shrink-0" />{!mini && "Owner"}</Link>}
     </nav>
   );
