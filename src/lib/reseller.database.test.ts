@@ -16,7 +16,7 @@ async function as<T = Record<string, unknown>>(uid: string, sql: string, params:
   await db.exec(`RESET ROLE; SELECT set_config('app.uid','${uid}',false); SET ROLE authenticated;`);
   try { return (await db.query<T>(sql, params)).rows; } finally { await db.exec("RESET ROLE"); }
 }
-const balance = async (id: string) => (await db.query<{ balance: number }>("SELECT balance FROM reseller_credit_wallets WHERE master_id=$1", [id])).rows[0].balance;
+const balance = async (id: string) => (await db.query<{ balance: number }>("SELECT balance FROM reseller_credit_wallets WHERE master_id=$1", [id])).rows[0]!.balance;
 
 beforeAll(async () => {
   db = new PGlite();
@@ -32,9 +32,9 @@ beforeAll(async () => {
     CREATE POLICY a ON public.admin_audit FOR SELECT TO authenticated USING (public.is_uplist_owner());
     INSERT INTO public.admin_audit(note) VALUES ('global');`);
   await db.exec(readFileSync("drizzle/migrations/0029_reseller_module_structure.sql", "utf8"));
-  master1 = (await as<{ id: string }>(OWNER, "INSERT INTO reseller_masters(user_id) VALUES ($1) RETURNING id", [M1]))[0].id;
-  master2 = (await as<{ id: string }>(OWNER, "INSERT INTO reseller_masters(user_id) VALUES ($1) RETURNING id", [M2]))[0].id;
-  acc1 = (await as<{ id: string }>(M1, "INSERT INTO reseller_accounts(reseller_id, master_id, plan, status, valid_until) VALUES ($1,$2,'pro','active',now()+interval '1 year') RETURNING id", [R1, master1]))[0].id;
+  master1 = (await as<{ id: string }>(OWNER, "INSERT INTO reseller_masters(user_id) VALUES ($1) RETURNING id", [M1]))[0]!.id;
+  master2 = (await as<{ id: string }>(OWNER, "INSERT INTO reseller_masters(user_id) VALUES ($1) RETURNING id", [M2]))[0]!.id;
+  acc1 = (await as<{ id: string }>(M1, "INSERT INTO reseller_accounts(reseller_id, master_id, plan, status, valid_until) VALUES ($1,$2,'pro','active',now()+interval '1 year') RETURNING id", [R1, master1]))[0]!.id;
   await as(M2, "INSERT INTO reseller_accounts(reseller_id, master_id) VALUES ($1,$2)", [R2, master2]);
 }, 30000);
 afterAll(async () => { await db.close(); });
@@ -97,7 +97,7 @@ it("debits plan cost once per request and adds 30 days", async () => {
   expect(row).toEqual({ status: "active", days: 30 });
   await as(OWNER, "SELECT reseller_adjust_credits($1,1,'Carga',$2)", [master1, req()]);
   await as(M1, "SELECT reseller_activate($1,'pro',$2)", [acc1, req()]);
-  expect((await as<{ days: number }>(M1, "SELECT round(extract(epoch FROM valid_until-now())/86400)::int AS days FROM reseller_accounts WHERE id=$1", [acc1]))[0].days).toBe(60);
+  expect((await as<{ days: number }>(M1, "SELECT round(extract(epoch FROM valid_until-now())/86400)::int AS days FROM reseller_accounts WHERE id=$1", [acc1]))[0]!.days).toBe(60);
   expect(await balance(master1)).toBe(0);
   const ops = await as<{ operation: string; amount: number; balance_after: number }>(M1, "SELECT operation, amount, balance_after FROM reseller_credit_transactions ORDER BY created_at, balance_after DESC");
   expect(ops.map((o) => o.operation)).toEqual(["adjustment", "activation", "adjustment", "renewal"]);
@@ -107,18 +107,18 @@ it("an expired subscription restarts 30 days from today", async () => {
   await as(OWNER, "UPDATE reseller_accounts SET valid_until=now()-interval '10 days', status='expired' WHERE id=$1", [acc1]);
   await as(OWNER, "SELECT reseller_adjust_credits($1,1,'Carga',$2)", [master1, req()]);
   await as(M1, "SELECT reseller_activate($1,'start',$2)", [acc1, req()]);
-  expect((await as<{ days: number }>(M1, "SELECT round(extract(epoch FROM valid_until-now())/86400)::int AS days FROM reseller_accounts WHERE id=$1", [acc1]))[0].days).toBe(30);
+  expect((await as<{ days: number }>(M1, "SELECT round(extract(epoch FROM valid_until-now())/86400)::int AS days FROM reseller_accounts WHERE id=$1", [acc1]))[0]!.days).toBe(30);
 });
 
 it("a master cannot spend credits on another master's reseller", async () => {
-  const other = (await as<{ id: string }>(OWNER, "SELECT id FROM reseller_accounts WHERE master_id=$1", [master2]))[0].id;
+  const other = (await as<{ id: string }>(OWNER, "SELECT id FROM reseller_accounts WHERE master_id=$1", [master2]))[0]!.id;
   await as(OWNER, "SELECT reseller_adjust_credits($1,5,'Carga',$2)", [master1, req()]);
   await expect(as(M1, "SELECT reseller_activate($1,'start',$2)", [other, req()])).rejects.toThrow("não pertence");
   expect(await balance(master1)).toBe(5);
 });
 
 it("a paid order credits the wallet only once", async () => {
-  const [o] = await db.query<{ id: string }>("INSERT INTO reseller_credit_orders(master_id,credits_count,amount_cents,external_id) VALUES ($1,10,15000,'pix-1') RETURNING id", [master2]).then((r) => r.rows);
+  const o = await db.query<{ id: string }>("INSERT INTO reseller_credit_orders(master_id,credits_count,amount_cents,external_id) VALUES ($1,10,15000,'pix-1') RETURNING id", [master2]).then((r) => r.rows[0]!);
   await as(OWNER, "SELECT reseller_confirm_order($1)", [o.id]);
   await as(OWNER, "SELECT reseller_confirm_order($1)", [o.id]);
   expect(await balance(master2)).toBe(10);
