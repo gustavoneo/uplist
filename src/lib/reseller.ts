@@ -17,7 +17,18 @@ export function effectiveStatus(status: string, validUntil: string | null, now =
   return status as AccountStatus;
 }
 export const STATUS_LABEL: Record<string, string> = { pending: "Pendente", active: "Ativo", suspended: "Suspenso", expired: "Vencido", accepted: "Aceito", rejected: "Recusado", cancelled: "Cancelado" };
-export const OPERATION_LABEL: Record<string, string> = { purchase: "Compra", activation: "Ativação", renewal: "Renovação", adjustment: "Ajuste" };
+export const OPERATION_LABEL: Record<string, string> = { purchase: "Compra", activation: "Ativação", renewal: "Renovação", upgrade: "Upgrade", adjustment: "Ajuste" };
+
+/** Commercial change preview; the locked database operation remains authoritative. */
+export function planChangePreview(balance: number, plan: string, account: { plan: string; status: string; validUntil: string | null }, now = Date.now()) {
+  const active = account.status === "active" && !!account.validUntil && new Date(account.validUntil).getTime() > now;
+  const difference = planCredits(plan) - planCredits(account.plan);
+  const downgrade = active && difference < 0;
+  const operation = active && difference > 0 ? "upgrade" : account.validUntil ? "renewal" : "activation";
+  const cost = downgrade ? 0 : operation === "upgrade" ? difference : planCredits(plan);
+  const expires = operation === "upgrade" ? account.validUntil : new Date(Math.max(now, account.validUntil ? new Date(account.validUntil).getTime() : now) + 30 * 86400000).toISOString();
+  return { operation, cost, remaining: balance - cost, allowed: !downgrade && account.status !== "suspended" && cost > 0 && balance >= cost, downgrade, expires };
+}
 
 /** Preview shown before confirming an activation/renewal. */
 export function activationPreview(balance: number, plan: string) {

@@ -1,4 +1,5 @@
 # Connected panels
+- Commercial plan-change previews mirror the locked reseller_activate RPC; immutable requested plan/result expiry metadata makes upgrades replay-safe despite later renewals or edited descriptions.
 - Commercial contact edits use authenticated caller-RLS updates of name/phone only: Owner edits Masters, active Masters edit explicit own linked account IDs; login and entitlement remain untouched.
 - Sent registration invite removal archives only the authorized issuer's row and cancels pending tokens in a locked RPC; accepted identities/licenses remain intact, and lists filter hidden_at.
 - Master registration invites use hashed one-use tokens, Owner-only issuance and verified email-bound consumption; server-resolved commercial Masters re-enter Revenda, never direct trial. Keep commercial roles outside user_roles and preserve direct signup.

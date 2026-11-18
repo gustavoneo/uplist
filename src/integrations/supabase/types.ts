@@ -604,6 +604,8 @@ export type Database = {
           operation: string
           reference_id: string | null
           request_id: string | null
+          requested_plan: string | null
+          resulting_valid_until: string | null
         }
         Insert: {
           amount: number
@@ -615,6 +617,8 @@ export type Database = {
           operation: string
           reference_id?: string | null
           request_id?: string | null
+          requested_plan?: string | null
+          resulting_valid_until?: string | null
         }
         Update: {
           amount?: number
@@ -626,6 +630,8 @@ export type Database = {
           operation?: string
           reference_id?: string | null
           request_id?: string | null
+          requested_plan?: string | null
+          resulting_valid_until?: string | null
         }
         Relationships: [
           {

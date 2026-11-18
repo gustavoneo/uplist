@@ -17,7 +17,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Empty, fmtDate, Stat, Statement, StatusBadge } from "@/components/ResellerUI";
 import { activateReseller, cancelResellerInvite, getMasterPanel, getMyResellerAccount, getResellerProfile, listResellerInvites, respondResellerInvite, sendResellerInvite, requestMasterCredits } from "@/lib/reseller.functions";
-import { activationPreview, effectiveStatus, planCredits, planLabel, RESELLER_PLANS, creditPackageCents, creditDiscountPercent, type ResellerPlan } from "@/lib/reseller";
+import { planChangePreview, effectiveStatus, planCredits, planLabel, RESELLER_PLANS, creditPackageCents, creditDiscountPercent, type ResellerPlan } from "@/lib/reseller";
 import { planFor } from "@/lib/license-plans";
 import { ResellerContactDialog } from "@/components/ResellerContactDialog";
 import { editResellerClientContact } from "@/lib/reseller.functions";
@@ -85,7 +85,7 @@ function MasterPanel({ userId }: { userId: string }) {
   const suspended = d.status !== "active";
   const withStatus = d.accounts.map((a) => ({ ...a, effective: effectiveStatus(a.status, a.validUntil) }));
   const count = (s: string) => withStatus.filter((a) => a.effective === s).length;
-  const preview = confirm ? activationPreview(d.balance, confirm.plan) : null;
+  const preview = confirm ? planChangePreview(d.balance, confirm.plan, confirm.account) : null;
   const filtered = withStatus.filter((a) => `${a.name ?? ""} ${a.email ?? ""} ${a.phone ?? ""}`.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR")));
 
   return <div className="master-workspace min-w-0 space-y-6">
@@ -143,17 +143,19 @@ function MasterPanel({ userId }: { userId: string }) {
     <Dialog open={!!purchase} onOpenChange={(o) => !o && !busy && setPurchase(null)}><DialogContent><DialogHeader><DialogTitle>Solicitar créditos</DialogTitle><DialogDescription>O pedido não altera seu saldo. Combine o pagamento diretamente com o Owner.</DialogDescription></DialogHeader>{purchase && <div className="space-y-2"><p>{purchase.credits.toLocaleString("pt-BR")} créditos · {formatCreditPrice(creditPackageCents(purchase.credits))}</p>{creditDiscountPercent(purchase.credits) > 0 && <p className="text-sm text-success">Desconto de {creditDiscountPercent(purchase.credits)}% aplicado</p>}</div>}<DialogFooter><Button variant="outline" disabled={busy} onClick={() => setPurchase(null)}>Cancelar</Button><Button disabled={busy || suspended} onClick={async () => { if (purchase && await run(() => request({ data: purchase }), "Pedido enviado ao Owner.")) setPurchase(null); }}>Confirmar pedido</Button></DialogFooter></DialogContent></Dialog>
     <Dialog open={!!confirm} onOpenChange={(o) => !o && !busy && setConfirm(null)}>
       <DialogContent>
-        <DialogHeader><DialogTitle>{confirm?.account.validUntil ? "Confirmar renovação" : "Confirmar ativação"}</DialogTitle><DialogDescription>Esta operação adiciona 30 dias e desconta créditos da sua carteira.</DialogDescription></DialogHeader>
+        <DialogHeader><DialogTitle>{preview?.operation === "upgrade" ? "Confirmar upgrade" : confirm?.account.validUntil ? "Confirmar renovação (+30 dias)" : "Confirmar ativação"}</DialogTitle><DialogDescription>{preview?.operation === "upgrade" ? "Somente a diferença de créditos será descontada. O vencimento será mantido." : "Esta operação adiciona 30 dias e desconta o valor completo do plano."}</DialogDescription></DialogHeader>
         {confirm && preview && <div className="space-y-4">
           <dl className="grid grid-cols-2 gap-y-2 text-sm"><dt className="text-muted-foreground">Revendedor</dt><dd className="break-words font-medium">{confirm.account.email ?? "—"}</dd>
-            <dt className="self-center text-muted-foreground">Plano</dt><dd><Select value={confirm.plan} onValueChange={(plan) => setConfirm({ ...confirm, plan: plan as ResellerPlan })}><SelectTrigger aria-label="Plano"><SelectValue /></SelectTrigger><SelectContent>{RESELLER_PLANS.map((p) => <SelectItem key={p.id} value={p.id}>{p.label} · {p.credits} crédito{p.credits > 1 ? "s" : ""}</SelectItem>)}</SelectContent></Select></dd>
+            <dt className="self-center text-muted-foreground">Plano</dt><dd><Select disabled={busy} value={confirm.plan} onValueChange={(plan) => setConfirm({ ...confirm, plan: plan as ResellerPlan, requestId: crypto.randomUUID() })}><SelectTrigger aria-label="Plano"><SelectValue /></SelectTrigger><SelectContent>{RESELLER_PLANS.map((p) => <SelectItem key={p.id} value={p.id}>{p.label} · {p.credits} crédito{p.credits > 1 ? "s" : ""}</SelectItem>)}</SelectContent></Select></dd>
             <dt className="text-muted-foreground">Créditos descontados</dt><dd className="font-semibold tabular-nums">{preview.cost}</dd>
             <dt className="text-muted-foreground">Saldo atual</dt><dd className="tabular-nums">{d.balance}</dd>
             <dt className="text-muted-foreground">Saldo após a operação</dt><dd className={`font-semibold tabular-nums ${preview.allowed ? "" : "text-destructive"}`}>{preview.remaining}</dd></dl>
-          {!preview.allowed && <p role="alert" className="text-sm text-destructive">Créditos insuficientes para este plano.</p>}
+          <p className="text-sm">Vencimento {preview.operation === "upgrade" ? "mantido" : "após a operação"}: <strong>{fmtDate(preview.expires)}</strong></p>
+          {preview.operation === "upgrade" && <p className="text-sm text-muted-foreground">Diferença: {planCredits(confirm.plan)} − {planCredits(confirm.account.plan)} = {preview.cost} crédito(s). Limite imediato: {Number.isFinite(planFor(confirm.plan, false).macs) ? `${planFor(confirm.plan, false).macs} aparelhos` : "aparelhos ilimitados"}.</p>}
+          {preview.downgrade ? <p role="alert" className="text-sm text-destructive">Não é possível reduzir o plano antes do vencimento. O plano atual permanece ativo, sem devolução de créditos.</p> : !preview.allowed && <p role="alert" className="text-sm text-destructive">Créditos insuficientes para este plano.</p>}
         </div>}
         <DialogFooter><Button variant="outline" disabled={busy} onClick={() => setConfirm(null)}>Cancelar</Button>
-          <Button disabled={busy || suspended || !preview?.allowed} onClick={async () => { if (confirm && await run(() => activate({ data: { accountId: confirm.account.id, plan: confirm.plan, requestId: confirm.requestId } }), "Revendedor liberado por 30 dias.")) setConfirm(null); }}><Check className="mr-2 h-4 w-4" />Confirmar</Button></DialogFooter>
+          <Button disabled={busy || suspended || !preview?.allowed} onClick={async () => { if (confirm && await run(() => activate({ data: { accountId: confirm.account.id, plan: confirm.plan, requestId: confirm.requestId } }), preview?.operation === "upgrade" ? "Plano atualizado, mantendo o vencimento." : "Revendedor liberado por 30 dias.")) setConfirm(null); }}><Check className="mr-2 h-4 w-4" />Confirmar</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   </div>;
