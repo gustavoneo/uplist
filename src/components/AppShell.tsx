@@ -12,7 +12,6 @@ import { Button } from "@/components/ui/button";
 import { MySubscription } from "@/components/MySubscription";
 import { ResaleNavLinks } from "@/components/ResaleNavLinks";
 import type { LicenseState } from "@/lib/license";
-import { isDirectLicense } from "@/lib/commercial-license";
 
 const NAV = [
   { to: "/clientes", label: "Clientes", hint: "Cadastro e dispositivos", icon: Users },

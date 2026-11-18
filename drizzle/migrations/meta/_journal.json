@@ -225,6 +225,13 @@
       "when": 1794976871570,
       "tag": "0031_commercial_license_separation",
       "breakpoints": true
+    },
+    {
+      "idx": 32,
+      "version": "7",
+      "when": 1794977232014,
+      "tag": "0032_commercial_suspension_cancel_guard",
+      "breakpoints": true
     }
   ]
 }

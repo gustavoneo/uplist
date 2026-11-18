@@ -1,6 +1,7 @@
 # Commercial licensing separation
 - [x] Audit live commercial schema, licensing, RLS, management screens and direct-account compatibility; 122 existing regression tests pass. Reported main.tsx/applyAttachedFileSpec is absent.
-- [ ] Implement and validate the audited direct/commercial separation — awaiting approval of the audit-first implementation plan; no application code or live data changed during audit.
+- [x] Implement approved commercial-before-direct licensing, Owner subscription independence, Master management-only scope, Reseller expiry/limits, restrictive data policies, concurrent device guards, fixed-package requests, Owner payment confirmation and matched idempotency. 203 focused tests pass, including 24 real local PostgreSQL tests with separate concurrent connections; current preview build OK. Signed-in invitation access, zero-balance Master request/readback and paid-feature denial verified on desktop/mobile; temporary test records removed, existing wallets/customer data/Owner untouched.
+- [ ] Verify Owner payment-confirmation UI and accepted pending/active/expired Reseller screen readback — blocked: no requester account/authorized Owner session; backend/server rules tested, but these production-role screens were not exercised. Shared-backend concurrency schema creation denied; real concurrent applied-SQL tests ran on isolated local PostgreSQL instead.
 
 # Growth readiness
 - [x] Trigger the existing owner-scoped Central cloud backup once on authenticated app entry after license/feature admission, without blocking access or replaying on navigation/token refresh. Twenty-seven focused tests pass and preview build OK; reported src/main.tsx/applyAttachedFileSpec is absent.

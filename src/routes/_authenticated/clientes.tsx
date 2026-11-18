@@ -22,6 +22,7 @@ import { PlaylistDialog } from "@/components/PlaylistDialog";
 import { sendPlaylistTo, readPlaylistsFrom } from "@/lib/device-session";
 import type { Playlist } from "@/lib/clients";
 import { needsDeviceKey } from "@/lib/portal-drivers";
+import { getResellerProfile } from "@/lib/reseller.functions";
 
 const directoryOptions = (userId: string, input: DirectoryInput) => queryOptions({
   queryKey: ["client-directory", userId, input],
@@ -30,7 +31,11 @@ const directoryOptions = (userId: string, input: DirectoryInput) => queryOptions
 });
 
 export const Route = createFileRoute("/_authenticated/clientes")({
-  loader: ({ context }) => context.queryClient.ensureQueryData(directoryOptions(context.user.id, directoryInput.parse({}))).then(() => undefined),
+  loader: async ({ context }) => {
+    const commercial = await getResellerProfile();
+    if (commercial.master || commercial.reseller) return;
+    await context.queryClient.ensureQueryData(directoryOptions(context.user.id, directoryInput.parse({})));
+  },
   pendingComponent: () => <div className="p-8 text-muted-foreground">Carregando clientes…</div>,
   errorComponent: ({ reset }) => <div className="space-y-4 p-8"><p role="alert">Não foi possível carregar os clientes.</p><Button onClick={reset}>Tentar novamente</Button></div>,
   head: () => ({

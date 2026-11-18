@@ -50,7 +50,7 @@ function Gate() {
     refetchIntervalInBackground: false,
   });
   const lic = q.data;
-  useLoginBackup(user.id, !!lic?.valid && lic.allowed !== false && !lic.needsPhone && areaAvailable("/backups", settings, master, permissions));
+  useLoginBackup(user.id, !management && lic?.scope !== "management" && !!lic?.valid && lic.allowed !== false && !lic.needsPhone && areaAvailable("/backups", settings, master, permissions));
 
   if (management) {
     if (commercialQ.isPending) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
