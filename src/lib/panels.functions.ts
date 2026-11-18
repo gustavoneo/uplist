@@ -26,7 +26,7 @@ import { kofficeSessionSchema } from "./koffice-browser";
 import { DEFAULT_OFFICE_BRIDGE_URL, officeBridgeUrl } from "./office-bridge";
 import { z } from "zod";
 import { openSession, sealSession } from "./panel-session.server";
-import { synchronizePanelAccount } from "./panel-sync.server";
+import { synchronizePanelAccount, assertPanelLoginAvailable } from "./panel-sync.server";
 import { withProgestorRecovery } from "./progestor-recovery.server";
 
 type Context = { supabase: SupabaseClient<Database>; userId: string };
@@ -128,6 +128,7 @@ export const connectPanel = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     const server = await ownedServer(context, data.connectionId);
     if (server.engine === "koffice") throw new Error("Conecte o painel Office pelo navegador.");
+    await assertPanelLoginAvailable(context, data.connectionId);
     const session = server.engine === "warez" ? await loginWarez(data.username, data.password)
       : await loginProgestor(data.username, data.password);
     const binding = `${server.id}:${server.engine}:${server.panel_url}`;

@@ -3,6 +3,7 @@ import type { Database } from "@/integrations/supabase/types";
 import { assertAnyFeature } from "./feature-access";
 import { panelCanConnect, panelCanTrySigma } from "./panels";
 import { panelSyncClaimSchema } from "./panel-sync";
+import { syncCountdown, syncRemainingSeconds } from "./panel-sync";
 import { openSession } from "./panel-session.server";
 import { readProgestorAccount } from "./progestor.server";
 import { withProgestorRecovery } from "./progestor-recovery.server";
@@ -10,6 +11,13 @@ import { readWarezAccount } from "./warez.server";
 import type { PanelHealth } from "./panel-recovery";
 
 export type SyncContext = { supabase: SupabaseClient<Database>; userId: string };
+export async function assertPanelLoginAvailable(context: SyncContext, id: string) {
+  await assertAnyFeature(context.supabase, ["paineis"]);
+  const state = await context.supabase.from("panel_sync_state").select("next_sync_at").eq("user_id", context.userId).eq("connection_id", id).maybeSingle();
+  if (state.error) throw new Error("Não foi possível verificar o intervalo de sincronização.");
+  const remaining = syncRemainingSeconds(state.data?.next_sync_at ?? undefined);
+  if (remaining > 0) throw new Error(`Aguarde ${syncCountdown(remaining)} antes de conectar novamente.`);
+}
 export async function reserveSync(context: SyncContext, id: string) {
   await assertAnyFeature(context.supabase, ["paineis"]);
   const result = await context.supabase.from("panel_servers").select("id,engine,panel_url,session_ciphertext,session_binding")

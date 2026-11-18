@@ -66,6 +66,9 @@ export function PanelConnectionRecovery({ userId, allowed, children }: { userId:
           if (claim.claimId) await finishSync({ data: { connectionId: id, claimId: claim.claimId, health: result } });
           return { ...result, nextSyncAt: claim.nextSyncAt };
         } catch (error) {
+          // If the lock cannot be read, fail closed locally instead of polling every second.
+          if (!nextSync.current.get(id) || syncRemainingSeconds(nextSync.current.get(id)) === 0)
+            nextSync.current.set(id, new Date(Date.now() + PANEL_SYNC_INTERVAL_MS).toISOString());
           return { status: "unavailable", message: error instanceof Error ? error.message : "Não foi possível sincronizar.", nextSyncAt: nextSync.current.get(id) };
         }
       });

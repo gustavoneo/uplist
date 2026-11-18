@@ -2,13 +2,20 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { panelConnectionInput } from "./panels";
 import { panelHealthSchema } from "./panel-sync";
-import { reserveSync, synchronizePanelAccount } from "./panel-sync.server";
+import { reserveSync, synchronizePanelAccount, assertPanelLoginAvailable } from "./panel-sync.server";
 import { assertAnyFeature } from "./feature-access";
 import { z } from "zod";
 
 export const beginPanelSync = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth]).inputValidator((data) => panelConnectionInput.parse(data))
   .handler(async ({ context, data }) => (await reserveSync(context, data.connectionId)).claim);
+
+export const preparePanelLogin = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth]).inputValidator((data) => panelConnectionInput.parse(data))
+  .handler(async ({ context, data }) => {
+    await assertPanelLoginAvailable(context, data.connectionId);
+    return { allowed: true };
+  });
 
 export const syncPanelAccount = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth]).inputValidator((data) => panelConnectionInput.parse(data))

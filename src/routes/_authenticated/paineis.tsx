@@ -43,6 +43,7 @@ import { areaAvailable } from "@/lib/admin";
 import { usePanelSessions } from "@/components/PanelSessions";
 import { usePanelRecovery } from "@/components/PanelConnectionRecovery";
 import { PanelServerCard } from "@/components/PanelServerCard";
+import { preparePanelLogin } from "@/lib/panel-sync.functions";
 const connectionOptions = (userId: string) =>
   queryOptions({ queryKey: ["panel-connection", userId], queryFn: () => getPanelConnection() });
 export const Route = createFileRoute("/_authenticated/paineis")({
@@ -87,6 +88,7 @@ function Panels() {
     saveOffice = useServerFn(saveKofficeConnection);
   const { sessions: sigmaSessions, setSessions: setSigmaSessions } = usePanelSessions();
   const { health, remaining, refresh, paused, togglePause } = usePanelRecovery();
+  const prepareLogin = useServerFn(preparePanelLogin);
   const [adding, setAdding] = useState(false),
     [selected, setSelected] = useState<PanelServer | null>(null),
     [removing, setRemoving] = useState<PanelServer | null>(null);
@@ -162,6 +164,7 @@ function Panels() {
             onConnect={async (username, password) => {
               setBusy(true); setError("");
               try {
+                await prepareLogin({ data: { connectionId: server.id } });
                 if (server.engine === "sigma") {
                   const authorized = await prepareSigma({ data: { connectionId: server.id } });
                   const session = await loginSigma(authorized.origin, username, password);
