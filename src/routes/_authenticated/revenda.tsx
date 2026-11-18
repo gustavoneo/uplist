@@ -5,6 +5,7 @@ import { useRef, useState } from "react";
 import { toast } from "sonner";
 import { AlertTriangle, CalendarClock, Check, Clock, Coins, Handshake, Mail, Pencil, RefreshCw, Send, ShieldCheck, Users, X, Zap, Link2, LayoutDashboard, ReceiptText, Search } from "lucide-react";
 import { ResellerRegistrationLinks } from "@/components/ResellerRegistrationLinks";
+import { MasterReferralLink } from "@/components/MasterReferralLink";
 import { CreditPurchaseOptions, formatCreditPrice } from "@/components/CreditPurchaseOptions";
 import { ResellerPlanSummary } from "@/components/ResellerPlanSummary";
 import { maskVerificationPhone } from "@/lib/phone-verification";
@@ -114,6 +115,7 @@ function MasterPanel({ userId }: { userId: string }) {
           <td data-label="Ação" className="py-3 text-right"><div className="flex flex-wrap justify-start gap-2 lg:justify-end"><Button size="icon" variant="outline" disabled={busy || suspended} title="Editar cliente" aria-label={`Editar cliente ${a.email ?? a.id}`} onClick={() => setEditing(a)}><Pencil className="h-4 w-4" /></Button><Button size="sm" disabled={busy || suspended || a.status === "suspended"} onClick={() => setConfirm({ account: a, plan: a.plan as ResellerPlan, requestId: crypto.randomUUID() })}>{a.validUntil ? <><RefreshCw className="mr-1 h-4 w-4" />Renovar</> : <><Zap className="mr-1 h-4 w-4" />Ativar</>}</Button></div></td>
         </tr>)}</tbody></table></div> : <Empty>{search ? "Nenhum revendedor encontrado." : "Nenhum revendedor vinculado."}</Empty>}</TabsContent>
       <TabsContent value="invites" className="space-y-4 pt-4">
+        {!suspended && <MasterReferralLink userId={userId} />}
         <ResellerRegistrationLinks userId={userId} suspended={suspended} />
         <h2 className="pt-2 text-lg font-bold">Convidar conta existente</h2>
         <form className="flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end" onSubmit={async (e) => { e.preventDefault(); if (await run(() => send({ data: { email } }), "Convite enviado.")) setEmail(""); }}>

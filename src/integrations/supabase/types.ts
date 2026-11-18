@@ -754,6 +754,7 @@ export type Database = {
           created_by: string
           display_name: string | null
           id: string
+          referral_code: string | null
           status: string
           updated_at: string
           user_id: string
@@ -765,6 +766,7 @@ export type Database = {
           created_by?: string
           display_name?: string | null
           id?: string
+          referral_code?: string | null
           status?: string
           updated_at?: string
           user_id: string
@@ -776,11 +778,38 @@ export type Database = {
           created_by?: string
           display_name?: string | null
           id?: string
+          referral_code?: string | null
           status?: string
           updated_at?: string
           user_id?: string
         }
         Relationships: []
+      }
+      reseller_referrals: {
+        Row: {
+          client_id: string
+          created_at: string
+          master_id: string
+        }
+        Insert: {
+          client_id: string
+          created_at?: string
+          master_id: string
+        }
+        Update: {
+          client_id?: string
+          created_at?: string
+          master_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reseller_referrals_master_id_fkey"
+            columns: ["master_id"]
+            isOneToOne: false
+            referencedRelation: "reseller_masters"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reseller_registration_links: {
         Row: {
@@ -925,6 +954,7 @@ export type Database = {
         Args: { _invite_id: string }
         Returns: undefined
       }
+      reseller_claim_referral: { Args: { _code: string }; Returns: boolean }
       reseller_confirm_order: { Args: { _order_id: string }; Returns: number }
       reseller_consume_registration_link: {
         Args: {
@@ -952,6 +982,10 @@ export type Database = {
       reseller_delete_master: {
         Args: { _master_id: string }
         Returns: undefined
+      }
+      reseller_link_referral: {
+        Args: { _code: string; _user: string }
+        Returns: boolean
       }
       reseller_list_invites: { Args: never; Returns: Json }
       reseller_own_master_id: { Args: never; Returns: string }

@@ -272,3 +272,18 @@ export const confirmMasterCreditOrder = createServerFn({ method: "POST" }).middl
   if (result.error) fail(result.error, "Não foi possível confirmar o pagamento.");
   return { balance: result.data };
 });
+
+/** Fixed Master referral link: code plus the clients who signed up through it (trial kept). */
+export const getMasterReferrals = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const master = await context.supabase.from("reseller_masters").select("id,referral_code").eq("user_id", context.userId).maybeSingle();
+  if (master.error || !master.data) throw new Error("Acesso exclusivo de Masters.");
+  const rows = await context.supabase.from("reseller_referrals").select("client_id,created_at").eq("master_id", master.data.id).order("created_at", { ascending: false }).limit(500);
+  if (rows.error) throw new Error("Não foi possível carregar os indicados.");
+  const emails = await emailsFor((rows.data ?? []).map((r) => r.client_id));
+  return { code: master.data.referral_code ?? "", clients: (rows.data ?? []).map((r) => ({ id: r.client_id, email: emails[r.client_id] ?? null, createdAt: r.created_at })) };
+});
+
+export const claimReferral = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => z.object({ code: z.string().trim().min(4).max(40) }).parse(input)).handler(async ({ data, context }) => {
+  const result = await context.supabase.rpc("reseller_claim_referral", { _code: data.code });
+  return { linked: !result.error && result.data === true };
+});

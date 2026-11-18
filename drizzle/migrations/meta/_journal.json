@@ -288,6 +288,13 @@
       "when": 1794999062722,
       "tag": "0040_master_demo_300_devices",
       "breakpoints": true
+    },
+    {
+      "idx": 41,
+      "version": "7",
+      "when": 1795000483710,
+      "tag": "0041_master_referral_links",
+      "breakpoints": true
     }
   ]
 }

@@ -11,6 +11,8 @@ import iconAsset from "@/assets/uplist_mark.png.asset.json";
 import { useServerFn } from "@tanstack/react-start";
 import { getResellerProfile } from "@/lib/reseller.functions";
 import { accountEntryPath } from "@/lib/account-entry";
+import { claimReferral } from "@/lib/reseller.functions";
+import { clearReferral, normalizeReferral, readReferral, saveReferral } from "@/lib/referral";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -33,7 +35,10 @@ const GoogleG = () => (
 function AuthPage() {
   const navigate = useNavigate();
   const readProfile = useServerFn(getResellerProfile);
+  const claim = useServerFn(claimReferral);
   const enterAccount = async () => {
+    const ref = readReferral();
+    if (ref) { try { await claim({ data: { code: ref } }); } catch { /* referral is optional */ } clearReferral(); }
     const profile = await readProfile();
     await navigate({ to: accountEntryPath(profile), replace: true });
   };
@@ -58,14 +63,19 @@ function AuthPage() {
   };
 
   useEffect(() => {
+    const ref = normalizeReferral(new URLSearchParams(window.location.search).get("ref"));
+    if (ref) { saveReferral(ref); setMode("up"); }
+  }, []);
+
+  useEffect(() => {
     let active = true;
     void supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
-      try { const profile = await readProfile(); if (active) await navigate({ to: accountEntryPath(profile), replace: true }); }
+      try { const ref = readReferral(); if (ref) { try { await claim({ data: { code: ref } }); } catch { /* optional */ } clearReferral(); } const profile = await readProfile(); if (active) await navigate({ to: accountEntryPath(profile), replace: true }); }
       catch { if (active) toast.error("Não foi possível verificar seu acesso. Tente entrar novamente."); }
     });
     return () => { active = false; };
-  }, [navigate, readProfile]);
+  }, [navigate, readProfile, claim]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -77,7 +87,7 @@ function AuthPage() {
       if (mode === "up") {
         const digits = phone.replace(/\D/g, "");
         if (digits.length < 10 || digits.length > 11) { toast.error("Informe o DDD e o número de telefone."); return; }
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { phone: digits } } });
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { phone: digits, ...(readReferral() ? { referral_code: readReferral() } : {}) } } });
         if (error) throw error;
         if (!data.session) toast.success("Conta criada! Confirme pelo link enviado ao seu e-mail.");
         else await enterAccount();
