@@ -5,6 +5,7 @@ import { collectAccountBackup, readBackupPages, restoreAccountBackup } from "./b
 import { CLIENTS_KEY } from "./clients";
 import { OWN_DNS_KEY } from "./own-dns";
 import { BACKUP_STATUS_KEY } from "./backup";
+import { ACTIVATION_STORE_KEY, activationCatalog, activationPreferences } from "./activation-store";
 
 type Row = Record<string, unknown>;
 function accountDb(migrated = true) {
@@ -106,6 +107,24 @@ describe("complete account backup", () => {
 });
 
 describe("merge-only restore", () => {
+  it("restores activation settings by slug repeatedly without duplicating the 195 apps or dropping retired settings", async () => {
+    const db = accountDb();
+    const current = [...activationCatalog().map(({ slug, enabled, salePrice }) => ({ slug, enabled, salePrice })), { slug: "clouddy", enabled: true, salePrice: 50 }];
+    db.tables['user_store']?.push({ user_id: "a", key: ACTIVATION_STORE_KEY, value: current });
+    const incoming = { store: { [ACTIVATION_STORE_KEY]: [{ slug: "assist-pro", enabled: true, salePrice: 40 }] } };
+    await restoreAccountBackup(db.client, "a", incoming);
+    await restoreAccountBackup(db.client, "a", incoming);
+    const rows = activationPreferences.parse((await collectAccountBackup(db.client, "a")).store[ACTIVATION_STORE_KEY]);
+    expect(rows).toHaveLength(196);
+    expect(rows.find((row) => row.slug === "assist-pro")).toEqual({ slug: "assist-pro", enabled: true, salePrice: 40 });
+    expect(rows.find((row) => row.slug === "clouddy")).toEqual({ slug: "clouddy", enabled: true, salePrice: 50 });
+    expect(activationCatalog(rows)).toHaveLength(195);
+  });
+  it("rejects malformed activation backup settings before any write", async () => {
+    const db = accountDb();
+    await expect(restoreAccountBackup(db.client, "a", { store: { [ACTIVATION_STORE_KEY]: [{ slug: "assist-pro", enabled: true, salePrice: -1 }] } })).rejects.toThrow();
+    expect(db.writes).toEqual([]);
+  });
   it("updates authoritative records and the mirror without deleting existing playlists", async () => {
     const db = accountDb();
     const current = await collectAccountBackup(db.client, "a");

@@ -4,6 +4,7 @@ import { z } from "zod";
 import { BACKUP_STATUS_KEY, buildBackup, mergeValue, type BackupData } from "./backup";
 import { CLIENTS_KEY, personKey, type Client } from "./clients";
 import { OWN_DNS_KEY, type OwnDns } from "./own-dns";
+import { ACTIVATION_STORE_KEY, activationPreferences } from "./activation-store";
 
 type AccountClient = SupabaseClient<Database>;
 export const BACKUP_PAGE_SIZE = 500;
@@ -62,7 +63,14 @@ export const restoreBackupInput = z.object({ store: z.record(z.string(), z.unkno
 export async function restoreAccountBackup(client: AccountClient, uid: string, incoming: { store: Record<string, unknown> }): Promise<void> {
   const current = await collectAccountBackup(client, uid);
   const entries = Object.entries(incoming.store).filter(([key]) => key !== BACKUP_STATUS_KEY);
-  const merged = new Map(entries.map(([key, value]) => [key, mergeValue(current.store[key], value)]));
+  const merged = new Map(entries.map(([key, value]) => {
+    if (key === ACTIVATION_STORE_KEY) {
+      const existing = activationPreferences.parse(current.store[key] ?? []);
+      const incoming = activationPreferences.parse(value);
+      return [key, [...new Map([...existing, ...incoming].map((row) => [row.slug, row])).values()]] as const;
+    }
+    return [key, mergeValue(current.store[key], value)] as const;
+  }));
   const clients = merged.has(CLIENTS_KEY) ? clientsSchema.parse(merged.get(CLIENTS_KEY)) : null;
   const dns = merged.has(OWN_DNS_KEY) ? dnsSchema.parse(merged.get(OWN_DNS_KEY)) : null;
   if (clients) {
