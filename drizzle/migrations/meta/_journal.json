@@ -253,6 +253,13 @@
       "when": 1794978590069,
       "tag": "0035_owner_master_registration_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 36,
+      "version": "7",
+      "when": 1794980327315,
+      "tag": "0036_reseller_registration_links",
+      "breakpoints": true
     }
   ]
 }

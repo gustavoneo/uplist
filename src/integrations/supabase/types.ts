@@ -498,7 +498,9 @@ export type Database = {
       }
       reseller_accounts: {
         Row: {
+          contact_phone: string | null
           created_at: string
+          display_name: string | null
           id: string
           master_id: string
           notes: string | null
@@ -509,7 +511,9 @@ export type Database = {
           valid_until: string | null
         }
         Insert: {
+          contact_phone?: string | null
           created_at?: string
+          display_name?: string | null
           id?: string
           master_id: string
           notes?: string | null
@@ -520,7 +524,9 @@ export type Database = {
           valid_until?: string | null
         }
         Update: {
+          contact_phone?: string | null
           created_at?: string
+          display_name?: string | null
           id?: string
           master_id?: string
           notes?: string | null
@@ -764,6 +770,50 @@ export type Database = {
         }
         Relationships: []
       }
+      reseller_registration_links: {
+        Row: {
+          accepted_at: string | null
+          created_at: string
+          expires_at: string
+          id: string
+          invited_email: string | null
+          invited_user_id: string | null
+          master_id: string
+          status: string
+          token_hash: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invited_email?: string | null
+          invited_user_id?: string | null
+          master_id: string
+          status?: string
+          token_hash: string
+        }
+        Update: {
+          accepted_at?: string | null
+          created_at?: string
+          expires_at?: string
+          id?: string
+          invited_email?: string | null
+          invited_user_id?: string | null
+          master_id?: string
+          status?: string
+          token_hash?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reseller_registration_links_master_id_fkey"
+            columns: ["master_id"]
+            isOneToOne: false
+            referencedRelation: "reseller_masters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -830,6 +880,10 @@ export type Database = {
         Args: { _token: string }
         Returns: string
       }
+      reseller_accept_registration_link: {
+        Args: { _token: string }
+        Returns: string
+      }
       reseller_activate: {
         Args: { _account_id: string; _plan: string; _request_id: string }
         Returns: Json
@@ -852,9 +906,28 @@ export type Database = {
         Args: { _invite_id: string }
         Returns: undefined
       }
+      reseller_cancel_registration_link: {
+        Args: { _invite_id: string }
+        Returns: undefined
+      }
       reseller_confirm_order: { Args: { _order_id: string }; Returns: number }
+      reseller_consume_registration_link: {
+        Args: {
+          _confirmed: string
+          _email: string
+          _name: string
+          _phone: string
+          _token: string
+          _user_id: string
+        }
+        Returns: string
+      }
       reseller_create_master_invite: {
         Args: { _email: string; _token_hash: string }
+        Returns: string
+      }
+      reseller_create_registration_link: {
+        Args: { _token_hash: string }
         Returns: string
       }
       reseller_delete_master: {
@@ -865,6 +938,10 @@ export type Database = {
       reseller_own_master_id: { Args: never; Returns: string }
       reseller_plan_cost: { Args: { _plan: string }; Returns: number }
       reseller_read_master_invite: { Args: { _token: string }; Returns: Json }
+      reseller_read_registration_link: {
+        Args: { _token: string }
+        Returns: Json
+      }
       reseller_request_credits: {
         Args: { _credits: number; _request_id: string }
         Returns: string

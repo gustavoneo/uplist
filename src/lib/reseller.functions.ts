@@ -3,6 +3,7 @@ import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { activateInput, adjustCreditsInput, createMasterInput, masterStatusInput, deleteMasterInput, requestCreditsInput, confirmOrderInput } from "./reseller";
 import { cancelInviteInput, inviteListSchema, respondInviteInput, sendInviteInput } from "./reseller-invites";
 import { cancelMasterInviteInput, hashMasterInvite, masterInviteDetails, masterInviteEmail, masterInviteInput } from "./master-registration";
+import { resellerLinkInput, resellerLinkDetails } from "./reseller-registration";
 
 // Identity always comes from the session; the database functions re-validate who may act on each invite.
 const fail = (error: { message?: string } | null, fallback: string) => { throw new Error(error?.message || fallback); };
@@ -83,6 +84,45 @@ export const acceptMasterRegistrationInvite = createServerFn({ method: "POST" })
   if (result.error) fail(result.error, "Não foi possível aceitar o convite.");
   return { ok: true };
 });
+
+export const createResellerRegistrationLink = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
+  const result = await context.supabase.rpc("reseller_create_registration_link", { _token_hash: await hashMasterInvite(token) });
+  if (result.error) fail(result.error, "Não foi possível gerar o link.");
+  return { path: `/cadastro-revendedor?token=${token}` };
+});
+export const listResellerRegistrationLinks = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const master = await context.supabase.from("reseller_masters").select("id").eq("user_id", context.userId).maybeSingle();
+  if (master.error || !master.data) throw new Error("Acesso exclusivo de Masters.");
+  const result = await context.supabase.from("reseller_registration_links").select("id,status,created_at,expires_at,invited_email").eq("master_id", master.data.id).order("created_at", { ascending: false }).limit(100);
+  if (result.error) fail(result.error, "Não foi possível carregar os links.");
+  return result.data ?? [];
+});
+export const cancelResellerRegistrationLink = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => cancelMasterInviteInput.parse(input)).handler(async ({ data, context }) => {
+  const result = await context.supabase.rpc("reseller_cancel_registration_link", { _invite_id: data.inviteId });
+  if (result.error) fail(result.error, "Não foi possível cancelar o link.");
+  return { ok: true };
+});
+export const readResellerRegistrationLink = createServerFn({ method: "POST" }).inputValidator((input) => resellerLinkInput.parse(input)).handler(async ({ data }) => {
+  const { createClient } = await import("@supabase/supabase-js");
+  const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
+  const url = process.env['SUPABASE_URL'];
+  if (!key || !url) throw new Error("Não foi possível verificar o convite.");
+  const client = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: (input, init) => {
+    const headers = new Headers(init?.headers);
+    if (key.startsWith("sb_") && headers.get("Authorization") === `Bearer ${key}`) headers.delete("Authorization");
+    headers.set("apikey", key);
+    return fetch(input, { ...init, headers });
+  } } });
+  const result = await client.rpc("reseller_read_registration_link", { _token: data.token });
+  if (result.error) throw new Error("Não foi possível verificar o convite.");
+  return resellerLinkDetails.parse(result.data);
+});
+export const acceptResellerRegistrationLink = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => resellerLinkInput.parse(input)).handler(async ({ data, context }) => {
+  const result = await context.supabase.rpc("reseller_accept_registration_link", { _token: data.token });
+  if (result.error) fail(result.error, "Não foi possível concluir o vínculo.");
+  return { ok: true };
+});
 /** E-mails only for user IDs the caller could already read through RLS. */
 const emailsFor = async (ids: string[]) => {
   const unique = [...new Set(ids.filter(Boolean))];
@@ -111,7 +151,7 @@ export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requ
   const id = master.data.id;
   const [wallet, accounts, tx, orders] = await Promise.all([
     context.supabase.from("reseller_credit_wallets").select("balance").eq("master_id", id).maybeSingle(),
-    context.supabase.from("reseller_accounts").select("id,reseller_id,plan,status,valid_until,created_at").eq("master_id", id).order("created_at", { ascending: false }),
+    context.supabase.from("reseller_accounts").select("id,reseller_id,plan,status,valid_until,created_at,display_name,contact_phone").eq("master_id", id).order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_transactions").select("id,amount,balance_after,operation,description,created_at").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
     context.supabase.from("reseller_credit_orders").select("id,credits_count,amount_cents,status,created_at,paid_at").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
   ]);
@@ -120,7 +160,7 @@ export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requ
   return {
     status: master.data.status as "active" | "suspended",
     balance: wallet.data?.balance ?? 0,
-    accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, plan: a.plan, status: a.status, validUntil: a.valid_until, createdAt: a.created_at })),
+    accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, name: a.display_name, phone: a.contact_phone, plan: a.plan, status: a.status, validUntil: a.valid_until, createdAt: a.created_at })),
     transactions: tx.data ?? [],
     orders: orders.data ?? [],
   };

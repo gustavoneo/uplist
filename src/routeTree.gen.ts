@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
 import { Route as CadastroMasterRouteImport } from './routes/cadastro-master'
+import { Route as CadastroRevendedorRouteImport } from './routes/cadastro-revendedor'
 import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/index'
 import { Route as AuthenticatedBackupsRouteImport } from './routes/_authenticated/backups'
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
@@ -44,6 +45,11 @@ const AuthRoute = AuthRouteImport.update({
 const CadastroMasterRoute = CadastroMasterRouteImport.update({
   id: '/cadastro-master',
   path: '/cadastro-master',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const CadastroRevendedorRoute = CadastroRevendedorRouteImport.update({
+  id: '/cadastro-revendedor',
+  path: '/cadastro-revendedor',
   getParentRoute: () => rootRouteImport,
 } as any)
 const AuthenticatedIndexRoute = AuthenticatedIndexRouteImport.update({
@@ -150,6 +156,7 @@ export interface FileRoutesByFullPath {
   '/': typeof AuthenticatedIndexRoute
   '/auth': typeof AuthRoute
   '/cadastro-master': typeof CadastroMasterRoute
+  '/cadastro-revendedor': typeof CadastroRevendedorRoute
   '/backups': typeof AuthenticatedBackupsRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
@@ -172,6 +179,7 @@ export interface FileRoutesByFullPath {
 export interface FileRoutesByTo {
   '/auth': typeof AuthRoute
   '/cadastro-master': typeof CadastroMasterRoute
+  '/cadastro-revendedor': typeof CadastroRevendedorRoute
   '/backups': typeof AuthenticatedBackupsRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
@@ -196,6 +204,7 @@ export interface FileRoutesById {
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
   '/cadastro-master': typeof CadastroMasterRoute
+  '/cadastro-revendedor': typeof CadastroRevendedorRoute
   '/_authenticated/backups': typeof AuthenticatedBackupsRoute
   '/_authenticated/clientes': typeof AuthenticatedClientesRoute
   '/_authenticated/dns-propria': typeof AuthenticatedDnsPropriaRoute
@@ -222,6 +231,7 @@ export interface FileRouteTypes {
     | '/'
     | '/auth'
     | '/cadastro-master'
+    | '/cadastro-revendedor'
     | '/backups'
     | '/clientes'
     | '/dns-propria'
@@ -244,6 +254,7 @@ export interface FileRouteTypes {
   to:
     | '/auth'
     | '/cadastro-master'
+    | '/cadastro-revendedor'
     | '/backups'
     | '/clientes'
     | '/dns-propria'
@@ -267,6 +278,7 @@ export interface FileRouteTypes {
     | '/_authenticated'
     | '/auth'
     | '/cadastro-master'
+    | '/cadastro-revendedor'
     | '/_authenticated/backups'
     | '/_authenticated/clientes'
     | '/_authenticated/dns-propria'
@@ -292,6 +304,7 @@ export interface RootRouteChildren {
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
   CadastroMasterRoute: typeof CadastroMasterRoute
+  CadastroRevendedorRoute: typeof CadastroRevendedorRoute
   ApiPublicCentralBackupRoute: typeof ApiPublicCentralBackupRoute
   ApiPublicJobsDailyBackupRoute: typeof ApiPublicJobsDailyBackupRoute
 }
@@ -317,6 +330,13 @@ declare module '@tanstack/react-router' {
       path: '/cadastro-master'
       fullPath: '/cadastro-master'
       preLoaderRoute: typeof CadastroMasterRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/cadastro-revendedor': {
+      id: '/cadastro-revendedor'
+      path: '/cadastro-revendedor'
+      fullPath: '/cadastro-revendedor'
+      preLoaderRoute: typeof CadastroRevendedorRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/_authenticated/': {
@@ -511,6 +531,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
   CadastroMasterRoute: CadastroMasterRoute,
+  CadastroRevendedorRoute: CadastroRevendedorRoute,
   ApiPublicCentralBackupRoute: ApiPublicCentralBackupRoute,
   ApiPublicJobsDailyBackupRoute: ApiPublicJobsDailyBackupRoute,
 }

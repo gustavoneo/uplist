@@ -1,9 +1,12 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, CalendarClock, Check, Clock, Coins, Handshake, Mail, RefreshCw, Send, ShieldCheck, Users, X, Zap } from "lucide-react";
+import { AlertTriangle, CalendarClock, Check, Clock, Coins, Handshake, Mail, RefreshCw, Send, ShieldCheck, Users, X, Zap, Link2, LayoutDashboard, ReceiptText, Search } from "lucide-react";
+import { ResellerRegistrationLinks } from "@/components/ResellerRegistrationLinks";
+import { maskVerificationPhone } from "@/lib/phone-verification";
+import iconAsset from "@/assets/uplist_mark.png.asset.json";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -26,11 +29,14 @@ export const Route = createFileRoute("/_authenticated/revenda")({
 function useRun(keys: unknown[][]) {
   const cache = useQueryClient();
   const [busy, setBusy] = useState(false);
+  const lock = useRef(false);
   const run = async (op: () => Promise<unknown>, ok: string) => {
+    if (lock.current) return false;
+    lock.current = true;
     setBusy(true);
     try { await op(); await Promise.all(keys.map((queryKey) => cache.invalidateQueries({ queryKey }))); toast.success(ok); return true; }
     catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível concluir."); return false; }
-    finally { setBusy(false); }
+    finally { lock.current = false; setBusy(false); }
   };
   return { busy, run };
 }
@@ -59,6 +65,8 @@ function MasterPanel({ userId }: { userId: string }) {
   const inv = useQuery({ queryKey: invitesKey, queryFn: () => readInvites() });
   const { busy, run } = useRun([panelKey, invitesKey]);
   const [email, setEmail] = useState("");
+  const [tab, setTab] = useState("overview");
+  const [search, setSearch] = useState("");
   const [confirm, setConfirm] = useState<{ account: Account; plan: ResellerPlan; requestId: string } | null>(null);
   const [purchase, setPurchase] = useState<{ credits: number; requestId: string } | null>(null);
   if (q.isPending) return <p className="py-12 text-muted-foreground">Carregando revenda…</p>;
@@ -68,14 +76,15 @@ function MasterPanel({ userId }: { userId: string }) {
   const withStatus = d.accounts.map((a) => ({ ...a, effective: effectiveStatus(a.status, a.validUntil) }));
   const count = (s: string) => withStatus.filter((a) => a.effective === s).length;
   const preview = confirm ? activationPreview(d.balance, confirm.plan) : null;
+  const filtered = withStatus.filter((a) => `${a.name ?? ""} ${a.email ?? ""} ${a.phone ?? ""}`.toLocaleLowerCase("pt-BR").includes(search.toLocaleLowerCase("pt-BR")));
 
   return <div className="space-y-6">
-    <header><h1 className="flex items-center gap-2 text-2xl font-bold"><Handshake className="h-6 w-6 text-primary" />Revenda</h1><p className="mt-1 text-sm text-muted-foreground">Master · Sua rede de revendedores</p></header>
+    <header className="flex flex-col justify-between gap-5 border-b pb-6 sm:flex-row sm:items-center"><div className="flex items-center gap-4"><img src={iconAsset.url} alt="UpLIST" className="h-12 w-auto" /><div><p className="mb-1 text-xs font-semibold uppercase text-muted-foreground">Área do Master</p><h1 className="text-3xl font-bold">UpLIST Revenda</h1><p className="mt-1 text-sm text-muted-foreground">Sua rede de revendedores</p></div></div><Button disabled={suspended} onClick={() => setTab("invites")}><Link2 className="h-4 w-4" />Convidar revendedor</Button></header>
     {suspended && <div role="alert" className="flex items-start gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />Sua conta Master está suspensa. Você pode consultar seus dados, mas não pode convidar nem ativar revendedores.</div>}
     {!suspended && d.balance < 3 && <div role="status" className="border-l-4 border-primary bg-muted p-4 text-sm">{d.balance === 0 ? "Sem créditos para ativações ou renovações. Sua área comercial continua disponível." : `Saldo baixo: ${d.balance} crédito(s). Solicite créditos para continuar comercializando todos os planos.`}</div>}
-    <Tabs defaultValue="overview">
-      <TabsList className="h-auto w-full flex-wrap justify-start gap-1">
-        <TabsTrigger value="overview">Visão geral</TabsTrigger><TabsTrigger value="resellers">Meus revendedores</TabsTrigger><TabsTrigger value="invites">Convites</TabsTrigger><TabsTrigger value="wallet">Carteira de créditos</TabsTrigger><TabsTrigger value="statement">Extrato</TabsTrigger>
+    <Tabs value={tab} onValueChange={setTab} className="min-w-0">
+      <TabsList className="h-auto w-full flex-wrap justify-start gap-1 rounded-lg border bg-card p-2">
+        <TabsTrigger value="overview" className="gap-2"><LayoutDashboard className="h-4 w-4" />Visão geral</TabsTrigger><TabsTrigger value="resellers" className="gap-2"><Users className="h-4 w-4" />Revendedores</TabsTrigger><TabsTrigger value="invites" className="gap-2"><Link2 className="h-4 w-4" />Convites</TabsTrigger><TabsTrigger value="wallet" className="gap-2"><Coins className="h-4 w-4" />Créditos</TabsTrigger><TabsTrigger value="statement" className="gap-2"><ReceiptText className="h-4 w-4" />Extrato</TabsTrigger>
       </TabsList>
       <TabsContent value="overview" className="space-y-6 pt-4">
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-3 xl:grid-cols-5">
@@ -85,17 +94,19 @@ function MasterPanel({ userId }: { userId: string }) {
           <Stat label="Pendentes" value={count("pending")} icon={Clock} />
           <Stat label="Vencidos" value={count("expired")} icon={CalendarClock} />
         </div>
-        <section><h2 className="mb-3 text-lg font-bold">Últimas movimentações</h2><Statement rows={d.transactions.slice(0, 8)} /></section>
+        <div className="grid gap-8 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]"><section className="min-w-0"><h2 className="mb-3 text-lg font-bold">Últimas movimentações</h2><Statement rows={d.transactions.slice(0, 8)} /></section><section className="space-y-4 border-t pt-5 xl:border-l xl:border-t-0 xl:pl-8 xl:pt-0"><h2 className="text-lg font-bold">Sua rede</h2><div className="flex h-3 overflow-hidden rounded-full bg-muted" aria-label={`${count("active")} revendedores ativos de ${d.accounts.length}`}><div className="bg-success" style={{ width: `${d.accounts.length ? count("active") / d.accounts.length * 100 : 0}%` }} /></div><div className="flex justify-between text-sm"><span className="text-muted-foreground">Ativos</span><strong>{count("active")} / {d.accounts.length}</strong></div><div className="border-t pt-4"><p className="text-sm text-muted-foreground">Aguardando ativação</p><p className="mt-1 text-3xl font-bold tabular-nums">{count("pending")}</p></div><Button variant="outline" onClick={() => setTab("resellers")} className="w-full"><Users className="h-4 w-4" />Ver revendedores</Button></section></div>
       </TabsContent>
-      <TabsContent value="resellers" className="pt-4">{withStatus.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
+      <TabsContent value="resellers" className="space-y-5 pt-4"><div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center"><h2 className="text-lg font-bold">Revendedores <span className="text-muted-foreground">({d.accounts.length})</span></h2><div className="relative w-full sm:w-80"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input aria-label="Buscar revendedor" placeholder="Buscar nome, e-mail ou telefone" className="pl-9" value={search} onChange={(e) => setSearch(e.target.value)} /></div></div>{filtered.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
         <thead className="border-b"><tr><th className="py-3 pr-4">Revendedor</th><th className="py-3 pr-4">Plano</th><th className="py-3 pr-4">Status</th><th className="py-3 pr-4">Vencimento</th><th className="py-3 pr-4 text-right">Créditos</th><th className="py-3 text-right">Ação</th></tr></thead>
-        <tbody>{withStatus.map((a) => <tr key={a.id} className="border-b">
-          <td className="max-w-64 break-words py-3 pr-4">{a.email ?? "—"}</td><td className="py-3 pr-4">{a.validUntil ? planLabel(a.plan) : "A definir"}</td>
+        <tbody>{filtered.map((a) => <tr key={a.id} className="border-b hover:bg-muted/50">
+          <td className="max-w-64 break-words py-4 pr-4"><p className="font-semibold">{a.name ?? a.email ?? "—"}</p>{a.name && <p className="mt-1 text-xs text-muted-foreground">{a.email}</p>}{a.phone && <p className="mt-1 text-xs text-muted-foreground">{maskVerificationPhone(a.phone)}</p>}</td><td className="py-3 pr-4">{a.validUntil ? planLabel(a.plan) : "A definir"}</td>
           <td className="py-3 pr-4"><StatusBadge status={a.effective} /></td><td className="py-3 pr-4">{fmtDate(a.validUntil)}</td>
           <td className="py-3 pr-4 text-right tabular-nums">{planCredits(a.plan)}</td>
           <td className="py-3 text-right"><Button size="sm" disabled={busy || suspended || a.status === "suspended"} onClick={() => setConfirm({ account: a, plan: a.plan as ResellerPlan, requestId: crypto.randomUUID() })}>{a.validUntil ? <><RefreshCw className="mr-1 h-4 w-4" />Renovar</> : <><Zap className="mr-1 h-4 w-4" />Ativar</>}</Button></td>
-        </tr>)}</tbody></table></div> : <Empty>Nenhum revendedor vinculado. Envie um convite na aba Convites.</Empty>}</TabsContent>
+        </tr>)}</tbody></table></div> : <Empty>{search ? "Nenhum revendedor encontrado." : "Nenhum revendedor vinculado."}</Empty>}</TabsContent>
       <TabsContent value="invites" className="space-y-4 pt-4">
+        <ResellerRegistrationLinks userId={userId} suspended={suspended} />
+        <h2 className="pt-2 text-lg font-bold">Convidar conta existente</h2>
         <form className="flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end" onSubmit={async (e) => { e.preventDefault(); if (await run(() => send({ data: { email } }), "Convite enviado.")) setEmail(""); }}>
           <div className="min-w-0 flex-1"><label htmlFor="invite-email" className="mb-2 block text-sm font-medium">E-mail da conta UpList do revendedor</label><Input id="invite-email" type="email" required disabled={busy || suspended} value={email} onChange={(e) => setEmail(e.target.value)} placeholder="revendedor@exemplo.com" /></div>
           <Button type="submit" disabled={busy || suspended}><Send className="mr-2 h-4 w-4" />Enviar convite</Button>
@@ -108,8 +119,7 @@ function MasterPanel({ userId }: { userId: string }) {
         </table></div> : <Empty>{inv.isPending ? "Carregando convites…" : "Nenhum convite enviado."}</Empty>}
       </TabsContent>
       <TabsContent value="wallet" className="space-y-4 pt-4">
-        <div className="max-w-md rounded-lg border bg-card p-6"><Coins className="h-6 w-6 text-primary" /><p className="mt-4 text-5xl font-bold tabular-nums">{d.balance}</p><p className="text-muted-foreground">créditos disponíveis</p></div>
-        <div className="grid max-w-md grid-cols-3 gap-2 text-center text-sm">{RESELLER_PLANS.map((p) => <div key={p.id} className="rounded-md border p-3"><p className="font-bold">{p.label}</p><p className="text-muted-foreground">{p.credits} crédito{p.credits > 1 ? "s" : ""} · 30 dias</p></div>)}</div>
+        <div className="flex flex-col justify-between gap-5 border-b pb-6 sm:flex-row sm:items-center"><div><Coins className="h-6 w-6 text-primary" /><p className="mt-4 text-5xl font-bold tabular-nums">{d.balance}</p><p className="text-muted-foreground">créditos disponíveis</p></div><div className="grid grid-cols-3 gap-4 text-center text-sm sm:gap-8">{RESELLER_PLANS.map((p) => <div key={p.id}><p className="font-bold">{p.label}</p><p className="mt-1 text-muted-foreground">{p.credits} crédito{p.credits > 1 ? "s" : ""}</p><p className="text-xs text-muted-foreground">30 dias</p></div>)}</div></div>
         <section className="space-y-3"><h2 className="text-lg font-bold">Comprar créditos</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{CREDIT_PACKAGES.map((credits) => <article key={credits} className="space-y-3 rounded-lg border bg-card p-4"><h3 className="font-bold">{credits} créditos</h3><p>{(creditPackageCents(credits) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p><Button disabled={busy || suspended} onClick={() => setPurchase({ credits, requestId: crypto.randomUUID() })}><Coins className="h-4 w-4" />Solicitar</Button></article>)}</div><p className="text-sm text-muted-foreground">Pagamento diretamente ao Owner. Créditos liberados após confirmação do recebimento.</p></section>
         <section><h2 className="mb-3 text-lg font-bold">Meus pedidos</h2>{d.orders.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="p-3">Créditos</th><th className="p-3">Valor</th><th className="p-3">Status</th><th className="p-3">Data</th></tr></thead><tbody>{d.orders.map((o) => <tr key={o.id} className="border-b"><td className="p-3">{o.credits_count}</td><td className="p-3">{(o.amount_cents/100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td><td className="p-3">{o.status === "paid" ? "Pago" : o.status === "cancelled" ? "Cancelado" : "Pendente"}</td><td className="p-3">{fmtDate(o.created_at)}</td></tr>)}</tbody></table></div> : <Empty>Nenhum pedido de créditos.</Empty>}</section>
       </TabsContent>

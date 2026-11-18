@@ -55,7 +55,7 @@ function Gate() {
   if (management) {
     if (commercialQ.isPending) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
     if (commercialQ.isError) return <div className="p-8"><p role="alert">Não foi possível verificar seu acesso comercial.</p><Button onClick={() => commercialQ.refetch()}>Tentar novamente</Button></div>;
-    return <div className="min-h-screen bg-background p-4 sm:p-8"><div className="mx-auto max-w-6xl"><div className="mb-6 flex flex-wrap gap-3">{!commercialQ.data?.master && <Button variant="outline" asChild><Link to={master ? "/owner" : "/clientes"}>{master ? "Administração Owner" : "Abrir UpList"}</Link></Button>}<Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></div><Outlet /></div></div>;
+    return <div className="min-h-screen bg-background p-4 sm:p-8"><div className="mx-auto w-full min-w-0"><div className="mb-6 flex flex-wrap justify-end gap-3">{!commercialQ.data?.master && <Button variant="outline" asChild><Link to={master ? "/owner" : "/clientes"}>{master ? "Administração Owner" : "Abrir UpList"}</Link></Button>}<Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></div><Outlet /></div></div>;
   }
 
   if (q.isLoading) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;

@@ -1,3 +1,8 @@
+# Reseller registration and panel
+- [x] Expand Revenda to window width, refine navigation/overview/search and add Master-issued single-use registration links, cancellation and dedicated name/phone/email/password signup. Live zero-credit Master created a link; desktop 1280/1920 and mobile 390 layouts show no overflow/runtime errors.
+- [x] Validate confirmation, consent, isolation, suspension, seven-day expiry, single use, zero-credit pending activation and unchanged direct signup: 47 focused tests pass, preview build OK. Temporary confirmed Reseller accepted the link and read back pending commercial access; name/phone and zero wallet verified. Production email delivery remains unverified below.
+- [ ] Verify real signup confirmation email delivery — blocked: no user-controlled mailbox is available; confirmation remains enabled, no automatic confirmation or direct trial bypass was introduced.
+
 # Master invitation registration
 - [x] Read invitation issuance/cancellation, signup/confirmation, ordinary/social re-entry, commercial gates, menus, billing, backup jobs and live SQL definitions. Fixed Master re-entry destinations, delayed confirmation hydration and the management-only dead-end link. 57 focused tests pass; preview build OK. Full inventory and verification limits recorded in the invitation sweep review; no settled records/settings/permissions changed.
 - [x] Add Owner-issued, hashed one-use Master registration links, cancellation and dedicated public signup. Preserve direct signup and email confirmation; confirmed invited accounts become commercial Masters without Forgent provisioning.
