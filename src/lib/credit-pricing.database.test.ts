@@ -14,6 +14,7 @@ beforeAll(async () => {
   await db.exec(`ALTER TABLE reseller_credit_orders ADD COLUMN request_id uuid UNIQUE;
     INSERT INTO reseller_masters(id,user_id) VALUES ('${mid}','${uid}');`);
   await db.exec(readFileSync("drizzle/migrations/0038_custom_credit_volume_pricing.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0042_credit_discount_from_200.sql", "utf8"));
 }, 30000);
 afterAll(async () => { await db.close(); });
 
