@@ -12,6 +12,7 @@ import { Button } from "@/components/ui/button";
 import { MySubscription } from "@/components/MySubscription";
 import { ResaleNavLinks } from "@/components/ResaleNavLinks";
 import type { LicenseState } from "@/lib/license";
+import { isDirectLicense } from "@/lib/commercial-license";
 
 const NAV = [
   { to: "/clientes", label: "Clientes", hint: "Cadastro e dispositivos", icon: Users },
@@ -49,6 +50,7 @@ function useTheme() {
 
 export function AppShell({ children, email, access, license = null }: { children: ReactNode; email: string; access: Access & { allowed: true }; license?: LicenseState | null }) {
   const { master, settings, permissions } = useAdministrativeAccess();
+  const subscriptionVisible = license?.model !== "owner" && license?.model !== "commercial_master";
   const navigate = useNavigate();
   const signOut = async () => { await supabase.auth.signOut(); navigate({ to: "/auth", replace: true }); };
   const [open, setOpen] = useState(false);
@@ -122,13 +124,13 @@ export function AppShell({ children, email, access, license = null }: { children
         {brandName && !collapsed && <div className="-mt-3 truncate text-center text-lg font-black text-sidebar-foreground">{brandName}</div>}
         {nav(collapsed)}
         <div className="mt-auto shrink-0 space-y-3">
-          <Button variant="ghost" title="Minha Assinatura" onClick={() => setSubscriptionOpen(true)} className={`w-full text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground ${collapsed ? "px-0" : "justify-start"}`}><Sparkles className="h-4 w-4 shrink-0" />{!collapsed && "Minha Assinatura"}</Button>
+          {subscriptionVisible && <Button variant="ghost" title="Minha Assinatura" onClick={() => setSubscriptionOpen(true)} className={`w-full text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground ${collapsed ? "px-0" : "justify-start"}`}><Sparkles className="h-4 w-4 shrink-0" />{!collapsed && "Minha Assinatura"}</Button>}
           <ThemeBtn mini={collapsed} />
           {!collapsed && (
             <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/60 p-4">
-              <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 shrink-0 text-highlight" /> {license?.plan_name || (access.kind === "trial" ? "Teste grátis" : "Minha Assinatura")}</div>
+              <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 shrink-0 text-highlight" /> {subscriptionVisible ? license?.plan_name || (access.kind === "trial" ? "Teste grátis" : "Minha Assinatura") : "Owner"}</div>
               <p className="mt-1 text-xs text-sidebar-foreground/55">
-                {access.kind === "trial" ? `${access.daysLeft} dia(s) restante(s) de teste.` : `Ativo até ${access.endsAt.toLocaleDateString("pt-BR")}.`}
+                {!subscriptionVisible ? "Administração da plataforma" : access.kind === "trial" ? `${access.daysLeft} dia(s) restante(s) de teste.` : `Ativo até ${access.endsAt.toLocaleDateString("pt-BR")}.`}
               </p>
               <p className="mt-2 truncate text-[11px] text-sidebar-foreground/45" title={email}>{email}</p>
             </div>
@@ -162,10 +164,10 @@ export function AppShell({ children, email, access, license = null }: { children
             {nav(false)}
             <div className="mt-auto shrink-0 space-y-2">
               <div className="rounded-2xl border border-sidebar-border bg-sidebar-accent/60 p-3">
-                <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 shrink-0 text-highlight" /> {license?.plan_name || (access.kind === "trial" ? "Teste grátis" : "Minha Assinatura")}</div>
+                <div className="flex items-center gap-2 text-sm font-bold text-sidebar-foreground"><Sparkles className="h-4 w-4 shrink-0 text-highlight" /> {subscriptionVisible ? license?.plan_name || (access.kind === "trial" ? "Teste grátis" : "Minha Assinatura") : "Owner"}</div>
                 <p className="mt-1 truncate text-[11px] text-sidebar-foreground/55">{email}</p>
               </div>
-              <Button variant="ghost" className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" onClick={() => { setOpen(false); setSubscriptionOpen(true); }}><Sparkles className="h-4 w-4" />Minha Assinatura</Button>
+              {subscriptionVisible && <Button variant="ghost" className="w-full justify-start text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground" onClick={() => { setOpen(false); setSubscriptionOpen(true); }}><Sparkles className="h-4 w-4" />Minha Assinatura</Button>}
               <ThemeBtn mini={false} />
               <button onClick={signOut} className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-bold text-sidebar-foreground/70 hover:bg-sidebar-accent">
                 <span className="grid h-9 w-9 place-items-center rounded-lg bg-sidebar-foreground/5"><LogOut className="h-4 w-4" /></span> Sair
@@ -175,7 +177,7 @@ export function AppShell({ children, email, access, license = null }: { children
         </div>
       )}
       <main className="mx-auto w-full min-w-0 p-3 pb-10 sm:p-4 md:p-8">{children}</main>
-      <MySubscription license={license} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} />
+      {subscriptionVisible && <MySubscription license={license} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} />}
     </div>
   );
 }

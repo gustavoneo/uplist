@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { capTrial, offlineFallback, parseCentralLicense, type LicenseResult, type LicenseState } from "./license";
 import { centralRequest, centralMessage } from "./central.server";
+import { commercialLicense } from "./commercial-license";
 
 async function central(path: string, body: unknown): Promise<Record<string, unknown>> {
   const result = await centralRequest(`licenses/${path}`, body);
@@ -12,6 +13,10 @@ async function central(path: string, body: unknown): Promise<Record<string, unkn
 export const checkLicense = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<LicenseState> => {
+    const commercial = await context.supabase.rpc("uplist_commercial_license");
+    if (commercial.error) throw new Error("Não foi possível verificar seu modelo de acesso.");
+    const resolved = commercialLicense(commercial.data);
+    if (resolved) return resolved;
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { userId, claims } = context;
     const { data: p, error: profileError } = await supabaseAdmin.from("profiles")
@@ -68,5 +73,5 @@ export const checkLicense = createServerFn({ method: "POST" })
       const { data: au } = await supabaseAdmin.auth.admin.getUserById(userId);
       if (au.user?.created_at) result = capTrial(result, au.user.created_at);
     }
-    return { ...result, token, offline, trial };
+    return { ...result, token, offline, trial, model: "direct", scope: "app" };
   });

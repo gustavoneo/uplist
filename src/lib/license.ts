@@ -39,7 +39,7 @@ export function licenseWarning(l: LicenseResult) {
   return { message, test, tone } as const;
 }
 
-export interface LicenseState extends LicenseResult { token: string | null; offline: boolean; trial: boolean; needsPhone?: boolean; phoneVerified?: boolean }
+export interface LicenseState extends LicenseResult { token: string | null; offline: boolean; trial: boolean; needsPhone?: boolean; phoneVerified?: boolean; model?: "direct" | "owner" | "commercial_master" | "commercial_reseller"; scope?: "app" | "management"; deviceLimit?: number | null; masterContact?: string | null }
 
 /** Presentation only: never changes the authenticated license gate. */
 export function subscriptionDetails(license: LicenseState, now = new Date()) {
@@ -57,7 +57,7 @@ export function subscriptionDetails(license: LicenseState, now = new Date()) {
   let renewalUrl: string | null = null;
   try {
     const url = new URL(license.renew_url ?? "");
-    if (url.protocol === "https:" && url.origin === CENTRAL && !url.username && !url.password) renewalUrl = url.href;
+    if ((!license.model || license.model === "direct") && url.protocol === "https:" && url.origin === CENTRAL && !url.username && !url.password) renewalUrl = url.href;
   } catch { /* Missing or invalid Central link: do not invent an account destination. */ }
   return { days, tone, date: Number.isFinite(timestamp) ? date : null, renewalUrl, lifetime };
 }

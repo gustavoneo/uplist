@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { activateInput, adjustCreditsInput, createMasterInput, masterStatusInput } from "./reseller";
+import { activateInput, adjustCreditsInput, createMasterInput, masterStatusInput, requestCreditsInput, confirmOrderInput } from "./reseller";
 import { cancelInviteInput, inviteListSchema, respondInviteInput, sendInviteInput } from "./reseller-invites";
 
 // Identity always comes from the session; the database functions re-validate who may act on each invite.
@@ -64,18 +64,20 @@ export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requ
   if (master.error) throw new Error("Não foi possível carregar a revenda.");
   if (!master.data) throw new Error("Acesso exclusivo de Masters.");
   const id = master.data.id;
-  const [wallet, accounts, tx] = await Promise.all([
+  const [wallet, accounts, tx, orders] = await Promise.all([
     context.supabase.from("reseller_credit_wallets").select("balance").eq("master_id", id).maybeSingle(),
     context.supabase.from("reseller_accounts").select("id,reseller_id,plan,status,valid_until,created_at").eq("master_id", id).order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_transactions").select("id,amount,balance_after,operation,description,created_at").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
+    context.supabase.from("reseller_credit_orders").select("id,credits_count,amount_cents,status,created_at,paid_at").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
   ]);
-  if (wallet.error || accounts.error || tx.error) throw new Error("Não foi possível carregar a revenda.");
+  if (wallet.error || accounts.error || tx.error || orders.error) throw new Error("Não foi possível carregar a revenda.");
   const emails = await emailsFor((accounts.data ?? []).map((a) => a.reseller_id));
   return {
     status: master.data.status as "active" | "suspended",
     balance: wallet.data?.balance ?? 0,
     accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, plan: a.plan, status: a.status, validUntil: a.valid_until, createdAt: a.created_at })),
     transactions: tx.data ?? [],
+    orders: orders.data ?? [],
   };
 });
 
@@ -124,7 +126,9 @@ export const createResellerMaster = createServerFn({ method: "POST" }).middlewar
   const found = await supabaseAdmin.from("profiles").select("id").ilike("email", data.email.replace(/[\\%_]/g, (c) => `\\${c}`)).limit(2);
   if (found.error) throw new Error("Não foi possível procurar a conta.");
   if (found.data?.length !== 1) throw new Error("Nenhuma conta encontrada com este e-mail.");
-  const userId = found.data[0]!.id;
+  const account = found.data[0];
+  if (!account) throw new Error("Conta não encontrada.");
+  const userId = account.id;
   if (userId === context.userId) throw new Error("O Owner não pode ser cadastrado como Master.");
   const { error } = await context.supabase.from("reseller_masters").insert({ user_id: userId });
   if (error) throw new Error(error.code === "23505" ? "Esta conta já é Master." : error.message || "Não foi possível cadastrar o Master.");
@@ -142,4 +146,16 @@ export const adjustMasterCredits = createServerFn({ method: "POST" }).middleware
   const { data: balance, error } = await context.supabase.rpc("reseller_adjust_credits", { _master_id: data.masterId, _amount: data.amount, _description: data.description, _request_id: data.requestId });
   if (error) fail(error, "Não foi possível ajustar os créditos.");
   return { balance: balance as number };
+});
+
+export const requestMasterCredits = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => requestCreditsInput.parse(input)).handler(async ({ data, context }) => {
+  const result = await context.supabase.rpc("reseller_request_credits", { _credits: data.credits, _request_id: data.requestId });
+  if (result.error) fail(result.error, "Não foi possível solicitar créditos.");
+  return { id: result.data };
+});
+export const confirmMasterCreditOrder = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => confirmOrderInput.parse(input)).handler(async ({ data, context }) => {
+  await requireOwner(context);
+  const result = await context.supabase.rpc("reseller_confirm_order", { _order_id: data.orderId });
+  if (result.error) fail(result.error, "Não foi possível confirmar o pagamento.");
+  return { balance: result.data };
 });

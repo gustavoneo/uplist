@@ -3,7 +3,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ request: vi.fn(), from: vi.fn(), profile: {} as Record<string, unknown>, update: vi.fn(), single: vi.fn(), maybe: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   let validator = (input: unknown) => input;
-  const builder = { middleware: () => builder, inputValidator: (fn: typeof validator) => { validator = fn; return builder; }, handler: (fn: (args: unknown) => unknown) => (args: { data?: unknown } = {}) => fn({ data: validator(args.data), context: { userId: "account-a", claims: { email: "owner@example.test" } } }) };
+  const builder = { middleware: () => builder, inputValidator: (fn: typeof validator) => { validator = fn; return builder; }, handler: (fn: (args: unknown) => unknown) => (args: { data?: unknown } = {}) => fn({ data: validator(args.data), context: { userId: "account-a", supabase: { rpc: async () => ({ data: null, error: null }) }, claims: { email: "owner@example.test" } } }) };
   return builder;
 } }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));

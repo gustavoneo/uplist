@@ -1,12 +1,14 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import { assertAnyFeature } from "./feature-access";
 
 /** Reads the portal's verification code from a PNG snapshot of its image. */
 export const solveCaptcha = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((d: unknown) => z.object({ image: z.string().startsWith("data:image/png;base64,").max(400_000) }).parse(d))
-  .handler(async ({ data }): Promise<{ ok: boolean; code: string }> => {
+  .handler(async ({ data, context }): Promise<{ ok: boolean; code: string }> => {
+    await assertAnyFeature(context.supabase, ["clientes", "playlists", "troca-dns"]);
     const key = process.env["LOVABLE_API_KEY"];
     if (!key) return { ok: false, code: "" };
     const res = await fetch("https://ai.gateway.lovable.dev/v1/responses", {

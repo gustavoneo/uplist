@@ -10,7 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Empty, fmtDate, fmtDateTime, Stat, Statement, StatusBadge } from "@/components/ResellerUI";
-import { adjustMasterCredits, createResellerMaster, getOwnerResellers, setResellerMasterStatus } from "@/lib/reseller.functions";
+import { adjustMasterCredits, createResellerMaster, getOwnerResellers, setResellerMasterStatus, confirmMasterCreditOrder } from "@/lib/reseller.functions";
 import { effectiveStatus, planLabel } from "@/lib/reseller";
 
 export const Route = createFileRoute("/_authenticated/owner/revendedores")({
@@ -30,11 +30,13 @@ function OwnerResellersPage() {
   const create = useServerFn(createResellerMaster);
   const setStatus = useServerFn(setResellerMasterStatus);
   const adjust = useServerFn(adjustMasterCredits);
+  const confirmOrder = useServerFn(confirmMasterCreditOrder);
   const cache = useQueryClient();
   const key = ["owner-resellers", user.id];
   const q = useQuery({ queryKey: key, queryFn: () => read() });
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
+  const [payment, setPayment] = useState<{ id: string; credits_count: number; amount_cents: number; masterEmail: string | null } | null>(null);
   const [toggle, setToggle] = useState<Master | null>(null);
   const [credit, setCredit] = useState<{ master: Master; amount: string; description: string; requestId: string } | null>(null);
   const run = async (op: () => Promise<unknown>, ok: string) => {
@@ -90,15 +92,16 @@ function OwnerResellersPage() {
       </table></div> : <Empty>Nenhum revendedor vinculado.</Empty>}</TabsContent>
       <TabsContent value="tx" className="pt-4"><Statement rows={d.transactions} showMaster /></TabsContent>
       <TabsContent value="orders" className="pt-4">{d.orders.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
-        <thead className="border-b"><tr><th className="py-3 pr-4">Data</th><th className="py-3 pr-4">Master</th><th className="py-3 pr-4 text-right">Créditos</th><th className="py-3 pr-4 text-right">Valor</th><th className="py-3 pr-4">Status</th><th className="py-3">Pago em</th></tr></thead>
-        <tbody>{d.orders.map((o) => <tr key={o.id} className="border-b"><td className="py-3 pr-4">{fmtDateTime(o.created_at)}</td><td className="py-3 pr-4">{o.masterEmail ?? "—"}</td><td className="py-3 pr-4 text-right tabular-nums">{o.credits_count}</td><td className="py-3 pr-4 text-right tabular-nums">{(o.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td><td className="py-3 pr-4">{o.status === "paid" ? "Pago" : o.status === "cancelled" ? "Cancelado" : "Pendente"}</td><td className="py-3">{fmtDateTime(o.paid_at)}</td></tr>)}</tbody>
-      </table></div> : <Empty>Nenhuma compra registrada. As compras aparecerão aqui quando o checkout for ativado.</Empty>}</TabsContent>
+        <thead className="border-b"><tr><th className="py-3 pr-4">Data</th><th className="py-3 pr-4">Master</th><th className="py-3 pr-4 text-right">Créditos</th><th className="py-3 pr-4 text-right">Valor</th><th className="py-3 pr-4">Status</th><th className="py-3">Pago em</th><th className="py-3">Confirmação</th></tr></thead>
+        <tbody>{d.orders.map((o) => <tr key={o.id} className="border-b"><td className="py-3 pr-4">{fmtDateTime(o.created_at)}</td><td className="py-3 pr-4">{o.masterEmail ?? "—"}</td><td className="py-3 pr-4 text-right tabular-nums">{o.credits_count}</td><td className="py-3 pr-4 text-right tabular-nums">{(o.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td><td className="py-3 pr-4">{o.status === "paid" ? "Pago" : o.status === "cancelled" ? "Cancelado" : "Pendente"}</td><td className="py-3">{fmtDateTime(o.paid_at)}</td><td className="py-3">{o.status === "pending" && <Button disabled={busy} size="sm" onClick={() => setPayment(o)}>Confirmar recebimento</Button>}</td></tr>)}</tbody>
+      </table></div> : <Empty>Nenhum pedido de créditos.</Empty>}</TabsContent>
       <TabsContent value="invites" className="pt-4">{d.invites.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
         <thead className="border-b"><tr><th className="py-3 pr-4">Master</th><th className="py-3 pr-4">Convidado</th><th className="py-3 pr-4">Enviado</th><th className="py-3 pr-4">Expira</th><th className="py-3">Status</th></tr></thead>
         <tbody>{d.invites.map((i) => <tr key={i.id} className="border-b"><td className="py-3 pr-4">{i.master_email ?? "—"}</td><td className="py-3 pr-4"><Mail className="mr-1 inline h-4 w-4 text-muted-foreground" />{i.invitee_email ?? "—"}</td><td className="py-3 pr-4">{fmtDate(i.created_at)}</td><td className="py-3 pr-4">{fmtDate(i.expires_at)}</td><td className="py-3"><StatusBadge status={i.status} /></td></tr>)}</tbody>
       </table></div> : <Empty>Nenhum convite enviado.</Empty>}</TabsContent>
     </Tabs>
 
+    <AlertDialog open={!!payment} onOpenChange={(o) => !o && !busy && setPayment(null)}><AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Confirmar dinheiro recebido?</AlertDialogTitle><AlertDialogDescription>{payment?.masterEmail} · {payment?.credits_count} créditos · {((payment?.amount_cents ?? 0)/100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}. Confirme somente após receber o pagamento. A carteira será creditada.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel disabled={busy}>Cancelar</AlertDialogCancel><Button disabled={busy} onClick={async () => { if (payment && await run(() => confirmOrder({ data: { orderId: payment.id } }), "Pagamento confirmado e créditos liberados.")) setPayment(null); }}>Recebi, liberar créditos</Button></AlertDialogFooter></AlertDialogContent></AlertDialog>
     <AlertDialog open={!!toggle} onOpenChange={(o) => !o && setToggle(null)}>
       <AlertDialogContent>
         <AlertDialogHeader><AlertDialogTitle>{toggle?.status === "active" ? "Suspender Master?" : "Reativar Master?"}</AlertDialogTitle>

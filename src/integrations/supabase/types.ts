@@ -550,6 +550,7 @@ export type Database = {
           master_id: string
           paid_at: string | null
           payment_provider: string | null
+          request_id: string | null
           status: string
         }
         Insert: {
@@ -561,6 +562,7 @@ export type Database = {
           master_id: string
           paid_at?: string | null
           payment_provider?: string | null
+          request_id?: string | null
           status?: string
         }
         Update: {
@@ -572,6 +574,7 @@ export type Database = {
           master_id?: string
           paid_at?: string | null
           payment_provider?: string | null
+          request_id?: string | null
           status?: string
         }
         Relationships: [
@@ -809,11 +812,21 @@ export type Database = {
       reseller_list_invites: { Args: never; Returns: Json }
       reseller_own_master_id: { Args: never; Returns: string }
       reseller_plan_cost: { Args: { _plan: string }; Returns: number }
+      reseller_request_credits: {
+        Args: { _credits: number; _request_id: string }
+        Returns: string
+      }
       reseller_respond_invite: {
         Args: { _accept: boolean; _invite_id: string }
         Returns: string
       }
       reseller_send_invite: { Args: { _email: string }; Returns: string }
+      uplist_commercial_app_allowed: { Args: never; Returns: boolean }
+      uplist_commercial_license: { Args: never; Returns: Json }
+      uplist_commercial_store_allowed: {
+        Args: { _key: string }
+        Returns: boolean
+      }
       uplist_feature_enabled: { Args: { _area: string }; Returns: boolean }
       uplist_store_write_allowed: { Args: { _key: string }; Returns: boolean }
     }

@@ -29,3 +29,7 @@ export const activateInput = z.object({ accountId: z.string().uuid(), plan: z.en
 export const createMasterInput = z.object({ email: z.string().trim().email().max(254) }).strict();
 export const masterStatusInput = z.object({ masterId: z.string().uuid(), status: z.enum(["active", "suspended"]) }).strict();
 export const adjustCreditsInput = z.object({ masterId: z.string().uuid(), amount: z.number().int().min(-100000).max(100000).refine((n) => n !== 0), description: z.string().trim().min(1).max(200), requestId: z.string().uuid() }).strict();
+export const CREDIT_PACKAGES = [5, 10, 20, 50, 100] as const;
+export const creditPackageCents = (credits: number) => credits * 1500;
+export const requestCreditsInput = z.object({ credits: z.number().refine((n) => CREDIT_PACKAGES.some((p) => p === n)), requestId: z.string().uuid() }).strict();
+export const confirmOrderInput = z.object({ orderId: z.string().uuid() }).strict();

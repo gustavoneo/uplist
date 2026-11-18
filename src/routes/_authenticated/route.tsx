@@ -1,4 +1,4 @@
-import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { createFileRoute, Outlet, redirect, Link, useLocation } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { Lock } from "lucide-react";
@@ -13,9 +13,11 @@ import type { Access } from "@/lib/subscription";
 import { TrialContext } from "@/hooks/use-trial";
 import { planFor } from "@/lib/license-plans";
 import { NewAccountNotice } from "@/components/NewAccountNotice";
-import { AdministrativeAccess, CommonAreaContent, PublishedAnnouncements, useAdministrativeAccess } from "@/components/AdministrativeAccess";
+import { AdministrativeAccess, AdmittedPanelRecovery, CommonAreaContent, PublishedAnnouncements, useAdministrativeAccess } from "@/components/AdministrativeAccess";
 import { areaAvailable } from "@/lib/admin";
 import { useLoginBackup } from "@/hooks/use-login-backup";
+import { commercialManagementPath, isDirectLicense } from "@/lib/commercial-license";
+import { getResellerProfile } from "@/lib/reseller.functions";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -35,21 +37,34 @@ function AccountGate() {
 function Gate() {
   const { user } = Route.useRouteContext();
   const { settings, master, permissions } = useAdministrativeAccess();
+  const path = useLocation({ select: (l) => l.pathname });
+  const commercialRead = useServerFn(getResellerProfile);
+  const commercialQ = useQuery({ queryKey: ["reseller-profile", user.id], queryFn: () => commercialRead(), enabled: path === "/revenda" });
+  const management = commercialManagementPath(path);
   const check = useServerFn(checkLicense);
   const q = useQuery({
     queryKey: ["license", user.id],
     queryFn: () => check(),
+    enabled: !management,
     refetchInterval: LICENSE_POLL_MS,
     refetchIntervalInBackground: false,
   });
   const lic = q.data;
   useLoginBackup(user.id, !!lic?.valid && lic.allowed !== false && !lic.needsPhone && areaAvailable("/backups", settings, master, permissions));
 
+  if (management) {
+    if (commercialQ.isPending) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
+    if (commercialQ.isError) return <div className="p-8"><p role="alert">Não foi possível verificar seu acesso comercial.</p><Button onClick={() => commercialQ.refetch()}>Tentar novamente</Button></div>;
+    return <div className="min-h-screen bg-background p-4 sm:p-8"><div className="mx-auto max-w-6xl"><div className="mb-6 flex flex-wrap gap-3"><Button variant="outline" asChild><Link to={master ? "/owner" : "/clientes"}>{master ? "Administração Owner" : "Abrir UpList"}</Link></Button><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></div><Outlet /></div></div>;
+  }
+
   if (q.isLoading) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
 
   if (q.isError) return <div className="grid min-h-screen place-items-center bg-background p-4"><div className="space-y-4 text-center"><p role="alert">Não foi possível verificar seu acesso.</p><Button disabled={q.isFetching} onClick={() => q.refetch()}>Tentar novamente</Button><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></div></div>;
 
-  if (lic?.needsPhone) return <PhoneVerificationGate key={user.id} verified={!!lic.phoneVerified} provisionMessage={lic.message} onDone={() => q.refetch()} />;
+  if (lic?.scope === "management" || (lic && !isDirectLicense(lic) && !lic.valid)) return <div className="grid min-h-screen place-items-center bg-background p-4"><section className="w-full max-w-lg space-y-4 rounded-lg border bg-card p-6 text-center"><h1 className="text-2xl font-bold">{lic.model === "commercial_master" ? "Área comercial" : "Licença comercial"}</h1><p>{lic.message}</p>{lic.masterContact && <p className="break-words text-sm text-muted-foreground">Master responsável: {lic.masterContact}</p>}<Button asChild><Link to="/revenda">Abrir área comercial</Link></Button><Button variant="outline" disabled={q.isFetching} onClick={() => q.refetch()}>Verificar acesso</Button><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></section></div>;
+
+  if (lic?.needsPhone) return <div><PhoneVerificationGate key={user.id} verified={!!lic.phoneVerified} provisionMessage={lic.message} onDone={() => q.refetch()} /><div className="fixed bottom-4 inset-x-0 flex justify-center"><Button variant="outline" asChild><Link to="/revenda">Convites e área comercial</Link></Button></div></div>;
 
   if (lic && (!lic.valid || lic.allowed === false)) {
     return (
@@ -60,6 +75,7 @@ function Gate() {
           <p className="mt-2 text-sm text-muted-foreground">{lic.message || "Sua assinatura não está ativa."}</p>
           <Button asChild className="mt-6 w-full"><a href={payUrl(lic.token)} target="_blank" rel="noreferrer">Pagar assinatura (Pix)</a></Button>
           <Button variant="outline" className="mt-2 w-full" disabled={q.isFetching} onClick={() => q.refetch()}>{q.isFetching ? "Verificando…" : "Já paguei, verificar"}</Button>
+          <Button variant="outline" asChild className="mt-2 w-full"><Link to="/revenda">Convites e área comercial</Link></Button>
           <Button variant="ghost" className="mt-2 w-full" onClick={() => supabase.auth.signOut()}>Sair</Button>
         </div>
       </div>
@@ -73,10 +89,10 @@ function Gate() {
     <div>
       {lic && <LicenseWarning license={lic} userId={user.id} />}
       <TrialContext.Provider value={{ trial: !!lic?.trial, token: lic?.token ?? null, plan: planFor(lic?.plan_name, !!lic?.trial) }}>
-        <AppShell email={user.email ?? ""} access={access} license={lic ?? null}>
+        <AdmittedPanelRecovery userId={user.id}><AppShell email={user.email ?? ""} access={access} license={lic ?? null}>
           <PublishedAnnouncements userId={user.id} />
           <CommonAreaContent><Outlet /></CommonAreaContent>
-        </AppShell>
+        </AppShell></AdmittedPanelRecovery>
       </TrialContext.Provider>
     </div>
   );

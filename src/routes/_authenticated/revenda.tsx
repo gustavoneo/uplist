@@ -10,8 +10,9 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Empty, fmtDate, Stat, Statement, StatusBadge } from "@/components/ResellerUI";
-import { activateReseller, cancelResellerInvite, getMasterPanel, getMyResellerAccount, getResellerProfile, listResellerInvites, respondResellerInvite, sendResellerInvite } from "@/lib/reseller.functions";
-import { activationPreview, effectiveStatus, planCredits, planLabel, RESELLER_PLANS, type ResellerPlan } from "@/lib/reseller";
+import { activateReseller, cancelResellerInvite, getMasterPanel, getMyResellerAccount, getResellerProfile, listResellerInvites, respondResellerInvite, sendResellerInvite, requestMasterCredits } from "@/lib/reseller.functions";
+import { activationPreview, effectiveStatus, planCredits, planLabel, RESELLER_PLANS, CREDIT_PACKAGES, creditPackageCents, type ResellerPlan } from "@/lib/reseller";
+import { planFor } from "@/lib/license-plans";
 
 export const Route = createFileRoute("/_authenticated/revenda")({
   head: () => ({ meta: [
@@ -52,12 +53,14 @@ function MasterPanel({ userId }: { userId: string }) {
   const activate = useServerFn(activateReseller);
   const send = useServerFn(sendResellerInvite);
   const cancel = useServerFn(cancelResellerInvite);
+  const request = useServerFn(requestMasterCredits);
   const panelKey = ["master-panel", userId]; const invitesKey = ["reseller-invites", userId];
   const q = useQuery({ queryKey: panelKey, queryFn: () => read() });
   const inv = useQuery({ queryKey: invitesKey, queryFn: () => readInvites() });
   const { busy, run } = useRun([panelKey, invitesKey]);
   const [email, setEmail] = useState("");
   const [confirm, setConfirm] = useState<{ account: Account; plan: ResellerPlan; requestId: string } | null>(null);
+  const [purchase, setPurchase] = useState<{ credits: number; requestId: string } | null>(null);
   if (q.isPending) return <p className="py-12 text-muted-foreground">Carregando revenda…</p>;
   if (q.isError || !q.data) return <div className="space-y-4"><p role="alert">{q.error instanceof Error ? q.error.message : "Não foi possível carregar."}</p><Button onClick={() => q.refetch()}>Tentar novamente</Button></div>;
   const d = q.data;
@@ -69,6 +72,7 @@ function MasterPanel({ userId }: { userId: string }) {
   return <div className="space-y-6">
     <header><h1 className="flex items-center gap-2 text-2xl font-bold"><Handshake className="h-6 w-6 text-primary" />Revenda</h1><p className="mt-1 text-sm text-muted-foreground">Master · Sua rede de revendedores</p></header>
     {suspended && <div role="alert" className="flex items-start gap-3 rounded-lg border border-destructive/50 bg-destructive/10 p-4 text-sm"><AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />Sua conta Master está suspensa. Você pode consultar seus dados, mas não pode convidar nem ativar revendedores.</div>}
+    {!suspended && d.balance < 3 && <div role="status" className="border-l-4 border-primary bg-muted p-4 text-sm">{d.balance === 0 ? "Sem créditos para ativações ou renovações. Sua área comercial continua disponível." : `Saldo baixo: ${d.balance} crédito(s). Solicite créditos para continuar comercializando todos os planos.`}</div>}
     <Tabs defaultValue="overview">
       <TabsList className="h-auto w-full flex-wrap justify-start gap-1">
         <TabsTrigger value="overview">Visão geral</TabsTrigger><TabsTrigger value="resellers">Meus revendedores</TabsTrigger><TabsTrigger value="invites">Convites</TabsTrigger><TabsTrigger value="wallet">Carteira de créditos</TabsTrigger><TabsTrigger value="statement">Extrato</TabsTrigger>
@@ -100,17 +104,19 @@ function MasterPanel({ userId }: { userId: string }) {
         {inv.data?.sent.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm">
           <thead className="border-b"><tr><th className="py-3 pr-4">E-mail</th><th className="py-3 pr-4">Enviado</th><th className="py-3 pr-4">Expira</th><th className="py-3 pr-4">Status</th><th className="py-3 text-right">Ação</th></tr></thead>
           <tbody>{inv.data.sent.map((i) => <tr key={i.id} className="border-b"><td className="max-w-64 break-words py-3 pr-4"><Mail className="mr-1 inline h-4 w-4 text-muted-foreground" />{i.invitee_email ?? "—"}</td><td className="py-3 pr-4">{fmtDate(i.created_at)}</td><td className="py-3 pr-4">{fmtDate(i.expires_at)}</td><td className="py-3 pr-4"><StatusBadge status={i.status} /></td>
-            <td className="py-3 text-right">{i.status === "pending" && <Button size="sm" variant="outline" disabled={busy} onClick={() => run(() => cancel({ data: { inviteId: i.id } }), "Convite cancelado.")}><X className="mr-1 h-4 w-4" />Cancelar</Button>}</td></tr>)}</tbody>
+            <td className="py-3 text-right">{i.status === "pending" && <Button size="sm" variant="outline" disabled={busy || suspended} onClick={() => run(() => cancel({ data: { inviteId: i.id } }), "Convite cancelado.")}><X className="mr-1 h-4 w-4" />Cancelar</Button>}</td></tr>)}</tbody>
         </table></div> : <Empty>{inv.isPending ? "Carregando convites…" : "Nenhum convite enviado."}</Empty>}
       </TabsContent>
       <TabsContent value="wallet" className="space-y-4 pt-4">
         <div className="max-w-md rounded-lg border bg-card p-6"><Coins className="h-6 w-6 text-primary" /><p className="mt-4 text-5xl font-bold tabular-nums">{d.balance}</p><p className="text-muted-foreground">créditos disponíveis</p></div>
         <div className="grid max-w-md grid-cols-3 gap-2 text-center text-sm">{RESELLER_PLANS.map((p) => <div key={p.id} className="rounded-md border p-3"><p className="font-bold">{p.label}</p><p className="text-muted-foreground">{p.credits} crédito{p.credits > 1 ? "s" : ""} · 30 dias</p></div>)}</div>
-        <p className="text-sm text-muted-foreground">O saldo só muda por compras, ativações, renovações ou ajustes do Owner. A compra de créditos estará disponível em breve.</p>
+        <section className="space-y-3"><h2 className="text-lg font-bold">Comprar créditos</h2><div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">{CREDIT_PACKAGES.map((credits) => <article key={credits} className="space-y-3 rounded-lg border bg-card p-4"><h3 className="font-bold">{credits} créditos</h3><p>{(creditPackageCents(credits) / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p><Button disabled={busy || suspended} onClick={() => setPurchase({ credits, requestId: crypto.randomUUID() })}><Coins className="h-4 w-4" />Solicitar</Button></article>)}</div><p className="text-sm text-muted-foreground">Pagamento diretamente ao Owner. Créditos liberados após confirmação do recebimento.</p></section>
+        <section><h2 className="mb-3 text-lg font-bold">Meus pedidos</h2>{d.orders.length ? <div className="overflow-x-auto"><table className="w-full text-left text-sm"><thead><tr className="border-b"><th className="p-3">Créditos</th><th className="p-3">Valor</th><th className="p-3">Status</th><th className="p-3">Data</th></tr></thead><tbody>{d.orders.map((o) => <tr key={o.id} className="border-b"><td className="p-3">{o.credits_count}</td><td className="p-3">{(o.amount_cents/100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td><td className="p-3">{o.status === "paid" ? "Pago" : o.status === "cancelled" ? "Cancelado" : "Pendente"}</td><td className="p-3">{fmtDate(o.created_at)}</td></tr>)}</tbody></table></div> : <Empty>Nenhum pedido de créditos.</Empty>}</section>
       </TabsContent>
       <TabsContent value="statement" className="pt-4"><Statement rows={d.transactions} /></TabsContent>
     </Tabs>
 
+    <Dialog open={!!purchase} onOpenChange={(o) => !o && !busy && setPurchase(null)}><DialogContent><DialogHeader><DialogTitle>Solicitar créditos</DialogTitle><DialogDescription>O pedido não altera seu saldo. Combine o pagamento diretamente com o Owner.</DialogDescription></DialogHeader><p>{purchase?.credits} créditos · {((purchase?.credits ?? 0)*15).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p><DialogFooter><Button variant="outline" disabled={busy} onClick={() => setPurchase(null)}>Cancelar</Button><Button disabled={busy || suspended} onClick={async () => { if (purchase && await run(() => request({ data: purchase }), "Pedido enviado ao Owner.")) setPurchase(null); }}>Confirmar pedido</Button></DialogFooter></DialogContent></Dialog>
     <Dialog open={!!confirm} onOpenChange={(o) => !o && !busy && setConfirm(null)}>
       <DialogContent>
         <DialogHeader><DialogTitle>{confirm?.account.validUntil ? "Confirmar renovação" : "Confirmar ativação"}</DialogTitle><DialogDescription>Esta operação adiciona 30 dias e desconta créditos da sua carteira.</DialogDescription></DialogHeader>
@@ -123,7 +129,7 @@ function MasterPanel({ userId }: { userId: string }) {
           {!preview.allowed && <p role="alert" className="text-sm text-destructive">Créditos insuficientes para este plano.</p>}
         </div>}
         <DialogFooter><Button variant="outline" disabled={busy} onClick={() => setConfirm(null)}>Cancelar</Button>
-          <Button disabled={busy || !preview?.allowed} onClick={async () => { if (confirm && await run(() => activate({ data: { accountId: confirm.account.id, plan: confirm.plan, requestId: confirm.requestId } }), "Revendedor liberado por 30 dias.")) setConfirm(null); }}><Check className="mr-2 h-4 w-4" />Confirmar</Button></DialogFooter>
+          <Button disabled={busy || suspended || !preview?.allowed} onClick={async () => { if (confirm && await run(() => activate({ data: { accountId: confirm.account.id, plan: confirm.plan, requestId: confirm.requestId } }), "Revendedor liberado por 30 dias.")) setConfirm(null); }}><Check className="mr-2 h-4 w-4" />Confirmar</Button></DialogFooter>
       </DialogContent>
     </Dialog>
   </div>;
@@ -136,7 +142,7 @@ function ResellerArea({ userId, owner }: { userId: string; owner: boolean }) {
   const invitesKey = ["reseller-invites", userId]; const accountKey = ["reseller-account", userId];
   const inv = useQuery({ queryKey: invitesKey, queryFn: () => readInvites() });
   const acc = useQuery({ queryKey: accountKey, queryFn: () => readAccount() });
-  const { busy, run } = useRun([invitesKey, accountKey, ["reseller-profile", userId]]);
+  const { busy, run } = useRun([invitesKey, accountKey, ["reseller-profile", userId], ["license", userId]]);
   if (inv.isPending || acc.isPending) return <p className="py-12 text-muted-foreground">Carregando revenda…</p>;
   if (inv.isError || acc.isError) return <div className="space-y-4"><p role="alert">Não foi possível carregar a revenda.</p><Button onClick={() => { void inv.refetch(); void acc.refetch(); }}>Tentar novamente</Button></div>;
   const pending = (inv.data?.received ?? []).filter((i) => i.status === "pending");
@@ -150,10 +156,12 @@ function ResellerArea({ userId, owner }: { userId: string; owner: boolean }) {
       <div className="flex items-center justify-between gap-3"><h2 className="text-lg font-bold">Seu vínculo</h2><StatusBadge status={status} /></div>
       <dl className="mt-4 grid grid-cols-2 gap-y-2 text-sm"><dt className="text-muted-foreground">Master</dt><dd className="break-words">{account.masterEmail ?? "—"}</dd>
         <dt className="text-muted-foreground">Plano</dt><dd>{account.validUntil ? planLabel(account.plan) : "A definir pelo Master"}</dd>
+        <dt className="text-muted-foreground">Aparelhos</dt><dd>{account.validUntil ? (Number.isFinite(planFor(account.plan, false).macs) ? planFor(account.plan, false).macs : "Ilimitados") : "Aguardando ativação"}</dd>
         <dt className="text-muted-foreground">Vencimento</dt><dd>{fmtDate(account.validUntil)}</dd>
         <dt className="text-muted-foreground">Vinculado em</dt><dd>{fmtDate(account.linkedAt)}</dd></dl>
       {status === "pending" && <p className="mt-4 rounded-md bg-muted p-3 text-sm">Vínculo aceito. Aguardando a ativação pelo seu Master.</p>}
       {status === "expired" && <p className="mt-4 rounded-md bg-muted p-3 text-sm">Sua assinatura venceu. Fale com seu Master para renovar.</p>}
+      {status === "active" && <p className="mt-4 text-sm text-muted-foreground">Para renovar, procure seu Master. O pagamento é combinado diretamente com ele.</p>}
     </section>}
     {!account && <section className="space-y-3">
       <h2 className="text-lg font-bold">Convites recebidos</h2>
