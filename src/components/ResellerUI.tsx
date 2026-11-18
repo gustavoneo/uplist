@@ -1,3 +1,4 @@
+import { Pencil } from "lucide-react";
 import type { ComponentType, ReactNode } from "react";
 import { Badge } from "@/components/ui/badge";
 import { OPERATION_LABEL, STATUS_LABEL } from "@/lib/reseller";
@@ -19,7 +20,7 @@ export function StatusBadge({ status }: { status: string }) {
   return <Badge variant={variant}>{STATUS_LABEL[status] ?? status}</Badge>;
 }
 
-export function Statement({ rows, showMaster = false }: { rows: { id: string; amount: number; balance_after: number; operation: string; description: string | null; created_at: string; masterEmail?: string | null }[]; showMaster?: boolean }) {
+export function Statement({ rows, showMaster = false, onEdit }: { rows: { id: string; amount: number; balance_after: number; operation: string; description: string | null; created_at: string; masterEmail?: string | null }[]; showMaster?: boolean; onEdit?: (row: { id: string; description: string | null }) => void }) {
   if (!rows.length) return <p className="py-6 text-muted-foreground">Nenhuma movimentação registrada.</p>;
   return <div className="resale-table-wrap"><table className="w-full text-left text-sm">
     <thead className="border-b"><tr><th className="py-3 pr-4">Data</th>{showMaster && <th className="py-3 pr-4">Master</th>}<th className="py-3 pr-4">Operação</th><th className="py-3 pr-4">Descrição</th><th className="py-3 pr-4 text-right">Créditos</th><th className="py-3 text-right">Saldo</th></tr></thead>
@@ -27,7 +28,7 @@ export function Statement({ rows, showMaster = false }: { rows: { id: string; am
       <td data-label="Data" className="whitespace-nowrap py-3 pr-4">{fmtDateTime(t.created_at)}</td>
       {showMaster && <td data-label="Master" className="max-w-56 break-words py-3 pr-4">{t.masterEmail ?? "—"}</td>}
       <td data-label="Operação" className="py-3 pr-4">{OPERATION_LABEL[t.operation] ?? t.operation}</td>
-      <td data-label="Descrição" className="py-3 pr-4 text-muted-foreground">{t.description ?? "—"}</td>
+      <td data-label="Descrição" className="py-3 pr-4 text-muted-foreground">{t.description ?? "—"}{onEdit && <button type="button" aria-label="Editar descrição" onClick={() => onEdit(t)} className="ml-2 inline-flex align-middle text-primary hover:opacity-80"><Pencil className="h-4 w-4" /></button>}</td>
       <td data-label="Créditos" className={`py-3 pr-4 text-right font-semibold tabular-nums ${t.amount < 0 ? "text-destructive" : "text-primary"}`}>{t.amount > 0 ? `+${t.amount}` : t.amount}</td>
       <td data-label="Saldo" className="py-3 text-right tabular-nums">{t.balance_after}</td>
     </tr>)}</tbody>

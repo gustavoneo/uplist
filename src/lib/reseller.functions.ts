@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { activateInput, adjustCreditsInput, createMasterInput, masterStatusInput, deleteMasterInput, requestCreditsInput, confirmOrderInput } from "./reseller";
+import { activateInput, adjustCreditsInput, editTransactionInput, createMasterInput, masterStatusInput, deleteMasterInput, requestCreditsInput, confirmOrderInput } from "./reseller";
 import { cancelInviteInput, inviteListSchema, respondInviteInput, sendInviteInput } from "./reseller-invites";
 import { cancelMasterInviteInput, hashMasterInvite, masterInviteDetails, masterInviteEmail, masterInviteInput } from "./master-registration";
 import { resellerLinkInput, resellerLinkDetails } from "./reseller-registration";
@@ -249,8 +249,14 @@ export const editResellerClientContact = createServerFn({ method: "POST" }).midd
   return { id: result.data.id, name: result.data.display_name, phone: result.data.contact_phone };
 });
 
+export const editCreditTransaction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => editTransactionInput.parse(input)).handler(async ({ data, context }) => {
+  const { error } = await context.supabase.rpc("reseller_edit_transaction_description", { _id: data.id, _description: data.description });
+  if (error) fail(error, "Não foi possível editar a movimentação.");
+  return { ok: true };
+});
+
 export const adjustMasterCredits = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => adjustCreditsInput.parse(input)).handler(async ({ data, context }) => {
-  const { data: balance, error } = await context.supabase.rpc("reseller_adjust_credits", { _master_id: data.masterId, _amount: data.amount, _description: data.description, _request_id: data.requestId });
+  const { data: balance, error } = await context.supabase.rpc("reseller_adjust_credits", { _master_id: data.masterId, _amount: data.amount, _description: data.description ?? "", _request_id: data.requestId });
   if (error) fail(error, "Não foi possível ajustar os créditos.");
   return { balance: balance as number };
 });

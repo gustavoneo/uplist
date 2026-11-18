@@ -15,7 +15,7 @@ import { effectiveStatus, planLabel } from "@/lib/reseller";
 import { MasterRegistrationInvites } from "@/components/MasterRegistrationInvites";
 import { formatPhone } from "@/lib/iptv";
 import { ResellerContactDialog } from "@/components/ResellerContactDialog";
-import { editResellerMasterContact } from "@/lib/reseller.functions";
+import { editResellerMasterContact, editCreditTransaction } from "@/lib/reseller.functions";
 import type { ResellerContact } from "@/lib/reseller-contact";
 
 export const Route = createFileRoute("/_authenticated/owner/revendedores")({
@@ -38,6 +38,8 @@ function OwnerResellersPage() {
   const adjust = useServerFn(adjustMasterCredits);
   const confirmOrder = useServerFn(confirmMasterCreditOrder);
   const editContact = useServerFn(editResellerMasterContact);
+  const editTx = useServerFn(editCreditTransaction);
+  const [txEdit, setTxEdit] = useState<{ id: string; description: string } | null>(null);
   const [editing, setEditing] = useState<ResellerContact | null>(null);
   const cache = useQueryClient();
   const key = ["owner-resellers", user.id];
@@ -78,7 +80,7 @@ function OwnerResellersPage() {
         <TabsTrigger value="overview">Visão geral</TabsTrigger><TabsTrigger value="masters">Masters</TabsTrigger><TabsTrigger value="accounts">Revendedores</TabsTrigger>
         <TabsTrigger value="tx">Movimentações</TabsTrigger><TabsTrigger value="orders">Compras</TabsTrigger><TabsTrigger value="invites">Convites</TabsTrigger>
       </TabsList>
-      <TabsContent value="overview" className="pt-4"><h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><History className="h-5 w-5 text-primary" />Movimentações recentes</h2><Statement rows={d.transactions.slice(0, 10)} showMaster /></TabsContent>
+      <TabsContent value="overview" className="pt-4"><h2 className="mb-3 flex items-center gap-2 text-lg font-bold"><History className="h-5 w-5 text-primary" />Movimentações recentes</h2><Statement rows={d.transactions.slice(0, 10)} showMaster onEdit={(t) => setTxEdit({ id: t.id, description: t.description ?? "" })} /></TabsContent>
       <TabsContent value="masters" className="space-y-4 pt-4">
         <MasterRegistrationInvites userId={user.id} />
         <form className="flex flex-col gap-3 border-b pb-5 sm:flex-row sm:items-end" onSubmit={async (e) => { e.preventDefault(); if (await run(() => create({ data: { email } }), "Master cadastrado.")) setEmail(""); }}>
@@ -102,7 +104,7 @@ function OwnerResellersPage() {
         <thead className="border-b"><tr><th className="py-3 pr-4">Revendedor</th><th className="py-3 pr-4">Master</th><th className="py-3 pr-4">Plano</th><th className="py-3 pr-4">Status</th><th className="py-3">Vencimento</th></tr></thead>
         <tbody>{d.accounts.map((a) => <tr key={a.id} className="border-b"><td data-label="Revendedor" className="max-w-56 break-words py-3 pr-4">{a.email ?? "—"}</td><td data-label="Master" className="max-w-56 break-words py-3 pr-4">{a.masterEmail ?? "—"}</td><td data-label="Plano" className="py-3 pr-4">{a.validUntil ? planLabel(a.plan) : "—"}</td><td data-label="Status" className="py-3 pr-4"><StatusBadge status={effectiveStatus(a.status, a.validUntil)} /></td><td data-label="Vencimento" className="py-3">{fmtDate(a.validUntil)}</td></tr>)}</tbody>
       </table></div> : <Empty>Nenhum revendedor vinculado.</Empty>}</TabsContent>
-      <TabsContent value="tx" className="pt-4"><Statement rows={d.transactions} showMaster /></TabsContent>
+      <TabsContent value="tx" className="pt-4"><Statement rows={d.transactions} showMaster onEdit={(t) => setTxEdit({ id: t.id, description: t.description ?? "" })} /></TabsContent>
       <TabsContent value="orders" className="pt-4">{d.orders.length ? <div className="resale-table-wrap"><table className="w-full text-left text-sm">
         <thead className="border-b"><tr><th className="py-3 pr-4">Data</th><th className="py-3 pr-4">Master</th><th className="py-3 pr-4 text-right">Créditos</th><th className="py-3 pr-4 text-right">Valor</th><th className="py-3 pr-4">Status</th><th className="py-3">Pago em</th><th className="py-3">Confirmação</th></tr></thead>
         <tbody>{d.orders.map((o) => <tr key={o.id} className="border-b"><td data-label="Data" className="py-3 pr-4">{fmtDateTime(o.created_at)}</td><td data-label="Master" className="py-3 pr-4">{o.masterEmail ?? "—"}</td><td data-label="Créditos" className="py-3 pr-4 text-right tabular-nums">{o.credits_count}</td><td data-label="Valor" className="py-3 pr-4 text-right tabular-nums">{(o.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</td><td data-label="Status" className="py-3 pr-4">{o.status === "paid" ? "Pago" : o.status === "cancelled" ? "Cancelado" : "Pendente"}</td><td data-label="Pago em" className="py-3">{fmtDateTime(o.paid_at)}</td><td data-label="Confirmação" className="py-3">{o.status === "pending" ? <Button className="h-auto min-h-9 whitespace-normal text-left" disabled={busy} size="sm" onClick={() => setPayment(o)}>Confirmar recebimento</Button> : "—"}</td></tr>)}</tbody>
@@ -139,13 +141,16 @@ function OwnerResellersPage() {
       </AlertDialogContent>
     </AlertDialog>
 
+    <Dialog open={!!txEdit} onOpenChange={(o) => !o && setTxEdit(null)}><DialogContent><DialogHeader><DialogTitle>Editar movimentação</DialogTitle><DialogDescription>Altere a descrição. Créditos e saldo não mudam.</DialogDescription></DialogHeader>
+      {txEdit && <form id="tx-form" onSubmit={async (e) => { e.preventDefault(); if (await run(() => editTx({ data: txEdit }), "Movimentação atualizada.")) setTxEdit(null); }}><label htmlFor="tx-desc" className="mb-2 block text-sm font-medium">Descrição (opcional)</label><Input id="tx-desc" maxLength={200} value={txEdit.description} onChange={(e) => setTxEdit({ ...txEdit, description: e.target.value })} /></form>}
+      <DialogFooter><Button variant="outline" onClick={() => setTxEdit(null)}>Cancelar</Button><Button type="submit" form="tx-form" disabled={busy}>Salvar</Button></DialogFooter></DialogContent></Dialog>
     {editing && <ResellerContactDialog key={editing.id} contact={editing} title="Editar Master" onClose={() => setEditing(null)} onSave={async (data) => { await editContact({ data }); await cache.invalidateQueries({ queryKey: key }); }} />}
     <Dialog open={!!credit} onOpenChange={(o) => !o && !busy && setCredit(null)}>
       <DialogContent>
         <DialogHeader><DialogTitle>Ajuste manual de créditos</DialogTitle><DialogDescription>{credit?.master.email} · saldo atual {credit?.master.balance}. Use valores negativos para retirar.</DialogDescription></DialogHeader>
         {credit && <form id="credit-form" className="space-y-3" onSubmit={async (e) => { e.preventDefault(); if (!validAmount) return; if (await run(() => adjust({ data: { masterId: credit.master.id, amount, description: credit.description, requestId: credit.requestId } }), "Créditos ajustados.")) setCredit(null); }}>
           <div><label htmlFor="credit-amount" className="mb-2 block text-sm font-medium">Quantidade</label><Input id="credit-amount" type="number" step={1} required value={credit.amount} onChange={(e) => setCredit({ ...credit, amount: e.target.value })} placeholder="Ex.: 10 ou -2" /></div>
-          <div><label htmlFor="credit-desc" className="mb-2 block text-sm font-medium">Motivo</label><Input id="credit-desc" required maxLength={200} value={credit.description} onChange={(e) => setCredit({ ...credit, description: e.target.value })} placeholder="Ex.: Bonificação" /></div>
+          <div><label htmlFor="credit-desc" className="mb-2 block text-sm font-medium">Motivo (opcional)</label><Input id="credit-desc" maxLength={200} value={credit.description} onChange={(e) => setCredit({ ...credit, description: e.target.value })} placeholder="Ex.: Bonificação" /></div>
           {credit.amount !== "" && <p className={`text-sm ${validAmount ? "text-muted-foreground" : "text-destructive"}`}>{validAmount ? `Saldo após o ajuste: ${credit.master.balance + amount}` : "Informe um número inteiro diferente de zero que não deixe o saldo negativo."}</p>}
         </form>}
         <DialogFooter><Button variant="outline" disabled={busy} onClick={() => setCredit(null)}>Cancelar</Button><Button type="submit" form="credit-form" disabled={busy || !validAmount}>Confirmar ajuste</Button></DialogFooter>

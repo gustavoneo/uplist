@@ -983,6 +983,10 @@ export type Database = {
         Args: { _master_id: string }
         Returns: undefined
       }
+      reseller_edit_transaction_description: {
+        Args: { _description: string; _id: string }
+        Returns: undefined
+      }
       reseller_link_referral: {
         Args: { _code: string; _user: string }
         Returns: boolean

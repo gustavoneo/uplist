@@ -29,7 +29,8 @@ export const activateInput = z.object({ accountId: z.string().uuid(), plan: z.en
 export const createMasterInput = z.object({ email: z.string().trim().email().max(254) }).strict();
 export const masterStatusInput = z.object({ masterId: z.string().uuid(), status: z.enum(["active", "suspended"]) }).strict();
 export const deleteMasterInput = z.object({ masterId: z.string().uuid() }).strict();
-export const adjustCreditsInput = z.object({ masterId: z.string().uuid(), amount: z.number().int().min(-100000).max(100000).refine((n) => n !== 0), description: z.string().trim().min(1).max(200), requestId: z.string().uuid() }).strict();
+export const editTransactionInput = z.object({ id: z.string().uuid(), description: z.string().trim().max(200) }).strict();
+export const adjustCreditsInput = z.object({ masterId: z.string().uuid(), amount: z.number().int().min(-100000).max(100000).refine((n) => n !== 0), description: z.string().trim().max(200), requestId: z.string().uuid() }).strict();
 export const CREDIT_PACKAGES = [5, 10, 20, 50, 100] as const;
 // Largest quantity whose discounted total fits the existing integer cents field.
 export const MAX_CREDIT_QUANTITY = 2045222;
