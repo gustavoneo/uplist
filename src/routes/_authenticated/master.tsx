@@ -254,7 +254,7 @@ function MasterPage() {
                             </span>
                           </div>
                           <div className="h-2 rounded-full bg-muted">
-                            <div className="h-2 rounded-full bg-primary" style={{ width: `${(row.visits / top) * 100}%` }} />
+                            <div className="h-2 rounded-full" style={{ width: `${(row.visits / top) * 100}%`, background: `var(--rank-${(index % 11) + 1})` }} />
                           </div>
                         </li>
                       ));

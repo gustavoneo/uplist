@@ -618,3 +618,17 @@
   .resale-table-wrap td > svg { display: none; }
   .master-tabs [data-state="active"] { box-shadow: var(--shadow-panel); }
 }
+
+:root {
+  --rank-1: oklch(0.63 0.22 25);
+  --rank-2: oklch(0.72 0.18 55);
+  --rank-3: oklch(0.82 0.16 90);
+  --rank-4: oklch(0.7 0.18 145);
+  --rank-5: oklch(0.72 0.13 195);
+  --rank-6: oklch(0.6 0.19 255);
+  --rank-7: oklch(0.55 0.22 285);
+  --rank-8: oklch(0.6 0.23 320);
+  --rank-9: oklch(0.68 0.2 350);
+  --rank-10: oklch(0.72 0.14 170);
+  --rank-11: oklch(0.65 0.12 40);
+}
