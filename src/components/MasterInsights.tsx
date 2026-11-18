@@ -25,11 +25,11 @@ type Account = {
   last_used_at?: string | null;
   visits?: number;
 };
-export function MasterOverview({ usage, accounts }: { usage: Usage; accounts: Account[] }) {
+export function MasterOverview({ usage, accounts, compact = false }: { usage: Usage; accounts: Account[]; compact?: boolean }) {
   const max = Math.max(1, ...usage.ranking.map((row) => row.visits));
   return (
     <div className="space-y-8 pt-5">
-      <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
+      {!compact && <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         {[
           { label: "Usuários ativos hoje", value: usage.activeToday, icon: Activity },
           { label: "Ativos nos últimos 30 dias", value: usage.active30Days, icon: Users },
@@ -41,7 +41,7 @@ export function MasterOverview({ usage, accounts }: { usage: Usage; accounts: Ac
             <p className="mt-1 text-sm text-muted-foreground">{item.label}</p>
           </div>
         ))}
-      </div>
+      </div>}
       <div className="grid gap-8 lg:grid-cols-2">
         <section>
           <h2 className="mb-4 text-lg font-bold">Funções mais acessadas</h2>
@@ -93,7 +93,7 @@ export function MasterOverview({ usage, accounts }: { usage: Usage; accounts: Ac
           </div>
         </section>
       </div>
-      {usage.daily.length > 0 && (
+      {!compact && usage.daily.length > 0 && (
         <section>
           <h2 className="mb-4 text-lg font-bold">Acessos por dia</h2>
           <div className="grid grid-cols-2 gap-3 pb-2 sm:grid-cols-4 lg:grid-cols-7">

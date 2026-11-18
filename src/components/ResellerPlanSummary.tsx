@@ -3,7 +3,7 @@ import { RESELLER_PLANS } from "@/lib/reseller";
 import { planFor } from "@/lib/license-plans";
 
 export function ResellerPlanSummary() {
-  return <section className="space-y-3">
+  return <section className="dashboard-plan-summary space-y-3">
     <h2 className="text-lg font-bold">Planos UpLIST</h2>
     <div className="grid min-w-0 gap-3 lg:grid-cols-3">{RESELLER_PLANS.map((plan) => {
       const cap = planFor(plan.id, false).macs;

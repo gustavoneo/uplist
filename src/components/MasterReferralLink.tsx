@@ -14,7 +14,7 @@ export function MasterReferralLink({ userId }: { userId: string }) {
   const url = q.data?.code && typeof window !== "undefined" ? referralUrl(window.location.origin, q.data.code) : "";
   const copy = async () => { try { await navigator.clipboard.writeText(url); toast.success("Link copiado."); } catch { toast.error("Não foi possível copiar."); } };
   return (
-    <section className="space-y-3 rounded-xl border bg-card p-4">
+    <section className="dashboard-referral space-y-3 border-y py-5">
       <div className="flex min-w-0 items-center gap-2"><Share2 className="h-5 w-5 shrink-0 text-primary" /><h2 className="truncate text-lg font-bold">Link de indicação fixo</h2></div>
       <p className="text-sm text-muted-foreground">Envie para seus clientes. Quem se cadastrar por este link ganha os 3 dias de teste e fica vinculado a você.</p>
       <div className="grid grid-cols-[minmax(0,1fr)_auto] gap-2">

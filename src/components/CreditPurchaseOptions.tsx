@@ -11,7 +11,7 @@ export function CreditPurchaseOptions({ disabled, onSelect }: { disabled: boolea
   const parsed = creditQuantityInput.safeParse(quantity.trim() ? Number(quantity) : 0);
   const credits = parsed.success ? parsed.data : null;
   const discount = credits === null ? 0 : creditDiscountPercent(credits);
-  return <section className="space-y-5">
+  return <section className="dashboard-credit-options space-y-5">
     <h2 className="text-lg font-bold">Comprar créditos</h2>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">{CREDIT_PACKAGES.map((count) => <article key={count} className="space-y-3 rounded-lg border bg-card p-4">
       <h3 className="font-bold">{count} créditos</h3><p>{formatCreditPrice(creditPackageCents(count))}</p>

@@ -294,7 +294,7 @@ function MasterPage() {
               <p className="text-sm text-muted-foreground">Permissões individuais definidas</p>
             </div>
           </div>
-          <MasterOverview usage={data.usage} accounts={data.accounts} />
+          <MasterOverview usage={data.usage} accounts={data.accounts} compact />
         </TabsContent>
         <TabsContent value="accounts" className="space-y-4 pt-4">
           <MasterAccountControls
