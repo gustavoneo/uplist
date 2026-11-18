@@ -29,9 +29,9 @@ const NAV = [
 
 function Logo({ collapsed, src }: { collapsed?: boolean; src: string }) {
   return collapsed ? (
-    <img src={src} alt="Logo" className="mx-auto h-10 w-auto object-contain" />
+    <img src={src} alt="Logo" className="mx-auto h-10 max-w-full object-contain" />
   ) : (
-    <img src={src} alt="Logo" className="mx-auto h-12 w-auto object-contain" />
+    <img src={src} alt="Logo" className="mx-auto h-12 max-w-full object-contain" />
   );
 }
 
@@ -87,16 +87,15 @@ export function AppShell({ children, email, access, license = null }: { children
           {!mini && <p className="px-3 pb-1 text-[10px] font-bold uppercase text-sidebar-foreground/45">{group.label}</p>}
           {mini && <div className="mx-2 border-t border-sidebar-border" />}
           {items.map((n) => <Button key={n.to} asChild variant="ghost" className={`h-8 w-full text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}>
-            <Link to={n.to} title={n.label} onClick={() => setOpen(false)} activeOptions={{ exact: true }} className="data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground data-[status=active]:font-bold">
+            <Link to={n.to} title={n.label} aria-label={n.label} onClick={() => setOpen(false)} activeOptions={{ exact: true }} className="data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground data-[status=active]:font-bold">
               <n.icon className="h-4 w-4 shrink-0" />{!mini && <span className="min-w-0 truncate">{n.label}</span>}
             </Link>
           </Button>)}
         </div>;
       })}
-      <div className="space-y-1 border-t border-sidebar-border pt-2">
-        {!mini && <p className="px-3 pb-1 text-[10px] font-bold uppercase text-sidebar-foreground/45">Gestão</p>}
+      <div className="space-y-1">
         <ResaleNavLinks mini={mini} owner={master} onNavigate={() => setOpen(false)} />
-        {master && <Button asChild variant="ghost" className={`h-8 w-full text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Link to="/master" onClick={() => setOpen(false)} title="Owner" className="data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground"><Users className="h-4 w-4 shrink-0" />{!mini && "Owner"}</Link></Button>}
+        {master && <Button asChild variant="ghost" className={`h-8 w-full text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Link to="/master" onClick={() => setOpen(false)} title="Owner" aria-label="Owner" className="data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground"><Users className="h-4 w-4 shrink-0" />{!mini && "Owner"}</Link></Button>}
       </div>
     </nav>
   );
@@ -110,7 +109,7 @@ export function AppShell({ children, email, access, license = null }: { children
   );
   const account = (mini: boolean) => <div className="shrink-0 border-t border-sidebar-border pt-3 space-y-2">
     {!mini && <div className="px-3"><div className="flex min-w-0 items-center gap-2 text-xs font-bold text-sidebar-foreground"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" /><span className="min-w-0 truncate">{subscriptionVisible ? license?.plan_name || (access.kind === "trial" ? "Teste grátis" : "Minha Assinatura") : master ? "Owner" : "Master"}</span></div><p className="mt-1 truncate text-[11px] text-sidebar-foreground/50" title={email}>{email}</p></div>}
-    {subscriptionVisible && <Button variant="ghost" title="Minha Assinatura" onClick={() => { setOpen(false); setSubscriptionOpen(true); }} className={`h-8 w-full text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Sparkles className="h-4 w-4 shrink-0" />{!mini && "Minha Assinatura"}</Button>}
+    {subscriptionVisible && <Button variant="ghost" title="Minha Assinatura" aria-label="Minha Assinatura" onClick={() => { setOpen(false); setSubscriptionOpen(true); }} className={`h-8 w-full text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Sparkles className="h-4 w-4 shrink-0" />{!mini && "Minha Assinatura"}</Button>}
     <div className={mini ? "space-y-1" : "grid grid-cols-[minmax(0,1fr)_auto] gap-1"}><ThemeBtn mini={mini} /><Button variant="ghost" size="icon" onClick={signOut} aria-label="Sair" title="Sair" className={`text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "w-full" : ""}`}><LogOut className="h-4 w-4" /></Button></div>
   </div>;
 
@@ -130,15 +129,15 @@ export function AppShell({ children, email, access, license = null }: { children
         <Button variant="ghost" size="icon" aria-label="Abrir menu" onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl bg-sidebar-foreground/5 text-sidebar-foreground">
           <Menu className="h-5 w-5" />
         </Button>
-        <span className="min-w-0 truncate text-center text-sm font-black text-sidebar-foreground">{NAV.find((n) => n.to === pathname)?.label ?? "UpLIST"}</span>
-        <img src={logoSrc} alt="UpLIST" className="h-9 w-auto object-contain" />
+        <span className="min-w-0 truncate text-center text-sm font-black text-sidebar-foreground">{NAV.find((n) => n.to === pathname)?.label ?? ({ "/owner/apps": "Ativar Apps", "/owner/revendedores": "Revendedores", "/master": "Owner", "/revenda": "Revenda" } as Record<string, string>)[pathname] ?? "UpLIST"}</span>
+        <img src={logoSrc} alt="UpLIST" className="h-9 w-9 object-contain" />
       </header>
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
           <Button variant="ghost" aria-label="Fechar menu" className="absolute inset-0 h-full w-full rounded-none bg-background/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col gap-4 overflow-hidden bg-sidebar p-3 pt-4 shadow-2xl animate-in slide-in-from-left duration-200 motion-reduce:animate-none">
-            <div className="flex shrink-0 items-center justify-between">
-              <div className="flex min-w-0 items-center gap-2"><img src={logoSrc} alt="Logo" className="h-11 w-auto object-contain" />{brandName && <span className="truncate font-black text-sidebar-foreground">{brandName}</span>}</div>
+            <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+              <div className="flex min-w-0 items-center gap-2"><img src={logoSrc} alt="Logo" className="h-11 w-11 shrink-0 object-contain" />{brandName && <span className="min-w-0 truncate font-black text-sidebar-foreground">{brandName}</span>}</div>
               <Button variant="ghost" size="icon" aria-label="Fechar menu" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl bg-sidebar-foreground/5 text-sidebar-foreground"><X className="h-5 w-5" /></Button>
             </div>
             {nav(false)}
