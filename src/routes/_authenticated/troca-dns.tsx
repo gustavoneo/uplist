@@ -16,6 +16,7 @@ import { OWN_DNS_KEY, type OwnDns } from "@/lib/own-dns";
 import { usePlan, useLicenseToken, useCommercialAccount } from "@/hooks/use-trial";
 import { bulkDnsLimit, bulkDnsLimitMsg } from "@/lib/license-plans";
 import { payUrl } from "@/lib/license";
+import { bulkSpacingMs, failedIds } from "@/lib/bulk-pacing";
 import { CommercialSubscriptionButton } from "@/components/CommercialSubscriptionButton";
 
 export const Route = createFileRoute("/_authenticated/troca-dns")({
@@ -55,6 +56,7 @@ function DnsPage() {
   const [open, setOpen] = useState<Set<string>>(new Set());
   const flip = (id: string) => setOpen((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
 
+  const failed = failedIds(status);
   const valid = !!dnsOf(oldDns) && !!dnsOf(newDns) && dnsOf(oldDns) !== dnsOf(newDns);
   const devices = useMemo(() => {
     const t = q.trim().toLowerCase();
@@ -115,15 +117,18 @@ function DnsPage() {
     return c.playlists.map((p) => { if (skipped.has(lk(c.id, p.id))) return p; const url = swapDns(p.url, oldDns, newDns); return url ? { ...p, url } : p; });
   }
 
-  async function run() {
-    const all = clients.filter((c) => picked.has(c.id) && (!appFilter || c.appId === appFilter));
+  async function run(only?: Set<string>) {
+    const chosen = only ?? picked;
+    const all = clients.filter((c) => chosen.has(c.id) && (!appFilter || c.appId === appFilter));
     const list = capped ? all.slice(0, cap) : all;
     if (list.length < all.length) warnCap();
     if (!list.length || !valid) return;
     setRunning(true);
     setStatus(Object.fromEntries(list.map((c) => [c.id, { state: "wait", msg: "Na fila" } as Status])));
     let ok = 0, bad = 0;
-    for (const c of list) {
+    const pause = bulkSpacingMs(list.length);
+    for (const [i, c] of list.entries()) {
+      if (i > 0 && pause) await new Promise((r) => setTimeout(r, pause));
       try {
         const pl = await runOne(c);
         if (pl) { if (!await setClients((all) => all.map((x) => (x.id === c.id ? { ...x, playlists: pl } : x)))) throw new Error("DNS atualizado na TV, mas não salvo na conta."); ok++; }
@@ -252,8 +257,13 @@ function DnsPage() {
         })}
       </div>
 
-      <div className="sticky bottom-3 flex justify-end">
-        <Button size="lg" className="bg-cta text-primary-foreground shadow-lg" disabled={!valid || !picked.size || running} onClick={run}>
+      <div className="sticky bottom-3 flex flex-wrap justify-end gap-2">
+        {!running && failed.length > 0 && (
+          <Button size="lg" variant="outline" className="bg-background shadow-lg" disabled={!valid} onClick={() => { const ids = new Set(failed); setPicked(ids); void run(ids); }}>
+            Tentar apenas as que falharam ({failed.length})
+          </Button>
+        )}
+        <Button size="lg" className="bg-cta text-primary-foreground shadow-lg" disabled={!valid || !picked.size || running} onClick={() => run()}>
           {running ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Trocando...</> : `Trocar DNS em ${picked.size} aparelho(s)`}
         </Button>
       </div>
