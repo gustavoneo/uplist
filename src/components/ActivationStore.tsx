@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { LockKeyhole, Search, Save, Store, ImageOff } from "lucide-react";
+import { LockKeyhole, Search, Save, Store, ImageOff, BadgeCheck, CalendarDays } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -57,6 +57,19 @@ export function ActivationStore({ preferences }: { preferences: ActivationPrefer
 }
 
 export function ActivationStorefront({ apps }: { apps: { slug: string; name: string; salePrice: number }[] }) {
-  const selected = apps;
-  return <><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{selected.map((app) => <article key={app.slug} className="min-w-0 space-y-4 rounded-lg border bg-card p-5"><Logo slug={app.slug} name={app.name} /><h2 className="break-words font-bold">{app.name}</h2><p className="text-xs text-muted-foreground">{app.slug.includes("vitalicio") ? "Licença vitalícia" : "Licença anual"}</p><p className="text-2xl font-bold">{money(app.salePrice)}</p><Button disabled className="w-full"><LockKeyhole className="h-4 w-4" /> Ativação indisponível</Button></article>)}</div>{!selected.length && <div className="py-12 text-center text-muted-foreground"><Store className="mx-auto mb-3 h-8 w-8" /><p>Nenhum aplicativo selecionado.</p></div>}</>;
+  return <>
+    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{apps.map((app) => {
+      const lifetime = app.slug.includes("vitalicio");
+      return <article key={app.slug} className="store-card relative min-w-0 overflow-hidden rounded-2xl p-5">
+        <span aria-hidden className="store-card-glow" />
+        <div className="relative space-y-4">
+          <div className="store-card-logo grid h-20 w-20 place-items-center overflow-hidden rounded-2xl"><Logo slug={app.slug} name={app.name} /></div>
+          <div><h2 className="flex items-center gap-1.5 break-words text-lg font-black uppercase tracking-tight">{app.name}<BadgeCheck className="store-card-accent h-5 w-5 shrink-0" aria-label="Verificado" /></h2><p className="mt-0.5 text-sm text-muted-foreground">{lifetime ? "Licença vitalícia" : "Licença anual"}</p></div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4"><p className="store-card-price text-3xl font-black tracking-tight">{money(app.salePrice)}</p><span className="store-card-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold"><CalendarDays className="h-4 w-4" />{lifetime ? "Vitalício" : "12 Meses"}</span></div>
+          <Button disabled className="store-card-button h-11 w-full rounded-xl font-bold disabled:opacity-100"><LockKeyhole className="h-4 w-4" /> Ativação indisponível</Button>
+        </div>
+      </article>;
+    })}</div>
+    {!apps.length && <div className="py-12 text-center text-muted-foreground"><Store className="mx-auto mb-3 h-8 w-8" /><p>Nenhum aplicativo selecionado.</p></div>}
+  </>;
 }
