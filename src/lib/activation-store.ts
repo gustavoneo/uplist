@@ -21,6 +21,6 @@ export function activationCatalog(preferences: ActivationPreference[] = []) {
     const saved = preferences.find((row) => row.slug === app.slug);
     // Legacy selections of unreleased apps are kept in storage but not shown as active.
     const released = activationReleased(app.slug);
-    return { ...app, ...saved, enabled: released && !!saved?.enabled, released };
+    return { ...app, ...saved, costPrice: saved?.costPrice ?? app.costPrice, enabled: released && !!saved?.enabled, released };
   });
 }
