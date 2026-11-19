@@ -33,7 +33,7 @@ function Page() {
         <p className="text-xs text-muted-foreground">Custo dos planos: {RESELLER_PLANS.map((p) => `${p.label} ${p.credits} crédito${p.credits > 1 ? "s" : ""}`).join(" · ")}</p>
       </Card>
       <Card title="Loja Ativar Apps" icon={Store}>
-        <p className="text-sm">Visível somente para você (Owner). {ACTIVATION_RELEASED_SLUGS.length} apps liberados para ativação.</p>
+        <p className="text-sm">{ACTIVATION_RELEASED_SLUGS.length} apps disponíveis para seleção pelo Owner. Compras e ativações desativadas.</p>
         <Link to="/owner/apps" className="text-sm font-semibold text-primary underline">Gerenciar catálogo e preços</Link>
       </Card>
       <Card title="Recursos do app e painéis" icon={SlidersHorizontal}>
