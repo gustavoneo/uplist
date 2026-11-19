@@ -23,11 +23,13 @@ import {
   ReceiptText,
   Trash2,
   Loader2,
+  Settings2,
 } from "lucide-react";
 import { ResellerRegistrationLinks } from "@/components/ResellerRegistrationLinks";
 import { MasterReferralLink } from "@/components/MasterReferralLink";
 import { CreditPurchaseOptions, formatCreditPrice } from "@/components/CreditPurchaseOptions";
 import { MasterPixSettings } from "@/components/MasterPixSettings";
+import { MasterWhatsappSettings } from "@/components/MasterWhatsappSettings";
 import { CreditPixDialog } from "@/components/CreditPixDialog";
 import { createCreditPix, resumeCreditPix } from "@/lib/mercado-pago.functions";
 import type { PixCheckout } from "@/lib/mercado-pago";
@@ -289,7 +291,7 @@ function MasterPanel({ userId }: { userId: string }) {
         </div>
       )}
       <Tabs value={tab} onValueChange={setTab} className="dashboard-tabs min-w-0">
-        <TabsList className="master-tabs grid h-auto w-full grid-cols-3 gap-1 rounded-lg border bg-muted p-1 sm:grid-cols-5 sm:p-2">
+        <TabsList className="master-tabs grid h-auto w-full grid-cols-3 gap-1 rounded-lg border bg-muted p-1 lg:grid-cols-6 sm:p-2">
           <TabsTrigger
             value="overview"
             className="min-w-0 flex-col gap-1 px-1 py-3 text-xs sm:flex-row sm:gap-2 sm:text-sm"
@@ -324,6 +326,10 @@ function MasterPanel({ userId }: { userId: string }) {
           >
             <ReceiptText className="h-4 w-4" />
             Extrato
+          </TabsTrigger>
+          <TabsTrigger value="settings" className="min-w-0 flex-col gap-1 px-1 py-3 text-xs sm:flex-row sm:gap-2 sm:text-sm">
+            <Settings2 className="h-4 w-4" />
+            Configurações
           </TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="space-y-6 pt-4">
@@ -684,6 +690,10 @@ function MasterPanel({ userId }: { userId: string }) {
           </p>
           <Statement rows={txResult.rows} />
           <DirectoryPagination result={txResult} directory={txDirectory} />
+        </TabsContent>
+        <TabsContent value="settings" className="space-y-5 pt-4">
+          <header><h2 className="text-lg font-bold">Configurações da revenda</h2></header>
+          <MasterWhatsappSettings />
         </TabsContent>
       </Tabs>
 

@@ -117,7 +117,7 @@ it("keeps a commercial Master in its management panel", async () => {
   expect(screen.getByRole("button", { name: "Convidar revendedor" })).toBeEnabled();
   // Capture isolated populated views for browser layout inspection; not production-account verification.
   mkdirSync("/tmp/browser/master-mobile", { recursive: true });
-  for (const label of ["Visão geral", "Revendedores", "Convites", "Créditos", "Extrato"]) {
+  for (const label of ["Visão geral", "Revendedores", "Convites", "Créditos", "Extrato", "Configurações"]) {
     fireEvent.mouseDown(screen.getByRole("tab", { name: label }));
     fireEvent.click(screen.getByRole("tab", { name: label }));
     await act(async () => {

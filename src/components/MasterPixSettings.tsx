@@ -12,7 +12,6 @@ import { getMasterPixSettings, saveMasterPixSettings } from "@/lib/master-pix.fu
 import { parsePriceCents } from "@/lib/master-pix";
 import { RESELLER_PLANS } from "@/lib/reseller";
 import { fixedPlanBenefits, planBenefitsSchema, readPlanBenefits } from "@/lib/plan-benefits";
-import { MasterWhatsappSettings } from "./MasterWhatsappSettings";
 
 const toText = (c: number | null | undefined) => (c ? (c / 100).toFixed(2).replace(".", ",") : "");
 
@@ -46,7 +45,6 @@ export function MasterPixSettings() {
     finally { setBusy(false); }
   };
   return <section className="space-y-4 rounded-lg border p-4 sm:p-5">
-    <MasterWhatsappSettings />
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div><h2 className="flex items-center gap-2 text-lg font-bold"><Wallet className="h-5 w-5 text-primary" />Cobrar meus clientes via Pix</h2>
         <p className="mt-1 text-sm text-muted-foreground">O cliente paga direto no seu Mercado Pago e o plano é liberado na hora, usando os créditos da sua carteira. Sem créditos suficientes, o Pix fica bloqueado e o cliente vê seu WhatsApp.</p></div>
