@@ -716,6 +716,46 @@
   .master-plan-insight { border-inline-end: 0; padding-inline-end: 0; }
   .master-commerce-insight { border-top: 1px solid var(--border); padding-top: 20px; }
 }
+/* User-chosen reference palette for Owner/Master panels: navy surfaces, violet accent, colored status tiles. */
+.master-refresh {
+  --dashboard-blue: oklch(0.6 0.2 285); --dashboard-blue-soft: oklch(0.94 0.035 285); --primary: var(--dashboard-blue); --ring: var(--dashboard-blue); --accent-foreground: var(--dashboard-blue);
+  --tile-violet: oklch(0.6 0.2 285); --tile-green: oklch(0.6 0.17 150); --tile-orange: oklch(0.7 0.16 60); --tile-red: oklch(0.6 0.21 25); --tile-cyan: oklch(0.65 0.13 230);
+  --perf-used: oklch(0.65 0.17 150); --perf-bought: oklch(0.62 0.2 285);
+}
+.dark .master-refresh {
+  --dashboard-surface: oklch(0.17 0.035 275); --background: var(--dashboard-surface); --card: oklch(0.21 0.045 275); --muted: oklch(0.25 0.045 275); --border: oklch(0.3 0.045 275); --muted-foreground: oklch(0.72 0.03 275);
+  --dashboard-blue: oklch(0.68 0.18 285); --dashboard-blue-soft: oklch(0.28 0.07 285); --primary-foreground: oklch(0.99 0 0);
+  --tile-violet: oklch(0.72 0.16 285); --tile-green: oklch(0.75 0.17 150); --tile-orange: oklch(0.8 0.15 70); --tile-red: oklch(0.7 0.18 25); --tile-cyan: oklch(0.75 0.12 230);
+  --perf-used: oklch(0.75 0.17 150); --perf-bought: oklch(0.72 0.16 285);
+}
+.master-refresh .master-welcome { background: linear-gradient(120deg, color-mix(in oklab, var(--primary) 22%, var(--card)), var(--card)); border: 1px solid var(--border); border-radius: 12px; }
+.master-refresh .dashboard-tabs > [role="tablist"] > button[data-state="active"] { background: color-mix(in oklab, var(--primary) 22%, transparent); color: var(--foreground); }
+.master-refresh .dashboard-stat > svg { --tone: var(--tile-violet); color: var(--tone); background: color-mix(in oklab, var(--tone) 18%, transparent); }
+.master-refresh .dashboard-stat:nth-child(2) > svg { --tone: var(--tile-cyan); color: var(--tone); background: color-mix(in oklab, var(--tone) 18%, transparent); }
+.master-refresh .dashboard-stat:nth-child(3) > svg { --tone: var(--tile-green); }
+.master-refresh .dashboard-stat:nth-child(4) > svg { --tone: var(--tile-orange); color: var(--tone); background: color-mix(in oklab, var(--tone) 18%, transparent); }
+.master-refresh .dashboard-stat:nth-child(5) > svg { --tone: var(--tile-red); }
+.master-refresh .dashboard-stat, .master-refresh .master-attention-item, .master-refresh .dashboard-tabs > [role="tablist"] { border-radius: 12px; }
+.master-refresh .master-attention-item:nth-child(1) { --tone: var(--tile-orange); }
+.master-refresh .master-attention-item:nth-child(2) { --tone: var(--tile-red); }
+.master-refresh .master-attention-item:nth-child(3) { --tone: var(--tile-orange); }
+.master-refresh .master-attention-item .master-icon-tile, .master-refresh .master-attention-item .master-count { color: var(--tone); background: color-mix(in oklab, var(--tone) 18%, transparent); }
+.master-refresh .master-client-initial { color: var(--primary); background: color-mix(in oklab, var(--primary) 20%, transparent); }
+.credit-performance { border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+.credit-performance > header { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; padding: 14px 18px; border-bottom: 1px solid var(--border); }
+.credit-performance h2 { font-size: 15px !important; }
+.credit-performance header button { padding: 5px 10px; border-radius: 6px; font-size: 11px; font-weight: 700; color: var(--muted-foreground); background: var(--muted); }
+.credit-performance header button[aria-pressed="true"] { background: var(--primary); color: var(--primary-foreground); }
+.credit-performance-metrics { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 16px; padding: 18px; }
+.credit-performance-metrics span { display: block; font-size: 11px; color: var(--muted-foreground); }
+.credit-performance-metrics strong { display: block; font-size: 24px; font-weight: 900; }
+.credit-performance-metrics small { font-size: 11px; font-weight: 700; color: var(--muted-foreground); }
+.credit-performance-metrics small[data-tone="up"] { color: var(--tile-green); }
+.credit-performance-metrics small[data-tone="down"] { color: var(--tile-red); }
+.credit-performance-chart { padding: 0 18px 16px; min-width: 0; }
+.perf-dot { width: 9px; height: 9px; border-radius: 2px; background: var(--perf-used); }
+.perf-dot[data-kind="bought"] { background: var(--perf-bought); }
+@media (max-width: 767px) { .credit-performance-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .usage-charts {
   --usage-clientes: oklch(0.57 0.2 255);
   --usage-playlists: oklch(0.52 0.16 165);

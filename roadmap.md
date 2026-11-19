@@ -1,3 +1,6 @@
+# Reference palette and performance
+- [x] Apply supplied navy/violet palette with colored status tiles to Owner, Owner Revendedores and Master panels; add real-statement credit performance (7/30/90 days, previous-period comparison, chart). Tests pass; 36 views no overflow. Live chart rendering and real accounts unverified.
+
 # Owner reference design
 - [x] Apply the reference dashboard style to Painel Owner and Owner Revendedores; Owner resale overview uses attention lists/charts. 5 tests pass; 36 populated Owner resale views at 320/390/1280 light/dark have no overflow. Live Owner session unavailable.
 

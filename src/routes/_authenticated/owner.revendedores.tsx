@@ -78,6 +78,7 @@ export const Route = createFileRoute("/_authenticated/owner/revendedores")({
 
 import iconAsset from "@/assets/uplist_mark.png.asset.json";
 import { MasterOverview } from "@/components/MasterOverview";
+import { CreditPerformance } from "@/components/CreditPerformance";
 import {
   ACCOUNT_FILTERS,
   ORDER_FILTERS,
@@ -281,6 +282,7 @@ function OwnerResellersPage() {
               setTab("orders");
             }}
           />
+          <CreditPerformance rows={d.transactions} />
           <h2 className="mb-3 flex items-center gap-2 text-lg font-bold">
             <History className="h-5 w-5 text-primary" />
             Movimentações recentes

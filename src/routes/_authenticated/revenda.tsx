@@ -98,6 +98,7 @@ export const Route = createFileRoute("/_authenticated/revenda")({
 });
 
 import { MasterOverview } from "@/components/MasterOverview";
+import { CreditPerformance } from "@/components/CreditPerformance";
 import {
   ACCOUNT_FILTERS,
   ORDER_FILTERS,
@@ -347,6 +348,7 @@ function MasterPanel({ userId }: { userId: string }) {
               setTab("wallet");
             }}
           />
+          <CreditPerformance rows={d.transactions} />
           <div className="master-bottom-grid grid gap-8 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
             <section className="master-recent min-w-0">
               <h2 className="mb-3 text-lg font-bold">Últimas movimentações</h2>
