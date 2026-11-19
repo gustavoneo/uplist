@@ -17,11 +17,17 @@ export function captureReferral(search: string) {
 }
 
 /** Transport failures retain the code and stop entry; a completed RPC is authoritative. */
-export async function claimStoredReferral(claim: (input: { data: { code: string } }) => Promise<{ linked: boolean }>) {
-  const code = readReferral();
+export async function claimStoredReferral(claim: (input: { data: { code: string } }) => Promise<{ linked: boolean }>, urlCode = "") {
+  const code = normalizeReferral(urlCode) || readReferral();
   if (!code) return;
   await claim({ data: { code } });
   // False means the server rejected the link (invalid code or ineligible existing account).
   // Never clear a newer link captured while this request was in flight.
   if (readReferral() === code) clearReferral();
+}
+
+/** Keep the referral on public callbacks, including email confirmation on another device. */
+export function referralReturnUrl(origin: string, code: string) {
+  const normalized = normalizeReferral(code);
+  return normalized ? `${origin}/?ref=${encodeURIComponent(normalized)}` : origin;
 }

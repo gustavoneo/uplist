@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Capture referral codes before signed-out redirects and await the authenticated referral RPC before protected entry/license reads; shared auth entry keeps the code on transport failure so Google callbacks cannot accidentally enter direct billing.
+- Preserve normalized referral codes in public Google/email callback URLs and signed-out redirects, and await authenticated claiming before protected entry/license reads; storage is supplementary and transport failures stop entry so callbacks cannot accidentally enter direct billing.
 - Owner and Master management screens share master-refresh styling; resale overviews use MasterOverview with existing-data attention lists/charts; Pix dialog has scoped tokens/full wrapping code; payment operations stay unchanged.
 - Mercado Pago Pix uses authenticated own-order functions and fixed REST hosts; only provider-verified BRL Pix amounts/identity enter service-only locked settlement. Signed webhooks and authenticated polling share idempotent settlement; stable order keys prevent duplicate charges, and manual confirmation cannot credit provider orders.
 - Lock editor imports to one M3U to prevent unrelated migrations.

@@ -26,10 +26,10 @@ import { useState } from "react";
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
   beforeLoad: async ({ location }) => {
-    captureReferral(location.searchStr);
+    const referral = captureReferral(location.searchStr);
     const { data } = await supabase.auth.getUser();
-    if (!data.user) throw redirect({ to: "/auth" });
-    await claimStoredReferral(claimReferral);
+    if (!data.user) throw redirect({ to: "/auth", ...(referral ? { search: { ref: referral } } : {}) });
+    await claimStoredReferral(claimReferral, referral);
     return { user: data.user };
   },
   component: AccountGate,

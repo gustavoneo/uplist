@@ -1,4 +1,5 @@
 # Google referral entry
+- [x] Audit referral signup/confirmation, Google/password entry, navigation, license/phone admission, renewal/Pix, Master lists, backup/jobs and database guards; preserve settled records/settings. Public Google/email callbacks and auth redirects now retain the code without relying exclusively on browser storage; 41 focused regressions pass. External Google consent remains unverified.
 - [x] Capture referral links on app entry and claim them before license checks, preserving the basic three-day commercial trial and direct signups; request failures retain the link and stop entry.
 - [x] 45 entry/auth/license regressions pass. Real temporary signed-in client claimed a root referral, accepted the existing notice, entered UpLIST without WhatsApp/pending activation and remained admitted after reload; database readback confirms 259200-second trial and matching Master referral. Actual external Google consent was not exercised; its completion ordering is covered by regression tests. Current build OK; executeAttachedConfig absent from source.
 

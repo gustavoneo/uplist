@@ -1,5 +1,5 @@
 import { maskVerificationPhone, phoneInput } from "@/lib/phone-verification";
-import { createFileRoute, useNavigate } from "@tanstack/react-router";
+import { createFileRoute, useLocation, useNavigate } from "@tanstack/react-router";
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
@@ -12,9 +12,13 @@ import { useServerFn } from "@tanstack/react-start";
 import { getResellerProfile } from "@/lib/reseller.functions";
 import { accountEntryPath } from "@/lib/account-entry";
 import { claimReferral } from "@/lib/reseller.functions";
-import { captureReferral, claimStoredReferral, readReferral } from "@/lib/referral";
+import { captureReferral, claimStoredReferral, normalizeReferral, readReferral, referralReturnUrl } from "@/lib/referral";
 
 export const Route = createFileRoute("/auth")({
+  validateSearch: (search: Record<string, unknown>): { ref?: string } => {
+    const ref = normalizeReferral(search['ref']);
+    return ref ? { ref } : {};
+  },
   head: () => ({
     meta: [
       { title: "Entrar — UpLIST" },
@@ -34,10 +38,12 @@ const GoogleG = () => (
 
 function AuthPage() {
   const navigate = useNavigate();
+  const search = useLocation({ select: (location) => location.searchStr });
+  const referral = normalizeReferral(new URLSearchParams(search).get("ref"));
   const readProfile = useServerFn(getResellerProfile);
   const claim = useServerFn(claimReferral);
   const enterAccount = async () => {
-    await claimStoredReferral(claim);
+    await claimStoredReferral(claim, referral);
     const profile = await readProfile();
     await navigate({ to: accountEntryPath(profile), replace: true });
   };
@@ -62,18 +68,18 @@ function AuthPage() {
   };
 
   useEffect(() => {
-    if (captureReferral(window.location.search)) setMode("up");
-  }, []);
+    if (captureReferral(search)) setMode("up");
+  }, [search]);
 
   useEffect(() => {
     let active = true;
     void supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
-      try { await claimStoredReferral(claim); const profile = await readProfile(); if (active) await navigate({ to: accountEntryPath(profile), replace: true }); }
+      try { await claimStoredReferral(claim, referral); const profile = await readProfile(); if (active) await navigate({ to: accountEntryPath(profile), replace: true }); }
       catch { if (active) toast.error("Não foi possível verificar seu acesso. Tente entrar novamente."); }
     });
     return () => { active = false; };
-  }, [navigate, readProfile, claim]);
+  }, [navigate, readProfile, claim, referral]);
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
@@ -85,7 +91,8 @@ function AuthPage() {
       if (mode === "up") {
         const digits = phone.replace(/\D/g, "");
         if (digits.length < 10 || digits.length > 11) { toast.error("Informe o DDD e o número de telefone."); return; }
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: window.location.origin, data: { phone: digits, ...(readReferral() ? { referral_code: readReferral() } : {}) } } });
+        const code = referral || readReferral();
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: referralReturnUrl(window.location.origin, code), data: { phone: digits, ...(code ? { referral_code: code } : {}) } } });
         if (error) throw error;
         if (!data.session) toast.success("Conta criada! Confirme pelo link enviado ao seu e-mail.");
         else await enterAccount();
@@ -103,7 +110,7 @@ function AuthPage() {
   };
 
   const google = async () => {
-    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: window.location.origin });
+    const r = await lovable.auth.signInWithOAuth("google", { redirect_uri: referralReturnUrl(window.location.origin, referral || readReferral()) });
     if (r.error) { toast.error("Não foi possível entrar com Google."); return; }
     if (r.redirected) return;
     try { await enterAccount(); } catch { toast.error("Não foi possível verificar seu acesso. Tente entrar novamente."); }

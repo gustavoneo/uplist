@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { captureReferral, claimStoredReferral, normalizeReferral, readReferral, referralUrl, saveReferral } from "./referral";
+import { captureReferral, claimStoredReferral, normalizeReferral, readReferral, referralReturnUrl, referralUrl, saveReferral } from "./referral";
 beforeEach(() => localStorage.clear());
 describe("referral link", () => {
   it("builds the fixed signup link", () => expect(referralUrl("https://uplist.site", "abc123def0")).toBe("https://uplist.site/auth?ref=abc123def0"));
@@ -33,4 +33,13 @@ it("preserves a newer link captured during an older claim", async () => {
   saveReferral("master123");
   await claimStoredReferral(async () => { saveReferral("other456"); return { linked: true }; });
   expect(readReferral()).toBe("other456");
+});
+it("claims the public callback code without relying on saved browser storage", async () => {
+  const claim = vi.fn().mockResolvedValue({ linked: true });
+  await claimStoredReferral(claim, "MASTER123");
+  expect(claim).toHaveBeenCalledWith({ data: { code: "master123" } });
+});
+it("keeps direct callbacks unchanged and places valid referrals on public root", () => {
+  expect(referralReturnUrl("https://uplist.site", "")).toBe("https://uplist.site");
+  expect(referralReturnUrl("https://uplist.site", "MASTER123")).toBe("https://uplist.site/?ref=master123");
 });
