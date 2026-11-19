@@ -9,7 +9,7 @@ it("matches only the exact order amount and commercial identity", () => {
   expect(paymentMatches(payment, { ...order, master_id: crypto.randomUUID() })).toBe(false);
   expect(paymentMatches(payment, { ...order, external_id: "456" })).toBe(false);
 });
-it.each([{ currency_id: "USD" }, { payment_method_id: "visa" }])("rejects non-BRL or non-Pix responses %j", (change) => {
+it.each([{ currency_id: "USD" }, { payment_method_id: "visa" }, { payment_method_id: "master" }, { payment_method_id: "bolbradesco" }, { payment_method_id: "account_money" }])("rejects non-BRL or non-Pix responses %j", (change) => {
   expect(mpPaymentSchema.safeParse({ ...payment, ...change }).success).toBe(false);
 });
 it("verifies signed notifications and rejects tampering, stale events and unsigned calls", async () => {
