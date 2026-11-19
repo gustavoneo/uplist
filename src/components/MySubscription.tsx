@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { subscriptionDetails, type LicenseState } from "@/lib/license";
 import { isDirectLicense } from "@/lib/commercial-license";
+import { ClientPixRenewal } from "@/components/ClientPixRenewal";
 
 export function MySubscription({ license, open, onOpenChange }: { license: LicenseState | null; open: boolean; onOpenChange: (open: boolean) => void }) {
   const details = license ? subscriptionDetails(license) : null;
@@ -26,7 +27,7 @@ export function MySubscription({ license, open, onOpenChange }: { license: Licen
           <span className="subscription-status inline-flex rounded-md border px-3 py-2 text-sm font-bold" data-tone={details?.tone ?? "normal"}>{status}</span>
           {details?.date && !details.lifetime && <p className="flex items-center gap-2 text-sm text-muted-foreground"><CalendarDays className="h-4 w-4 shrink-0" />Validade: até {new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(details.date))}</p>}
           {license?.offline && <p role="status" className="text-sm text-muted-foreground">Central indisponível. Exibindo a última consulta.</p>}
-          {!direct && <><p className="text-sm">Aparelhos: {license?.deviceLimit ?? "Ilimitados"}</p><p className="break-words text-sm">Master responsável: {license?.masterContact ?? "Consulte sua área comercial"}</p><p className="text-sm text-muted-foreground">Para renovar, fale diretamente com seu Master.</p></>}
+          {!direct && <><p className="text-sm">Aparelhos: {license?.deviceLimit ?? "Ilimitados"}</p><p className="break-words text-sm">Master responsável: {license?.masterContact ?? "Consulte sua área comercial"}</p>{license?.model === "commercial_reseller" ? <ClientPixRenewal /> : <p className="text-sm text-muted-foreground">Para renovar, fale diretamente com seu Master.</p>}</>}
         </div>
       </div>
       {direct && !details?.lifetime && (details?.renewalUrl ? <Button asChild size="lg" className="h-auto min-h-11 w-full whitespace-normal py-3">

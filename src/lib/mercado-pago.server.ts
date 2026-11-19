@@ -1,7 +1,7 @@
 import { mpPaymentSchema, paymentMatches, type MpPayment } from "./mercado-pago";
 
-export async function mpRequest(path: string, body?: object, idempotency?: string): Promise<MpPayment> {
-  const token = process.env['MERCADO_PAGO_ACCESS_TOKEN'];
+export async function mpRequest(path: string, body?: object, idempotency?: string, ownToken?: string): Promise<MpPayment> {
+  const token = ownToken ?? process.env['MERCADO_PAGO_ACCESS_TOKEN'];
   if (!token) throw new Error("O Pix do Mercado Pago ainda não está configurado.");
   const response = await fetch(`https://api.mercadopago.com/v1/payments${path}`, {
     method: body ? "POST" : "GET", redirect: "manual", signal: AbortSignal.timeout(20000),

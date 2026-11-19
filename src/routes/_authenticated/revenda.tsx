@@ -27,6 +27,7 @@ import {
 import { ResellerRegistrationLinks } from "@/components/ResellerRegistrationLinks";
 import { MasterReferralLink } from "@/components/MasterReferralLink";
 import { CreditPurchaseOptions, formatCreditPrice } from "@/components/CreditPurchaseOptions";
+import { MasterPixSettings } from "@/components/MasterPixSettings";
 import { CreditPixDialog } from "@/components/CreditPixDialog";
 import { createCreditPix, resumeCreditPix } from "@/lib/mercado-pago.functions";
 import type { PixCheckout } from "@/lib/mercado-pago";
@@ -607,6 +608,7 @@ function MasterPanel({ userId }: { userId: string }) {
             disabled={busy || suspended}
             onSelect={(credits) => setPurchase({ credits, requestId: crypto.randomUUID() })}
           />
+          <MasterPixSettings />
           <section>
             <h2 className="mb-3 text-lg font-bold">Meus pedidos</h2>
             <DirectoryToolbar

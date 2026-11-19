@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { QRCodeSVG } from "qrcode.react";
 import { CheckCircle2, Copy, Loader2, RefreshCw, Clock3, ShieldCheck, ScanLine } from "lucide-react";
@@ -9,8 +9,9 @@ import { checkCreditPix } from "@/lib/mercado-pago.functions";
 import type { PixCheckout } from "@/lib/mercado-pago";
 import { formatCreditPrice } from "./CreditPurchaseOptions";
 
-export function CreditPixDialog({ initial, onClose, onPaid }: { initial: PixCheckout; onClose: () => void; onPaid: () => void }) {
-  const read = useServerFn(checkCreditPix);
+export function CreditPixDialog({ initial, onClose, onPaid, check, description = "Compra de créditos UpLIST", summary }: { initial: PixCheckout; onClose: () => void; onPaid: () => void; check?: (input: { data: { orderId: string } }) => Promise<PixCheckout>; description?: string; summary?: ReactNode }) {
+  const ownRead = useServerFn(checkCreditPix);
+  const read = check ?? ownRead;
   const [payment, setPayment] = useState(initial);
   const [now, setNow] = useState(Date.now());
   const [busy, setBusy] = useState(false);
@@ -38,8 +39,8 @@ export function CreditPixDialog({ initial, onClose, onPaid }: { initial: PixChec
     if (payment.status === "paid" && !announced.current) { announced.current = true; onPaid(); }
   }, [payment.status, onPaid]);
   return <Dialog open onOpenChange={(open) => !open && onClose()}><DialogContent className="pix-checkout sm:max-w-2xl">
-    <DialogHeader className="text-left"><div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase text-primary"><ScanLine className="h-4 w-4" />Mercado Pago · Pix</div><DialogTitle className="text-2xl">{payment.status === "paid" ? "Pagamento confirmado" : "Pagamento Pix"}</DialogTitle><DialogDescription>Compra de créditos UpLIST</DialogDescription></DialogHeader>
-    <div className="pix-order-summary"><div><span className="text-sm text-muted-foreground">Créditos para sua carteira</span><strong className="mt-1 block text-2xl tabular-nums">{payment.credits.toLocaleString("pt-BR")} <span className="text-sm font-medium">créditos</span></strong></div><div className="sm:text-right"><span className="text-sm text-muted-foreground">Total a pagar</span><strong className="mt-1 block text-2xl text-primary tabular-nums">{formatCreditPrice(payment.amountCents)}</strong></div></div>
+    <DialogHeader className="text-left"><div className="mb-2 flex items-center gap-2 text-xs font-bold uppercase text-primary"><ScanLine className="h-4 w-4" />Mercado Pago · Pix</div><DialogTitle className="text-2xl">{payment.status === "paid" ? "Pagamento confirmado" : "Pagamento Pix"}</DialogTitle><DialogDescription>{description}</DialogDescription></DialogHeader>
+    <div className="pix-order-summary"><div>{summary ?? <><span className="text-sm text-muted-foreground">Créditos para sua carteira</span><strong className="mt-1 block text-2xl tabular-nums">{payment.credits.toLocaleString("pt-BR")} <span className="text-sm font-medium">créditos</span></strong></>}</div><div className="sm:text-right"><span className="text-sm text-muted-foreground">Total a pagar</span><strong className="mt-1 block text-2xl text-primary tabular-nums">{formatCreditPrice(payment.amountCents)}</strong></div></div>
     {payment.status === "paid" ? <div className="flex flex-col items-center gap-3 py-6 text-primary"><CheckCircle2 className="h-12 w-12" /><p className="font-semibold">Créditos adicionados à sua carteira.</p></div> : payment.status === "cancelled" ? <p role="status">Pagamento cancelado pelo Mercado Pago.</p> : <div className="min-w-0 space-y-4">
       {remaining > 0 && payment.code ? <div className="pix-payment-grid"><div className="flex flex-col items-center gap-3"><div className="pix-qr"><QRCodeSVG value={payment.code} size={196} bgColor="var(--pix-paper)" fgColor="var(--pix-ink)" marginSize={2} title="QR Code Pix" /></div><span className="flex items-center gap-2 text-xs font-medium text-muted-foreground"><Clock3 className="h-4 w-4" />Válido por <strong className="text-foreground tabular-nums">{Math.floor(remaining / 60).toString().padStart(2, "0")}:{(remaining % 60).toString().padStart(2, "0")}</strong></span></div><div className="min-w-0 space-y-3"><label htmlFor="pix-full-code" className="block text-sm font-bold">Pix Copia e Cola</label><div id="pix-full-code" role="textbox" aria-label="Código Pix completo" aria-readonly="true" tabIndex={0} className="pix-full-code">{payment.code}</div><Button className="w-full" onClick={async () => { try { await navigator.clipboard.writeText(payment.code ?? ""); setCopied(true); toast.success("Código Pix copiado."); } catch { toast.error("Não foi possível copiar."); } }}>{copied ? <CheckCircle2 className="h-4 w-4" /> : <Copy className="h-4 w-4" />}{copied ? "Código copiado" : "Copiar código Pix"}</Button></div></div> : <p role="status">{remaining === 0 ? "Pix expirado. Consulte o pagamento antes de criar outro pedido." : "O código Pix ainda não está disponível. Consulte novamente."}</p>}
       <p className="flex items-center justify-center gap-2 text-xs text-muted-foreground"><ShieldCheck className="h-4 w-4 shrink-0" />Créditos liberados após confirmação do pagamento.</p>

@@ -584,6 +584,72 @@ export type Database = {
           },
         ]
       }
+      reseller_client_pix_orders: {
+        Row: {
+          account_id: string
+          amount_cents: number
+          client_id: string
+          created_at: string
+          external_id: string | null
+          id: string
+          master_id: string
+          paid_at: string | null
+          pix_code: string | null
+          pix_expires_at: string
+          plan: string
+          request_id: string
+          result: Json | null
+          status: string
+        }
+        Insert: {
+          account_id: string
+          amount_cents: number
+          client_id: string
+          created_at?: string
+          external_id?: string | null
+          id?: string
+          master_id: string
+          paid_at?: string | null
+          pix_code?: string | null
+          pix_expires_at: string
+          plan: string
+          request_id: string
+          result?: Json | null
+          status?: string
+        }
+        Update: {
+          account_id?: string
+          amount_cents?: number
+          client_id?: string
+          created_at?: string
+          external_id?: string | null
+          id?: string
+          master_id?: string
+          paid_at?: string | null
+          pix_code?: string | null
+          pix_expires_at?: string
+          plan?: string
+          request_id?: string
+          result?: Json | null
+          status?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reseller_client_pix_orders_account_id_fkey"
+            columns: ["account_id"]
+            isOneToOne: false
+            referencedRelation: "reseller_accounts"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "reseller_client_pix_orders_master_id_fkey"
+            columns: ["master_id"]
+            isOneToOne: false
+            referencedRelation: "reseller_masters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reseller_credit_orders: {
         Row: {
           amount_cents: number
@@ -795,6 +861,47 @@ export type Database = {
           token_hash?: string
         }
         Relationships: []
+      }
+      reseller_master_pix_settings: {
+        Row: {
+          enabled: boolean
+          master_id: string
+          price_master_cents: number | null
+          price_pro_cents: number | null
+          price_start_cents: number | null
+          token_ciphertext: string | null
+          token_hint: string | null
+          updated_at: string
+        }
+        Insert: {
+          enabled?: boolean
+          master_id: string
+          price_master_cents?: number | null
+          price_pro_cents?: number | null
+          price_start_cents?: number | null
+          token_ciphertext?: string | null
+          token_hint?: string | null
+          updated_at?: string
+        }
+        Update: {
+          enabled?: boolean
+          master_id?: string
+          price_master_cents?: number | null
+          price_pro_cents?: number | null
+          price_start_cents?: number | null
+          token_ciphertext?: string | null
+          token_hint?: string | null
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reseller_master_pix_settings_master_id_fkey"
+            columns: ["master_id"]
+            isOneToOne: true
+            referencedRelation: "reseller_masters"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reseller_masters: {
         Row: {
@@ -1015,6 +1122,15 @@ export type Database = {
         Args: { _account_id: string; _plan: string; _request_id: string }
         Returns: Json
       }
+      reseller_activate_for_master: {
+        Args: {
+          _account_id: string
+          _mid: string
+          _plan: string
+          _request_id: string
+        }
+        Returns: Json
+      }
       reseller_active_master_id: { Args: never; Returns: string }
       reseller_adjust_credits: {
         Args: {
@@ -1038,6 +1154,23 @@ export type Database = {
         Returns: undefined
       }
       reseller_claim_referral: { Args: { _code: string }; Returns: boolean }
+      reseller_client_pix_options: { Args: never; Returns: Json }
+      reseller_client_record_payment: {
+        Args: {
+          _amount_cents: number
+          _approved: boolean
+          _cancelled: boolean
+          _expires_at: string
+          _order_id: string
+          _payment_id: string
+          _pix_code: string
+        }
+        Returns: string
+      }
+      reseller_client_request_pix: {
+        Args: { _plan: string; _request_id: string }
+        Returns: string
+      }
       reseller_confirm_order: { Args: { _order_id: string }; Returns: number }
       reseller_consume_registration_link: {
         Args: {
@@ -1076,6 +1209,13 @@ export type Database = {
       }
       reseller_list_invites: { Args: never; Returns: Json }
       reseller_own_master_id: { Args: never; Returns: string }
+      reseller_plan_charge: {
+        Args: {
+          _acc: Database["public"]["Tables"]["reseller_accounts"]["Row"]
+          _plan: string
+        }
+        Returns: number
+      }
       reseller_plan_cost: { Args: { _plan: string }; Returns: number }
       reseller_read_master_invite: { Args: { _token: string }; Returns: Json }
       reseller_read_registration_link: {
