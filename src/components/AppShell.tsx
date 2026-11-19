@@ -31,7 +31,7 @@ function Logo({ collapsed, src }: { collapsed?: boolean; src: string }) {
   return collapsed ? (
     <img src={src} alt="Logo" className="mx-auto h-12 max-w-full object-contain" />
   ) : (
-    <img src={src} alt="Logo" className="mx-auto h-auto w-[80%] object-contain" />
+    <img src={src} alt="Logo" className="mx-auto h-auto w-[70%] object-contain" />
   );
 }
 
