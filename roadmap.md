@@ -1,3 +1,7 @@
+# Master reference design
+- [x] Adapt Master dashboard to supplied reference: compact navigation, welcome/action band, individual metric tiles, three attention lists and distinct chart/purchase/statement arrangement. Preserve Owner, themes, data and commerce; no fictitious sales chart added.
+- [x] 17 regressions pass, including client-filter and pending-order shortcuts, unchanged code copying and Master access. Populated five-tab/Pix fixtures checked at 320/390/1280 light/dark (36 views), no sideways overflow; desktop/mobile screenshots inspected and statement dates wrap safely. Build OK; reported applyAttachedRequirements absent. Authorized live Master readback unavailable: requester has no matching account, live entry redirects to auth; no real order/payment/data changes.
+
 # Master payment presentation
 - [x] Modernize Master-only navigation, wallet/packages, discounts and Pix dialog with full wrapping/selectable code and theme-independent white QR; payment/permission rules unchanged.
 - [x] 13 purchase/management regressions pass, including complete code copy and paid-status callback. Inspected populated isolated views for five tabs and Pix at 320/390/1280 light/dark (36 views), no sideways overflow; 387-character Pix code remains visible. Preview build OK, reported executeAttachedConfig absent. Live entry redirects to auth and requester has no matching account; authorized Master/payment readback remains unverified, no real order/payment created.

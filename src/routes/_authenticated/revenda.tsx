@@ -97,7 +97,7 @@ export const Route = createFileRoute("/_authenticated/revenda")({
   component: ResalePage,
 });
 
-import { CommercialOverview } from "@/components/CommercialOverview";
+import { MasterOverview } from "@/components/MasterOverview";
 import {
   ACCOUNT_FILTERS,
   ORDER_FILTERS,
@@ -325,6 +325,7 @@ function MasterPanel({ userId }: { userId: string }) {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="space-y-6 pt-4">
+          <section className="master-welcome flex flex-wrap items-center justify-between gap-4"><div><p className="mb-2 text-xs font-semibold text-primary">Painel do Master</p><h2>Sua operação, em um só lugar</h2><p className="mt-2 text-sm text-muted-foreground">Clientes, ativações e créditos da sua rede UpLIST.</p></div><div className="flex flex-wrap gap-2"><Button disabled={suspended} onClick={() => setTab("invites")}><Link2 className="h-4 w-4" />Convidar cliente</Button><Button variant="outline" onClick={() => setTab("wallet")}><Coins className="h-4 w-4" />Comprar créditos</Button></div></section>
           <div className="dashboard-metrics grid grid-cols-2 lg:grid-cols-5">
             <Stat label="Saldo de créditos" value={d.balance} icon={Coins} />
             <Stat label="Revendedores" value={d.accounts.length} icon={Users} />
@@ -332,8 +333,7 @@ function MasterPanel({ userId }: { userId: string }) {
             <Stat label="Pendentes" value={count("pending")} icon={Clock} />
             <Stat label="Vencidos" value={count("expired")} icon={CalendarClock} />
           </div>
-          <CommercialOverview
-            presentation="resale"
+          <MasterOverview
             accounts={d.accounts}
             orders={d.orders}
             onAccounts={(status) => {
@@ -347,8 +347,8 @@ function MasterPanel({ userId }: { userId: string }) {
               setTab("wallet");
             }}
           />
-          <div className="grid gap-8 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
-            <section className="min-w-0">
+          <div className="master-bottom-grid grid gap-8 xl:grid-cols-[minmax(0,2fr)_minmax(280px,1fr)]">
+            <section className="master-recent min-w-0">
               <h2 className="mb-3 text-lg font-bold">Últimas movimentações</h2>
               <Statement rows={d.transactions.slice(0, 8)} />
             </section>
