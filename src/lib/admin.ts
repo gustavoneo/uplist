@@ -12,12 +12,15 @@ export const ADMIN_AREAS = [
   { id: "painel-x3", path: "/troca-servidor", label: "Troca de Servidor" },
   { id: "migracao", path: "/migracao", label: "Migração" },
   { id: "paineis", path: "/paineis", label: "Painéis" },
+  { id: "loja-apps", path: "/loja-apps", label: "Loja de Apps" },
 ] as const;
+/** Areas that stay blocked until the Owner releases them globally or per account. */
+export const DEFAULT_OFF_AREAS: readonly string[] = ["migracao", "painel-x3", "loja-apps"];
 
 export const announcementInput = z.object({ id: z.string().uuid().optional(), title: z.string().trim().min(1).max(120), body: z.string().trim().min(1).max(4000), published: z.boolean() }).strict();
-export const areaInput = z.object({ area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao", "paineis"]), enabled: z.boolean() }).strict();
-export const userFeatureInput = z.object({ userId: z.string().uuid(), area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao", "paineis"]), enabled: z.boolean().nullable() }).strict();
-export const featureVisitInput = z.object({ area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao", "paineis"]) }).strict();
+export const areaInput = z.object({ area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao", "paineis", "loja-apps"]), enabled: z.boolean() }).strict();
+export const userFeatureInput = z.object({ userId: z.string().uuid(), area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao", "paineis", "loja-apps"]), enabled: z.boolean().nullable() }).strict();
+export const featureVisitInput = z.object({ area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao", "paineis", "loja-apps"]) }).strict();
 export const usageReportSchema = z.object({
   activeToday: z.number(), active30Days: z.number(), visits30Days: z.number(),
   ranking: z.array(z.object({ area: z.string(), visits: z.number(), users: z.number() })),
@@ -36,5 +39,5 @@ export function areaAvailable(path: string, settings: { area: string; enabled: b
     return enabled && areaAvailable("/paineis", settings, false, permissions);
   }
   const area = ADMIN_AREAS.find((item) => item.path === path);
-  return !area || (permissions.find((item) => item.area === area.id)?.enabled ?? settings.find((item) => item.area === area.id)?.enabled ?? !["migracao", "painel-x3"].includes(area.id));
+  return !area || (permissions.find((item) => item.area === area.id)?.enabled ?? settings.find((item) => item.area === area.id)?.enabled ?? !DEFAULT_OFF_AREAS.includes(area.id));
 }

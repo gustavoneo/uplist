@@ -34,6 +34,7 @@ export function ActivationStore({ preferences }: { preferences: ActivationPrefer
     try {
       const next = await save({ data: { slug, enabled, salePrice, costPrice } });
       queryClient.setQueriesData({ queryKey: ["activation-catalog"] }, next);
+      void queryClient.invalidateQueries({ queryKey: ["activation-storefront"] });
       setDrafts((old) => { const next = { ...old }; delete next[slug]; delete next[`cost:${slug}`]; return next; });
       toast.success("Aplicativo salvo");
     } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível salvar."); }
@@ -55,7 +56,7 @@ export function ActivationStore({ preferences }: { preferences: ActivationPrefer
   </div>;
 }
 
-export function ActivationStorefront({ apps }: { apps: ReturnType<typeof activationCatalog> }) {
+export function ActivationStorefront({ apps }: { apps: { slug: string; name: string; salePrice: number }[] }) {
   const selected = apps;
   return <><div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{selected.map((app) => <article key={app.slug} className="min-w-0 space-y-4 rounded-lg border bg-card p-5"><Logo slug={app.slug} name={app.name} /><h2 className="break-words font-bold">{app.name}</h2><p className="text-xs text-muted-foreground">{app.slug.includes("vitalicio") ? "Licença vitalícia" : "Licença anual"}</p><p className="text-2xl font-bold">{money(app.salePrice)}</p><Button disabled className="w-full"><LockKeyhole className="h-4 w-4" /> Ativação indisponível</Button></article>)}</div>{!selected.length && <div className="py-12 text-center text-muted-foreground"><Store className="mx-auto mb-3 h-8 w-8" /><p>Nenhum aplicativo selecionado.</p></div>}</>;
 }

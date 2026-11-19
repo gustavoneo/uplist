@@ -26,6 +26,7 @@ const NAV = [
   { to: "/troca-servidor", label: "Troca de Servidor", hint: "Clientes do seu painel", icon: ArrowRightLeft },
   { to: "/migracao", label: "Migração (M3U)", hint: "Importar listas de outro painel", icon: ArrowRightLeft },
   { to: "/paineis", label: "Painéis", hint: "Conexões de servidores", icon: DatabaseBackup },
+  { to: "/loja-apps", label: "Loja de Apps", hint: "Ativações de aplicativos", icon: Store },
 ] as const;
 
 function Logo({ collapsed, src }: { collapsed?: boolean; src: string }) {
@@ -77,7 +78,7 @@ export function AppShell({ children, email, access, license = null }: { children
   const groups = [
     { label: "Clientes e listas", paths: ["/clientes", "/", "/troca-dns", "/dns-propria"] },
     { label: "Servidores", paths: ["/paineis", "/troca-servidor", "/migracao"] },
-    { label: "Ferramentas", paths: ["/m3u", "/manual-apps", "/backups", "/personalizacao"] },
+    { label: "Ferramentas", paths: ["/m3u", "/manual-apps", "/loja-apps", "/backups", "/personalizacao"] },
   ];
   const nav = (mini: boolean) => (
     <nav aria-label="Menu principal" className="min-h-0 flex-1 overflow-y-auto overscroll-contain space-y-2">
@@ -97,7 +98,6 @@ export function AppShell({ children, email, access, license = null }: { children
       <div className="space-y-1">
         <ResaleNavLinks mini={mini} owner={master} onNavigate={() => setOpen(false)} />
         {master && <Button asChild variant="ghost" className={`h-8 w-full text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Link to="/master" onClick={() => setOpen(false)} title="Painel Owner" aria-label="Painel Owner" className="data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground"><Users className="h-4 w-4 shrink-0" />{!mini && "Painel Owner"}</Link></Button>}
-        {master && <Button asChild variant="ghost" className={`h-8 w-full text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Link to="/loja-apps" onClick={() => setOpen(false)} title="Loja de Apps" aria-label="Loja de Apps" className="data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground"><Store className="h-4 w-4 shrink-0" />{!mini && "Loja de Apps"}</Link></Button>}
       </div>
     </nav>
   );

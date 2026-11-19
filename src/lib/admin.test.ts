@@ -1,4 +1,4 @@
-import { expect, it } from "vitest";
+import { describe, expect, it } from "vitest";
 import { announcementInput, areaInput, areaAvailable, assertMaster, userFeatureInput } from "./admin";
 
 it("denies ordinary accounts access to Master operations", () => {
@@ -90,4 +90,14 @@ it("individual revocation blocks server changes and the legacy entry even when g
 });
 test("commercial master role never receives global administration", () => {
   expect(() => assertMaster({ role: "master" })).toThrow("Acesso exclusivo do Owner.");
+});
+
+describe("Loja de Apps release", () => {
+  it("stays blocked by default and opens globally or per account", () => {
+    expect(areaAvailable("/loja-apps", [], false)).toBe(false);
+    expect(areaAvailable("/loja-apps", [], true)).toBe(true);
+    expect(areaAvailable("/loja-apps", [{ area: "loja-apps", enabled: true }], false)).toBe(true);
+    expect(areaAvailable("/loja-apps", [{ area: "loja-apps", enabled: true }], false, [{ area: "loja-apps", enabled: false }])).toBe(false);
+    expect(areaAvailable("/loja-apps", [], false, [{ area: "loja-apps", enabled: true }])).toBe(true);
+  });
 });

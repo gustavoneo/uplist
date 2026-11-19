@@ -25,7 +25,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
-import { ADMIN_AREAS } from "@/lib/admin";
+import { ADMIN_AREAS, DEFAULT_OFF_AREAS } from "@/lib/admin";
 import { MasterOverview, MasterAccountControls } from "@/components/MasterInsights";
 import { userFeatureInput } from "@/lib/admin";
 import {
@@ -579,7 +579,7 @@ function MasterPage() {
           {ADMIN_AREAS.map((area) => {
             const enabled =
               data.settings.find((setting) => setting.area === area.id)?.enabled ??
-              !["migracao", "painel-x3"].includes(area.id);
+              !DEFAULT_OFF_AREAS.includes(area.id);
             return (
               <div key={area.id} className="flex items-center justify-between gap-4 border-b py-4">
                 <div>
