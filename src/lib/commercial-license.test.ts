@@ -35,3 +35,9 @@ it("commercial accounts cannot receive Central payment reminder actions", () => 
   if (!license) throw new Error("Missing license");
   expect(licenseWarning({ ...license, reminder: "Pagar agora", renew_url: "https://painel.forgent.pro/assinatura/test", days_until_due: 1 })).toBeNull();
 });
+
+it("grants app access as 3-day trial with 10 devices", () => {
+    const l = commercialLicense({ model: "commercial_reseller", scope: "app", valid: true, status: "active", trial: true, expires_at: "2026-11-22T00:00:00Z", device_limit: 10 })!;
+    expect(l.trial).toBe(true); expect(l.valid).toBe(true);
+    expect(planFor(l.plan_name, l.trial).macs).toBe(10);
+  });

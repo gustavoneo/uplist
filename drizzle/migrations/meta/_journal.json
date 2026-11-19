@@ -358,6 +358,13 @@
       "when": 1795100848849,
       "tag": "0050_master_client_pix",
       "breakpoints": true
+    },
+    {
+      "idx": 51,
+      "version": "7",
+      "when": 1795101928976,
+      "tag": "0051_referral_three_day_trial",
+      "breakpoints": true
     }
   ]
 }

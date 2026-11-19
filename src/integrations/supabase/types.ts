@@ -543,6 +543,7 @@ export type Database = {
           plan: string
           reseller_id: string
           status: string
+          trial_until: string | null
           updated_at: string
           valid_until: string | null
         }
@@ -557,6 +558,7 @@ export type Database = {
           plan?: string
           reseller_id: string
           status?: string
+          trial_until?: string | null
           updated_at?: string
           valid_until?: string | null
         }
@@ -571,6 +573,7 @@ export type Database = {
           plan?: string
           reseller_id?: string
           status?: string
+          trial_until?: string | null
           updated_at?: string
           valid_until?: string | null
         }
@@ -1202,6 +1205,10 @@ export type Database = {
       reseller_edit_transaction_description: {
         Args: { _description: string; _id: string }
         Returns: undefined
+      }
+      reseller_in_trial: {
+        Args: { a: Database["public"]["Tables"]["reseller_accounts"]["Row"] }
+        Returns: boolean
       }
       reseller_link_referral: {
         Args: { _code: string; _user: string }
