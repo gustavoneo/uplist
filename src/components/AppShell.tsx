@@ -29,9 +29,9 @@ const NAV = [
 
 function Logo({ collapsed, src }: { collapsed?: boolean; src: string }) {
   return collapsed ? (
-    <img src={src} alt="Logo" className="mx-auto h-10 max-w-full object-contain" />
-  ) : (
     <img src={src} alt="Logo" className="mx-auto h-12 max-w-full object-contain" />
+  ) : (
+    <img src={src} alt="Logo" className="mx-auto h-20 max-w-full object-contain" />
   );
 }
 
@@ -130,14 +130,14 @@ export function AppShell({ children, email, access, license = null }: { children
           <Menu className="h-5 w-5" />
         </Button>
         <span className="min-w-0 truncate text-center text-sm font-black text-sidebar-foreground">{NAV.find((n) => n.to === pathname)?.label ?? ({ "/owner/apps": "Ativar Apps", "/owner/revendedores": "Revendedores", "/master": "Owner", "/revenda": "Revenda" } as Record<string, string>)[pathname] ?? "UpLIST"}</span>
-        <img src={logoSrc} alt="UpLIST" className="h-9 w-9 object-contain" />
+        <img src={logoSrc} alt="UpLIST" className="h-11 w-11 object-contain" />
       </header>
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
           <Button variant="ghost" aria-label="Fechar menu" className="absolute inset-0 h-full w-full rounded-none bg-background/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
           <aside className="absolute inset-y-0 left-0 flex w-[82%] max-w-xs flex-col gap-4 overflow-hidden bg-sidebar p-3 pt-4 shadow-2xl animate-in slide-in-from-left duration-200 motion-reduce:animate-none">
             <div className="grid shrink-0 grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
-              <div className="flex min-w-0 items-center gap-2"><img src={logoSrc} alt="Logo" className="h-11 w-11 shrink-0 object-contain" />{brandName && <span className="min-w-0 truncate font-black text-sidebar-foreground">{brandName}</span>}</div>
+              <div className="flex min-w-0 items-center gap-2"><img src={logoSrc} alt="Logo" className="h-14 w-14 shrink-0 object-contain" />{brandName && <span className="min-w-0 truncate font-black text-sidebar-foreground">{brandName}</span>}</div>
               <Button variant="ghost" size="icon" aria-label="Fechar menu" onClick={() => setOpen(false)} className="grid h-10 w-10 place-items-center rounded-xl bg-sidebar-foreground/5 text-sidebar-foreground"><X className="h-5 w-5" /></Button>
             </div>
             {nav(false)}
