@@ -119,6 +119,7 @@ describe("merge-only restore", () => {
     expect(rows.find((row) => row.slug === "assist-pro")).toEqual({ slug: "assist-pro", enabled: true, salePrice: 40 });
     expect(rows.find((row) => row.slug === "clouddy")).toEqual({ slug: "clouddy", enabled: true, salePrice: 50 });
     expect(activationCatalog(rows)).toHaveLength(195);
+    expect(activationCatalog(rows).find((app) => app.slug === "assist-pro")).toMatchObject({ enabled: true, salePrice: 40 });
   });
   it("rejects malformed activation backup settings before any write", async () => {
     const db = accountDb();
