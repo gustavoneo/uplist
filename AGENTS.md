@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Master visual refinements use master-refresh and a dedicated MasterOverview with existing-data attention lists/charts; Pix dialog has its own scoped tokens/full wrapping code, keeping Owner screens and payment operations unchanged.
+- Owner and Master management screens share master-refresh styling; resale overviews use MasterOverview with existing-data attention lists/charts; Pix dialog has scoped tokens/full wrapping code; payment operations stay unchanged.
 - Mercado Pago Pix uses authenticated own-order functions and fixed REST hosts; only provider-verified BRL Pix amounts/identity enter service-only locked settlement. Signed webhooks and authenticated polling share idempotent settlement; stable order keys prevent duplicate charges, and manual confirmation cannot credit provider orders.
 - Lock editor imports to one M3U to prevent unrelated migrations.
 - M3U diagnostics share the bounded Xtream reader between server and browser; direct HTTPS/CORS reads run only after an authenticated feature-admitted test returns a gateway/transport failure, never for permission, credential or expiry failures, so fallback cannot bypass app admission.

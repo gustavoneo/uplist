@@ -77,7 +77,7 @@ export const Route = createFileRoute("/_authenticated/owner/revendedores")({
 });
 
 import iconAsset from "@/assets/uplist_mark.png.asset.json";
-import { CommercialOverview } from "@/components/CommercialOverview";
+import { MasterOverview } from "@/components/MasterOverview";
 import {
   ACCOUNT_FILTERS,
   ORDER_FILTERS,
@@ -198,7 +198,7 @@ function OwnerResellersPage() {
     (credit ? credit.master.balance + amount >= 0 : false);
 
   return (
-    <div className="dashboard-workspace resale-workspace min-w-0 space-y-7">
+    <div className="dashboard-workspace resale-workspace master-refresh min-w-0 space-y-7">
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 sm:flex sm:justify-between">
         <div className="dashboard-brand min-w-0">
           <img src={iconAsset.url} alt="UpLIST" />
@@ -266,8 +266,8 @@ function OwnerResellersPage() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="space-y-6 pt-4">
-          <CommercialOverview
-            presentation="resale"
+          <section className="master-welcome flex flex-wrap items-center justify-between gap-4"><div><p className="mb-2 text-xs font-semibold text-primary">Gestão comercial</p><h2>Sua rede de Masters</h2><p className="mt-2 text-sm text-muted-foreground">Masters, clientes, créditos e compras em um só lugar.</p></div><div className="flex flex-wrap gap-2"><Button onClick={() => setTab("masters")}><ShieldCheck className="h-4 w-4" />Gerenciar Masters</Button><Button variant="outline" onClick={() => setTab("orders")}><Coins className="h-4 w-4" />Ver compras</Button></div></section>
+          <MasterOverview
             accounts={d.accounts}
             orders={d.orders}
             onAccounts={(status) => {

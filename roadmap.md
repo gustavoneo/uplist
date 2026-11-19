@@ -1,3 +1,6 @@
+# Owner reference design
+- [x] Apply the reference dashboard style to Painel Owner and Owner Revendedores; Owner resale overview uses attention lists/charts. 5 tests pass; 36 populated Owner resale views at 320/390/1280 light/dark have no overflow. Live Owner session unavailable.
+
 # Master reference design
 - [x] Adapt Master dashboard to supplied reference: compact navigation, welcome/action band, individual metric tiles, three attention lists and distinct chart/purchase/statement arrangement. Preserve Owner, themes, data and commerce; no fictitious sales chart added.
 - [x] 17 regressions pass, including client-filter and pending-order shortcuts, unchanged code copying and Master access. Populated five-tab/Pix fixtures checked at 320/390/1280 light/dark (36 views), no sideways overflow; desktop/mobile screenshots inspected and statement dates wrap safely. Build OK; reported applyAttachedRequirements absent. Authorized live Master readback unavailable: requester has no matching account, live entry redirects to auth; no real order/payment/data changes.

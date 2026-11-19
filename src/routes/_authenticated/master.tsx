@@ -139,7 +139,7 @@ function MasterPage() {
     status: n.published ? "published" : "draft",
   }));
   return (
-    <div className="dashboard-workspace space-y-7">
+    <div className="dashboard-workspace master-refresh space-y-7">
       <header className="flex flex-wrap items-center justify-between gap-3">
         <div className="dashboard-brand">
           <img src={iconAsset.url} alt="UpLIST" />
@@ -207,6 +207,7 @@ function MasterPage() {
           </TabsTrigger>
         </TabsList>
         <TabsContent value="overview" className="space-y-6 pt-5">
+          <section className="master-welcome flex flex-wrap items-center justify-between gap-4"><div><p className="mb-2 text-xs font-semibold text-primary">Central de controle</p><h2>Visão da plataforma UpLIST</h2><p className="mt-2 text-sm text-muted-foreground">Contas, uso, comunicados e configurações em um só lugar.</p></div><div className="flex flex-wrap gap-2"><Button onClick={() => setTab("accounts")}><Users className="h-4 w-4" />Ver contas</Button><Button variant="outline" onClick={() => setTab("notices")}><Megaphone className="h-4 w-4" />Comunicados</Button></div></section>
           <div className="dashboard-finance-layout">
             <section className="dashboard-finance">
               <p className="dashboard-kicker">Presença na plataforma</p>
