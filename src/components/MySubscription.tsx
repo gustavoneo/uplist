@@ -16,8 +16,8 @@ export function MySubscription({ license, open, onOpenChange }: { license: Licen
     : days <= 3 ? `Vence em ${days} ${days === 1 ? "dia" : "dias"}!`
     : `Faltam ${days} dias`;
   return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent aria-describedby={undefined} className="sm:rounded-lg">
-      <div className="flex items-center gap-3 pr-9">
+    <DialogContent aria-describedby={undefined} className={license?.model === "commercial_reseller" ? "grid-cols-[minmax(0,1fr)] sm:rounded-lg sm:max-w-4xl" : "sm:rounded-lg"}>
+      <div className="flex min-w-0 items-center gap-3 pr-9">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"><CreditCard className="h-6 w-6" /></span>
         <DialogTitle className="text-xl font-extrabold tracking-normal">Minha Assinatura</DialogTitle>
       </div>

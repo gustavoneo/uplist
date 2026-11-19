@@ -869,6 +869,7 @@ export type Database = {
         Row: {
           enabled: boolean
           master_id: string
+          plan_benefits: Json
           price_master_cents: number | null
           price_pro_cents: number | null
           price_start_cents: number | null
@@ -879,6 +880,7 @@ export type Database = {
         Insert: {
           enabled?: boolean
           master_id: string
+          plan_benefits?: Json
           price_master_cents?: number | null
           price_pro_cents?: number | null
           price_start_cents?: number | null
@@ -889,6 +891,7 @@ export type Database = {
         Update: {
           enabled?: boolean
           master_id?: string
+          plan_benefits?: Json
           price_master_cents?: number | null
           price_pro_cents?: number | null
           price_start_cents?: number | null
@@ -1158,6 +1161,7 @@ export type Database = {
       }
       reseller_claim_referral: { Args: { _code: string }; Returns: boolean }
       reseller_client_pix_options: { Args: never; Returns: Json }
+      reseller_client_plan_benefits: { Args: never; Returns: Json }
       reseller_client_record_payment: {
         Args: {
           _amount_cents: number
@@ -1266,6 +1270,10 @@ export type Database = {
       reseller_send_invite: { Args: { _email: string }; Returns: string }
       reseller_set_own_contact_phone: {
         Args: { _phone: string }
+        Returns: boolean
+      }
+      reseller_valid_plan_benefits: {
+        Args: { _benefits: Json }
         Returns: boolean
       }
       reserve_panel_sync: {

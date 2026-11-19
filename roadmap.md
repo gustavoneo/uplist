@@ -1,3 +1,6 @@
+# Plan comparison
+- [x] Add Master-editable supplementary benefits with fixed system limits and client comparison cards. Temporary authenticated Master saved/reloaded benefits; linked client read them through Minha Assinatura. Desktop and 320/390/768 mobile checks show no sideways overflow; 19 tests pass and build OK. Pix remains blocked without configuration/credits; no real payment generated.
+
 # Google referral entry
 - [x] Audit referral signup/confirmation, Google/password entry, navigation, license/phone admission, renewal/Pix, Master lists, backup/jobs and database guards; preserve settled records/settings. Public Google/email callbacks and auth redirects now retain the code without relying exclusively on browser storage; 41 focused regressions pass. External Google consent remains unverified.
 - [x] Capture referral links on app entry and claim them before license checks, preserving the basic three-day commercial trial and direct signups; request failures retain the link and stop entry.

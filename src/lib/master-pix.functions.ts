@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { pixOrderInput, mpPaymentSchema, paymentMatches, type PixCheckout } from "./mercado-pago";
 import { clientPixInput, masterPixSettingsInput, type ClientPixOptions } from "./master-pix";
+import { readPlanBenefits } from "./plan-benefits";
 
 type Ctx = { supabase: any; userId: string };
 const BINDING = "mercado-pago-token";
@@ -14,15 +15,16 @@ async function ownMasterId(ctx: Ctx) {
 
 export const getMasterPixSettings = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const id = await ownMasterId(context);
-  const r = await context.supabase.from("reseller_master_pix_settings").select("enabled,price_start_cents,price_pro_cents,price_master_cents,token_hint").eq("master_id", id).maybeSingle();
+  const r = await context.supabase.from("reseller_master_pix_settings").select("enabled,price_start_cents,price_pro_cents,price_master_cents,token_hint,plan_benefits").eq("master_id", id).maybeSingle();
   if (r.error) throw new Error("Não foi possível carregar a cobrança.");
-  return r.data ?? { enabled: false, price_start_cents: null, price_pro_cents: null, price_master_cents: null, token_hint: null };
+  return r.data ?? { enabled: false, price_start_cents: null, price_pro_cents: null, price_master_cents: null, token_hint: null, plan_benefits: {} };
 });
 
 export const saveMasterPixSettings = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((i) => masterPixSettingsInput.parse(i)).handler(async ({ data, context }) => {
   const id = await ownMasterId(context);
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const row: Record<string, unknown> = { master_id: id, enabled: data.enabled, price_start_cents: data.priceStart, price_pro_cents: data.pricePro, price_master_cents: data.priceMaster, updated_at: new Date().toISOString() };
+  if (data.benefits) row["plan_benefits"] = data.benefits;
   if (data.token) {
     // Fixed Mercado Pago host: confirms the token is valid before storing it encrypted.
     const res = await fetch("https://api.mercadopago.com/users/me", { redirect: "manual", signal: AbortSignal.timeout(15000), headers: { Authorization: `Bearer ${data.token}` } });
@@ -43,7 +45,11 @@ export const saveMasterPixSettings = createServerFn({ method: "POST" }).middlewa
 export const getClientPixOptions = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const r = await context.supabase.rpc("reseller_client_pix_options");
   if (r.error) throw new Error("Não foi possível carregar as opções de pagamento.");
-  return r.data as ClientPixOptions;
+  const options = r.data as ClientPixOptions;
+  if (!options) return null;
+  const benefits = await context.supabase.rpc("reseller_client_plan_benefits");
+  if (benefits.error) throw new Error("Não foi possível carregar os benefícios dos planos.");
+  return { ...options, benefits: readPlanBenefits(benefits.data) };
 });
 
 async function masterToken(masterId: string) {
