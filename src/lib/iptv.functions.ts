@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAnyFeature } from "./feature-access";
 import { z } from "zod";
+import { scanXtreamStream, summarize } from "@/lib/xtream-scan";
 import { isAllowedProxyHost, isBlockedHostname, normalizeHost } from "@/lib/iptv";
 
 async function fetchJson(url: string, signal: AbortSignal) {
@@ -13,24 +14,6 @@ async function fetchJson(url: string, signal: AbortSignal) {
   } catch {
     return null;
   }
-}
-
-type Item = { id: string; name: string; category: string };
-type Cat = { id: string; name: string; count: number };
-
-function mapItems(list: unknown, cats: unknown, idKey: string): { items: Item[]; categories: Cat[] } {
-  const catArr = Array.isArray(cats) ? (cats as Record<string, string>[]) : [];
-  const names = new Map(catArr.map((c) => [String(c["category_id"]), c["category_name"]]));
-  const arr = Array.isArray(list) ? (list as Record<string, unknown>[]) : [];
-  const counts = new Map<string, number>();
-  const items = arr.map((s) => {
-    const cid = String(s["category_id"] ?? "");
-    counts.set(cid, (counts.get(cid) ?? 0) + 1);
-    return { id: String(s[idKey] ?? ""), name: String(s["name"] ?? ""), category: String(names.get(cid) ?? "Sem categoria") };
-  });
-  const categories = [...counts.entries()].map(([id, count]) => ({ id, name: String(names.get(id) ?? "Sem categoria"), count }));
-  categories.sort((a, b) => b.count - a.count);
-  return { items, categories };
 }
 
 export const testM3u = createServerFn({ method: "POST" })
@@ -63,11 +46,20 @@ export const testM3u = createServerFn({ method: "POST" })
       if (String(ui.status).toLowerCase() === "expired") return { ok: false as const, error: "Conta expirada." };
 
       const act = (a: string) => fetchJson(`${base}&action=${a}`, ctrl.signal).catch(() => []);
-      const [lc, ls, vc, vs, sc, ss] = await Promise.all([
-        act("get_live_categories"), act("get_live_streams"),
-        act("get_vod_categories"), act("get_vod_streams"),
-        act("get_series_categories"), act("get_series"),
-      ]);
+      const scan = async (a: string, idKey: string) => {
+        try {
+          const res = await fetch(`${base}&action=${a}`, { signal: ctrl.signal, headers: { "User-Agent": "IPTVSmartersPlayer" } });
+          if (!res.ok) { await res.body?.cancel(); return null; }
+          return await scanXtreamStream(res.body, idKey);
+        } catch { return null; }
+      };
+      const [lc, vc, sc] = await Promise.all([act("get_live_categories"), act("get_vod_categories"), act("get_series_categories")]);
+      // Sequencial para manter só um catálogo grande em memória por vez.
+      const ls = await scan("get_live_streams", "stream_id");
+      const vs = await scan("get_vod_streams", "stream_id");
+      const ss = await scan("get_series", "series_id");
+      const empty = { items: [], counts: new Map<string, number>(), total: 0, names: new Map() };
+      const partial = [ls, vs, ss].some((x) => x === null);
       const si = auth?.["server_info"] ?? {};
       return {
         ok: true as const,
@@ -86,9 +78,10 @@ export const testM3u = createServerFn({ method: "POST" })
           protocol: String(si.server_protocol ?? url.protocol.replace(":", "")),
           timezone: String(si.timezone ?? "—"),
         },
-        live: mapItems(ls, lc, "stream_id"),
-        vod: mapItems(vs, vc, "stream_id"),
-        series: mapItems(ss, sc, "series_id"),
+        partial,
+        live: summarize(ls ?? empty, lc),
+        vod: summarize(vs ?? empty, vc),
+        series: summarize(ss ?? empty, sc),
       };
     } finally {
       clearTimeout(timer);

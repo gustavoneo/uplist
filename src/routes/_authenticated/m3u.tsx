@@ -85,8 +85,8 @@ function M3uPage() {
       }
       setElapsed(performance.now() - t0);
       setResult(r);
-      toast.success("Linha testada com sucesso");
-      setHistory((all) => [{ id: crypto.randomUUID(), label: l || undefined, host: h, username: u, password: p, live: r.live.items.length, vod: r.vod.items.length, series: r.series.items.length, at: Date.now() },
+      toast.success("Linha testada com sucesso", r.partial ? { description: "Parte do catálogo não respondeu; os dados da conta estão corretos." } : undefined);
+      setHistory((all) => [{ id: crypto.randomUUID(), label: l || undefined, host: h, username: u, password: p, live: r.live.total, vod: r.vod.total, series: r.series.total, at: Date.now() },
         ...all.filter((x) => !(x.host === h && x.username === u))].slice(0, 10));
     } catch (e) {
       toast.error("Falha ao testar", { description: (e as Error).message });
@@ -217,12 +217,12 @@ function ResultView({ r, ms }: { r: Result; ms: number }) {
   const active = st === "active";
   const tone = active ? "bg-success text-success-foreground" : st === "expired" ? "bg-destructive text-destructive-foreground" : "bg-muted text-muted-foreground";
   const label = active ? "Ativa" : st === "expired" ? "Expirada" : r.account.status;
-  const total = r.live.items.length + r.vod.items.length + r.series.items.length;
+  const total = r.live.total + r.vod.total + r.series.total;
   const pct = (n: number) => (total ? Math.round((n / total) * 100) : 0);
   const metrics = [
-    { label: "Canais ao vivo", value: r.live.items.length, cats: r.live.categories.length, icon: Tv },
-    { label: "Filmes (VOD)", value: r.vod.items.length, cats: r.vod.categories.length, icon: Film },
-    { label: "Séries", value: r.series.items.length, cats: r.series.categories.length, icon: Clapperboard },
+    { label: "Canais ao vivo", value: r.live.total, cats: r.live.categories.length, icon: Tv },
+    { label: "Filmes (VOD)", value: r.vod.total, cats: r.vod.categories.length, icon: Film },
+    { label: "Séries", value: r.series.total, cats: r.series.categories.length, icon: Clapperboard },
   ];
   const speed = ms < 1500 ? { t: "Excelente", c: "text-success" } : ms < 4000 ? { t: "Boa", c: "text-warning" } : { t: "Lenta", c: "text-destructive" };
   const screens = r.account.maxConnections || 1;
@@ -331,10 +331,11 @@ function Explorer({ r }: { r: Result }) {
       </div>
       <div className="mt-4 grid gap-4 md:grid-cols-[220px_1fr]">
         <div className="max-h-96 space-y-1 overflow-auto pr-1">
-          <CatBtn active={!cat} onClick={() => setCat(null)} name="Todas" count={data.items.length} />
+          <CatBtn active={!cat} onClick={() => setCat(null)} name="Todas" count={data.total} />
           {data.categories.map((c) => <CatBtn key={c.id} active={cat === c.name} onClick={() => setCat(c.name)} name={c.name} count={c.count} />)}
         </div>
         <div className="max-h-96 overflow-auto rounded-xl border bg-card">
+          {data.total > data.items.length && <p className="border-b px-3 py-2 text-xs text-muted-foreground">Catálogo grande: mostrando os primeiros {data.items.length.toLocaleString("pt-BR")} de {data.total.toLocaleString("pt-BR")} itens na busca.</p>}
           {items.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">Nada encontrado.</p> : items.map((i) => (
             <div key={`${i.id}-${i.name}`} className="flex items-center gap-3 border-b px-3 py-2 text-sm transition-colors last:border-b-0 hover:bg-field">
               <span className="w-16 shrink-0 font-mono text-xs text-muted-foreground">#{i.id}</span>
