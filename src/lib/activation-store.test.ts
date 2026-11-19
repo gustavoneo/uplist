@@ -10,12 +10,12 @@ describe("private activation store preparation", () => {
     expect(activationCatalog([{ slug: "bob-player", enabled: true, salePrice: 30 }]).find((app) => app.slug === "bob-player")?.enabled).toBe(true);
     expect(activationPurchasesEnabled()).toBe(false);
   });
-  it("uses all 195 official apps with cost plus R$15 and default off", () => {
+  it("uses all 195 official apps with example sale prices and default off", () => {
     const apps = activationCatalog();
     expect(apps).toHaveLength(195);
     expect(new Set(apps.map((app) => app.slug)).size).toBe(195);
-    expect(apps.every((app) => !app.enabled && app.salePrice === app.costPrice + 15)).toBe(true);
-    expect(apps.find((app) => app.slug === "bob-player")).toMatchObject({ costPrice: 11.5, salePrice: 26.5 });
+    expect(apps.every((app) => !app.enabled && [11, 11.5, 12].includes(app.salePrice))).toBe(true);
+    expect(apps.find((app) => app.slug === "bob-player")).toMatchObject({ costPrice: 11.5, salePrice: 11 });
   });
   it("accepts preferences for the complete 195-app catalog", () => {
     expect(activationPreferences.parse(activationCatalog().map(({ slug, enabled, salePrice }) => ({ slug, enabled, salePrice })))).toHaveLength(195);

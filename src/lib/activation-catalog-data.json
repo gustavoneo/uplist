@@ -4,7 +4,7 @@
     "name": "9XTREAM 4K PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -12,7 +12,7 @@
     "name": "A PLUS PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -20,7 +20,7 @@
     "name": "ABE PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -28,7 +28,7 @@
     "name": "AI PLAYER",
     "fieldType": "MAC",
     "costPrice": 12.5,
-    "salePrice": 27.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -36,7 +36,7 @@
     "name": "ALL PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -44,7 +44,7 @@
     "name": "ARABISK PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -52,7 +52,7 @@
     "name": "ASSIST PLUS",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -60,7 +60,7 @@
     "name": "BAY IPTV",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -68,7 +68,7 @@
     "name": "BLINK PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -76,7 +76,7 @@
     "name": "BOB PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -84,7 +84,7 @@
     "name": "BOB PREMIUM",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -92,7 +92,7 @@
     "name": "BOB PRO",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -100,7 +100,7 @@
     "name": "BOX PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -108,7 +108,7 @@
     "name": "CAP PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -116,7 +116,7 @@
     "name": "CONECTADOS TV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -124,7 +124,7 @@
     "name": "CORE PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -132,7 +132,7 @@
     "name": "CR7 PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -140,7 +140,7 @@
     "name": "DHUB IPTV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -148,7 +148,7 @@
     "name": "DIRETV PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -156,7 +156,7 @@
     "name": "DONTV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -164,7 +164,7 @@
     "name": "DREAM TV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -172,7 +172,7 @@
     "name": "DTV SOL",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -180,7 +180,7 @@
     "name": "DUPLECAST IPTV",
     "fieldType": "MAC",
     "costPrice": 21.5,
-    "salePrice": 36.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -188,7 +188,7 @@
     "name": "DUPLEXTV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -196,7 +196,7 @@
     "name": "EASY PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -204,7 +204,7 @@
     "name": "EGO IPTV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -212,7 +212,7 @@
     "name": "ENZO PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -220,7 +220,7 @@
     "name": "EPIC PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -228,7 +228,7 @@
     "name": "FAMILY 4K",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -236,7 +236,7 @@
     "name": "FAST PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -244,7 +244,7 @@
     "name": "FENIX PLAYER",
     "fieldType": "MAC_KEY",
     "costPrice": 15,
-    "salePrice": 30,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -252,7 +252,7 @@
     "name": "FLIX PRO PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -260,7 +260,7 @@
     "name": "FLIX TV PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -268,7 +268,7 @@
     "name": "FLIXNET PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -276,7 +276,7 @@
     "name": "FLIXTRA PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -284,7 +284,7 @@
     "name": "FUN PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -292,7 +292,7 @@
     "name": "GALAXY TV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -300,7 +300,7 @@
     "name": "GREEN PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -308,7 +308,7 @@
     "name": "HD PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -316,7 +316,7 @@
     "name": "HOME IPTV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -324,7 +324,7 @@
     "name": "HUSHPLAY",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -332,7 +332,7 @@
     "name": "IBO PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -340,7 +340,7 @@
     "name": "IBO PLAYER PRO",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -348,7 +348,7 @@
     "name": "IBO PLAYER PRO (ibosol)",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -356,7 +356,7 @@
     "name": "IBO PRO PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -364,7 +364,7 @@
     "name": "IBO SMARTERS",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -372,7 +372,7 @@
     "name": "IBO STB",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -380,7 +380,7 @@
     "name": "IBO XPLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -388,7 +388,7 @@
     "name": "IBOSOL PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -396,7 +396,7 @@
     "name": "IBOSS IPTV",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -404,7 +404,7 @@
     "name": "ION PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -412,7 +412,7 @@
     "name": "IPTV 4K",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -420,7 +420,7 @@
     "name": "IPTV OTT PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -428,7 +428,7 @@
     "name": "IPTV PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -436,7 +436,7 @@
     "name": "IPTV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -444,7 +444,7 @@
     "name": "IPTV PLAYERIO",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -452,7 +452,7 @@
     "name": "IPTV PLUS",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -460,7 +460,7 @@
     "name": "IPTV PRO",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -468,7 +468,7 @@
     "name": "IPTV SMART 4K Player",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -476,7 +476,7 @@
     "name": "IPTV SMARTER 4K PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -484,7 +484,7 @@
     "name": "IPTV SMARTERS",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -492,7 +492,7 @@
     "name": "IPTV SMARTERS",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -500,7 +500,7 @@
     "name": "IPTV SMARTERS LITE",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -508,7 +508,7 @@
     "name": "IPTVIBOPLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -516,7 +516,7 @@
     "name": "IPTVSmartersPlayer",
     "fieldType": "MAC",
     "costPrice": 12.5,
-    "salePrice": 27.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -524,7 +524,7 @@
     "name": "ITELSMARTER PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -532,7 +532,7 @@
     "name": "KIDS PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -540,7 +540,7 @@
     "name": "KING 4K",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -548,7 +548,7 @@
     "name": "KING 4K OTT PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -556,7 +556,7 @@
     "name": "KIWI 4K PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -564,7 +564,7 @@
     "name": "KTN",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -572,7 +572,7 @@
     "name": "LAXY PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -580,7 +580,7 @@
     "name": "LAZER PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -588,7 +588,7 @@
     "name": "LUMINA PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -596,7 +596,7 @@
     "name": "M3U IPTV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -604,7 +604,7 @@
     "name": "MAC MEDIA PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -612,7 +612,7 @@
     "name": "MAGIC PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -620,7 +620,7 @@
     "name": "MAX MEDIA PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -628,7 +628,7 @@
     "name": "MCV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -636,7 +636,7 @@
     "name": "MIKA PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -644,7 +644,7 @@
     "name": "MIROPLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -652,7 +652,7 @@
     "name": "MULTI PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -660,7 +660,7 @@
     "name": "NUBIA TV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -668,7 +668,7 @@
     "name": "NUM PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -676,7 +676,7 @@
     "name": "ORA IPTV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -684,7 +684,7 @@
     "name": "ORA PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -692,7 +692,7 @@
     "name": "OTT PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -700,7 +700,7 @@
     "name": "PLAYSIM",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -708,7 +708,7 @@
     "name": "POP PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -716,7 +716,7 @@
     "name": "POWER PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -724,7 +724,7 @@
     "name": "PRO PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -732,7 +732,7 @@
     "name": "QUEEN TV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -740,7 +740,7 @@
     "name": "RIVOLUT PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -748,7 +748,7 @@
     "name": "RV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -756,7 +756,7 @@
     "name": "SCANDIC IPTV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -764,7 +764,7 @@
     "name": "SIMPLE PRO",
     "fieldType": "MAC",
     "costPrice": 12.5,
-    "salePrice": 27.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -772,7 +772,7 @@
     "name": "SKY PLAY PLUS",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -780,7 +780,7 @@
     "name": "SMART IPTV PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -788,7 +788,7 @@
     "name": "SMART LIVE TV",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -796,7 +796,7 @@
     "name": "SMARTERS IPTV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -804,7 +804,7 @@
     "name": "SMARTERS MAX",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -812,7 +812,7 @@
     "name": "SMARTONE PRO",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -820,7 +820,7 @@
     "name": "SPORTS TV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -828,7 +828,7 @@
     "name": "STAR IPTV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -836,7 +836,7 @@
     "name": "TERRY IPTV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -844,7 +844,7 @@
     "name": "TERRY PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -852,7 +852,7 @@
     "name": "TEVIS TV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -860,7 +860,7 @@
     "name": "TIVI PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -868,7 +868,7 @@
     "name": "TVIP PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -876,7 +876,7 @@
     "name": "TVOYATV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -884,7 +884,7 @@
     "name": "UK IPTV 4K",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -892,7 +892,7 @@
     "name": "ULTRA PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -900,7 +900,7 @@
     "name": "UNTV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -908,7 +908,7 @@
     "name": "VIP",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -916,7 +916,7 @@
     "name": "VIRGINIA PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -924,7 +924,7 @@
     "name": "VIVO PLAYER",
     "fieldType": "MAC",
     "costPrice": 12.5,
-    "salePrice": 27.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -932,7 +932,7 @@
     "name": "VIZZION PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -940,7 +940,7 @@
     "name": "VU PLAYER PRO",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -948,7 +948,7 @@
     "name": "VUX PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -956,7 +956,7 @@
     "name": "WORLD VISION IPTV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -964,7 +964,7 @@
     "name": "XENDLY 4K IPTV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -972,7 +972,7 @@
     "name": "XTREAMUITV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -980,7 +980,7 @@
     "name": "YOU TIVI",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -988,7 +988,7 @@
     "name": "ZEBRA PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -996,7 +996,7 @@
     "name": "BAYTVPRO",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1004,7 +1004,7 @@
     "name": "BOX LITE",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1012,7 +1012,7 @@
     "name": "BOX PRIME",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1020,7 +1020,7 @@
     "name": "BRASIL IPTV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1028,7 +1028,7 @@
     "name": "DUPLEX PLUS",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1036,7 +1036,7 @@
     "name": "DUPLEX PRO",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1044,7 +1044,7 @@
     "name": "FOCO XPLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1052,7 +1052,7 @@
     "name": "GRAVITY PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1060,7 +1060,7 @@
     "name": "GTV PLAYER",
     "fieldType": "MAC_KEY",
     "costPrice": 15,
-    "salePrice": 30,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1068,7 +1068,7 @@
     "name": "HOT IPTV",
     "fieldType": "MAC",
     "costPrice": 15,
-    "salePrice": 30,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1076,7 +1076,7 @@
     "name": "HOT ORA IPTV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1084,7 +1084,7 @@
     "name": "HQ PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1092,7 +1092,7 @@
     "name": "IB PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1100,7 +1100,7 @@
     "name": "IB PLAYER PRO",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1108,7 +1108,7 @@
     "name": "IBO PLAYER PREMIUM",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1116,7 +1116,7 @@
     "name": "IBO PLAYER SMARTER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1124,7 +1124,7 @@
     "name": "IBO SMARTERS PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1132,7 +1132,7 @@
     "name": "IBO VPN PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1140,7 +1140,7 @@
     "name": "IPTV ACTIVATION",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1148,7 +1148,7 @@
     "name": "IPTV ENTERTAINMENT",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1156,7 +1156,7 @@
     "name": "IPTV PLAYER - SMART PRO TV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1164,7 +1164,7 @@
     "name": "IPTV PLAYER - SMART PRO TV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1172,7 +1172,7 @@
     "name": "IPTV PRO PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1180,7 +1180,7 @@
     "name": "IPTV XTREAM PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1188,7 +1188,7 @@
     "name": "KEMET TV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1196,7 +1196,7 @@
     "name": "MESSITV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1204,7 +1204,7 @@
     "name": "ORA PRO",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1212,7 +1212,7 @@
     "name": "ORION PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1220,7 +1220,7 @@
     "name": "OTT PLUS",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1228,7 +1228,7 @@
     "name": "PLAY IBO",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1236,7 +1236,7 @@
     "name": "RIEN TV STAR",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1244,7 +1244,7 @@
     "name": "SHAMEL TV",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1252,7 +1252,7 @@
     "name": "SMART IPTV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1260,7 +1260,7 @@
     "name": "SMART IPTV PLAYER PRO",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1268,7 +1268,7 @@
     "name": "SMART PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1276,7 +1276,7 @@
     "name": "SMARTERS IPTV PRO",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1284,7 +1284,7 @@
     "name": "SMARTERS VPN PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1292,7 +1292,7 @@
     "name": "STREAM MEDIA PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1300,7 +1300,7 @@
     "name": "STREAM XTREAM",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1308,7 +1308,7 @@
     "name": "STRIMO",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1316,7 +1316,7 @@
     "name": "STZ PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1324,7 +1324,7 @@
     "name": "SW4TV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1332,7 +1332,7 @@
     "name": "TELEVIZO IPTV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1340,7 +1340,7 @@
     "name": "TIVIMATE",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1348,7 +1348,7 @@
     "name": "TOP IPTV SMARTERS",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1356,7 +1356,7 @@
     "name": "UNI STREAM TV",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1364,7 +1364,7 @@
     "name": "YTV 4K PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1372,7 +1372,7 @@
     "name": "SMARTERS PRO PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1380,7 +1380,7 @@
     "name": "HD MEDIA PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1388,7 +1388,7 @@
     "name": "MAX PRO",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1396,7 +1396,7 @@
     "name": "BIG PLAYER",
     "fieldType": "MAC",
     "costPrice": 15,
-    "salePrice": 30,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1404,7 +1404,7 @@
     "name": "NINJA PLUS",
     "fieldType": "MAC_KEY",
     "costPrice": 15,
-    "salePrice": 30,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1412,7 +1412,7 @@
     "name": "QPLAY",
     "fieldType": "MAC",
     "costPrice": 15,
-    "salePrice": 30,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1420,7 +1420,7 @@
     "name": "QUICK PLUS",
     "fieldType": "MAC_KEY",
     "costPrice": 15,
-    "salePrice": 30,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1428,7 +1428,7 @@
     "name": "QUICK PLAYER PRO",
     "fieldType": "MAC",
     "costPrice": 15,
-    "salePrice": 30,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1436,7 +1436,7 @@
     "name": "KODI IPTV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1444,7 +1444,7 @@
     "name": "XCIPTV PRO PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1452,7 +1452,7 @@
     "name": "TURBO MEDIA PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1460,7 +1460,7 @@
     "name": "IPTV SMARTERS2 PRO PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1468,7 +1468,7 @@
     "name": "IPTV SMARTERS PRO X",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1476,7 +1476,7 @@
     "name": "IPTV SMARTERS PLUS",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1484,7 +1484,7 @@
     "name": "IPTV SMARTERS PLAYER",
     "fieldType": "MAC",
     "costPrice": 11.5,
-    "salePrice": 26.5,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1492,7 +1492,7 @@
     "name": "IPTV STREAM PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1500,7 +1500,7 @@
     "name": "OSPLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1508,7 +1508,7 @@
     "name": "LLM PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1516,7 +1516,7 @@
     "name": "RV3 PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1524,7 +1524,7 @@
     "name": "LUMA PLAY",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1532,7 +1532,7 @@
     "name": "MUV PLAYER",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   },
   {
@@ -1540,7 +1540,7 @@
     "name": "ALIPLAYER",
     "fieldType": "MAC",
     "costPrice": 15,
-    "salePrice": 30,
+    "salePrice": 11,
     "enabled": false
   },
   {
@@ -1548,7 +1548,7 @@
     "name": "PARKPLAYER",
     "fieldType": "MAC",
     "costPrice": 15,
-    "salePrice": 30,
+    "salePrice": 11.5,
     "enabled": false
   },
   {
@@ -1556,7 +1556,7 @@
     "name": "ASSIST PRO",
     "fieldType": "MAC",
     "costPrice": 11,
-    "salePrice": 26,
+    "salePrice": 12,
     "enabled": false
   }
 ]
