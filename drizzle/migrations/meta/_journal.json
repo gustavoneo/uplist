@@ -337,6 +337,13 @@
       "when": 1795056589748,
       "tag": "0047_master_archive_client",
       "breakpoints": true
+    },
+    {
+      "idx": 48,
+      "version": "7",
+      "when": 1795057163710,
+      "tag": "0048_delete_master_with_archived_clients",
+      "breakpoints": true
     }
   ]
 }

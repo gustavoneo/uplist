@@ -56,3 +56,33 @@ it("suspended Masters cannot remove clients", async () => {
   await as(owner, "UPDATE reseller_masters SET status='suspended' WHERE id=$1", [mid]);
   await expect(as(master, "SELECT reseller_remove_client($1)", [aid])).rejects.toThrow("Master ativo");
 });
+it("reproduces the previous deletion block when the only client is archived", async () => {
+  await db.exec(readFileSync("drizzle/migrations/0034_owner_delete_master_commercial_history.sql", "utf8"));
+  await expect(as(owner, "SELECT reseller_delete_master($1)", [mid])).rejects.toThrow("vinculados");
+});
+it("Owner can delete a zero-balance Master with only archived clients while retaining commercial suspension", async () => {
+  await db.exec("ALTER TABLE reseller_masters ADD COLUMN app_device_limit integer DEFAULT 300; CREATE TABLE profiles(id uuid,email text); CREATE TABLE reseller_invites(id uuid,master_id uuid);");
+  await db.exec(readFileSync("drizzle/migrations/0048_delete_master_with_archived_clients.sql", "utf8"));
+  await expect(as(master, "SELECT reseller_delete_master($1)", [mid])).rejects.toThrow("Owner");
+  await as(owner, "SELECT reseller_delete_master($1)", [mid]);
+  expect((await db.query("SELECT id FROM reseller_masters WHERE id=$1", [mid])).rows).toEqual([]);
+  expect((await db.query("SELECT reseller_id,former_master_id,status,plan,record->>'reseller_id' AS original_user FROM reseller_removed_accounts WHERE id=$1", [aid])).rows).toEqual([{ reseller_id: client, former_master_id: mid, status: "suspended", plan: "pro", original_user: client }]);
+  const license = await as(client, "SELECT uplist_commercial_license() AS license,uplist_commercial_app_allowed() AS allowed") as { license: { model: string; status: string; valid: boolean }; allowed: boolean }[];
+  expect(license[0]?.license).toMatchObject({ model: "commercial_reseller", status: "suspended", valid: false });
+  expect(license[0]?.allowed).toBe(false);
+  expect((await db.query("SELECT payload FROM preservation_fixture WHERE user_id=$1", [client])).rows).toEqual([{ payload: { login: true, clients: 2, devices: 3, playlists: 4 } }]);
+  expect(await as(other, "SELECT id FROM reseller_removed_accounts")).toEqual([]);
+});
+it("non-archived clients still block Master deletion and preserve both records", async () => {
+  const masters = await db.query<{ id: string }>("SELECT id FROM reseller_masters WHERE user_id=$1", [other]);
+  const target = masters.rows[0]; if (!target) throw new Error("Missing other master");
+  await as(owner, "INSERT INTO reseller_accounts(reseller_id,master_id,status) VALUES($1,$2,'pending')", ["00000000-0000-4000-8000-000000000005", target.id]);
+  await expect(as(owner, "SELECT reseller_delete_master($1)", [target.id])).rejects.toThrow("vinculados");
+  expect((await db.query("SELECT id FROM reseller_masters WHERE id=$1", [target.id])).rows).toHaveLength(1);
+});
+it("nonzero credits still block removal even when every client is archived", async () => {
+  const rows = await as(owner, "INSERT INTO reseller_masters(user_id) VALUES($1) RETURNING id", ["00000000-0000-4000-8000-000000000006"]) as { id: string }[];
+  const target = rows[0]; if (!target) throw new Error("Missing funded master");
+  await db.query("UPDATE reseller_credit_wallets SET balance=1 WHERE master_id=$1", [target.id]);
+  await expect(as(owner, "SELECT reseller_delete_master($1)", [target.id])).rejects.toThrow("créditos");
+});

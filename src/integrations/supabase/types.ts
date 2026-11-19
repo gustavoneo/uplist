@@ -902,6 +902,39 @@ export type Database = {
           },
         ]
       }
+      reseller_removed_accounts: {
+        Row: {
+          archived_at: string
+          former_master_id: string
+          id: string
+          plan: string
+          record: Json
+          reseller_id: string
+          status: string
+          valid_until: string | null
+        }
+        Insert: {
+          archived_at: string
+          former_master_id: string
+          id: string
+          plan: string
+          record: Json
+          reseller_id: string
+          status?: string
+          valid_until?: string | null
+        }
+        Update: {
+          archived_at?: string
+          former_master_id?: string
+          id?: string
+          plan?: string
+          record?: Json
+          reseller_id?: string
+          status?: string
+          valid_until?: string | null
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string

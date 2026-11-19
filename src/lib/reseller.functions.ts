@@ -141,14 +141,15 @@ const emailsFor = async (ids: string[]) => {
 };
 
 export const getResellerProfile = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const [owner, master, account, invites] = await Promise.all([
+  const [owner, master, account, removed, invites] = await Promise.all([
     isOwner(context),
     context.supabase.from("reseller_masters").select("id,status").eq("user_id", context.userId).maybeSingle(),
     context.supabase.from("reseller_accounts").select("id,status").eq("reseller_id", context.userId).maybeSingle(),
+    context.supabase.from("reseller_removed_accounts").select("id").eq("reseller_id", context.userId).maybeSingle(),
     context.supabase.from("reseller_invites").select("id").eq("invitee_id", context.userId).eq("status", "pending").gt("expires_at", new Date().toISOString()),
   ]);
-  if (master.error || account.error || invites.error) throw new Error("Não foi possível carregar o perfil comercial.");
-  return { owner, master: master.data ? { id: master.data.id, status: master.data.status } : null, reseller: !!account.data, pendingInvites: invites.data?.length ?? 0 };
+  if (master.error || account.error || removed.error || invites.error) throw new Error("Não foi possível carregar o perfil comercial.");
+  return { owner, master: master.data ? { id: master.data.id, status: master.data.status } : null, reseller: !!account.data || !!removed.data, pendingInvites: invites.data?.length ?? 0 };
 });
 
 export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
@@ -194,7 +195,7 @@ export const getOwnerResellers = createServerFn({ method: "GET" }).middleware([r
   const [masters, wallets, accounts, tx, orders, invites] = await Promise.all([
     context.supabase.from("reseller_masters").select("id,user_id,status,created_at,display_name,contact_phone").order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_wallets").select("master_id,balance"),
-    context.supabase.from("reseller_accounts").select("id,reseller_id,master_id,plan,status,valid_until,created_at").order("created_at", { ascending: false }),
+    context.supabase.from("reseller_accounts").select("id,reseller_id,master_id,plan,status,valid_until,created_at").is("archived_at", null).order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_transactions").select("id,master_id,amount,balance_after,operation,description,created_at").order("created_at", { ascending: false }).limit(300),
     context.supabase.from("reseller_credit_orders").select("id,master_id,credits_count,amount_cents,status,created_at,paid_at").order("created_at", { ascending: false }).limit(200),
     context.supabase.rpc("reseller_list_invites"),
