@@ -56,15 +56,16 @@ export function ActivationStore({ preferences }: { preferences: ActivationPrefer
   </div>;
 }
 
+const STORE_TONES = ["blue", "violet", "emerald", "amber", "rose", "cyan"] as const;
 export function ActivationStorefront({ apps }: { apps: { slug: string; name: string; salePrice: number }[] }) {
   return <>
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">{apps.map((app) => {
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">{apps.map((app, index) => {
       const lifetime = app.slug.includes("vitalicio");
-      return <article key={app.slug} className="store-card relative min-w-0 overflow-hidden rounded-xl p-3.5">
+      return <article key={app.slug} data-tone={STORE_TONES[[...app.slug].reduce((h, c) => h + c.charCodeAt(0), index) % STORE_TONES.length]} className="store-card relative min-w-0 overflow-hidden rounded-xl p-3.5">
         <span aria-hidden className="store-card-glow" />
         <div className="relative space-y-2.5">
-          <div className="store-card-logo grid h-12 w-12 place-items-center overflow-hidden rounded-xl"><Logo slug={app.slug} name={app.name} /></div>
-          <div><h2 className="flex items-center gap-1.5 break-words text-sm font-black uppercase tracking-tight">{app.name}<BadgeCheck className="store-card-accent h-4 w-4 shrink-0" aria-label="Verificado" /></h2><p className="text-xs text-muted-foreground">{lifetime ? "Licença vitalícia" : "Licença anual"}</p></div>
+          <div className="flex items-center gap-3"><div className="store-card-logo grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl"><Logo slug={app.slug} name={app.name} /></div>
+          <div className="min-w-0"><h2 className="flex items-center gap-1.5 break-words text-sm font-black uppercase tracking-tight">{app.name}<BadgeCheck className="store-card-accent h-4 w-4 shrink-0" aria-label="Verificado" /></h2><p className="text-xs text-muted-foreground">{lifetime ? "Licença vitalícia" : "Licença anual"}</p></div></div>
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5"><p className="store-card-price text-xl font-black tracking-tight">{money(app.salePrice)}</p><span className="store-card-chip inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-bold"><CalendarDays className="h-3.5 w-3.5" />{lifetime ? "Vitalício" : "12 Meses"}</span></div>
           <Button disabled className="store-card-button h-9 w-full rounded-lg text-xs font-bold disabled:opacity-100"><LockKeyhole className="h-3.5 w-3.5" /> Ativação indisponível</Button>
         </div>
