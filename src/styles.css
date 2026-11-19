@@ -51,6 +51,14 @@
   --color-license-payment: #000000;
   --color-license-payment-foreground: #ffffff;
   --color-license-payment-hover: #262626;
+  --color-scrim: var(--scrim);
+}
+
+/* Shared modal scrim: every dialog/alert-dialog/sheet/drawer overlay uses this so
+   the background blurs instead of only darkening. */
+@utility modal-scrim {
+  background-color: var(--color-scrim);
+  backdrop-filter: blur(var(--scrim-blur)) saturate(120%);
 }
 
 .license-warning {
@@ -103,6 +111,10 @@
 
 :root {
   --radius: 0.85rem;
+  /* Frosted layer behind every open dialog: soft dark tint + blur so the page
+     stays readable but never competes with the dialog in front. */
+  --scrim: oklch(0.22 0.03 265 / 0.55);
+  --scrim-blur: 12px;
   --background: oklch(0.965 0.012 255);
   --foreground: oklch(0.2 0.035 262);
   --card: oklch(1 0 0);
@@ -148,6 +160,7 @@
 }
 
 .dark {
+  --scrim: oklch(0.1 0.02 265 / 0.68);
   --background: oklch(0.16 0.025 265);
   --foreground: oklch(0.95 0.01 260);
   --card: oklch(0.21 0.03 265);
