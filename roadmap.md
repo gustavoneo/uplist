@@ -1,3 +1,8 @@
+# App activation form
+- [x] Prepare Owner-only light/dark activation modal with MAC, optional Device Key/name/phone and validation/review; preserve disabled purchases and existing customer records.
+- [x] Eleven validation/store regressions pass; isolated interactive review and six light/dark desktop/mobile checks pass without horizontal overflow; screenshots inspected and build OK. Real Owner entry unverified: requester has no matching account for session minting. Reported runAttachedTask absent from current source.
+- [ ] Connect verified purchase success to owner-scoped existing/new customer device registration — blocked: activation supplier/payment confirmation integration not provided; purchases still disabled.
+
 # Master WhatsApp contact
 - [x] Add separate validated Master WhatsApp saving and client contact button with original green icon and phone; preserve Pix, credits and entitlement.
 - [x] Temporary authenticated Master saved/reloaded WhatsApp without Pix or credits; linked test client read correct number and wa.me link in Minha Assinatura, including 390px mobile with no overflow. Screenshots inspected; 28 regressions pass and build OK. No external message sent; test commercial records removed.

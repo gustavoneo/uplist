@@ -27,6 +27,6 @@ function Store({ userId, master }: { userId: string; master: boolean }) {
   const { data } = useSuspenseQuery(options(userId));
   return <div className="space-y-6">
     <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-extrabold">Loja de Apps</h1><p className="mt-1 text-sm text-muted-foreground">Aplicativos disponíveis para ativação</p></div>{master && <Button asChild variant="outline"><Link to="/owner/apps"><Settings2 className="h-4 w-4" /> Gerenciar apps e custos</Link></Button>}</header>
-    <ActivationStorefront apps={data} />
+    <ActivationStorefront apps={data} previewAllowed={master} />
   </div>;
 }
