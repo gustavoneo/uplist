@@ -31,6 +31,7 @@ use the editor.
 
 ## Project rules
 - Lock editor imports to one M3U to prevent unrelated migrations.
+- M3U diagnostics share the bounded Xtream reader between server and browser; direct HTTPS/CORS reads run only after an authenticated feature-admitted test returns a gateway/transport failure, never for permission, credential or expiry failures, so fallback cannot bypass app admission.
 - Keep customer phone formatting in formatPhone so client entry points share the same rules.
 - Use owner-scoped panel_servers IDs for each named connection; fixed adapters prevent arbitrary-host requests.
 - Browser portal calls use queuedPortalAction: bound total/host concurrency and start spacing in one per-tab queue; never put cross-request promise queues in Worker module state, and never automatically retry writes because delivery may already have occurred. This is load smoothing, not a distributed rate-limit/security boundary.

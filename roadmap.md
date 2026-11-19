@@ -1,3 +1,8 @@
+# M3U browser fallback
+- [x] Add authenticated-test fallback for upstream gateway errors/timeouts, HTTPS-only browser reads with no cookies or relays, shared bounded catalog scanning and clear connection errors; denial/credentials/expiry never trigger fallback.
+- [x] 27 regressions pass and preview build OK. Real supplied valknut line read directly by the sandbox browser returns Active, 2,130 channels, 43,270 movies and 10,002 series, complete catalog; controlled UI test confirms fallback and history saving.
+- [ ] Verify full signed-in page submission/readback — blocked: the requester session reaches mandatory WhatsApp verification, which was preserved; no account admission or stored customer data changed.
+
 # Master client removal
 - [x] Fix archived-only clients blocking zero-balance Master deletion: migration 0048 moves suspended archived commercial identity to owner/client-read archive, preserving data/no Forgent fallback; non-archived links and nonzero credits still block, Owner counts omit archived rows. Live UltraBox has zero balance, zero non-archived clients and one archived client; no actual Master deleted.
 - [x] Reproduced old block and verified updated deletion/security/license preservation in actual local SQL; 37 regressions pass, live archive schema present and preview build OK. Available requester session reaches WhatsApp gate, not Owner administration, so authenticated Owner UI deletion is UNVERIFIED; gate/role unchanged.

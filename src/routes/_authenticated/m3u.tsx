@@ -12,6 +12,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { daysUntil, parseM3uUrl, relativeTime } from "@/lib/iptv";
 import { testM3u } from "@/lib/iptv.functions";
+import { testM3uInBrowser } from "@/lib/xtream-test";
 
 export const Route = createFileRoute("/_authenticated/m3u")({
   head: () => ({
@@ -44,6 +45,7 @@ function M3uPage() {
   const [elapsed, setElapsed] = useState(0);
   const [history, setHistory] = useLocalStore<HistoryItem[]>("toolpro.history", []);
   const resultRef = useRef<HTMLDivElement>(null);
+  const runLock = useRef(false);
 
   // Desce a tela até o resultado assim que o teste termina e destaca o bloco.
   // Espera o painel de progresso terminar de recolher para a rolagem parar no ponto certo.
@@ -74,11 +76,16 @@ function M3uPage() {
 
   async function run(h = host, u = username, p = password, l = label) {
     if (!h || !u || !p) return void toast.error("Preencha host, usuário e senha", { description: "Ou cole o link M3U completo." });
+    if (runLock.current) return;
+    runLock.current = true;
     setRunning(true);
     setResult(null);
     try {
       const t0 = performance.now();
-      const r = await testM3u({ data: { host: h, username: u, password: p } });
+      let r = await testM3u({ data: { host: h, username: u, password: p } });
+      if (!r.ok && "browserFallback" in r && r.browserFallback) {
+        r = await testM3uInBrowser({ host: h, username: u, password: p });
+      }
       if (!r.ok) {
         toast.error(r.error, { description: "Confira os dados da linha ou tente novamente em alguns minutos." });
         return;
@@ -91,6 +98,7 @@ function M3uPage() {
     } catch (e) {
       toast.error("Falha ao testar", { description: (e as Error).message });
     } finally {
+      runLock.current = false;
       setRunning(false);
     }
   }
