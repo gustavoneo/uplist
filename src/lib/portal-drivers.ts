@@ -26,6 +26,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "9xtream-4k-player": { family: "mkas", host: "https://api.mkas-media.com", macCase: "lower" },
   "bob-player": { family: "bob", host: "https://bobplayer.com", referer: "https://bobplayer.com/login", macCase: "lower" },
   "bob-premium": { family: "bob", host: "https://bobtvpremium.com", referer: "https://bobtvpremium.com/device/login", macCase: "lower", deviceBound: true },
+  "ibo-xplayer": { family: "bob", host: "https://iboxxplayer.com", referer: "https://iboxxplayer.com/device/login", macCase: "upper", deviceBound: true },
   "ibo-player": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
   "ibo-player-pro": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
   "ibo-pro-player": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },

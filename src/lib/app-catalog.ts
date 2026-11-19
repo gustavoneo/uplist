@@ -1,3 +1,4 @@
+import iboXPlayerLogo from "@/assets/ibo-xplayer-logo.png.asset.json";
 import assistPlusLogo from "@/assets/assist-plus-logo-square.png.asset.json";
 import duplexPlayLogo from "@/assets/iptv-duplex-play-logo-square.png.asset.json";
 import dreamTvLogo from "@/assets/dream-tv-logo.png.asset.json";
@@ -341,8 +342,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "ibo-xplayer",
   "name": "IBO XPLAYER",
-  "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1753896796899x114275657547008530/logo%20IBO%20XPlayer.png",
-  "direct": false
+  "logo": iboXPlayerLogo.url,
+  "direct": true
  },
  {
   "id": "ibosol-player",
