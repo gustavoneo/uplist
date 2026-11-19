@@ -852,43 +852,21 @@
 
 /* Loja de Apps cards */
 :root {
-  --store-blue: oklch(0.55 0.2 258);
-  --store-blue-strong: oklch(0.48 0.21 262);
-  --store-card-bg: oklch(0.995 0.004 250);
-  --store-card-border: oklch(0.9 0.03 255);
-  --store-card-shadow: 0 18px 40px -22px color-mix(in oklab, var(--store-blue) 45%, transparent);
-  --store-chip-bg: oklch(0.94 0.03 255);
-  --store-chip-fg: oklch(0.45 0.18 260);
-  --store-price: oklch(0.5 0.2 260);
+  --store-card-bg: oklch(1 0 0);
+  --store-card-border: oklch(0.9 0.003 260);
+  --store-card-shadow: 0 2px 6px oklch(0.2 0 0 / 0.025);
+  --store-button-bg: oklch(0.97 0.002 260);
 }
 .dark {
-  --store-blue: oklch(0.64 0.2 252);
-  --store-blue-strong: oklch(0.56 0.21 258);
-  --store-card-bg: oklch(0.2 0.04 260);
-  --store-card-border: oklch(0.58 0.18 255 / 0.55);
-  --store-card-shadow: 0 0 0 1px oklch(0.6 0.18 255 / 0.15), 0 0 28px -6px oklch(0.6 0.2 255 / 0.45);
-  --store-chip-bg: oklch(0.3 0.08 258 / 0.6);
-  --store-chip-fg: oklch(0.78 0.13 220);
-  --store-price: oklch(0.97 0.01 250);
+  --store-card-bg: oklch(0.215 0.004 260);
+  --store-card-border: oklch(0.31 0.005 260);
+  --store-card-shadow: 0 2px 6px oklch(0 0 0 / 0.08);
+  --store-button-bg: oklch(0.26 0.004 260);
 }
-.store-card { background: var(--store-card-bg); border: 1px solid var(--store-card-border); box-shadow: var(--store-card-shadow); transition: transform .2s ease, box-shadow .2s ease; }
-.store-card:hover { transform: translateY(-2px); }
-.store-card-glow { position: absolute; top: 0.75rem; right: -0.5rem; width: 4rem; height: 4rem; clip-path: polygon(20% 0, 100% 50%, 20% 100%); border-radius: 1rem; background: linear-gradient(135deg, color-mix(in oklab, var(--store-blue) 55%, transparent), transparent 80%); opacity: .55; pointer-events: none; }
-.store-card-logo { background: oklch(0.12 0.01 260); box-shadow: 0 8px 20px -10px oklch(0 0 0 / 0.6); }
+.store-card { background: var(--store-card-bg); border: 1px solid var(--store-card-border); box-shadow: var(--store-card-shadow); transition: border-color .2s ease; }
+.store-card:hover { border-color: color-mix(in oklab, var(--foreground) 25%, var(--store-card-border)); }
 .store-card-logo img { width: 100%; height: 100%; border-radius: 0; }
-.store-card-accent { color: var(--store-blue); }
-.store-card-price { color: var(--store-price); }
-.store-card-chip { background: var(--store-chip-bg); color: var(--store-chip-fg); }
-.dark .store-card-chip { border: 1px solid oklch(0.6 0.17 240 / 0.6); }
-.store-card-button { background: linear-gradient(180deg, var(--store-blue), var(--store-blue-strong)); color: oklch(0.99 0 0); }
-@media (prefers-reduced-motion: reduce) { .store-card { transition: none; } .store-card:hover { transform: none; } }
-
-/* Per-app card tones follow each logo's main color, softened for readability */
-.store-card[data-tone="logo"] { --store-blue: hsl(var(--logo-hue) 42% 52%); --store-blue-strong: hsl(var(--logo-hue) 45% 38%); }
-.dark .store-card[data-tone="logo"] { --store-blue: hsl(var(--logo-hue) 40% 62%); --store-blue-strong: hsl(var(--logo-hue) 45% 74%); }
-.store-card[data-tone] { border-color: color-mix(in oklab, var(--store-blue) 18%, var(--store-card-border)); background: linear-gradient(160deg, color-mix(in oklab, var(--store-blue) 4%, var(--store-card-bg)), var(--store-card-bg) 55%); box-shadow: 0 12px 28px -24px color-mix(in oklab, var(--store-blue) 45%, transparent); }
-.dark .store-card[data-tone] { border-color: color-mix(in oklab, var(--store-blue) 25%, var(--store-card-border)); box-shadow: 0 10px 24px -18px oklch(0 0 0 / 0.6); }
-.store-card[data-tone] .store-card-glow { opacity: .22; }
-.store-card[data-tone] .store-card-chip { background: color-mix(in oklab, var(--store-blue) 10%, transparent); color: var(--store-blue-strong); }
-.dark .store-card[data-tone] .store-card-chip { color: var(--store-blue-strong); border-color: color-mix(in oklab, var(--store-blue) 30%, transparent); }
-.store-card[data-tone] .store-card-button { background: color-mix(in oklab, var(--store-blue) 12%, var(--store-card-bg)); color: var(--store-blue-strong); border: 1px solid color-mix(in oklab, var(--store-blue) 28%, transparent); }
+.store-card-price { color: var(--foreground); }
+.store-card-button { background: var(--store-button-bg); color: var(--foreground); border-color: var(--store-card-border); box-shadow: none; }
+.store-card-button:hover:not(:disabled) { background: var(--accent); border-color: var(--ring); }
+@media (prefers-reduced-motion: reduce) { .store-card { transition: none; } }
