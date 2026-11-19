@@ -10,13 +10,18 @@ export type ResellerPlan = (typeof RESELLER_PLANS)[number]["id"];
 export const planCredits = (plan: string) => RESELLER_PLANS.find((p) => p.id === plan)?.credits ?? 0;
 export const planLabel = (plan: string) => RESELLER_PLANS.find((p) => p.id === plan)?.label ?? plan;
 
-export type AccountStatus = "pending" | "active" | "suspended" | "expired";
+export type AccountStatus = "pending" | "trial" | "active" | "suspended" | "expired";
+/** Referral trials are stored as pending + trial_until; show them as trial, then expired. */
+export function displayAccount(a: { status: string; valid_until: string | null; trial_until?: string | null }, now = Date.now()) {
+  if (a.status === "pending" && a.trial_until) return { status: Date.parse(a.trial_until) > now ? "trial" : "expired", validUntil: a.trial_until };
+  return { status: a.status, validUntil: a.valid_until };
+}
 /** Active accounts past their validity are shown as expired. */
 export function effectiveStatus(status: string, validUntil: string | null, now = Date.now()): AccountStatus {
   if (status === "active" && validUntil && new Date(validUntil).getTime() <= now) return "expired";
   return status as AccountStatus;
 }
-export const STATUS_LABEL: Record<string, string> = { pending: "Pendente", active: "Ativo", suspended: "Suspenso", expired: "Vencido", accepted: "Aceito", rejected: "Recusado", cancelled: "Cancelado" };
+export const STATUS_LABEL: Record<string, string> = { pending: "Pendente", trial: "Em teste", active: "Ativo", suspended: "Suspenso", expired: "Vencido", accepted: "Aceito", rejected: "Recusado", cancelled: "Cancelado" };
 export const OPERATION_LABEL: Record<string, string> = { purchase: "Compra", activation: "Ativação", renewal: "Renovação", upgrade: "Upgrade", adjustment: "Ajuste" };
 
 /** Commercial change preview; the locked database operation remains authoritative. */

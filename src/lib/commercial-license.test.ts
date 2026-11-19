@@ -41,3 +41,11 @@ it("grants app access as 3-day trial with 10 devices", () => {
     expect(l.trial).toBe(true); expect(l.valid).toBe(true);
     expect(planFor(l.plan_name, l.trial).macs).toBe(10);
   });
+
+import { displayAccount } from "./reseller";
+it("shows referral trials as trial, then expired", () => {
+  const now = Date.parse("2026-11-20T00:00:00Z");
+  expect(displayAccount({ status: "pending", valid_until: null, trial_until: "2026-11-22T00:00:00Z" }, now).status).toBe("trial");
+  expect(displayAccount({ status: "pending", valid_until: null, trial_until: "2026-11-19T00:00:00Z" }, now).status).toBe("expired");
+  expect(displayAccount({ status: "pending", valid_until: null, trial_until: null }, now).status).toBe("pending");
+});

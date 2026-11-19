@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { activateInput, adjustCreditsInput, editTransactionInput, createMasterInput, masterStatusInput, deleteMasterInput, requestCreditsInput, confirmOrderInput } from "./reseller";
+import { activateInput, adjustCreditsInput, editTransactionInput, createMasterInput, masterStatusInput, deleteMasterInput, requestCreditsInput, confirmOrderInput, displayAccount } from "./reseller";
 import { cancelInviteInput, inviteListSchema, respondInviteInput, sendInviteInput } from "./reseller-invites";
 import { cancelMasterInviteInput, hashMasterInvite, masterInviteDetails, masterInviteEmail, masterInviteInput } from "./master-registration";
 import { resellerLinkInput, resellerLinkDetails } from "./reseller-registration";
@@ -159,7 +159,7 @@ export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requ
   const id = master.data.id;
   const [wallet, accounts, tx, orders] = await Promise.all([
     context.supabase.from("reseller_credit_wallets").select("balance").eq("master_id", id).maybeSingle(),
-    context.supabase.from("reseller_accounts").select("id,reseller_id,plan,status,valid_until,created_at,display_name,contact_phone").eq("master_id", id).is("archived_at", null).order("created_at", { ascending: false }),
+    context.supabase.from("reseller_accounts").select("id,reseller_id,plan,status,valid_until,trial_until,created_at,display_name,contact_phone").eq("master_id", id).is("archived_at", null).order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_transactions").select("id,amount,balance_after,operation,description,created_at").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
     context.supabase.from("reseller_credit_orders").select("id,credits_count,amount_cents,status,created_at,paid_at,payment_provider").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
   ]);
@@ -168,7 +168,7 @@ export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requ
   return {
     status: master.data.status as "active" | "suspended",
     balance: wallet.data?.balance ?? 0,
-    accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, name: a.display_name, phone: a.contact_phone, plan: a.plan, status: a.status, validUntil: a.valid_until, createdAt: a.created_at })),
+    accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, name: a.display_name, phone: a.contact_phone, plan: a.plan, ...displayAccount(a), createdAt: a.created_at })),
     transactions: tx.data ?? [],
     orders: orders.data ?? [],
   };
@@ -181,13 +181,13 @@ export const activateReseller = createServerFn({ method: "POST" }).middleware([r
 });
 
 export const getMyResellerAccount = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const { data, error } = await context.supabase.from("reseller_accounts").select("plan,status,valid_until,created_at,master_id").eq("reseller_id", context.userId).maybeSingle();
+  const { data, error } = await context.supabase.from("reseller_accounts").select("plan,status,valid_until,trial_until,created_at,master_id").eq("reseller_id", context.userId).maybeSingle();
   if (error) throw new Error("Não foi possível carregar seu vínculo.");
   if (!data) return null;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const m = await supabaseAdmin.from("reseller_masters").select("user_id").eq("id", data.master_id).maybeSingle();
   const emails = await emailsFor(m.data ? [m.data.user_id] : []);
-  return { plan: data.plan, status: data.status, validUntil: data.valid_until, linkedAt: data.created_at, masterEmail: m.data ? emails[m.data.user_id] ?? null : null };
+  return { plan: data.plan, ...displayAccount(data), linkedAt: data.created_at, masterEmail: m.data ? emails[m.data.user_id] ?? null : null };
 });
 
 export const getOwnerResellers = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
@@ -195,7 +195,7 @@ export const getOwnerResellers = createServerFn({ method: "GET" }).middleware([r
   const [masters, wallets, accounts, tx, orders, invites] = await Promise.all([
     context.supabase.from("reseller_masters").select("id,user_id,status,created_at,display_name,contact_phone").order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_wallets").select("master_id,balance"),
-    context.supabase.from("reseller_accounts").select("id,reseller_id,master_id,plan,status,valid_until,created_at").is("archived_at", null).order("created_at", { ascending: false }),
+    context.supabase.from("reseller_accounts").select("id,reseller_id,master_id,plan,status,valid_until,trial_until,created_at").is("archived_at", null).order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_transactions").select("id,master_id,amount,balance_after,operation,description,created_at").order("created_at", { ascending: false }).limit(300),
     context.supabase.from("reseller_credit_orders").select("id,master_id,credits_count,amount_cents,status,created_at,paid_at,payment_provider").order("created_at", { ascending: false }).limit(200),
     context.supabase.rpc("reseller_list_invites"),
@@ -206,7 +206,7 @@ export const getOwnerResellers = createServerFn({ method: "GET" }).middleware([r
   const masterEmail = Object.fromEntries((masters.data ?? []).map((m) => [m.id, emails[m.user_id] ?? null]));
   return {
     masters: (masters.data ?? []).map((m) => ({ id: m.id, email: emails[m.user_id] ?? null, name: m.display_name, phone: m.contact_phone, status: m.status, balance: balance[m.id] ?? 0, createdAt: m.created_at, resellers: (accounts.data ?? []).filter((a) => a.master_id === m.id).length })),
-    accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, masterEmail: masterEmail[a.master_id] ?? null, plan: a.plan, status: a.status, validUntil: a.valid_until })),
+    accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, masterEmail: masterEmail[a.master_id] ?? null, plan: a.plan, ...displayAccount(a) })),
     transactions: (tx.data ?? []).map((t) => ({ ...t, masterEmail: masterEmail[t.master_id] ?? null })),
     orders: (orders.data ?? []).map((o) => ({ ...o, masterEmail: masterEmail[o.master_id] ?? null })),
     invites: inviteListSchema.parse(invites.data).all,
