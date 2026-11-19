@@ -852,21 +852,28 @@
 
 /* Loja de Apps cards */
 :root {
-  --store-card-bg: oklch(1 0 0);
-  --store-card-border: oklch(0.9 0.003 260);
-  --store-card-shadow: 0 2px 6px oklch(0.2 0 0 / 0.025);
-  --store-button-bg: oklch(0.97 0.002 260);
+  --store-card-bg: var(--card);
+  --store-card-border: color-mix(in oklab, var(--primary) 12%, var(--border));
+  --store-card-shadow: 0 6px 18px -12px color-mix(in oklab, var(--primary) 24%, transparent);
+  --store-heading-bg: color-mix(in oklab, var(--primary) 3%, var(--card));
+  --store-button-bg: color-mix(in oklab, var(--primary) 8%, var(--card));
+  --store-button-fg: var(--primary);
 }
 .dark {
-  --store-card-bg: oklch(0.215 0.004 260);
-  --store-card-border: oklch(0.31 0.005 260);
-  --store-card-shadow: 0 2px 6px oklch(0 0 0 / 0.08);
-  --store-button-bg: oklch(0.26 0.004 260);
+  --store-card-bg: var(--card);
+  --store-card-border: color-mix(in oklab, var(--primary) 12%, var(--border));
+  --store-card-shadow: 0 8px 20px -14px oklch(0 0 0 / 0.45);
+  --store-heading-bg: color-mix(in oklab, var(--primary) 3%, var(--card));
+  --store-button-bg: color-mix(in oklab, var(--primary) 10%, var(--card));
 }
 .store-card { background: var(--store-card-bg); border: 1px solid var(--store-card-border); box-shadow: var(--store-card-shadow); transition: border-color .2s ease; }
-.store-card:hover { border-color: color-mix(in oklab, var(--foreground) 25%, var(--store-card-border)); }
+.store-card::before { content: ""; position: absolute; top: 0; left: 1rem; width: 2.5rem; height: 2px; background: var(--primary); }
+.store-card:hover { border-color: color-mix(in oklab, var(--primary) 45%, var(--store-card-border)); }
+.store-card-heading { background: var(--store-heading-bg); border-bottom: 1px solid var(--store-card-border); }
 .store-card-logo img { width: 100%; height: 100%; border-radius: 0; }
+.store-card-mark { background: var(--store-button-bg); color: var(--primary); }
 .store-card-price { color: var(--foreground); }
-.store-card-button { background: var(--store-button-bg); color: var(--foreground); border-color: var(--store-card-border); box-shadow: none; }
-.store-card-button:hover:not(:disabled) { background: var(--accent); border-color: var(--ring); }
+.store-card h2 { letter-spacing: 0; }
+.store-card-button { background: var(--store-button-bg); color: var(--store-button-fg); border-color: color-mix(in oklab, var(--primary) 18%, var(--store-card-border)); box-shadow: none; }
+.store-card-button:hover:not(:disabled) { background: color-mix(in oklab, var(--primary) 16%, var(--card)); color: var(--store-button-fg); border-color: var(--ring); }
 @media (prefers-reduced-motion: reduce) { .store-card { transition: none; } }

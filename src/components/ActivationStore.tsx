@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { LockKeyhole, Search, Save, Store, ImageOff, CalendarDays } from "lucide-react";
+import { LockKeyhole, Search, Save, Store, ImageOff, CalendarDays, ArrowUpRight } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -62,13 +62,11 @@ export function ActivationStorefront({ apps, previewAllowed = false }: { apps: A
   return <>
     <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-4">{apps.map((app) => {
       const lifetime = app.slug.includes("vitalicio");
-      return <article key={app.slug} className="store-card min-w-0 overflow-hidden rounded-lg p-4">
-        <div className="space-y-4">
-          <div className="flex min-h-12 items-center gap-3"><div className="store-card-logo grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-md"><Logo slug={app.slug} name={app.name} /></div>
-          <div className="min-w-0"><h2 className="break-words text-sm font-bold leading-snug">{app.name}</h2><p className="mt-1 text-xs text-muted-foreground">{lifetime ? "Licença vitalícia" : "Licença anual"}</p></div></div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-3"><p className="store-card-price text-xl font-extrabold">{money(app.salePrice)}</p><span className="inline-flex items-center gap-1.5 text-xs text-muted-foreground"><CalendarDays className="h-3.5 w-3.5" />{lifetime ? "Vitalício" : "12 meses"}</span></div>
-          <Button variant="outline" disabled={!previewAllowed} onClick={() => setSelectedApp(app)} className="store-card-button h-9 w-full rounded-md text-xs font-semibold disabled:opacity-60"><LockKeyhole className="h-3.5 w-3.5" /> {previewAllowed ? "Preparar ativação" : "Ativação indisponível"}</Button>
-        </div>
+      return <article key={app.slug} className="store-card relative flex min-w-0 flex-col overflow-hidden rounded-lg">
+          <div className="store-card-heading flex flex-1 items-center gap-3 px-4 py-4"><div className="store-card-logo grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg"><Logo slug={app.slug} name={app.name} /></div>
+          <div className="min-w-0"><h2 className="break-words text-sm font-extrabold leading-snug">{app.name}</h2><p className="mt-1.5 flex items-center gap-1.5 text-xs text-muted-foreground"><CalendarDays className="h-3.5 w-3.5 shrink-0" />{lifetime ? "Licença vitalícia" : "Licença anual · 12 meses"}</p></div></div>
+          <div className="flex items-end justify-between gap-3 px-4 pb-4 pt-3"><div className="min-w-0"><p className="text-[11px] font-semibold text-muted-foreground">Valor da licença</p><p className="store-card-price mt-0.5 text-2xl font-extrabold leading-tight">{money(app.salePrice)}</p></div><span aria-hidden className="store-card-mark grid h-8 w-8 shrink-0 place-items-center rounded-md"><Store className="h-4 w-4" /></span></div>
+          <div className="px-4 pb-4"><Button variant="outline" disabled={!previewAllowed} onClick={() => setSelectedApp(app)} className="store-card-button h-10 w-full justify-between rounded-md px-3 text-xs font-bold disabled:opacity-60"><span className="inline-flex items-center gap-2"><LockKeyhole className="h-3.5 w-3.5" /> {previewAllowed ? "Preparar ativação" : "Ativação indisponível"}</span><ArrowUpRight className="h-4 w-4 shrink-0" /></Button></div>
       </article>;
     })}</div>
     {!apps.length && <div className="py-12 text-center text-muted-foreground"><Store className="mx-auto mb-3 h-8 w-8" /><p>Nenhum aplicativo selecionado.</p></div>}
