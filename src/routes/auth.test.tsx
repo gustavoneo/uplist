@@ -1,16 +1,16 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ signup: vi.fn(), signin: vi.fn(), navigate: vi.fn(), google: vi.fn(), profile: vi.fn(), getUser: vi.fn() }));
+const mocks = vi.hoisted(() => ({ signup: vi.fn(), signin: vi.fn(), navigate: vi.fn(), google: vi.fn(), profile: vi.fn(), getUser: vi.fn(), claim: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
-vi.mock("@/lib/reseller.functions", () => ({ getResellerProfile: mocks.profile }));
+vi.mock("@/lib/reseller.functions", () => ({ getResellerProfile: mocks.profile, claimReferral: mocks.claim }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options, useNavigate: () => mocks.navigate }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { signUp: mocks.signup, signInWithPassword: mocks.signin, getUser: mocks.getUser } } }));
 vi.mock("@/integrations/lovable/index", () => ({ lovable: { auth: { signInWithOAuth: mocks.google } } }));
 import { Route } from "./auth";
 const AuthPage = (Route as unknown as { component: () => React.JSX.Element }).component;
 
-beforeEach(() => { vi.clearAllMocks(); mocks.getUser.mockResolvedValue({ data: { user: null } }); mocks.profile.mockResolvedValue({ master: null }); });
+beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); mocks.claim.mockResolvedValue({ linked: true }); mocks.getUser.mockResolvedValue({ data: { user: null } }); mocks.profile.mockResolvedValue({ master: null }); });
 
 function signupForm(phone: string) {
   render(<AuthPage />);
@@ -83,4 +83,28 @@ it("Google sign-in completion sends Master clients directly to UpLIST", async ()
   render(<AuthPage />);
   fireEvent.click(screen.getByRole("button", { name: "Continuar com Google" }));
   await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/", replace: true }));
+});
+it("Google completion claims the saved Master link before reading the account destination", async () => {
+  localStorage.setItem("uplist-referral", "master123");
+  mocks.google.mockResolvedValue({ error: null, redirected: false });
+  mocks.claim.mockImplementation(async () => {
+    expect(mocks.profile).not.toHaveBeenCalled();
+    return { linked: true };
+  });
+  render(<AuthPage />);
+  fireEvent.click(screen.getByRole("button", { name: "Continuar com Google" }));
+  await waitFor(() => expect(mocks.navigate).toHaveBeenCalledWith({ to: "/", replace: true }));
+  expect(mocks.claim).toHaveBeenCalledWith({ data: { code: "master123" } });
+  expect(localStorage.getItem("uplist-referral")).toBeNull();
+});
+it("failed Google referral claim never falls into the direct signup flow", async () => {
+  localStorage.setItem("uplist-referral", "master123");
+  mocks.google.mockResolvedValue({ error: null, redirected: false });
+  mocks.claim.mockRejectedValue(new Error("Connection unavailable"));
+  render(<AuthPage />);
+  fireEvent.click(screen.getByRole("button", { name: "Continuar com Google" }));
+  await waitFor(() => expect(mocks.claim).toHaveBeenCalled());
+  expect(mocks.profile).not.toHaveBeenCalled();
+  expect(mocks.navigate).not.toHaveBeenCalled();
+  expect(localStorage.getItem("uplist-referral")).toBe("master123");
 });

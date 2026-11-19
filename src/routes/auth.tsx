@@ -12,7 +12,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { getResellerProfile } from "@/lib/reseller.functions";
 import { accountEntryPath } from "@/lib/account-entry";
 import { claimReferral } from "@/lib/reseller.functions";
-import { clearReferral, normalizeReferral, readReferral, saveReferral } from "@/lib/referral";
+import { captureReferral, claimStoredReferral, readReferral } from "@/lib/referral";
 
 export const Route = createFileRoute("/auth")({
   head: () => ({
@@ -37,8 +37,7 @@ function AuthPage() {
   const readProfile = useServerFn(getResellerProfile);
   const claim = useServerFn(claimReferral);
   const enterAccount = async () => {
-    const ref = readReferral();
-    if (ref) { try { await claim({ data: { code: ref } }); } catch { /* referral is optional */ } clearReferral(); }
+    await claimStoredReferral(claim);
     const profile = await readProfile();
     await navigate({ to: accountEntryPath(profile), replace: true });
   };
@@ -63,15 +62,14 @@ function AuthPage() {
   };
 
   useEffect(() => {
-    const ref = normalizeReferral(new URLSearchParams(window.location.search).get("ref"));
-    if (ref) { saveReferral(ref); setMode("up"); }
+    if (captureReferral(window.location.search)) setMode("up");
   }, []);
 
   useEffect(() => {
     let active = true;
     void supabase.auth.getUser().then(async ({ data }) => {
       if (!data.user) return;
-      try { const ref = readReferral(); if (ref) { try { await claim({ data: { code: ref } }); } catch { /* optional */ } clearReferral(); } const profile = await readProfile(); if (active) await navigate({ to: accountEntryPath(profile), replace: true }); }
+      try { await claimStoredReferral(claim); const profile = await readProfile(); if (active) await navigate({ to: accountEntryPath(profile), replace: true }); }
       catch { if (active) toast.error("Não foi possível verificar seu acesso. Tente entrar novamente."); }
     });
     return () => { active = false; };

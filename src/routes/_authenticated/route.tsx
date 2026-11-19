@@ -17,16 +17,19 @@ import { AdministrativeAccess, AdmittedPanelRecovery, CommonAreaContent, Publish
 import { areaAvailable } from "@/lib/admin";
 import { useLoginBackup } from "@/hooks/use-login-backup";
 import { commercialManagementPath, isDirectLicense } from "@/lib/commercial-license";
-import { getResellerProfile } from "@/lib/reseller.functions";
+import { claimReferral, getResellerProfile } from "@/lib/reseller.functions";
+import { captureReferral, claimStoredReferral } from "@/lib/referral";
 import { AppearanceToggle } from "@/components/AppearanceToggle";
 import { MySubscription } from "@/components/MySubscription";
 import { useState } from "react";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
-  beforeLoad: async () => {
+  beforeLoad: async ({ location }) => {
+    captureReferral(location.searchStr);
     const { data } = await supabase.auth.getUser();
     if (!data.user) throw redirect({ to: "/auth" });
+    await claimStoredReferral(claimReferral);
     return { user: data.user };
   },
   component: AccountGate,

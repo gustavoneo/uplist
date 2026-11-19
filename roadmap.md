@@ -1,3 +1,7 @@
+# Google referral entry
+- [x] Capture referral links on app entry and claim them before license checks, preserving the basic three-day commercial trial and direct signups; request failures retain the link and stop entry.
+- [x] 45 entry/auth/license regressions pass. Real temporary signed-in client claimed a root referral, accepted the existing notice, entered UpLIST without WhatsApp/pending activation and remained admitted after reload; database readback confirms 259200-second trial and matching Master referral. Actual external Google consent was not exercised; its completion ordering is covered by regression tests. Current build OK; executeAttachedConfig absent from source.
+
 # Reference palette and performance
 - [x] Apply supplied navy/violet palette with colored status tiles to Owner, Owner Revendedores and Master panels; add real-statement credit performance (7/30/90 days, previous-period comparison, chart). Tests pass; 36 views no overflow. Live chart rendering and real accounts unverified.
 

@@ -302,5 +302,6 @@ export const getMasterReferrals = createServerFn({ method: "GET" }).middleware([
 
 export const claimReferral = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => z.object({ code: z.string().trim().min(4).max(40) }).parse(input)).handler(async ({ data, context }) => {
   const result = await context.supabase.rpc("reseller_claim_referral", { _code: data.code });
-  return { linked: !result.error && result.data === true };
+  if (result.error) throw new Error("Não foi possível vincular sua indicação. Tente novamente.");
+  return { linked: result.data === true };
 });
