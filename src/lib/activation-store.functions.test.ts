@@ -36,6 +36,6 @@ it("does not overwrite preferences after a failed read", async () => {
 it("preserves saved settings for removed supplier apps when saving a new official app", async () => {
   m.rows = [{ slug: "clouddy", salePrice: 50, enabled: true }];
   expect(await readActivationCatalog()).toEqual(m.rows);
-  const result = await saveActivationPreference({ data: { slug: "assist-pro", salePrice: 40, enabled: true } });
-  expect(result).toEqual([{ slug: "clouddy", salePrice: 50, enabled: true }, { slug: "assist-pro", salePrice: 40, enabled: true }]);
+  const result = await saveActivationPreference({ data: { slug: "playsim", salePrice: 40, enabled: true } });
+  expect(result).toEqual([{ slug: "clouddy", salePrice: 50, enabled: true }, { slug: "playsim", salePrice: 40, enabled: true }]);
 });

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { activationCatalog, activationPreference, activationPreferences, activationPurchasesEnabled, activationStoreAccess } from "./activation-store";
+import { activationCatalog, activationPreference, activationStoreAudience, activationPreferences, activationPurchasesEnabled, activationStoreAccess } from "./activation-store";
 
 describe("private activation store preparation", () => {
   it("admits only Owner, never commercial Master or clients", () => {
@@ -24,8 +24,14 @@ describe("private activation store preparation", () => {
     const rows = activationPreferences.parse([{ slug: "clouddy", enabled: true, salePrice: 50 }, { slug: "assist-pro", enabled: true, salePrice: 45 }]);
     expect(rows[0]).toEqual({ slug: "clouddy", enabled: true, salePrice: 50 });
     expect(activationCatalog(rows).some((app) => app.slug === "clouddy")).toBe(false);
-    expect(activationCatalog(rows).find((app) => app.slug === "assist-pro")).toMatchObject({ enabled: true, salePrice: 45, costPrice: 11 });
+    expect(activationCatalog(rows).find((app) => app.slug === "assist-pro")).toMatchObject({ enabled: false, salePrice: 45, costPrice: 11, released: false });
     expect(activationPreference.safeParse(rows[0]).success).toBe(false);
+  });
+  it("allows enabling only the six released apps", () => {
+    for (const slug of ["ib-player-pro", "bob-player", "ibo-player", "ibo-player-pro", "fun-play", "playsim"]) expect(activationPreference.safeParse({ slug, enabled: true, salePrice: 30 }).success).toBe(true);
+    expect(activationPreference.safeParse({ slug: "assist-pro", enabled: true, salePrice: 30 }).success).toBe(false);
+    expect(activationPreference.safeParse({ slug: "assist-pro", enabled: false, salePrice: 30 }).success).toBe(true);
+    expect(activationStoreAudience()).toBe("owner");
   });
   it("validates saved price and known catalog identity", () => {
     expect(activationPreference.safeParse({ slug: "bob-player", enabled: true, salePrice: -1 }).success).toBe(false);

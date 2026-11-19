@@ -73,3 +73,4 @@ use the editor.
 - Reseller management (/revenda for Masters/unlinked invitees, /owner/revendedores for Owner) uses src/lib/reseller.functions.ts; linked clients enter UpLIST and Minha Assinatura. Server reads use caller RLS; admin resolves only already-visible IDs' emails.
 - Resolve commercial entitlement before direct license provisioning; keep management-only access separate, and enforce commercial expiry/device caps through database guards and restrictive RLS so direct calls cannot bypass the screen.
 - Master removal uses an Owner-only row-locked RPC to clear commercial history at zero balance; linked resellers block deletion and login/client data stays intact.
+- Owner administration is one hub (sidebar "Painel Owner") with OwnerTabs across /master, /owner/revendedores, /owner/apps and /owner/configuracoes, keeping direct subscribers and the resale network on separate tabs; settings only report secret presence, never values.

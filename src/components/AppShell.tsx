@@ -11,6 +11,7 @@ import { areaAvailable } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
 import { MySubscription } from "@/components/MySubscription";
 import { ResaleNavLinks } from "@/components/ResaleNavLinks";
+import { OwnerTabs, OWNER_PATHS } from "@/components/OwnerTabs";
 import type { LicenseState } from "@/lib/license";
 
 const NAV = [
@@ -95,7 +96,7 @@ export function AppShell({ children, email, access, license = null }: { children
       })}
       <div className="space-y-1">
         <ResaleNavLinks mini={mini} owner={master} onNavigate={() => setOpen(false)} />
-        {master && <Button asChild variant="ghost" className={`h-8 w-full text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Link to="/master" onClick={() => setOpen(false)} title="Owner" aria-label="Owner" className="data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground"><Users className="h-4 w-4 shrink-0" />{!mini && "Owner"}</Link></Button>}
+        {master && <Button asChild variant="ghost" className={`h-8 w-full text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Link to="/master" onClick={() => setOpen(false)} title="Painel Owner" aria-label="Painel Owner" className="data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground"><Users className="h-4 w-4 shrink-0" />{!mini && "Painel Owner"}</Link></Button>}
       </div>
     </nav>
   );
@@ -129,7 +130,7 @@ export function AppShell({ children, email, access, license = null }: { children
         <Button variant="ghost" size="icon" aria-label="Abrir menu" onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl bg-sidebar-foreground/5 text-sidebar-foreground">
           <Menu className="h-5 w-5" />
         </Button>
-        <span className="min-w-0 truncate text-center text-sm font-black text-sidebar-foreground">{NAV.find((n) => n.to === pathname)?.label ?? ({ "/owner/apps": "Ativar Apps", "/owner/revendedores": "Revendedores", "/master": "Owner", "/revenda": "Revenda" } as Record<string, string>)[pathname] ?? "UpLIST"}</span>
+        <span className="min-w-0 truncate text-center text-sm font-black text-sidebar-foreground">{NAV.find((n) => n.to === pathname)?.label ?? ({ "/owner/apps": "Ativar Apps", "/owner/revendedores": "Revendedores", "/owner/configuracoes": "Configurações", "/master": "Painel Owner", "/revenda": "Revenda" } as Record<string, string>)[pathname] ?? "UpLIST"}</span>
         <img src={logoSrc} alt="UpLIST" className="h-11 w-11 object-contain" />
       </header>
       {open && (
@@ -145,7 +146,7 @@ export function AppShell({ children, email, access, license = null }: { children
           </aside>
         </div>
       )}
-      <main className="mx-auto w-full min-w-0 p-3 pb-10 sm:p-4 md:p-8">{children}</main>
+      <main className="mx-auto w-full min-w-0 p-3 pb-10 sm:p-4 md:p-8">{master && OWNER_PATHS.includes(pathname) && <OwnerTabs />}{children}</main>
       {subscriptionVisible && <MySubscription license={license} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} />}
     </div>
   );
