@@ -22,6 +22,7 @@ import { captureReferral, claimStoredReferral } from "@/lib/referral";
 import { AppearanceToggle } from "@/components/AppearanceToggle";
 import { MySubscription } from "@/components/MySubscription";
 import { useState } from "react";
+import { ContactPhoneGate } from "@/components/ContactPhoneGate";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -57,6 +58,11 @@ function Gate() {
     refetchIntervalInBackground: false,
   });
   const lic = q.data;
+  const contactQ = useQuery({
+    queryKey: ["reseller-contact-missing", user.id],
+    queryFn: async () => { const { data, error } = await supabase.rpc("reseller_own_contact_missing"); if (error) throw error; return !!data; },
+    enabled: !management && lic?.model === "commercial_reseller",
+  });
   useLoginBackup(user.id, !management && lic?.scope !== "management" && !!lic?.valid && lic.allowed !== false && !lic.needsPhone && areaAvailable("/backups", settings, master, permissions));
 
   if (management) {
@@ -73,6 +79,9 @@ function Gate() {
   if (lic?.model === "commercial_master" && (lic.scope !== "app" || !lic.valid)) return <Navigate to="/revenda" replace />;
 
   if (lic?.scope === "management" || (lic && !isDirectLicense(lic) && !lic.valid)) return <div className="grid min-h-screen place-items-center bg-background p-4"><section className="w-full max-w-lg space-y-4 rounded-lg border bg-card p-6 text-center"><h1 className="text-2xl font-bold">Licença comercial</h1><p>{lic.message}</p>{lic.masterContact && <p className="break-words text-sm text-muted-foreground">Master responsável: {lic.masterContact}</p>}<Button onClick={() => setSubscriptionOpen(true)}>Minha Assinatura</Button><Button variant="outline" disabled={q.isFetching} onClick={() => q.refetch()}>Verificar acesso</Button><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></section><MySubscription license={lic} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} /></div>;
+
+  if (lic?.model === "commercial_reseller" && contactQ.isPending) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
+  if (lic?.model === "commercial_reseller" && contactQ.data) return <ContactPhoneGate onDone={() => contactQ.refetch()} />;
 
   if (lic?.needsPhone) return <div><PhoneVerificationGate key={user.id} verified={!!lic.phoneVerified} provisionMessage={lic.message} onDone={() => q.refetch()} /><div className="fixed bottom-4 inset-x-0 flex justify-center"><Button variant="outline" asChild><Link to="/revenda">Convites e área comercial</Link></Button></div></div>;
 

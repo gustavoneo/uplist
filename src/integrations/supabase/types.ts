@@ -1215,6 +1215,7 @@ export type Database = {
         Returns: boolean
       }
       reseller_list_invites: { Args: never; Returns: Json }
+      reseller_own_contact_missing: { Args: never; Returns: boolean }
       reseller_own_master_id: { Args: never; Returns: string }
       reseller_plan_charge: {
         Args: {
@@ -1263,6 +1264,10 @@ export type Database = {
         Returns: string
       }
       reseller_send_invite: { Args: { _email: string }; Returns: string }
+      reseller_set_own_contact_phone: {
+        Args: { _phone: string }
+        Returns: boolean
+      }
       reserve_panel_sync: {
         Args: { _connection: string; _owner: string; _recovery?: boolean }
         Returns: Json
