@@ -37,4 +37,10 @@ describe("private activation store preparation", () => {
     expect(activationPreference.safeParse({ slug: "bob-player", enabled: true, salePrice: -1 }).success).toBe(false);
     expect(activationPreference.safeParse({ slug: "unknown", enabled: true, salePrice: 30 }).success).toBe(false);
   });
+  it("lets the Owner override an app cost while keeping catalog cost as default", () => {
+    const rows = activationPreferences.parse([{ slug: "bob-player", enabled: true, salePrice: 30, costPrice: 9 }]);
+    expect(activationCatalog(rows).find((app) => app.slug === "bob-player")).toMatchObject({ costPrice: 9, salePrice: 30 });
+    expect(activationCatalog([]).find((app) => app.slug === "bob-player")?.costPrice).toBe(11.5);
+    expect(activationPreference.safeParse({ slug: "bob-player", enabled: true, salePrice: 30, costPrice: -1 }).success).toBe(false);
+  });
 });

@@ -9,9 +9,9 @@ export const activationReleased = (slug: string) => (ACTIVATION_RELEASED_SLUGS a
 /** Store audience: customers stay hidden until the Owner explicitly authorizes release. */
 export type ActivationAudience = "owner" | "everyone";
 export function activationStoreAudience(): ActivationAudience { return "owner"; }
-export const activationPreference = z.object({ slug: z.string().refine((slug) => data.some((app) => app.slug === slug), "Aplicativo não encontrado."), enabled: z.boolean(), salePrice: z.number().finite().min(0).max(99999) }).strict().refine((row) => !row.enabled || activationReleased(row.slug), { message: "Este aplicativo ainda não está liberado para ativação.", path: ["enabled"] });
+export const activationPreference = z.object({ slug: z.string().refine((slug) => data.some((app) => app.slug === slug), "Aplicativo não encontrado."), enabled: z.boolean(), salePrice: z.number().finite().min(0).max(99999), costPrice: z.number().finite().min(0).max(99999).optional() }).strict().refine((row) => !row.enabled || activationReleased(row.slug), { message: "Este aplicativo ainda não está liberado para ativação.", path: ["enabled"] });
 // Preserve historical settings, but allow new edits only for official apps.
-const savedPreference = z.object({ enabled: z.boolean(), salePrice: z.number().finite().min(0).max(99999) }).strict().extend({ slug: z.string().refine((slug) => data.some((app) => app.slug === slug) || retiredSlugs.includes(slug), "Aplicativo não encontrado.") });
+const savedPreference = z.object({ enabled: z.boolean(), salePrice: z.number().finite().min(0).max(99999), costPrice: z.number().finite().min(0).max(99999).optional() }).strict().extend({ slug: z.string().refine((slug) => data.some((app) => app.slug === slug) || retiredSlugs.includes(slug), "Aplicativo não encontrado.") });
 export const activationPreferences = z.array(savedPreference).max(data.length + retiredSlugs.length);
 export type ActivationPreference = z.infer<typeof activationPreference>;
 export function activationStoreAccess(role: string | undefined) { return role === "owner"; }

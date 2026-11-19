@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { ListVideo, Radar, Menu, X, Users, Sparkles, Repeat, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut, ExternalLink, Globe, DatabaseBackup, Palette, ArrowRightLeft } from "lucide-react";
+import { ListVideo, Radar, Menu, X, Users, Sparkles, Repeat, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut, ExternalLink, Globe, DatabaseBackup, Palette, ArrowRightLeft, Store } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Access } from "@/lib/subscription";
 import { useEffect, useState, type ReactNode } from "react";
@@ -97,6 +97,7 @@ export function AppShell({ children, email, access, license = null }: { children
       <div className="space-y-1">
         <ResaleNavLinks mini={mini} owner={master} onNavigate={() => setOpen(false)} />
         {master && <Button asChild variant="ghost" className={`h-8 w-full text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Link to="/master" onClick={() => setOpen(false)} title="Painel Owner" aria-label="Painel Owner" className="data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground"><Users className="h-4 w-4 shrink-0" />{!mini && "Painel Owner"}</Link></Button>}
+        {master && <Button asChild variant="ghost" className={`h-8 w-full text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Link to="/loja-apps" onClick={() => setOpen(false)} title="Loja de Apps" aria-label="Loja de Apps" className="data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground"><Store className="h-4 w-4 shrink-0" />{!mini && "Loja de Apps"}</Link></Button>}
       </div>
     </nav>
   );
@@ -130,7 +131,7 @@ export function AppShell({ children, email, access, license = null }: { children
         <Button variant="ghost" size="icon" aria-label="Abrir menu" onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl bg-sidebar-foreground/5 text-sidebar-foreground">
           <Menu className="h-5 w-5" />
         </Button>
-        <span className="min-w-0 truncate text-center text-sm font-black text-sidebar-foreground">{NAV.find((n) => n.to === pathname)?.label ?? ({ "/owner/apps": "Ativar Apps", "/owner/revendedores": "Revendedores", "/owner/configuracoes": "Configurações", "/master": "Painel Owner", "/revenda": "Revenda" } as Record<string, string>)[pathname] ?? "UpLIST"}</span>
+        <span className="min-w-0 truncate text-center text-sm font-black text-sidebar-foreground">{NAV.find((n) => n.to === pathname)?.label ?? ({ "/owner/apps": "Ativar Apps", "/loja-apps": "Loja de Apps", "/owner/revendedores": "Revendedores", "/owner/configuracoes": "Configurações", "/master": "Painel Owner", "/revenda": "Revenda" } as Record<string, string>)[pathname] ?? "UpLIST"}</span>
         <img src={logoSrc} alt="UpLIST" className="h-11 w-11 object-contain" />
       </header>
       {open && (

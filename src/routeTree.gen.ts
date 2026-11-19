@@ -17,6 +17,7 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedBackupsRouteImport } from './routes/_authenticated/backups'
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
 import { Route as AuthenticatedDnsPropriaRouteImport } from './routes/_authenticated/dns-propria'
+import { Route as AuthenticatedLojaAppsRouteImport } from './routes/_authenticated/loja-apps'
 import { Route as AuthenticatedM3uRouteImport } from './routes/_authenticated/m3u'
 import { Route as AuthenticatedManualAppsRouteImport } from './routes/_authenticated/manual-apps'
 import { Route as AuthenticatedMasterRouteImport } from './routes/_authenticated/master'
@@ -73,6 +74,11 @@ const AuthenticatedClientesRoute = AuthenticatedClientesRouteImport.update({
 const AuthenticatedDnsPropriaRoute = AuthenticatedDnsPropriaRouteImport.update({
   id: '/dns-propria',
   path: '/dns-propria',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedLojaAppsRoute = AuthenticatedLojaAppsRouteImport.update({
+  id: '/loja-apps',
+  path: '/loja-apps',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedM3uRoute = AuthenticatedM3uRouteImport.update({
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/backups': typeof AuthenticatedBackupsRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
+  '/loja-apps': typeof AuthenticatedLojaAppsRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/manual-apps': typeof AuthenticatedManualAppsRoute
   '/master': typeof AuthenticatedMasterRoute
@@ -205,6 +212,7 @@ export interface FileRoutesByTo {
   '/backups': typeof AuthenticatedBackupsRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
+  '/loja-apps': typeof AuthenticatedLojaAppsRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/manual-apps': typeof AuthenticatedManualAppsRoute
   '/master': typeof AuthenticatedMasterRoute
@@ -233,6 +241,7 @@ export interface FileRoutesById {
   '/_authenticated/backups': typeof AuthenticatedBackupsRoute
   '/_authenticated/clientes': typeof AuthenticatedClientesRoute
   '/_authenticated/dns-propria': typeof AuthenticatedDnsPropriaRoute
+  '/_authenticated/loja-apps': typeof AuthenticatedLojaAppsRoute
   '/_authenticated/m3u': typeof AuthenticatedM3uRoute
   '/_authenticated/manual-apps': typeof AuthenticatedManualAppsRoute
   '/_authenticated/master': typeof AuthenticatedMasterRoute
@@ -263,6 +272,7 @@ export interface FileRouteTypes {
     | '/backups'
     | '/clientes'
     | '/dns-propria'
+    | '/loja-apps'
     | '/m3u'
     | '/manual-apps'
     | '/master'
@@ -289,6 +299,7 @@ export interface FileRouteTypes {
     | '/backups'
     | '/clientes'
     | '/dns-propria'
+    | '/loja-apps'
     | '/m3u'
     | '/manual-apps'
     | '/master'
@@ -316,6 +327,7 @@ export interface FileRouteTypes {
     | '/_authenticated/backups'
     | '/_authenticated/clientes'
     | '/_authenticated/dns-propria'
+    | '/_authenticated/loja-apps'
     | '/_authenticated/m3u'
     | '/_authenticated/manual-apps'
     | '/_authenticated/master'
@@ -403,6 +415,13 @@ declare module '@tanstack/react-router' {
       path: '/dns-propria'
       fullPath: '/dns-propria'
       preLoaderRoute: typeof AuthenticatedDnsPropriaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/loja-apps': {
+      id: '/_authenticated/loja-apps'
+      path: '/loja-apps'
+      fullPath: '/loja-apps'
+      preLoaderRoute: typeof AuthenticatedLojaAppsRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/m3u': {
@@ -555,6 +574,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBackupsRoute: typeof AuthenticatedBackupsRoute
   AuthenticatedClientesRoute: typeof AuthenticatedClientesRoute
   AuthenticatedDnsPropriaRoute: typeof AuthenticatedDnsPropriaRoute
+  AuthenticatedLojaAppsRoute: typeof AuthenticatedLojaAppsRoute
   AuthenticatedM3uRoute: typeof AuthenticatedM3uRoute
   AuthenticatedManualAppsRoute: typeof AuthenticatedManualAppsRoute
   AuthenticatedMasterRoute: typeof AuthenticatedMasterRoute
@@ -573,6 +593,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBackupsRoute: AuthenticatedBackupsRoute,
   AuthenticatedClientesRoute: AuthenticatedClientesRoute,
   AuthenticatedDnsPropriaRoute: AuthenticatedDnsPropriaRoute,
+  AuthenticatedLojaAppsRoute: AuthenticatedLojaAppsRoute,
   AuthenticatedM3uRoute: AuthenticatedM3uRoute,
   AuthenticatedManualAppsRoute: AuthenticatedManualAppsRoute,
   AuthenticatedMasterRoute: AuthenticatedMasterRoute,
