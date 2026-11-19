@@ -1,7 +1,8 @@
 # Mercado Pago credit purchases
-- [ ] Add authenticated Pix creation/resume, QR/copy/countdown and payment polling, preserving current credit prices and discounts.
-- [ ] Add verified provider settlement with row locks/idempotency and signed public notifications; preserve manual historical orders and direct Forgent billing.
-- [ ] Test permissions, amounts, duplicate delivery and checkout; configure webhook credentials after endpoint availability. Real paid settlement requires an actual payment.
+- [x] Add authenticated Pix creation/resume, QR/copy/countdown and payment polling, preserving current credit prices and discounts. Real temporary Master generated R$75 Pix, consulted and reopened after reload at desktop/mobile; all unpaid test charges cancelled and fixtures removed.
+- [x] Add verified provider settlement with row locks/idempotency and signed public notifications; preserve manual historical orders and direct Forgent billing. Eleven regressions pass, live columns/RPC applied and preview build OK.
+- [ ] Publish the endpoint and configure Mercado Pago payment webhooks at https://uplist.site/api/public/mercadopago, then securely collect MERCADO_PAGO_WEBHOOK_SECRET — blocked: publishing has not been requested; preview hosted endpoint is access-protected. Authenticated polling works independently while the panel is open.
+- [ ] Verify actual paid settlement into wallet — blocked: no real payment was made; amount/identity isolation and duplicate settlement tested against applied SQL in isolated database.
 
 # M3U browser fallback
 - [x] Add authenticated-test fallback for upstream gateway errors/timeouts, HTTPS-only browser reads with no cookies or relays, shared bounded catalog scanning and clear connection errors; denial/credentials/expiry never trigger fallback.

@@ -26,7 +26,7 @@ async function checkout(ctx: Context, id: string, create: boolean): Promise<PixC
       transaction_amount: order.amount_cents / 100, description: `${order.credits_count} créditos UpLIST`,
       payment_method_id: "pix", payer: { email: profile.data.email }, external_reference: order.id,
       metadata: { master_id: order.master_id, request_id: order.request_id },
-      date_of_expiration: order.pix_expires_at, notification_url: MP_NOTIFICATION_URL,
+      date_of_expiration: new Date(order.pix_expires_at).toISOString().replace("Z", "+00:00"), notification_url: MP_NOTIFICATION_URL,
     }, order.id);
     await recordMpPayment(payment);
     order = (await ownOrder(ctx, id)).order;

@@ -28,14 +28,14 @@ it("creates an own Pix order at the inclusive 200-credit 10% discount and reuses
   const request = crypto.randomUUID();
   const a = await as(master, "authenticated", "SELECT reseller_request_pix(200,$1) AS id", [request]);
   expect(await as(master, "authenticated", "SELECT reseller_request_pix(200,$1) AS id", [request])).toEqual(a);
-  expect(await as(master, "authenticated", "SELECT amount_cents,payment_provider FROM reseller_credit_orders WHERE id=$1", [a[0]?.id])).toEqual([{ amount_cents: 270000, payment_provider: "mercado_pago" }]);
+  expect(await as(master, "authenticated", "SELECT amount_cents,payment_provider FROM reseller_credit_orders WHERE id=$1", [a[0]?.["id"]])).toEqual([{ amount_cents: 270000, payment_provider: "mercado_pago" }]);
   expect(await as(other, "authenticated", "SELECT id FROM reseller_credit_orders")).toEqual([]);
   await expect(as(other, "authenticated", "SELECT reseller_request_pix(5,$1)", [crypto.randomUUID()])).rejects.toThrow();
 });
 it("settles the exact provider amount only once and rejects Master/manual confirmation", async () => {
   const request = crypto.randomUUID();
   const rows = await as(master, "authenticated", "SELECT reseller_request_pix(5,$1) AS id", [request]);
-  const id = rows[0]?.id;
+  const id = rows[0]?.["id"];
   const sql = "SELECT reseller_record_mp_payment($1,'123',$2,$3,true,false,'fixture',now()+interval '30 minutes') AS status";
   await expect(as(master, "authenticated", sql, [id, request, 7500])).rejects.toThrow();
   await expect(as(owner, "authenticated", "SELECT reseller_confirm_order($1)", [id])).rejects.toThrow("Mercado Pago");

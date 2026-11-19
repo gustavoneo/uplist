@@ -10,7 +10,10 @@ export async function mpRequest(path: string, body?: object, idempotency?: strin
   });
   if (!response.ok) { await response.body?.cancel(); throw new Error("Mercado Pago não concluiu a cobrança. Reabra este pedido para consultar ou tentar novamente com segurança."); }
   const parsed = mpPaymentSchema.safeParse(await response.json());
-  if (!parsed.success) throw new Error("Não foi possível validar a resposta do Mercado Pago.");
+  if (!parsed.success) {
+    console.error("Mercado Pago response schema", parsed.error.issues.map((issue) => ({ field: issue.path.join("."), code: issue.code })));
+    throw new Error("Não foi possível validar a resposta do Mercado Pago.");
+  }
   return parsed.data;
 }
 

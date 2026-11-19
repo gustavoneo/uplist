@@ -6,7 +6,7 @@ import { CREDIT_PACKAGES, MAX_CREDIT_QUANTITY, creditQuantityInput, creditDiscou
 
 export const formatCreditPrice = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export function CreditPurchaseOptions({ disabled, onSelect }: { disabled: boolean; onSelect: (credits: number) => void }) {
+export function CreditPurchaseOptions({ disabled, onSelect, pix = false }: { disabled: boolean; onSelect: (credits: number) => void; pix?: boolean }) {
   const [quantity, setQuantity] = useState("200");
   const parsed = creditQuantityInput.safeParse(quantity.trim() ? Number(quantity) : 0);
   const credits = parsed.success ? parsed.data : null;
@@ -15,7 +15,7 @@ export function CreditPurchaseOptions({ disabled, onSelect }: { disabled: boolea
     <h2 className="text-lg font-bold">Comprar créditos</h2>
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-5">{CREDIT_PACKAGES.map((count) => <article key={count} className="space-y-3 rounded-lg border bg-card p-4">
       <h3 className="font-bold">{count} créditos</h3><p>{formatCreditPrice(creditPackageCents(count))}</p>
-      <Button className="w-full" disabled={disabled} onClick={() => onSelect(count)}><Coins className="h-4 w-4" />Solicitar</Button>
+      <Button className="w-full" disabled={disabled} onClick={() => onSelect(count)}><Coins className="h-4 w-4" />{pix ? "Comprar" : "Solicitar"}</Button>
     </article>)}</div>
     <form className="space-y-4 border-y py-5" onSubmit={(event) => { event.preventDefault(); if (credits !== null && !disabled) onSelect(credits); }}>
       <h3 className="font-semibold">Quantidade personalizada</h3>
@@ -29,10 +29,10 @@ export function CreditPurchaseOptions({ disabled, onSelect }: { disabled: boolea
           {credits !== null && <><div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-muted-foreground">Valor sem desconto</span><span>{formatCreditPrice(credits * 1500)}</span></div>
             <div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-muted-foreground">Desconto {discount}%</span><strong className="text-primary">− {formatCreditPrice(credits * 1500 - creditPackageCents(credits))}</strong></div>
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-t pt-3"><span className="font-medium">Total</span><strong className="break-all text-2xl tabular-nums">{formatCreditPrice(creditPackageCents(credits))}</strong></div></>}
-          <Button type="submit" className="w-full" disabled={disabled || credits === null}><Coins className="h-4 w-4" />Solicitar créditos</Button>
+          <Button type="submit" className="w-full" disabled={disabled || credits === null}><Coins className="h-4 w-4" />{pix ? "Comprar via Pix" : "Solicitar créditos"}</Button>
         </div>
       </div>
     </form>
-    <p className="text-sm text-muted-foreground">Pagamento diretamente ao Owner. Créditos liberados após confirmação do recebimento.</p>
+    <p className="text-sm text-muted-foreground">{pix ? "Pix Mercado Pago. Créditos liberados após confirmação do pagamento." : "Pagamento diretamente ao Owner. Créditos liberados após confirmação do recebimento."}</p>
   </section>;
 }

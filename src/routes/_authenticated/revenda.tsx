@@ -599,6 +599,7 @@ function MasterPanel({ userId }: { userId: string }) {
             </div>
           </div>
           <CreditPurchaseOptions
+            pix
             disabled={busy || suspended}
             onSelect={(credits) => setPurchase({ credits, requestId: crypto.randomUUID() })}
           />
