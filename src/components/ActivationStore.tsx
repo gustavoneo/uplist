@@ -58,15 +58,15 @@ export function ActivationStore({ preferences }: { preferences: ActivationPrefer
 
 export function ActivationStorefront({ apps }: { apps: { slug: string; name: string; salePrice: number }[] }) {
   return <>
-    <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{apps.map((app) => {
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(13rem,1fr))] gap-3">{apps.map((app) => {
       const lifetime = app.slug.includes("vitalicio");
-      return <article key={app.slug} className="store-card relative min-w-0 overflow-hidden rounded-2xl p-5">
+      return <article key={app.slug} className="store-card relative min-w-0 overflow-hidden rounded-xl p-3.5">
         <span aria-hidden className="store-card-glow" />
-        <div className="relative space-y-4">
-          <div className="store-card-logo grid h-20 w-20 place-items-center overflow-hidden rounded-2xl"><Logo slug={app.slug} name={app.name} /></div>
-          <div><h2 className="flex items-center gap-1.5 break-words text-lg font-black uppercase tracking-tight">{app.name}<BadgeCheck className="store-card-accent h-5 w-5 shrink-0" aria-label="Verificado" /></h2><p className="mt-0.5 text-sm text-muted-foreground">{lifetime ? "Licença vitalícia" : "Licença anual"}</p></div>
-          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-4"><p className="store-card-price text-3xl font-black tracking-tight">{money(app.salePrice)}</p><span className="store-card-chip inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold"><CalendarDays className="h-4 w-4" />{lifetime ? "Vitalício" : "12 Meses"}</span></div>
-          <Button disabled className="store-card-button h-11 w-full rounded-xl font-bold disabled:opacity-100"><LockKeyhole className="h-4 w-4" /> Ativação indisponível</Button>
+        <div className="relative space-y-2.5">
+          <div className="store-card-logo grid h-12 w-12 place-items-center overflow-hidden rounded-xl"><Logo slug={app.slug} name={app.name} /></div>
+          <div><h2 className="flex items-center gap-1.5 break-words text-sm font-black uppercase tracking-tight">{app.name}<BadgeCheck className="store-card-accent h-4 w-4 shrink-0" aria-label="Verificado" /></h2><p className="text-xs text-muted-foreground">{lifetime ? "Licença vitalícia" : "Licença anual"}</p></div>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border/60 pt-2.5"><p className="store-card-price text-xl font-black tracking-tight">{money(app.salePrice)}</p><span className="store-card-chip inline-flex items-center gap-1.5 rounded-full px-2 py-1 text-[11px] font-bold"><CalendarDays className="h-3.5 w-3.5" />{lifetime ? "Vitalício" : "12 Meses"}</span></div>
+          <Button disabled className="store-card-button h-9 w-full rounded-lg text-xs font-bold disabled:opacity-100"><LockKeyhole className="h-3.5 w-3.5" /> Ativação indisponível</Button>
         </div>
       </article>;
     })}</div>

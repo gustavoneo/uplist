@@ -859,7 +859,7 @@
 }
 .store-card { background: var(--store-card-bg); border: 1px solid var(--store-card-border); box-shadow: var(--store-card-shadow); transition: transform .2s ease, box-shadow .2s ease; }
 .store-card:hover { transform: translateY(-2px); }
-.store-card-glow { position: absolute; top: 1.25rem; right: -0.5rem; width: 7rem; height: 7rem; clip-path: polygon(20% 0, 100% 50%, 20% 100%); border-radius: 1rem; background: linear-gradient(135deg, color-mix(in oklab, var(--store-blue) 55%, transparent), transparent 80%); opacity: .55; pointer-events: none; }
+.store-card-glow { position: absolute; top: 0.75rem; right: -0.5rem; width: 4rem; height: 4rem; clip-path: polygon(20% 0, 100% 50%, 20% 100%); border-radius: 1rem; background: linear-gradient(135deg, color-mix(in oklab, var(--store-blue) 55%, transparent), transparent 80%); opacity: .55; pointer-events: none; }
 .store-card-logo { background: oklch(0.12 0.01 260); box-shadow: 0 8px 20px -10px oklch(0 0 0 / 0.6); }
 .store-card-logo img { width: 100%; height: 100%; border-radius: 0; }
 .store-card-accent { color: var(--store-blue); }
