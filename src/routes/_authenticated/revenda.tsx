@@ -233,7 +233,7 @@ function MasterPanel({ userId }: { userId: string }) {
   }));
 
   return (
-    <div className="dashboard-workspace resale-workspace master-workspace min-w-0 space-y-7">
+    <div className="dashboard-workspace resale-workspace master-workspace master-refresh min-w-0 space-y-7">
       <header className="flex flex-col justify-between gap-5 border-b pb-6 sm:flex-row sm:items-center">
         <div className="dashboard-brand flex min-w-0 items-center gap-3 sm:gap-4">
           <img src={iconAsset.url} alt="UpLIST" className="h-10 w-auto shrink-0 sm:h-12" />
@@ -278,10 +278,12 @@ function MasterPanel({ userId }: { userId: string }) {
         </div>
       )}
       {!suspended && d.balance < 3 && (
-        <div role="status" className="border-l-4 border-primary bg-muted p-4 text-sm">
+        <div role="status" className="master-balance-notice flex flex-wrap items-center justify-between gap-3 border-l-4 border-primary bg-muted p-4 text-sm">
+          <span>
           {d.balance === 0
             ? "Sem créditos para ativações ou renovações. Sua área comercial continua disponível."
-            : `Saldo baixo: ${d.balance} crédito(s). Solicite créditos para continuar comercializando todos os planos.`}
+            : `Saldo baixo: ${d.balance} crédito(s). Solicite créditos para continuar comercializando todos os planos.`}</span>
+          <Button size="sm" variant="outline" onClick={() => setTab("wallet")}><Coins className="h-4 w-4" />Comprar créditos</Button>
         </div>
       )}
       <Tabs value={tab} onValueChange={setTab} className="dashboard-tabs min-w-0">
@@ -580,11 +582,11 @@ function MasterPanel({ userId }: { userId: string }) {
           <DirectoryPagination result={invitesResult} directory={invitesDirectory} />
         </TabsContent>
         <TabsContent value="wallet" className="space-y-4 pt-4">
-          <div className="flex flex-col justify-between gap-5 border-b pb-6 sm:flex-row sm:items-center">
+          <div className="master-wallet-band flex flex-col justify-between gap-5 border-b pb-6 sm:flex-row sm:items-center">
             <div>
-              <Coins className="h-6 w-6 text-primary" />
-              <p className="mt-4 text-5xl font-bold tabular-nums">{d.balance}</p>
-              <p className="text-muted-foreground">créditos disponíveis</p>
+              <p className="flex items-center gap-2 text-sm font-semibold text-primary"><Coins className="h-5 w-5" />Sua carteira</p>
+              <p className="mt-3 text-5xl font-bold tabular-nums">{d.balance.toLocaleString("pt-BR")}</p>
+              <p className="mt-1 text-sm text-muted-foreground">créditos disponíveis</p>
             </div>
             <div className="grid grid-cols-3 gap-4 text-center text-sm sm:gap-8">
               {RESELLER_PLANS.map((p) => (

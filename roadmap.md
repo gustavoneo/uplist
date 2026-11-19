@@ -1,3 +1,7 @@
+# Master payment presentation
+- [x] Modernize Master-only navigation, wallet/packages, discounts and Pix dialog with full wrapping/selectable code and theme-independent white QR; payment/permission rules unchanged.
+- [x] 13 purchase/management regressions pass, including complete code copy and paid-status callback. Inspected populated isolated views for five tabs and Pix at 320/390/1280 light/dark (36 views), no sideways overflow; 387-character Pix code remains visible. Preview build OK, reported executeAttachedConfig absent. Live entry redirects to auth and requester has no matching account; authorized Master/payment readback remains unverified, no real order/payment created.
+
 # Mercado Pago credit purchases
 - [x] Add authenticated Pix creation/resume, QR/copy/countdown and payment polling, preserving current credit prices and discounts. Real temporary Master generated R$75 Pix, consulted and reopened after reload at desktop/mobile; all unpaid test charges cancelled and fixtures removed.
 - [x] Add verified provider settlement with row locks/idempotency and signed public notifications; preserve manual historical orders and direct Forgent billing. Eleven regressions pass, live columns/RPC applied and preview build OK.
