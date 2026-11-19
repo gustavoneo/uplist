@@ -614,7 +614,6 @@ function MasterPanel({ userId }: { userId: string }) {
             disabled={busy || suspended}
             onSelect={(credits) => setPurchase({ credits, requestId: crypto.randomUUID() })}
           />
-          <MasterPixSettings />
           <section>
             <h2 className="mb-3 text-lg font-bold">Meus pedidos</h2>
             <DirectoryToolbar
@@ -694,6 +693,7 @@ function MasterPanel({ userId }: { userId: string }) {
         <TabsContent value="settings" className="space-y-5 pt-4">
           <header><h2 className="text-lg font-bold">Configurações da revenda</h2></header>
           <MasterWhatsappSettings />
+          <MasterPixSettings />
         </TabsContent>
       </Tabs>
 
