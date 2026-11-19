@@ -1,4 +1,5 @@
 # Plan comparison
+- [x] Sweep: read client subscription entries (sidebar, usage and blocked access), Master editor/overview, Owner plan selectors, provider order functions, benefits RPC/constraints and public payment/backup jobs. Master overview now shares the same fixed benefits as client cards; failed client reads show retry rather than silently hiding plans. Settled orders, prices, permissions and limits unchanged.
 - [x] Add Master-editable supplementary benefits with fixed system limits and client comparison cards. Temporary authenticated Master saved/reloaded benefits; linked client read them through Minha Assinatura. Desktop and 320/390/768 mobile checks show no sideways overflow; 19 tests pass and build OK. Pix remains blocked without configuration/credits; no real payment generated.
 
 # Google referral entry

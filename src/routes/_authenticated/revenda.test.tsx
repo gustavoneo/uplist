@@ -16,6 +16,13 @@ vi.mock("@tanstack/react-router", () => ({
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/mercado-pago.functions", () => ({ createCreditPix: vi.fn(), resumeCreditPix: vi.fn(), checkCreditPix: vi.fn() }));
+vi.mock("@/lib/master-pix.functions", () => ({
+  getMasterPixSettings: async () => ({ enabled: false, price_start_cents: null, price_pro_cents: null, price_master_cents: null, token_hint: null, plan_benefits: {} }),
+  saveMasterPixSettings: vi.fn(),
+  getClientPixOptions: async () => null,
+  createClientPix: vi.fn(),
+  checkClientPix: vi.fn(),
+}));
 vi.mock("@/lib/reseller.functions", () => ({
   editResellerClientContact: vi.fn(),
   removeResellerClient: vi.fn(),

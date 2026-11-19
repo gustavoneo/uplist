@@ -19,6 +19,7 @@ export function ClientPixRenewal() {
   const [pix, setPix] = useState<{ checkout: PixCheckout; plan: string } | null>(null);
   const o = q.data;
   if (q.isPending) return <p className="text-sm text-muted-foreground"><Loader2 className="mr-2 inline h-4 w-4 animate-spin" />Carregando opções de renovação…</p>;
+  if (q.isError) return <div className="space-y-2 border-t pt-4"><p role="alert" className="text-sm text-destructive">Não foi possível carregar os planos e benefícios.</p><Button variant="outline" onClick={() => q.refetch()}>Tentar novamente</Button></div>;
   if (!o) return null;
   const offered = o.plans.filter((p) => p.price_cents);
   const anyPix = offered.some((p) => p.available);
