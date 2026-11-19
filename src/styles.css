@@ -869,13 +869,8 @@
 .store-card-button { background: linear-gradient(180deg, var(--store-blue), var(--store-blue-strong)); color: oklch(0.99 0 0); }
 @media (prefers-reduced-motion: reduce) { .store-card { transition: none; } .store-card:hover { transform: none; } }
 
-/* Per-app card tones */
-.store-card[data-tone="blue"] { --store-blue: oklch(0.6 0.2 255); --store-blue-strong: oklch(0.5 0.21 262); }
-.store-card[data-tone="violet"] { --store-blue: oklch(0.6 0.22 295); --store-blue-strong: oklch(0.5 0.23 300); }
-.store-card[data-tone="emerald"] { --store-blue: oklch(0.62 0.16 160); --store-blue-strong: oklch(0.52 0.15 165); }
-.store-card[data-tone="amber"] { --store-blue: oklch(0.7 0.16 65); --store-blue-strong: oklch(0.6 0.17 50); }
-.store-card[data-tone="rose"] { --store-blue: oklch(0.62 0.21 15); --store-blue-strong: oklch(0.53 0.21 20); }
-.store-card[data-tone="cyan"] { --store-blue: oklch(0.65 0.13 215); --store-blue-strong: oklch(0.55 0.14 225); }
+/* Per-app card tones follow each logo's main color */
+.store-card[data-tone="logo"] { --store-blue: hsl(var(--logo-hue) 78% 52%); --store-blue-strong: hsl(var(--logo-hue) 80% 42%); }
 .store-card[data-tone] { border-color: color-mix(in oklab, var(--store-blue) 40%, var(--store-card-border)); background: linear-gradient(160deg, color-mix(in oklab, var(--store-blue) 9%, var(--store-card-bg)), var(--store-card-bg) 60%); box-shadow: 0 14px 34px -22px color-mix(in oklab, var(--store-blue) 70%, transparent); }
 .dark .store-card[data-tone] { border-color: color-mix(in oklab, var(--store-blue) 55%, transparent); box-shadow: 0 0 24px -8px color-mix(in oklab, var(--store-blue) 60%, transparent); }
 .store-card[data-tone] .store-card-chip { background: color-mix(in oklab, var(--store-blue) 14%, transparent); color: var(--store-blue-strong); }

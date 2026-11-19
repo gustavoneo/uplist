@@ -1,4 +1,5 @@
-import { useMemo, useState } from "react";
+import { useMemo, useState, type CSSProperties } from "react";
+import logoHues from "@/lib/activation-logo-hues.json";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { LockKeyhole, Search, Save, Store, ImageOff, BadgeCheck, CalendarDays } from "lucide-react";
@@ -56,12 +57,11 @@ export function ActivationStore({ preferences }: { preferences: ActivationPrefer
   </div>;
 }
 
-const STORE_TONES = ["blue", "violet", "emerald", "amber", "rose", "cyan"] as const;
 export function ActivationStorefront({ apps }: { apps: { slug: string; name: string; salePrice: number }[] }) {
   return <>
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">{apps.map((app, index) => {
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,18rem),1fr))] gap-3">{apps.map((app) => {
       const lifetime = app.slug.includes("vitalicio");
-      return <article key={app.slug} data-tone={STORE_TONES[[...app.slug].reduce((h, c) => h + c.charCodeAt(0), index) % STORE_TONES.length]} className="store-card relative min-w-0 overflow-hidden rounded-xl p-3.5">
+      return <article key={app.slug} data-tone="logo" style={{ "--logo-hue": String((logoHues as Record<string, number>)[app.slug] ?? 220) } as CSSProperties} className="store-card relative min-w-0 overflow-hidden rounded-xl p-3.5">
         <span aria-hidden className="store-card-glow" />
         <div className="relative space-y-2.5">
           <div className="flex items-center gap-3"><div className="store-card-logo grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-xl"><Logo slug={app.slug} name={app.name} /></div>
