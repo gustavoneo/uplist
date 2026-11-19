@@ -1,5 +1,12 @@
 import { z } from "zod";
 import { planBenefitsSchema, type PlanBenefits } from "./plan-benefits";
+import { formatPhone } from "./iptv";
+
+export const masterWhatsappInput = z.object({
+  phone: z.string().trim().max(40).regex(/^\+?[\d\s()-]+$/, "Informe um WhatsApp válido.")
+    .transform(formatPhone).refine((value) => /^\+?\d[\d\s()-]*$/.test(value) || value.startsWith("("), "Informe um WhatsApp válido.")
+    .refine((value) => /^\d{10,15}$/.test(value.replace(/\D/g, "")), "Informe o DDD e o número completo.")
+}).strict();
 
 const cents = z.number().int().min(100).max(10000000).nullable();
 export const masterPixSettingsInput = z.object({
@@ -17,7 +24,8 @@ export function parsePriceCents(value: string): number | null {
   return Number.isFinite(n) ? n : NaN;
 }
 export const whatsappLink = (phone: string | null, text: string) => {
-  const d = (phone ?? "").replace(/\D/g, "");
-  if (!d) return null;
-  return `https://wa.me/${d.length <= 11 ? `55${d}` : d}?text=${encodeURIComponent(text)}`;
+  const parsed = masterWhatsappInput.safeParse({ phone: phone ?? "" });
+  if (!parsed.success) return null;
+  const d = parsed.data.phone.replace(/\D/g, "");
+  return `https://wa.me/${parsed.data.phone.startsWith("+") ? d : `55${d}`}?text=${encodeURIComponent(text)}`;
 };

@@ -19,6 +19,8 @@ vi.mock("@/lib/mercado-pago.functions", () => ({ createCreditPix: vi.fn(), resum
 vi.mock("@/lib/master-pix.functions", () => ({
   getMasterPixSettings: async () => ({ enabled: false, price_start_cents: null, price_pro_cents: null, price_master_cents: null, token_hint: null, plan_benefits: {} }),
   saveMasterPixSettings: vi.fn(),
+  getMasterWhatsapp: async () => ({ phone: null }),
+  saveMasterWhatsapp: vi.fn(),
   getClientPixOptions: async () => null,
   createClientPix: vi.fn(),
   checkClientPix: vi.fn(),

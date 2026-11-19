@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { pixOrderInput, mpPaymentSchema, paymentMatches, type PixCheckout } from "./mercado-pago";
-import { clientPixInput, masterPixSettingsInput, type ClientPixOptions } from "./master-pix";
+import { clientPixInput, masterPixSettingsInput, masterWhatsappInput, type ClientPixOptions } from "./master-pix";
 import { readPlanBenefits } from "./plan-benefits";
 
 type Ctx = { supabase: any; userId: string };
@@ -18,6 +18,24 @@ export const getMasterPixSettings = createServerFn({ method: "POST" }).middlewar
   const r = await context.supabase.from("reseller_master_pix_settings").select("enabled,price_start_cents,price_pro_cents,price_master_cents,token_hint,plan_benefits").eq("master_id", id).maybeSingle();
   if (r.error) throw new Error("Não foi possível carregar a cobrança.");
   return r.data ?? { enabled: false, price_start_cents: null, price_pro_cents: null, price_master_cents: null, token_hint: null, plan_benefits: {} };
+});
+
+export const getMasterWhatsapp = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const id = await ownMasterId(context);
+  const result = await context.supabase.from("reseller_masters").select("contact_phone").eq("id", id).single();
+  if (result.error) throw new Error("Não foi possível carregar seu WhatsApp.");
+  return { phone: result.data.contact_phone as string | null };
+});
+
+export const saveMasterWhatsapp = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => masterWhatsappInput.parse(input)).handler(async ({ data, context }) => {
+  const id = await ownMasterId(context);
+  const master = await context.supabase.from("reseller_masters").select("status").eq("id", id).single();
+  if (master.error || master.data?.status !== "active") throw new Error("Somente Masters ativos podem alterar o WhatsApp.");
+  // Self-service contact only; caller RLS resolves identity before this narrow privileged write.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const saved = await supabaseAdmin.from("reseller_masters").update({ contact_phone: data.phone }).eq("id", id).eq("user_id", context.userId).eq("status", "active").select("contact_phone").single();
+  if (saved.error || !saved.data) throw new Error("Não foi possível salvar seu WhatsApp.");
+  return { phone: saved.data.contact_phone as string };
 });
 
 export const saveMasterPixSettings = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((i) => masterPixSettingsInput.parse(i)).handler(async ({ data, context }) => {

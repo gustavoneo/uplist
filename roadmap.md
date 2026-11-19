@@ -1,3 +1,7 @@
+# Master WhatsApp contact
+- [x] Add separate validated Master WhatsApp saving and client contact button with original green icon and phone; preserve Pix, credits and entitlement.
+- [x] Temporary authenticated Master saved/reloaded WhatsApp without Pix or credits; linked test client read correct number and wa.me link in Minha Assinatura, including 390px mobile with no overflow. Screenshots inspected; 28 regressions pass and build OK. No external message sent; test commercial records removed.
+
 # App catalog selection
 - [x] Allow Owner selection of all 195 official apps without automatic selection or purchase release. Read Owner catalog/settings, storefront, authenticated save/read, manual/JSON/cloud restores, login and daily/Central backups, feature checks and SQL write/admission functions; no remaining six-app restriction. Selection, preservation and backup regressions pass. No live records, permissions or prices changed.
 - [ ] Verify selection/save/reload in the actual Owner screen — blocked: requester has no matching auth account; live page redirects to sign-in. External backup delivery remains unverified.

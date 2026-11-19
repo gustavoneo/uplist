@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, MessageCircle } from "lucide-react";
+import { Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { CreditPixDialog } from "@/components/CreditPixDialog";
@@ -10,6 +10,8 @@ import { checkClientPix, createClientPix, getClientPixOptions } from "@/lib/mast
 import { whatsappLink } from "@/lib/master-pix";
 import { planLabel } from "@/lib/reseller";
 import type { PixCheckout } from "@/lib/mercado-pago";
+import { WhatsAppIcon } from "./WhatsAppIcon";
+import { formatPhone } from "@/lib/iptv";
 
 export function ClientPixRenewal() {
   const read = useServerFn(getClientPixOptions), create = useServerFn(createClientPix), check = useServerFn(checkClientPix);
@@ -44,7 +46,7 @@ export function ClientPixRenewal() {
       <p className="text-xs text-muted-foreground">Pagamento direto ao seu Master. O plano é liberado automaticamente após a confirmação do Pix.</p>
     </div> : <p role="status" className="text-sm text-muted-foreground">Renovação via Pix indisponível no momento. Fale com seu Master para renovar.</p>}
     {o.pending && <Button variant="link" className="h-auto justify-start whitespace-normal p-0" disabled={!!busy} onClick={resume}>Abrir Pix pendente ({planLabel(o.pending.plan)})</Button>}
-    {wa ? <Button asChild variant={anyPix ? "secondary" : "default"} className="h-auto min-h-10 w-full whitespace-normal break-words py-2"><a href={wa} target="_blank" rel="noopener noreferrer"><MessageCircle className="shrink-0" /><span className="min-w-0">Falar com {o.master_name || "meu Master"} no WhatsApp</span></a></Button>
+    {wa ? <Button asChild variant="outline" className="h-auto min-h-12 w-full whitespace-normal break-words py-3"><a href={wa} target="_blank" rel="noopener noreferrer"><WhatsAppIcon className="h-6 w-6 shrink-0 text-whatsapp" /><span className="min-w-0 text-left"><span className="block">Falar com {o.master_name || "meu Master"}</span><span className="block text-sm font-normal text-muted-foreground">{formatPhone(o.master_phone ?? "")}</span></span></a></Button>
       : <p className="text-xs text-muted-foreground">Seu Master ainda não cadastrou um WhatsApp.</p>}
     {pix && <CreditPixDialog initial={pix.checkout} check={check} description={`Plano ${planLabel(pix.plan)} · pago ao seu Master`}
       summary={<><span className="text-sm text-muted-foreground">Plano</span><strong className="mt-1 block text-2xl">{planLabel(pix.plan)} · 30 dias</strong></>}
