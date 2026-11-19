@@ -330,6 +330,13 @@
       "when": 1795032152813,
       "tag": "0046_panel_sync_cooldown",
       "breakpoints": true
+    },
+    {
+      "idx": 47,
+      "version": "7",
+      "when": 1795056589748,
+      "tag": "0047_master_archive_client",
+      "breakpoints": true
     }
   ]
 }

@@ -533,6 +533,7 @@ export type Database = {
       }
       reseller_accounts: {
         Row: {
+          archived_at: string | null
           contact_phone: string | null
           created_at: string
           display_name: string | null
@@ -546,6 +547,7 @@ export type Database = {
           valid_until: string | null
         }
         Insert: {
+          archived_at?: string | null
           contact_phone?: string | null
           created_at?: string
           display_name?: string | null
@@ -559,6 +561,7 @@ export type Database = {
           valid_until?: string | null
         }
         Update: {
+          archived_at?: string | null
           contact_phone?: string | null
           created_at?: string
           display_name?: string | null
@@ -1039,6 +1042,10 @@ export type Database = {
       reseller_read_registration_link: {
         Args: { _token: string }
         Returns: Json
+      }
+      reseller_remove_client: {
+        Args: { _account_id: string }
+        Returns: undefined
       }
       reseller_remove_registration_invite: {
         Args: { _invite_id: string; _kind: string }

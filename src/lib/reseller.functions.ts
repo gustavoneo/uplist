@@ -158,7 +158,7 @@ export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requ
   const id = master.data.id;
   const [wallet, accounts, tx, orders] = await Promise.all([
     context.supabase.from("reseller_credit_wallets").select("balance").eq("master_id", id).maybeSingle(),
-    context.supabase.from("reseller_accounts").select("id,reseller_id,plan,status,valid_until,created_at,display_name,contact_phone").eq("master_id", id).order("created_at", { ascending: false }),
+    context.supabase.from("reseller_accounts").select("id,reseller_id,plan,status,valid_until,created_at,display_name,contact_phone").eq("master_id", id).is("archived_at", null).order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_transactions").select("id,amount,balance_after,operation,description,created_at").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
     context.supabase.from("reseller_credit_orders").select("id,credits_count,amount_cents,status,created_at,paid_at").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
   ]);
@@ -244,9 +244,15 @@ export const editResellerMasterContact = createServerFn({ method: "POST" }).midd
 export const editResellerClientContact = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => resellerContactInput.parse(input)).handler(async ({ data, context }) => {
   const master = await context.supabase.from("reseller_masters").select("id,status").eq("user_id", context.userId).maybeSingle();
   if (master.error || !master.data || master.data.status !== "active") throw new Error("Acesso exclusivo de Master ativo.");
-  const result = await context.supabase.from("reseller_accounts").update({ display_name: data.name, contact_phone: data.phone }).eq("id", data.id).eq("master_id", master.data.id).select("id,display_name,contact_phone").single();
+  const result = await context.supabase.from("reseller_accounts").update({ display_name: data.name, contact_phone: data.phone }).eq("id", data.id).eq("master_id", master.data.id).is("archived_at", null).select("id,display_name,contact_phone").single();
   if (result.error || !result.data) throw new Error("Não foi possível salvar: cliente não encontrado ou sem permissão.");
   return { id: result.data.id, name: result.data.display_name, phone: result.data.contact_phone };
+});
+
+export const removeResellerClient = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => z.object({ accountId: z.string().uuid() }).parse(input)).handler(async ({ data, context }) => {
+  const { error } = await context.supabase.rpc("reseller_remove_client", { _account_id: data.accountId });
+  if (error) fail(error, "Não foi possível excluir o cliente.");
+  return { ok: true };
 });
 
 export const editCreditTransaction = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => editTransactionInput.parse(input)).handler(async ({ data, context }) => {
@@ -285,8 +291,12 @@ export const getMasterReferrals = createServerFn({ method: "GET" }).middleware([
   if (master.error || !master.data) throw new Error("Acesso exclusivo de Masters.");
   const rows = await context.supabase.from("reseller_referrals").select("client_id,created_at").eq("master_id", master.data.id).order("created_at", { ascending: false }).limit(500);
   if (rows.error) throw new Error("Não foi possível carregar os indicados.");
-  const emails = await emailsFor((rows.data ?? []).map((r) => r.client_id));
-  return { code: master.data.referral_code ?? "", clients: (rows.data ?? []).map((r) => ({ id: r.client_id, email: emails[r.client_id] ?? null, createdAt: r.created_at })) };
+  const accounts = await context.supabase.from("reseller_accounts").select("reseller_id").eq("master_id", master.data.id).is("archived_at", null);
+  if (accounts.error) throw new Error("Não foi possível carregar os indicados.");
+  const visible = new Set((accounts.data ?? []).map((a) => a.reseller_id));
+  const referrals = (rows.data ?? []).filter((r) => visible.has(r.client_id));
+  const emails = await emailsFor(referrals.map((r) => r.client_id));
+  return { code: master.data.referral_code ?? "", clients: referrals.map((r) => ({ id: r.client_id, email: emails[r.client_id] ?? null, createdAt: r.created_at })) };
 });
 
 export const claimReferral = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => z.object({ code: z.string().trim().min(4).max(40) }).parse(input)).handler(async ({ data, context }) => {

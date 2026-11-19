@@ -21,6 +21,8 @@ import {
   Link2,
   LayoutDashboard,
   ReceiptText,
+  Trash2,
+  Loader2,
 } from "lucide-react";
 import { ResellerRegistrationLinks } from "@/components/ResellerRegistrationLinks";
 import { MasterReferralLink } from "@/components/MasterReferralLink";
@@ -47,6 +49,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Empty, fmtDate, Stat, Statement, StatusBadge } from "@/components/ResellerUI";
+import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, AlertDialogDescription, AlertDialogFooter } from "@/components/ui/alert-dialog";
 import {
   activateReseller,
   cancelResellerInvite,
@@ -70,7 +73,7 @@ import {
 } from "@/lib/reseller";
 import { planFor } from "@/lib/license-plans";
 import { ResellerContactDialog } from "@/components/ResellerContactDialog";
-import { editResellerClientContact } from "@/lib/reseller.functions";
+import { editResellerClientContact, removeResellerClient } from "@/lib/reseller.functions";
 import type { ResellerContact } from "@/lib/reseller-contact";
 
 export const Route = createFileRoute("/_authenticated/revenda")({
@@ -145,6 +148,7 @@ function ResalePage() {
 
 type Account = {
   id: string;
+  name?: string | null;
   email: string | null;
   plan: string;
   status: string;
@@ -159,13 +163,15 @@ function MasterPanel({ userId }: { userId: string }) {
   const cancel = useServerFn(cancelResellerInvite);
   const request = useServerFn(requestMasterCredits);
   const editContact = useServerFn(editResellerClientContact);
+  const removeClient = useServerFn(removeResellerClient);
+  const [removing, setRemoving] = useState<Account | null>(null);
   const cache = useQueryClient();
   const [editing, setEditing] = useState<ResellerContact | null>(null);
   const panelKey = ["master-panel", userId];
   const invitesKey = ["reseller-invites", userId];
   const q = useQuery({ queryKey: panelKey, queryFn: () => read() });
   const inv = useQuery({ queryKey: invitesKey, queryFn: () => readInvites() });
-  const { busy, run } = useRun([panelKey, invitesKey]);
+  const { busy, run } = useRun([panelKey, invitesKey, ["master-referrals", userId]]);
   const [email, setEmail] = useState("");
   const [tab, setTab] = useState("overview");
   const accountsDirectory = useDashboardDirectory();
@@ -434,6 +440,7 @@ function MasterPanel({ userId }: { userId: string }) {
                           >
                             <Pencil className="h-4 w-4" />
                           </Button>
+                          <Button size="icon" variant="outline" className="text-destructive" disabled={busy || suspended} title="Excluir cliente" aria-label={`Excluir cliente ${a.email ?? a.id}`} onClick={() => setRemoving(a)}><Trash2 className="h-4 w-4" /></Button>
                           <Button
                             size="sm"
                             disabled={busy || suspended || a.status === "suspended"}
@@ -678,6 +685,20 @@ function MasterPanel({ userId }: { userId: string }) {
         />
       )}
 
+      <AlertDialog open={!!removing} onOpenChange={(open) => !open && !busy && setRemoving(null)}>
+        <AlertDialogContent className="max-h-[90dvh] w-[calc(100%-24px)] overflow-y-auto rounded-lg">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir cliente da sua rede?</AlertDialogTitle>
+            <AlertDialogDescription className="break-words">{removing?.name || removing?.email || "Este cliente"} sairá da sua lista e terá o acesso comercial suspenso. O cadastro, clientes, aparelhos e listas no UpLIST serão preservados. Não há devolução de créditos nem transferência para a cobrança Forgent.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter className="gap-2">
+            <Button variant="outline" disabled={busy} onClick={() => setRemoving(null)}>Cancelar</Button>
+            <Button variant="destructive" disabled={busy || suspended} onClick={async () => {
+              if (removing && await run(() => removeClient({ data: { accountId: removing.id } }), "Cliente excluído da sua rede.")) setRemoving(null);
+            }}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}Excluir cliente</Button>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
       <Dialog open={!!purchase} onOpenChange={(o) => !o && !busy && setPurchase(null)}>
         <DialogContent>
           <DialogHeader>

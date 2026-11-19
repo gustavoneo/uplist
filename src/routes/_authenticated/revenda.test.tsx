@@ -17,6 +17,7 @@ vi.mock("@tanstack/react-router", () => ({
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/reseller.functions", () => ({
   editResellerClientContact: vi.fn(),
+  removeResellerClient: vi.fn(),
   getMasterReferrals: async () => ({ code: "fixture", clients: [] }),
   getResellerProfile: mocks.profile,
   getMasterPanel: async () => ({

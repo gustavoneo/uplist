@@ -1,3 +1,7 @@
+# Master client removal
+- [x] Add confirmed own-client removal for active Masters with safe archival, suspended entitlement, no Forgent fallback, no credit refund and preserved IPTV/login/history data. Migration 0047; active directory/referrals hide archived clients, Owner and commercial identity retain suspended records.
+- [x] 57 regression tests pass including permission isolation, repeated removal, activation/unarchive denial and preserved credits/data. Live temporary Master canceled safely at 320/390/1280 light/dark, removed only selected client and read back after reload with the other client intact; no runtime errors and preview build OK. Test fixtures cleaned up; reported applyAttachedRequirements absent from source.
+
 # Reseller dashboard polish
 - [x] Final request review: opened both real entry URLs (redirect to sign-in); requester session mint fails because no matching auth account exists. Rechecked all 11 complete populated fixture tabs at 320/390/1280 light/dark (66 views), with no horizontal overflow or runtime errors; inspected full-page viewport captures alongside live shared-control chart/filter interactions. Authorized management readback remains unavailable; no further code change required.
 - [x] Replace plain plan bars with distinct themed colors, switchable bar/donut charts and plan/status views; improve labeled filters with removable selections; billing, permissions and data unchanged.
