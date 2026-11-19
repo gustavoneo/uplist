@@ -594,6 +594,8 @@ export type Database = {
           master_id: string
           paid_at: string | null
           payment_provider: string | null
+          pix_code: string | null
+          pix_expires_at: string | null
           request_id: string | null
           status: string
         }
@@ -606,6 +608,8 @@ export type Database = {
           master_id: string
           paid_at?: string | null
           payment_provider?: string | null
+          pix_code?: string | null
+          pix_expires_at?: string | null
           request_id?: string | null
           status?: string
         }
@@ -618,6 +622,8 @@ export type Database = {
           master_id?: string
           paid_at?: string | null
           payment_provider?: string | null
+          pix_code?: string | null
+          pix_expires_at?: string | null
           request_id?: string | null
           status?: string
         }
@@ -1076,6 +1082,19 @@ export type Database = {
         Args: { _token: string }
         Returns: Json
       }
+      reseller_record_mp_payment: {
+        Args: {
+          _amount_cents: number
+          _approved: boolean
+          _cancelled: boolean
+          _expires_at: string
+          _order_id: string
+          _payment_id: string
+          _pix_code: string
+          _request_id: string
+        }
+        Returns: string
+      }
       reseller_remove_client: {
         Args: { _account_id: string }
         Returns: undefined
@@ -1085,6 +1104,10 @@ export type Database = {
         Returns: undefined
       }
       reseller_request_credits: {
+        Args: { _credits: number; _request_id: string }
+        Returns: string
+      }
+      reseller_request_pix: {
         Args: { _credits: number; _request_id: string }
         Returns: string
       }

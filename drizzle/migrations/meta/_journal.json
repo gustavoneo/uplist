@@ -344,6 +344,13 @@
       "when": 1795057163710,
       "tag": "0048_delete_master_with_archived_clients",
       "breakpoints": true
+    },
+    {
+      "idx": 49,
+      "version": "7",
+      "when": 1795093607311,
+      "tag": "0049_mercado_pago_pix_credit_orders",
+      "breakpoints": true
     }
   ]
 }

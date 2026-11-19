@@ -31,6 +31,7 @@ import { Route as AuthenticatedTrocaServidorRouteImport } from './routes/_authen
 import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authenticated/owner.index'
 import { Route as AuthenticatedOwnerAppsRouteImport } from './routes/_authenticated/owner.apps'
 import { Route as AuthenticatedOwnerRevendedoresRouteImport } from './routes/_authenticated/owner.revendedores'
+import { Route as ApiPublicMercadopagoRouteImport } from './routes/api/public/mercadopago'
 import { Route as ApiPublicCentralBackupRouteImport } from './routes/api/public/central/backup'
 import { Route as ApiPublicJobsDailyBackupRouteImport } from './routes/api/public/jobs/daily-backup'
 
@@ -146,6 +147,11 @@ const AuthenticatedOwnerRevendedoresRoute =
     path: '/revendedores',
     getParentRoute: () => AuthenticatedOwnerRoute,
   } as any)
+const ApiPublicMercadopagoRoute = ApiPublicMercadopagoRouteImport.update({
+  id: '/api/public/mercadopago',
+  path: '/api/public/mercadopago',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const ApiPublicCentralBackupRoute = ApiPublicCentralBackupRouteImport.update({
   id: '/api/public/central/backup',
   path: '/api/public/central/backup',
@@ -179,6 +185,7 @@ export interface FileRoutesByFullPath {
   '/troca-servidor': typeof AuthenticatedTrocaServidorRoute
   '/owner/apps': typeof AuthenticatedOwnerAppsRoute
   '/owner/revendedores': typeof AuthenticatedOwnerRevendedoresRoute
+  '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/owner/': typeof AuthenticatedOwnerIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
   '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
@@ -203,6 +210,7 @@ export interface FileRoutesByTo {
   '/': typeof AuthenticatedIndexRoute
   '/owner/apps': typeof AuthenticatedOwnerAppsRoute
   '/owner/revendedores': typeof AuthenticatedOwnerRevendedoresRoute
+  '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/owner': typeof AuthenticatedOwnerIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
   '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
@@ -230,6 +238,7 @@ export interface FileRoutesById {
   '/_authenticated/': typeof AuthenticatedIndexRoute
   '/_authenticated/owner/apps': typeof AuthenticatedOwnerAppsRoute
   '/_authenticated/owner/revendedores': typeof AuthenticatedOwnerRevendedoresRoute
+  '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
   '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
@@ -257,6 +266,7 @@ export interface FileRouteTypes {
     | '/troca-servidor'
     | '/owner/apps'
     | '/owner/revendedores'
+    | '/api/public/mercadopago'
     | '/owner/'
     | '/api/public/central/backup'
     | '/api/public/jobs/daily-backup'
@@ -281,6 +291,7 @@ export interface FileRouteTypes {
     | '/'
     | '/owner/apps'
     | '/owner/revendedores'
+    | '/api/public/mercadopago'
     | '/owner'
     | '/api/public/central/backup'
     | '/api/public/jobs/daily-backup'
@@ -307,6 +318,7 @@ export interface FileRouteTypes {
     | '/_authenticated/'
     | '/_authenticated/owner/apps'
     | '/_authenticated/owner/revendedores'
+    | '/api/public/mercadopago'
     | '/_authenticated/owner/'
     | '/api/public/central/backup'
     | '/api/public/jobs/daily-backup'
@@ -317,6 +329,7 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CadastroMasterRoute: typeof CadastroMasterRoute
   CadastroRevendedorRoute: typeof CadastroRevendedorRoute
+  ApiPublicMercadopagoRoute: typeof ApiPublicMercadopagoRoute
   ApiPublicCentralBackupRoute: typeof ApiPublicCentralBackupRoute
   ApiPublicJobsDailyBackupRoute: typeof ApiPublicJobsDailyBackupRoute
 }
@@ -477,6 +490,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOwnerRevendedoresRouteImport
       parentRoute: typeof AuthenticatedOwnerRoute
     }
+    '/api/public/mercadopago': {
+      id: '/api/public/mercadopago'
+      path: '/api/public/mercadopago'
+      fullPath: '/api/public/mercadopago'
+      preLoaderRoute: typeof ApiPublicMercadopagoRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/api/public/central/backup': {
       id: '/api/public/central/backup'
       path: '/api/public/central/backup'
@@ -553,6 +573,7 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CadastroMasterRoute: CadastroMasterRoute,
   CadastroRevendedorRoute: CadastroRevendedorRoute,
+  ApiPublicMercadopagoRoute: ApiPublicMercadopagoRoute,
   ApiPublicCentralBackupRoute: ApiPublicCentralBackupRoute,
   ApiPublicJobsDailyBackupRoute: ApiPublicJobsDailyBackupRoute,
 }

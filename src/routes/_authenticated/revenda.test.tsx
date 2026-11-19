@@ -15,6 +15,7 @@ vi.mock("@tanstack/react-router", () => ({
   },
 }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/mercado-pago.functions", () => ({ createCreditPix: vi.fn(), resumeCreditPix: vi.fn(), checkCreditPix: vi.fn() }));
 vi.mock("@/lib/reseller.functions", () => ({
   editResellerClientContact: vi.fn(),
   removeResellerClient: vi.fn(),

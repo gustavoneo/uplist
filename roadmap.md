@@ -1,3 +1,8 @@
+# Mercado Pago credit purchases
+- [ ] Add authenticated Pix creation/resume, QR/copy/countdown and payment polling, preserving current credit prices and discounts.
+- [ ] Add verified provider settlement with row locks/idempotency and signed public notifications; preserve manual historical orders and direct Forgent billing.
+- [ ] Test permissions, amounts, duplicate delivery and checkout; configure webhook credentials after endpoint availability. Real paid settlement requires an actual payment.
+
 # M3U browser fallback
 - [x] Add authenticated-test fallback for upstream gateway errors/timeouts, HTTPS-only browser reads with no cookies or relays, shared bounded catalog scanning and clear connection errors; denial/credentials/expiry never trigger fallback.
 - [x] 27 regressions pass and preview build OK. Real supplied valknut line read directly by the sandbox browser returns Active, 2,130 channels, 43,270 movies and 10,002 series, complete catalog; controlled UI test confirms fallback and history saving.

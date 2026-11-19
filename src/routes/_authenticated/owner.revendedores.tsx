@@ -570,7 +570,7 @@ function OwnerResellersPage() {
                         {fmtDateTime(o.paid_at)}
                       </td>
                       <td data-label="Confirmação" className="py-3">
-                        {o.status === "pending" ? (
+                        {o.status === "pending" && o.payment_provider === "mercado_pago" ? "Automática · Mercado Pago" : o.status === "pending" ? (
                           <Button
                             className="h-auto min-h-9 whitespace-normal text-left"
                             disabled={busy}

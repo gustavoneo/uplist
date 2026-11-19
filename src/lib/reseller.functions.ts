@@ -161,7 +161,7 @@ export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requ
     context.supabase.from("reseller_credit_wallets").select("balance").eq("master_id", id).maybeSingle(),
     context.supabase.from("reseller_accounts").select("id,reseller_id,plan,status,valid_until,created_at,display_name,contact_phone").eq("master_id", id).is("archived_at", null).order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_transactions").select("id,amount,balance_after,operation,description,created_at").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
-    context.supabase.from("reseller_credit_orders").select("id,credits_count,amount_cents,status,created_at,paid_at").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
+    context.supabase.from("reseller_credit_orders").select("id,credits_count,amount_cents,status,created_at,paid_at,payment_provider").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
   ]);
   if (wallet.error || accounts.error || tx.error || orders.error) throw new Error("Não foi possível carregar a revenda.");
   const emails = await emailsFor((accounts.data ?? []).map((a) => a.reseller_id));
@@ -197,7 +197,7 @@ export const getOwnerResellers = createServerFn({ method: "GET" }).middleware([r
     context.supabase.from("reseller_credit_wallets").select("master_id,balance"),
     context.supabase.from("reseller_accounts").select("id,reseller_id,master_id,plan,status,valid_until,created_at").is("archived_at", null).order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_transactions").select("id,master_id,amount,balance_after,operation,description,created_at").order("created_at", { ascending: false }).limit(300),
-    context.supabase.from("reseller_credit_orders").select("id,master_id,credits_count,amount_cents,status,created_at,paid_at").order("created_at", { ascending: false }).limit(200),
+    context.supabase.from("reseller_credit_orders").select("id,master_id,credits_count,amount_cents,status,created_at,paid_at,payment_provider").order("created_at", { ascending: false }).limit(200),
     context.supabase.rpc("reseller_list_invites"),
   ]);
   if ([masters, wallets, accounts, tx, orders, invites].some((r) => r.error)) throw new Error("Não foi possível carregar a revenda.");

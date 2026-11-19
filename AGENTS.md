@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Mercado Pago Pix uses authenticated own-order functions and fixed REST hosts; only provider-verified BRL Pix amounts/identity enter service-only locked settlement. Signed webhooks and authenticated polling share idempotent settlement; stable order keys prevent duplicate charges, and manual confirmation cannot credit provider orders.
 - Lock editor imports to one M3U to prevent unrelated migrations.
 - M3U diagnostics share the bounded Xtream reader between server and browser; direct HTTPS/CORS reads run only after an authenticated feature-admitted test returns a gateway/transport failure, never for permission, credential or expiry failures, so fallback cannot bypass app admission.
 - Keep customer phone formatting in formatPhone so client entry points share the same rules.

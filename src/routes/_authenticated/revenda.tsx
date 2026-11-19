@@ -27,6 +27,9 @@ import {
 import { ResellerRegistrationLinks } from "@/components/ResellerRegistrationLinks";
 import { MasterReferralLink } from "@/components/MasterReferralLink";
 import { CreditPurchaseOptions, formatCreditPrice } from "@/components/CreditPurchaseOptions";
+import { CreditPixDialog } from "@/components/CreditPixDialog";
+import { createCreditPix, resumeCreditPix } from "@/lib/mercado-pago.functions";
+import type { PixCheckout } from "@/lib/mercado-pago";
 import { ResellerPlanSummary } from "@/components/ResellerPlanSummary";
 import { maskVerificationPhone } from "@/lib/phone-verification";
 import iconAsset from "@/assets/uplist_mark.png.asset.json";
@@ -161,7 +164,9 @@ function MasterPanel({ userId }: { userId: string }) {
   const activate = useServerFn(activateReseller);
   const send = useServerFn(sendResellerInvite);
   const cancel = useServerFn(cancelResellerInvite);
-  const request = useServerFn(requestMasterCredits);
+  const request = useServerFn(createCreditPix);
+  const resumePix = useServerFn(resumeCreditPix);
+  const [pix, setPix] = useState<PixCheckout | null>(null);
   const editContact = useServerFn(editResellerClientContact);
   const removeClient = useServerFn(removeResellerClient);
   const [removing, setRemoving] = useState<Account | null>(null);
@@ -619,6 +624,7 @@ function MasterPanel({ userId }: { userId: string }) {
                       <th className="p-3">Valor</th>
                       <th className="p-3">Status</th>
                       <th className="p-3">Data</th>
+                      <th className="p-3">Pagamento</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -642,6 +648,9 @@ function MasterPanel({ userId }: { userId: string }) {
                         </td>
                         <td data-label="Data" className="p-3">
                           {fmtDate(o.created_at)}
+                        </td>
+                        <td data-label="Pagamento" className="p-3">
+                          {o.payment_provider === "mercado_pago" && o.status === "pending" && <Button variant="outline" size="sm" disabled={busy || suspended} onClick={() => run(async () => setPix(await resumePix({ data: { orderId: o.id } })), "Pedido consultado.")}>Abrir Pix</Button>}
                         </td>
                       </tr>
                     ))}
@@ -702,9 +711,9 @@ function MasterPanel({ userId }: { userId: string }) {
       <Dialog open={!!purchase} onOpenChange={(o) => !o && !busy && setPurchase(null)}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Solicitar créditos</DialogTitle>
+            <DialogTitle>Comprar créditos via Pix</DialogTitle>
             <DialogDescription>
-              O pedido não altera seu saldo. Combine o pagamento diretamente com o Owner.
+              Os créditos serão liberados após a confirmação do Mercado Pago.
             </DialogDescription>
           </DialogHeader>
           {purchase && (
@@ -729,16 +738,17 @@ function MasterPanel({ userId }: { userId: string }) {
               onClick={async () => {
                 if (
                   purchase &&
-                  (await run(() => request({ data: purchase }), "Pedido enviado ao Owner."))
+                  (await run(async () => setPix(await request({ data: purchase })), "Pix gerado."))
                 )
                   setPurchase(null);
               }}
             >
-              Confirmar pedido
+              {busy && <Loader2 className="h-4 w-4 animate-spin" />}Gerar Pix
             </Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      {pix && <CreditPixDialog key={pix.orderId} initial={pix} onClose={() => setPix(null)} onPaid={() => { void cache.invalidateQueries({ queryKey: panelKey }); }} />}
       <Dialog open={!!confirm} onOpenChange={(o) => !o && !busy && setConfirm(null)}>
         <DialogContent>
           <DialogHeader>
