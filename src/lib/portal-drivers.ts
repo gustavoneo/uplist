@@ -1,6 +1,6 @@
 // Browser-safe description of which apps have a direct portal integration.
 
-export type DriverFamily = "mkas" | "bob" | "quick" | "abe" | "epic" | "ib-pro" | "ative" | "vu";
+export type DriverFamily = "mkas" | "bob" | "quick" | "abe" | "epic" | "ib-pro" | "ative" | "vu" | "king";
 
 export interface PortalDriver {
   family: DriverFamily;
@@ -27,6 +27,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "bob-player": { family: "bob", host: "https://bobplayer.com", referer: "https://bobplayer.com/login", macCase: "lower" },
   "bob-premium": { family: "bob", host: "https://bobtvpremium.com", referer: "https://bobtvpremium.com/device/login", macCase: "lower", deviceBound: true },
   "ibo-xplayer": { family: "bob", host: "https://iboxxplayer.com", referer: "https://iboxxplayer.com/device/login", macCase: "upper", deviceBound: true },
+  "king-4k": { family: "king", host: "https://king4kplayer.com", referer: "https://king4kplayer.com/manage-playlist-mac", macCase: "upper", uploadPage: true, macOnly: true },
   "ibo-player": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
   "ibo-player-pro": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
   "ibo-pro-player": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
@@ -81,6 +82,8 @@ export const getDriver = (appId: string): PortalDriver | undefined => PORTAL_DRI
 export const isUploadOnlyApp = (appId: string): boolean => getDriver(appId)?.uploadPage === true;
 
 export const needsCaptcha = (appId: string) => getDriver(appId)?.family === "bob";
+/** Portals that ask for a fresh verification code on every playlist send instead of at login. */
+export const needsCaptchaPerSave = (appId: string) => getDriver(appId)?.family === "king";
 export const needsDeviceKey = (appId: string) => !getDriver(appId)?.macOnly;
 
 export function macFor(driver: PortalDriver, mac: string) {

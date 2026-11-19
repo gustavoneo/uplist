@@ -264,6 +264,44 @@ async function abe(d: PortalDriver, data: Input, mac: string) {
   }
 }
 
+// ---------- KING 4K (MAC only, verification code on every send) ----------
+async function king(d: PortalDriver, data: Input, mac: string) {
+  const h = d.host;
+  const headers = (cookie?: string): Record<string, string> => ({ Origin: h, Referer: d.referer ?? h, "X-Client-Origin": h, "X-Site-Key": "king4k", ...(cookie ? { Cookie: cookie } : {}) });
+  switch (data.action) {
+    case "captcha": {
+      const r = await call(`${h}/frontend/captcha/generate`, { headers: headers() });
+      const b = r.body as Record<string, unknown> | null;
+      const svg = b && typeof b["svg"] === "string" ? cleanSvg(b["svg"]) : null;
+      const token = b && typeof b["token"] === "string" ? b["token"] : "";
+      if (!r.ok || !svg || !token) return fail(r, "Não foi possível gerar o código de verificação");
+      return { ok: true as const, svg, captchaToken: token, cookie: r.cookies.join("; ") };
+    }
+    case "login":
+      // The portal has no login: each send carries the MAC and its own verification code.
+      return { ok: true as const, token: UPLOAD_SESSION, expires: null };
+    case "list":
+      return { ok: true as const, playlists: [] };
+    case "save": {
+      const p = data.playlist;
+      if (!p) return { ok: false as const, error: "Dados da playlist ausentes." };
+      if (p.id) return { ok: false as const, error: "Este app não permite editar listas pelo site. Envie uma nova lista ou edite na TV." };
+      if (p.pin) return { ok: false as const, error: "Este app não oferece proteção por PIN no envio pelo site." };
+      if (!data.captcha?.trim() || !data.captchaToken) return { ok: false as const, error: "Código de verificação ausente. Tente enviar novamente." };
+      const r = await call(`${h}/frontend/device/savePlaylistByMacOnly`, {
+        method: "POST", manual: true, headers: headers(data.cookie),
+        json: { mac_address: mac, current_playlist_url_id: -1, playlist_name: p.name.trim(), playlist_url: p.url.trim(), captcha: data.captcha.trim().toUpperCase(), token: data.captchaToken },
+      });
+      if (failed(r)) return fail(r, "Não foi possível enviar a lista");
+      return { ok: true as const };
+    }
+    case "delete":
+      return { ok: false as const, error: "Este app só apaga todas as listas de uma vez pelo site. Exclua direto na TV." };
+    default:
+      return { ok: false as const, error: "Ação não suportada." };
+  }
+}
+
 // ---------- "Upload Playlist" page (MAC + Device Key, no login) ----------
 async function uploadPage(d: PortalDriver, data: Input, mac: string) {
   const h = d.host;
@@ -399,6 +437,7 @@ export const portalAction = createServerFn({ method: "POST" })
       if (driver.family === "epic") return await epicPortal(driver.host, data, mac, call);
       if (driver.family === "mkas") return await mkas(driver, data, mac);
       if (driver.family === "bob") return await bob(driver, data, mac);
+      if (driver.family === "king") return await king(driver, data, mac);
       if (driver.family === "abe") return await abe(driver, data, mac);
       return await quick(driver, data, mac);
     } catch (e) {

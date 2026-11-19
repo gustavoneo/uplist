@@ -1,3 +1,4 @@
+import king4kLogo from "@/assets/activation-logos/king-4k.asset.json";
 import iboXPlayerLogo from "@/assets/ibo-xplayer-logo.png.asset.json";
 import assistPlusLogo from "@/assets/assist-plus-logo-square.png.asset.json";
 import duplexPlayLogo from "@/assets/iptv-duplex-play-logo-square.png.asset.json";
@@ -468,8 +469,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "king-4k",
   "name": "KING 4K",
-  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052121388x289809605160988600/King%204K.png",
-  "direct": false
+  "logo": king4kLogo.url,
+  "direct": true
  },
  {
   "id": "king-4k-ott-player",
