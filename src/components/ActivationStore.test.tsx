@@ -32,6 +32,19 @@ it("filters the storefront and restores the apps when the search is cleared", ()
   expect(screen.getByRole("heading", { name: "IBO PLAYER" })).toBeInTheDocument();
 });
 
+it("shows the available app count at the start of the storefront and narrows it while searching", () => {
+  render(<ActivationStorefront apps={[
+    { slug: "bob-player", name: "BOB PLAYER", salePrice: 11 },
+    { slug: "ibo-player", name: "IBO PLAYER", salePrice: 12 },
+    { slug: "vu-player", name: "VU PLAYER", salePrice: 13 },
+  ]} />);
+  expect(screen.getByText("3 aplicativos disponíveis")).toBeInTheDocument();
+  fireEvent.change(screen.getByRole("textbox", { name: "Buscar aplicativo na loja" }), { target: { value: "player" } });
+  expect(screen.getByText("3 de 3 aplicativos")).toBeInTheDocument();
+  fireEvent.change(screen.getByRole("textbox", { name: "Buscar aplicativo na loja" }), { target: { value: "bob" } });
+  expect(screen.getByText("1 de 3 aplicativos")).toBeInTheDocument();
+});
+
 it("selects the whole catalog even during a filtered search and retains custom prices in preview", async () => {
   const initial: ActivationPreference[] = [{ slug: "bob-player", enabled: false, salePrice: 27, costPrice: 8 }];
   mocks.selectAll.mockResolvedValue(selectAllActivationApps(initial));

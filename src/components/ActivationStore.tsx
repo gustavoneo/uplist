@@ -91,7 +91,10 @@ export function ActivationStorefront({ apps, previewAllowed = false, activationS
   const [selectedApp, setSelectedApp] = useState<ActivationApp | null>(null);
   const [search, setSearch] = useState("");
   const filtered = filterActivationApps(apps, search);
+  const total = apps.length;
+  const countLabel = total === 1 ? "aplicativo disponível" : "aplicativos disponíveis";
   return <>
+    <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-primary/40 bg-primary/10 px-3 py-1.5 text-sm font-bold text-primary"><Store className="h-4 w-4 shrink-0" />{search ? `${filtered.length} de ${total} ${total === 1 ? "aplicativo" : "aplicativos"}` : `${total} ${countLabel}`}</p>
     <div className="relative mb-4"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input aria-label="Buscar aplicativo na loja" placeholder="Buscar aplicativo..." value={search} onChange={(event) => setSearch(event.target.value)} className="pl-9" /></div>
     <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-4">{filtered.map((app) => {
       const lifetime = app.slug.includes("vitalicio");
