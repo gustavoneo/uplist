@@ -18,6 +18,7 @@ import { Route as AuthenticatedBackupsRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
 import { Route as AuthenticatedDnsPropriaRouteImport } from './routes/_authenticated/dns-propria'
 import { Route as AuthenticatedHistoricoAtivacoesRouteImport } from './routes/_authenticated/historico-ativacoes'
+import { Route as AuthenticatedHistoricoVendasRouteImport } from './routes/_authenticated/historico-vendas'
 import { Route as AuthenticatedLojaAppsRouteImport } from './routes/_authenticated/loja-apps'
 import { Route as AuthenticatedM3uRouteImport } from './routes/_authenticated/m3u'
 import { Route as AuthenticatedManualAppsRouteImport } from './routes/_authenticated/manual-apps'
@@ -81,6 +82,12 @@ const AuthenticatedHistoricoAtivacoesRoute =
   AuthenticatedHistoricoAtivacoesRouteImport.update({
     id: '/historico-ativacoes',
     path: '/historico-ativacoes',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
+const AuthenticatedHistoricoVendasRoute =
+  AuthenticatedHistoricoVendasRouteImport.update({
+    id: '/historico-vendas',
+    path: '/historico-vendas',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
 const AuthenticatedLojaAppsRoute = AuthenticatedLojaAppsRouteImport.update({
@@ -193,6 +200,7 @@ export interface FileRoutesByFullPath {
   '/clientes': typeof AuthenticatedClientesRoute
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/historico-ativacoes': typeof AuthenticatedHistoricoAtivacoesRoute
+  '/historico-vendas': typeof AuthenticatedHistoricoVendasRoute
   '/loja-apps': typeof AuthenticatedLojaAppsRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/manual-apps': typeof AuthenticatedManualAppsRoute
@@ -221,6 +229,7 @@ export interface FileRoutesByTo {
   '/clientes': typeof AuthenticatedClientesRoute
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/historico-ativacoes': typeof AuthenticatedHistoricoAtivacoesRoute
+  '/historico-vendas': typeof AuthenticatedHistoricoVendasRoute
   '/loja-apps': typeof AuthenticatedLojaAppsRoute
   '/m3u': typeof AuthenticatedM3uRoute
   '/manual-apps': typeof AuthenticatedManualAppsRoute
@@ -251,6 +260,7 @@ export interface FileRoutesById {
   '/_authenticated/clientes': typeof AuthenticatedClientesRoute
   '/_authenticated/dns-propria': typeof AuthenticatedDnsPropriaRoute
   '/_authenticated/historico-ativacoes': typeof AuthenticatedHistoricoAtivacoesRoute
+  '/_authenticated/historico-vendas': typeof AuthenticatedHistoricoVendasRoute
   '/_authenticated/loja-apps': typeof AuthenticatedLojaAppsRoute
   '/_authenticated/m3u': typeof AuthenticatedM3uRoute
   '/_authenticated/manual-apps': typeof AuthenticatedManualAppsRoute
@@ -283,6 +293,7 @@ export interface FileRouteTypes {
     | '/clientes'
     | '/dns-propria'
     | '/historico-ativacoes'
+    | '/historico-vendas'
     | '/loja-apps'
     | '/m3u'
     | '/manual-apps'
@@ -311,6 +322,7 @@ export interface FileRouteTypes {
     | '/clientes'
     | '/dns-propria'
     | '/historico-ativacoes'
+    | '/historico-vendas'
     | '/loja-apps'
     | '/m3u'
     | '/manual-apps'
@@ -340,6 +352,7 @@ export interface FileRouteTypes {
     | '/_authenticated/clientes'
     | '/_authenticated/dns-propria'
     | '/_authenticated/historico-ativacoes'
+    | '/_authenticated/historico-vendas'
     | '/_authenticated/loja-apps'
     | '/_authenticated/m3u'
     | '/_authenticated/manual-apps'
@@ -435,6 +448,13 @@ declare module '@tanstack/react-router' {
       path: '/historico-ativacoes'
       fullPath: '/historico-ativacoes'
       preLoaderRoute: typeof AuthenticatedHistoricoAtivacoesRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/historico-vendas': {
+      id: '/_authenticated/historico-vendas'
+      path: '/historico-vendas'
+      fullPath: '/historico-vendas'
+      preLoaderRoute: typeof AuthenticatedHistoricoVendasRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/loja-apps': {
@@ -595,6 +615,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedClientesRoute: typeof AuthenticatedClientesRoute
   AuthenticatedDnsPropriaRoute: typeof AuthenticatedDnsPropriaRoute
   AuthenticatedHistoricoAtivacoesRoute: typeof AuthenticatedHistoricoAtivacoesRoute
+  AuthenticatedHistoricoVendasRoute: typeof AuthenticatedHistoricoVendasRoute
   AuthenticatedLojaAppsRoute: typeof AuthenticatedLojaAppsRoute
   AuthenticatedM3uRoute: typeof AuthenticatedM3uRoute
   AuthenticatedManualAppsRoute: typeof AuthenticatedManualAppsRoute
@@ -615,6 +636,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedClientesRoute: AuthenticatedClientesRoute,
   AuthenticatedDnsPropriaRoute: AuthenticatedDnsPropriaRoute,
   AuthenticatedHistoricoAtivacoesRoute: AuthenticatedHistoricoAtivacoesRoute,
+  AuthenticatedHistoricoVendasRoute: AuthenticatedHistoricoVendasRoute,
   AuthenticatedLojaAppsRoute: AuthenticatedLojaAppsRoute,
   AuthenticatedM3uRoute: AuthenticatedM3uRoute,
   AuthenticatedManualAppsRoute: AuthenticatedManualAppsRoute,

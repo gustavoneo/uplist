@@ -1,3 +1,9 @@
+# Store sales history and Pix
+- [x] Separate sales and supplier payments from the app catalog in an Owner-only history page; customer activation history remains individual.
+- [x] Add scan-ready QR codes to sale Pix and supplier Pix; expose the supplier payment immediately after the Owner requests it following confirmed sale payment.
+- [x] 21 focused regressions passed and preview build OK; direct history entry redirects to auth without runtime errors. Reported Window identifiers are absent from source.
+- [ ] Verify signed-in Owner history, QR scanning and real paid supplier activation — blocked: requester has no matching app account for authorized session minting; no real payment authorized. Customer self-service remains disabled and online release requires publication.
+
 # Activation customer registration
 - [x] Restore optional Device Key and persist it privately with the sale; supplier payload remains MAC-only.
 - [x] Register a new customer/device only after supplier PAID + ACTIVATED through an owner-locked RPC, preserving existing records and allowing safe rechecks.

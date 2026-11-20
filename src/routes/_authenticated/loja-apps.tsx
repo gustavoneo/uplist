@@ -8,8 +8,6 @@ import { getAdminAccess } from "@/lib/admin.functions";
 import { areaAvailable } from "@/lib/admin";
 import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
 import { readGerenciaConnection } from "@/lib/gerencia-clientes.functions";
-import { GerenciaActivationOrders } from "@/components/GerenciaActivationOrders";
-import { ActivationSaleOrders } from "@/components/ActivationSaleOrders";
 
 const options = (userId: string) => queryOptions({ queryKey: ["activation-storefront", userId], queryFn: () => readActivationStorefront() });
 export const Route = createFileRoute("/_authenticated/loja-apps")({
@@ -31,10 +29,8 @@ function Store({ userId, master }: { userId: string; master: boolean }) {
   const connection = useQuery({ queryKey: ["gerencia-connection", userId], queryFn: () => readGerenciaConnection(), enabled: master, retry: false });
   const slugs = connection.data?.connected && !connection.data.paused ? connection.data.apps.filter((app) => !app.slug.includes("vitalicio")).map((app) => app.slug) : [];
   return <div className="space-y-6">
-    <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-extrabold">Loja de Apps</h1><p className="mt-1 text-sm text-muted-foreground">Aplicativos disponíveis para ativação</p></div><div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/historico-ativacoes"><History className="h-4 w-4" /> Histórico</Link></Button>{master && <Button asChild variant="outline"><Link to="/owner/apps"><Settings2 className="h-4 w-4" /> Gerenciar apps e custos</Link></Button>}</div></header>
+    <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-extrabold">Loja de Apps</h1><p className="mt-1 text-sm text-muted-foreground">Aplicativos disponíveis para ativação</p></div><div className="flex flex-wrap gap-2"><Button asChild variant="outline"><Link to="/historico-ativacoes"><History className="h-4 w-4" /> Ativações</Link></Button>{master && <><Button asChild variant="outline"><Link to="/historico-vendas"><History className="h-4 w-4" /> Histórico de vendas</Link></Button><Button asChild variant="outline"><Link to="/owner/apps"><Settings2 className="h-4 w-4" /> Gerenciar apps e custos</Link></Button></>}</div></header>
     {master && <p className="text-sm text-muted-foreground">{connection.isPending ? "Conferindo Gerencia Clientes…" : connection.isError ? "Gerencia Clientes indisponível. Confira o token e a assinatura no fornecedor." : connection.data?.paused ? "Fornecedor com ativações pausadas." : connection.data?.connected ? "Gerencia Clientes conectado · Ativação anual por MAC exclusiva do Owner" : "Token do Gerencia Clientes não configurado."}</p>}
     <ActivationStorefront apps={data} previewAllowed={master} activationSlugs={slugs} />
-    {master && <ActivationSaleOrders userId={userId} />}
-    {master && <GerenciaActivationOrders userId={userId} />}
   </div>;
 }

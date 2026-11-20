@@ -6,6 +6,7 @@ import { toast } from "sonner";
 import { Button } from "./ui/button";
 import { readGerenciaOrders, refreshGerenciaActivation } from "@/lib/gerencia-clientes.functions";
 import type { SupplierOrder } from "@/lib/gerencia-clientes";
+import { ActivationPixCode } from "./ActivationPixCode";
 
 export function SupplierOrderDetails({ order: original }: { order: SupplierOrder }) {
   const refresh = useServerFn(refreshGerenciaActivation);
@@ -29,15 +30,13 @@ export function SupplierOrderDetails({ order: original }: { order: SupplierOrder
   }
   const activated = order.payment_status === "PAID" && order.activation_status === "ACTIVATED";
   const labels: Record<string, string> = { UNKNOWN: "A confirmar", PENDING: "Pendente", PAID: "Pago", CANCELLED: "Cancelado", SUBMITTING: "Envio iniciado", UNCERTAIN: "Resposta incerta — confira no fornecedor", PAID_WAITING: "Pago, aguardando ativação", ACTIVATED: "Ativado", FAILED: "Falhou", PROCESSING: "Processando" };
-  const qr = order.pix_qr_code;
-  const qrSrc = qr && (/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(qr) ? qr : /^[A-Za-z0-9+/=]+$/.test(qr) ? `data:image/png;base64,${qr}` : null);
   return <div className="space-y-3">
     {live.isError && <p className="text-xs text-destructive">Consulta indisponível. O pedido não foi reenviado.</p>}
     <p className="break-words text-sm">Pagamento: {labels[order.payment_status] ?? "Em análise"} · Ativação: {labels[order.activation_status] ?? "Em análise"}</p>
     {order.amount !== null && <p className="font-bold">Pix do fornecedor: {Number(order.amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>}
     {order.payment_expires_at && <p className="text-xs text-muted-foreground">Vencimento do Pix: {new Date(order.payment_expires_at).toLocaleString("pt-BR")}</p>}
     {!activated && order.payment_status !== "PAID" && order.payment_status !== "CANCELLED" && order.pix_code && <>
-      {qrSrc && <img src={qrSrc} alt="QR Code Pix do fornecedor" className="mx-auto h-44 w-44 object-contain" />}
+      <ActivationPixCode code={order.pix_code} title="QR Code Pix do fornecedor" />
       <code className="block max-h-32 overflow-y-auto whitespace-pre-wrap break-all rounded-md bg-muted p-3 text-xs select-all">{order.pix_code}</code>
       <Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(order.pix_code ?? ""); toast.success("Pix copiado"); } catch { toast.error("Selecione e copie o código Pix."); } }}><Copy className="h-4 w-4" />Copiar Pix</Button>
     </>}
