@@ -1,3 +1,7 @@
+# Activation customer device lookup
+- [x] Fill the selected app's MAC from an existing customer; require device choice when multiple matching devices exist and never use another app's MAC.
+- [x] Thirteen focused tests and four isolated desktop/mobile light/dark selection/review flows pass; purchases and customer writes remain disabled. Preview build OK; implementAttachedRequirements absent from source. Live signed-in lookup remains covered by the existing verification blocker below, not claimed as tested.
+
 # Activation customer lookup and history page
 - [x] Reuse caller-owned customer search in activation preparation; selecting a match fills name/phone without changing customer records or overwriting MAC.
 - [x] Add private history page with search, app/expiry filters, ordering, real counts/ranking and printable receipt with saved name/phone/app/MAC; retain unknown legacy fields without inventing expiry or payment details.
