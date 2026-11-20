@@ -10,15 +10,24 @@ describe("private activation store preparation", () => {
     expect(activationCatalog([{ slug: "bob-player", enabled: true, salePrice: 30 }]).find((app) => app.slug === "bob-player")?.enabled).toBe(true);
     expect(activationPurchasesEnabled()).toBe(false);
   });
-  it("uses all 195 official apps with example sale prices and default off", () => {
+  it("uses all 200 supplied apps with cost plus R$ 5 sale prices and default off", () => {
     const apps = activationCatalog();
-    expect(apps).toHaveLength(195);
-    expect(new Set(apps.map((app) => app.slug)).size).toBe(195);
-    expect(apps.every((app) => !app.enabled && [11, 11.5, 12].includes(app.salePrice))).toBe(true);
-    expect(apps.find((app) => app.slug === "bob-player")).toMatchObject({ costPrice: 11.5, salePrice: 11 });
+    expect(apps).toHaveLength(200);
+    expect(new Set(apps.map((app) => app.slug)).size).toBe(200);
+    expect(apps.every((app) => !app.enabled && app.salePrice === app.costPrice + 5)).toBe(true);
+    expect(apps.find((app) => app.slug === "bob-player")).toMatchObject({ costPrice: 11.5, salePrice: 16.5 });
+    expect(apps.find((app) => app.slug === "a-plus-player")).toMatchObject({ costPrice: 11, salePrice: 16 });
+    expect(apps.find((app) => app.slug === "ai-player")).toMatchObject({ costPrice: 12.5, salePrice: 17.5 });
+    expect(apps.find((app) => app.slug === "fenix-player")).toMatchObject({ costPrice: 15, salePrice: 20 });
+    expect(apps.find((app) => app.slug === "duplecast-iptv")).toMatchObject({ costPrice: 21.5, salePrice: 26.5 });
   });
-  it("accepts preferences for the complete 195-app catalog", () => {
-    expect(activationPreferences.parse(activationCatalog().map(({ slug, enabled, salePrice }) => ({ slug, enabled, salePrice })))).toHaveLength(195);
+  it("accepts preferences for the complete 200-app catalog", () => {
+    expect(activationPreferences.parse(activationCatalog().map(({ slug, enabled, salePrice }) => ({ slug, enabled, salePrice })))).toHaveLength(200);
+  });
+  it("adds the five supplied apps at R$ 11 cost and R$ 16 sale without automatic selection", () => {
+    for (const slug of ["box-player-pro", "redcine", "foco-xplay-pro", "fun-play-pro", "nuvtv"]) {
+      expect(activationCatalog().find((app) => app.slug === slug)).toMatchObject({ costPrice: 11, salePrice: 16, enabled: false, released: true });
+    }
   });
   it("retains historical preferences without exposing retired apps or permitting new edits", () => {
     const rows = activationPreferences.parse([{ slug: "clouddy", enabled: true, salePrice: 50 }, { slug: "assist-pro", enabled: true, salePrice: 45 }]);
@@ -27,10 +36,10 @@ describe("private activation store preparation", () => {
     expect(activationCatalog(rows).find((app) => app.slug === "assist-pro")).toMatchObject({ enabled: true, salePrice: 45, costPrice: 11, released: true });
     expect(activationPreference.safeParse(rows[0]).success).toBe(false);
   });
-  it("allows the Owner to select every one of the 195 official apps", () => {
+  it("allows the Owner to select every one of the 200 official apps", () => {
     const rows = activationCatalog().map(({ slug, salePrice }) => activationPreference.parse({ slug, enabled: true, salePrice }));
-    expect(rows).toHaveLength(195);
-    expect(activationCatalog(rows).filter((app) => app.enabled)).toHaveLength(195);
+    expect(rows).toHaveLength(200);
+    expect(activationCatalog(rows).filter((app) => app.enabled)).toHaveLength(200);
     expect(activationPreference.safeParse({ slug: "assist-pro", enabled: true, salePrice: 30 }).success).toBe(true);
     expect(activationStoreAudience()).toBe("owner");
   });

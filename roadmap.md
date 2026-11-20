@@ -1,3 +1,8 @@
+# Supplier catalog prices
+- [x] Import the supplied 200-app catalog and five original logos; default sale prices are supplier cost + R$ 5, editable afterward.
+- [x] Update all 18 existing Owner preferences to supplied cost + R$ 5, preserving all 18 selections; database readback confirms every margin. Nineteen regressions pass, five logos return HTTP 200 and preview build OK; reported executeAttachedConfig absent from source. Purchases remain disabled.
+- [ ] Verify saved prices through the actual Owner screen — blocked: requester has no matching auth account; authorized session mint failed and page redirects to /auth.
+
 # App activation form
 - [x] Prepare Owner-only light/dark activation modal with MAC, optional Device Key/name/phone and validation/review; preserve disabled purchases and existing customer records.
 - [x] Eleven validation/store regressions pass; isolated interactive review and six light/dark desktop/mobile checks pass without horizontal overflow; screenshots inspected and build OK. Real Owner entry unverified: requester has no matching account for session minting. Reported runAttachedTask absent from current source.
