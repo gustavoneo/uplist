@@ -1,6 +1,7 @@
 # Activation customer device lookup
 - [x] Fill the selected app's MAC from an existing customer; require device choice when multiple matching devices exist and never use another app's MAC.
 - [x] Thirteen focused tests and four isolated desktop/mobile light/dark selection/review flows pass; purchases and customer writes remain disabled. Preview build OK; implementAttachedRequirements absent from source. Live signed-in lookup remains covered by the existing verification blocker below, not claimed as tested.
+- [x] Reviewed all 200 current catalog items from storefront search through customer selection, exact app MAC/no-match and disabled review: 800 isolated desktop/mobile light/dark flows passed. Authenticated temporary account reached /loja-apps; requester has no matching auth account, so real Owner customer read remains unverified. No live customer or activation records changed.
 
 # Activation customer lookup and history page
 - [x] Reuse caller-owned customer search in activation preparation; selecting a match fills name/phone without changing customer records or overwriting MAC.
