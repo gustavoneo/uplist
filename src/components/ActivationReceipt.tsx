@@ -33,7 +33,7 @@ export function ActivationReceipt({ entry, onClose }: { entry: ActivationHistory
   const [wa, setWa] = useState((entry.customerPhone ?? "").replace(/\D/g, ""));
   const logo = useMemo(() => activationLogoUrl(entry.appName), [entry.appName]);
   const money = Number(f.price.replace(",", ".") || 0).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
-  const text = [`✅ *Comprovante de ativação*`, `📱 Aplicativo: ${f.app}`, `🔢 MAC: ${f.mac}`, f.code && `🔑 Código: ${f.code}`, f.name && `👤 Cliente: ${f.name}`, f.phone && `📞 Telefone: ${f.phone}`, `📅 Ativação: ${f.activated}`, `⏳ Válido até: ${f.expires}`, `💰 Valor: ${money}`].filter(Boolean).join("\n");
+  const text = [`✅ *Comprovante de ativação*`, `📱 Aplicativo: ${f.app}`, `🔢 MAC: ${f.mac}`, f.code && `🔑 Código: ${f.code}`, f.name && `👤 Cliente: ${f.name}`, f.phone && `📞 Telefone: ${f.phone}`, `📅 Ativação: ${f.activated}`, `⏳ Válido até: ${f.expires}`, f.price.trim() && `💰 Valor: ${money}`].filter(Boolean).join("\n");
 
   const image = async () => {
     const url = await toPng(ref.current!, { pixelRatio: 3, cacheBust: true });
@@ -67,8 +67,8 @@ export function ActivationReceipt({ entry, onClose }: { entry: ActivationHistory
       <Button size="sm" variant="secondary" onClick={async () => { if (!(await share("both"))) await copyText(); }}><Share2 className="h-4 w-4" />Copiar</Button>
     </div>
     <div ref={ref} className="rounded-xl border border-primary/40 bg-card p-5 text-card-foreground">
-      <div className="mx-auto grid h-20 w-20 place-items-center overflow-hidden rounded-2xl border border-border bg-background p-2">
-        {logo ? <img src={logo} alt={f.app} crossOrigin="anonymous" className="h-full w-full object-contain" /> : <ImageOff className="h-6 w-6 text-muted-foreground" />}
+      <div className="mx-auto grid h-20 w-20 place-items-center overflow-hidden rounded-2xl border border-border bg-background">
+        {logo ? <img src={logo} alt={f.app} crossOrigin="anonymous" className="h-full w-full object-cover" /> : <ImageOff className="h-6 w-6 text-muted-foreground" />}
       </div>
       <h2 className="mt-3 text-center text-xl font-extrabold">{f.app}</h2>
       <p className="mx-auto mt-2 flex w-fit items-center gap-1 rounded-full border border-success/40 bg-success/10 px-3 py-0.5 text-xs font-semibold text-success"><CheckCircle2 className="h-3.5 w-3.5" />Ativado</p>
@@ -79,7 +79,7 @@ export function ActivationReceipt({ entry, onClose }: { entry: ActivationHistory
         {f.phone && row(<Phone className="h-3.5 w-3.5" />, "Telefone", f.phone)}
         {row(<CalendarDays className="h-3.5 w-3.5" />, "Data da Ativação", f.activated)}
         {row(null, "Válido até", f.expires, "text-success")}
-        {row(<DollarSign className="h-3.5 w-3.5 text-warning" />, "Valor Cobrado", money, "text-warning")}
+        {f.price.trim() && row(<DollarSign className="h-3.5 w-3.5 text-warning" />, "Valor Cobrado", money, "text-warning")}
       </div>
       <p className="mt-3 rounded-lg border border-border py-1.5 text-center text-xs text-muted-foreground">Comprovante gerado em {f.generated}</p>
     </div>
