@@ -28,7 +28,7 @@ export const createActivationSalePix = createServerFn({ method: "POST" }).middle
   const profile = await context.supabase.from("profiles").select("email").eq("id", context.userId).single();
   if (profile.error || !profile.data?.email) throw new Error("Não foi possível identificar a conta para cobrança.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const inserted = await supabaseAdmin.from("activation_sale_orders").insert({ user_id: context.userId, owner_id: context.userId, request_id: data.requestId, app_slug: app.slug, app_name: app.name, mac: data.fields.mac, customer_name: data.fields.name, customer_phone: data.fields.phone, amount_cents: Math.round(app.salePrice * 100) }).select("*").single();
+  const inserted = await supabaseAdmin.from("activation_sale_orders").insert({ user_id: context.userId, owner_id: context.userId, request_id: data.requestId, app_slug: app.slug, app_name: app.name, mac: data.fields.mac, device_key: data.fields.deviceKey, customer_name: data.fields.name, customer_phone: data.fields.phone, amount_cents: Math.round(app.salePrice * 100) }).select("*").single();
   let order = inserted.data;
   if (inserted.error) {
     if (inserted.error.code !== "23505") throw new Error("Nenhuma cobrança foi enviada; não foi possível salvar a venda.");

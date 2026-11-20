@@ -6,6 +6,7 @@ import { ACTIVATION_STORE_KEY, activationCatalog, activationPreferences } from "
 import { gerenciaRequest } from "./gerencia-clientes.server";
 import { supplierActivationInput, supplierActivationPayload, supplierActivationConfirmed, supplierAppsSchema, supplierPixSchema, supplierStatusSchema } from "./gerencia-clientes";
 import { requirePaidSale } from "./activation-sale";
+import { activationDeviceAppId } from "./activation-customer-devices";
 
 export const readGerenciaConnection = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
@@ -82,5 +83,9 @@ export const refreshGerenciaActivation = createServerFn({ method: "POST" }).midd
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const saved = await supabaseAdmin.from("activation_supplier_orders").update({ payment_status: status.paymentStatus, activation_status: status.activationStatus, activated_at: activatedAt, activation_expires_at: status.activationExpires ?? own.data.activation_expires_at, updated_at: new Date().toISOString() }).eq("id", own.data.id).eq("user_id", context.userId).select("*").single();
   if (saved.error) throw new Error("Não foi possível atualizar o pedido.");
+  if (supplierActivationConfirmed(status)) {
+    const registered = await context.supabase.rpc("register_confirmed_activation_customer", { _order_id: own.data.id, _app_id: activationDeviceAppId(own.data.app_slug) });
+    if (registered.error) throw new Error("Ativação confirmada, mas o cadastro no UpLIST não foi salvo. Consulte novamente para tentar salvar o cadastro, sem reenviar a ativação.");
+  }
   return saved.data;
 });

@@ -22,6 +22,7 @@ export type Database = {
           created_at: string
           customer_name: string
           customer_phone: string
+          device_key: string
           expires_at: string
           external_id: string | null
           id: string
@@ -41,6 +42,7 @@ export type Database = {
           created_at?: string
           customer_name?: string
           customer_phone?: string
+          device_key?: string
           expires_at?: string
           external_id?: string | null
           id?: string
@@ -60,6 +62,7 @@ export type Database = {
           created_at?: string
           customer_name?: string
           customer_phone?: string
+          device_key?: string
           expires_at?: string
           external_id?: string | null
           id?: string
@@ -1266,6 +1269,10 @@ export type Database = {
       is_uplist_owner: { Args: never; Returns: boolean }
       master_usage_report: { Args: never; Returns: Json }
       record_feature_visit: { Args: { _area: string }; Returns: undefined }
+      register_confirmed_activation_customer: {
+        Args: { _app_id: string; _order_id: string }
+        Returns: string
+      }
       reseller_accept_master_invite: {
         Args: { _token: string }
         Returns: string

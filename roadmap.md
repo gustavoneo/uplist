@@ -1,3 +1,9 @@
+# Activation customer registration
+- [x] Restore optional Device Key and persist it privately with the sale; supplier payload remains MAC-only.
+- [x] Register a new customer/device only after supplier PAID + ACTIVATED through an owner-locked RPC, preserving existing records and allowing safe rechecks.
+- [x] 18 focused regressions passed; isolated mobile/light and desktop/dark form/review checks passed; current preview build OK. No payment, activation or real customer write performed.
+- [ ] Verify confirmed activation and customer readback in the real Owner session — blocked: --self has no matching account; no paid test activation authorized.
+
 # FUN PLAY PRO
 - [x] Inspect official portal contract: web login requires fresh human Turnstile verification; read/create/edit/delete playlist paths confirmed in public portal code. Never reuse supplied tokens or claim automated login.
 - [x] Add supplied logo and manual FUN PLAY PRO option with MAC/Device Key and official portal, distinct from FUNPLAY automatic adapter.

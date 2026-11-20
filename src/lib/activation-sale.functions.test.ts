@@ -29,3 +29,7 @@ it("keeps customer self-service blocked during the private Owner rollout", async
   await expect(createActivationSalePix(input)).rejects.toThrow("Owner");
   expect(m.request).not.toHaveBeenCalled(); expect(m.insert).not.toHaveBeenCalled();
 });
+it("retains Device Key privately with name, app, MAC and phone for later registration", async () => {
+  await createActivationSalePix({ data: { ...input.data, fields: { ...input.data.fields, deviceKey: "123456", phone: "21999991234" } } });
+  expect(m.insert).toHaveBeenCalledWith(expect.objectContaining({ device_key: "123456", customer_name: "Alice", customer_phone: "21999991234", app_slug: "bob-player", mac: "AA:BB:CC:DD:EE:FF" }));
+});

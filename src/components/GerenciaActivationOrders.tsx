@@ -17,6 +17,7 @@ export function SupplierOrderDetails({ order: original }: { order: SupplierOrder
     if (live.data?.payment_status === "PAID" && live.data.activation_status === "ACTIVATED") {
       void client.invalidateQueries({ queryKey: ["activation-history"] });
       void client.invalidateQueries({ queryKey: ["gerencia-orders"] });
+      void client.invalidateQueries({ queryKey: ["client-directory"] });
     }
   }, [live.data?.payment_status, live.data?.activation_status, client]);
   async function check() {

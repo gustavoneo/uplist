@@ -400,6 +400,13 @@
       "when": 1795147658104,
       "tag": "0056_activation_sale_pix",
       "breakpoints": true
+    },
+    {
+      "idx": 57,
+      "version": "7",
+      "when": 1795150033880,
+      "tag": "0057_activation_customer_device_key",
+      "breakpoints": true
     }
   ]
 }

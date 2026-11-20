@@ -1,4 +1,5 @@
 # Connected panels
+- Activation Device Key stays in private sale drafts; confirmed supplier refresh invokes the owner-locked registration RPC using apply_client_changes, skipping existing app/MAC devices to preserve saved records and prevent duplicates.
 - Activation commerce stays separate from TV adapters: private Owner sale Pix uses saved sale prices and the project Mercado Pago token; verified locked sale settlement precedes Owner-only supplier submission. Supplier Pix is never a customer payment; unique durable supplier orders prevent POST retries, and only supplier PAID + ACTIVATED appears in history. Customer self-service remains disabled; storefront never exposes costs.
 - Bulk catalog selection uses one authenticated Owner save derived from current stored prices, retaining historical preferences; never send 200 individual saves because partial completion would leave the selection inconsistent.
 - Commercial plan-change previews mirror the locked reseller_activate RPC; immutable requested plan/result expiry metadata makes upgrades replay-safe despite later renewals or edited descriptions.

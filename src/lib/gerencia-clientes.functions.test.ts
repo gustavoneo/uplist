@@ -1,12 +1,12 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ role: "owner", saleStatus: "paid", request: vi.fn(), insert: vi.fn(), update: vi.fn(), duplicate: false, from: vi.fn() }));
+const m = vi.hoisted(() => ({ role: "owner", saleStatus: "paid", request: vi.fn(), insert: vi.fn(), update: vi.fn(), duplicate: false, from: vi.fn(), rpc: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
-  const b = { middleware: () => b, inputValidator: () => b, handler: (fn: (args: unknown) => unknown) => (input?: { data: unknown }) => fn({ data: input?.data, context: { userId: "owner-a", supabase: { from: m.from } } }) }; return b;
+  const b = { middleware: () => b, inputValidator: () => b, handler: (fn: (args: unknown) => unknown) => (input?: { data: unknown }) => fn({ data: input?.data, context: { userId: "owner-a", supabase: { from: m.from, rpc: m.rpc } } }) }; return b;
 } }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 vi.mock("./gerencia-clientes.server", () => ({ gerenciaRequest: m.request }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: () => ({ insert: m.insert, update: m.update }) } }));
-import { createGerenciaActivation, readGerenciaConnection } from "./gerencia-clientes.functions";
+import { createGerenciaActivation, readGerenciaConnection, refreshGerenciaActivation } from "./gerencia-clientes.functions";
 const input = { data: { requestId: "00000000-0000-4000-8000-000000000001", appSlug: "bob-player", fields: { mac: "AA:BB:CC:DD:EE:FF", deviceKey: "", name: "Alice", phone: "21999991234" } } };
 beforeEach(() => {
   vi.clearAllMocks(); m.role = "owner"; m.saleStatus = "paid"; m.duplicate = false; vi.stubEnv("GERENCIA_CLIENTES_TOKEN", "test-only");
@@ -41,4 +41,13 @@ it("locks an ambiguous supplier response and does not register success", async (
   await expect(createGerenciaActivation(input)).rejects.toThrow("Não reenvie");
   expect(m.update).toHaveBeenCalledWith(expect.objectContaining({ activation_status: "UNCERTAIN" }));
   expect(m.request.mock.calls.filter((call) => call[1] === "activate")).toHaveLength(1);
+});
+it.each([['PENDING', 'PENDING', false], ['PAID', 'PAID_WAITING', false], ['PAID', 'ACTIVATED', true]])("registers only after supplier %s + %s", async (paymentStatus, activationStatus, shouldRegister) => {
+  const own = { id: "order-a", supplier_id: "supplier-id", app_slug: "bob-player", mac: "AA:BB:CC:DD:EE:FF", activated_at: "2026-11-20T04:00:00Z" };
+  m.from.mockImplementation((table: string) => { const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { role: "owner" }, error: null }), single: async () => ({ data: own, error: null }) }; return q; });
+  m.rpc.mockResolvedValue({ data: "created", error: null });
+  m.request.mockResolvedValue({ data: { paymentStatus, activationStatus } });
+  await refreshGerenciaActivation({ data: { id: own.id } });
+  if (shouldRegister) expect(m.rpc).toHaveBeenCalledWith("register_confirmed_activation_customer", { _order_id: "order-a", _app_id: "bob-player" });
+  else expect(m.rpc).not.toHaveBeenCalled();
 });
