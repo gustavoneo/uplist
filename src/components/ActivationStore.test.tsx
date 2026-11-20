@@ -5,6 +5,10 @@ import { activationCatalog, selectAllActivationApps, type ActivationPreference }
 
 const mocks = vi.hoisted(() => ({ selectAll: vi.fn(), save: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/admin.functions", () => ({ saveAreaSetting: vi.fn() }));
+vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
+vi.mock("@/lib/activation-order.functions", () => ({ hideActivationOrder: vi.fn() }));
+vi.mock("@/components/AdministrativeAccess", () => ({ useAdministrativeAccess: () => ({ settings: [], master: true, permissions: [] }) }));
 vi.mock("@/lib/activation-store.functions", () => ({ selectAllActivationPreferences: mocks.selectAll, saveActivationPreference: mocks.save }));
 vi.mock("@/lib/client-directory.functions", () => ({ readClientDirectory: vi.fn() }));
 vi.mock("@/lib/gerencia-clientes.functions", () => ({ createGerenciaActivation: vi.fn(), readGerenciaOrders: vi.fn(), refreshGerenciaActivation: vi.fn() }));
