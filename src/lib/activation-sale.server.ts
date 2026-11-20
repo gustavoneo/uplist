@@ -16,7 +16,10 @@ export async function recordSalePayment(payment: MpPayment) {
   if (result.error) throw new Error("Não foi possível confirmar o Pix da venda.");
   if (found.data.status !== "paid") {
     const after = await supabaseAdmin.from("activation_sale_orders").select("status").eq("id", found.data.id).maybeSingle();
-    if (after.data?.status === "paid") await notifyOwnerSalePaid(found.data);
+    if (after.data?.status === "paid") {
+      const sup = found.data.supplier_order_id ? await supabaseAdmin.from("activation_supplier_orders").select("amount,pix_code").eq("id", found.data.supplier_order_id).maybeSingle() : null;
+      await notifyOwnerSalePaid(found.data, sup?.data ?? null);
+    }
   }
   return true;
 }
