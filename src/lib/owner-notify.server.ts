@@ -9,10 +9,10 @@ export function buildSaleNotification(sale: { app_name: string; mac: string; cus
 
 export async function notifyOwnerSalePaid(sale: { app_name: string; mac: string; customer_name: string; amount_cents: number }) {
   const topic = process.env["NTFY_TOPIC"];
-  if (!topic || !/^[A-Za-z0-9_-]{6,64}$/.test(topic)) return;
+  if (!topic || topic.length > 64) return;
   const { title, body } = buildSaleNotification(sale);
   try {
-    await fetch(`https://ntfy.sh/${topic}`, {
+    await fetch(`https://ntfy.sh/${encodeURIComponent(topic.trim())}`, {
       method: "POST", redirect: "manual", body,
       headers: { Title: title, Priority: "high", Tags: "moneybag", Click: "https://uplist.site/historico-vendas" },
     });
