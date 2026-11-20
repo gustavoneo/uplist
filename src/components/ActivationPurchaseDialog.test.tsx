@@ -50,7 +50,7 @@ it("sends one reviewed Owner order despite repeated clicks and never sends durin
   render(<QueryClientProvider client={new QueryClient()}><ActivationPurchaseDialog app={{ slug: "bob-player", name: "BOB PLAYER", salePrice: 11 }} activationEnabled onClose={() => {}} /></QueryClientProvider>);
   fireEvent.change(screen.getByLabelText("Endereço MAC do dispositivo"), { target: { value: "AA:BB:CC:DD:EE:FF" } });
   fireEvent.click(screen.getByRole("button", { name: "Revisar dados" }));
-  const button = screen.getByRole("button", { name: "Confirmar e gerar meu Pix de venda" });
+  const button = screen.getByRole("button", { name: "Confirmar e gerar Pix" });
   fireEvent.click(button); fireEvent.click(button);
   expect(m.create).toHaveBeenCalledTimes(1);
   expect(m.create).toHaveBeenCalledWith({ data: expect.objectContaining({ appSlug: "bob-player", fields: expect.objectContaining({ mac: "AA:BB:CC:DD:EE:FF" }) }) });

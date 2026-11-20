@@ -26,11 +26,11 @@ export function ActivationSaleDetails({ sale: original, ownerActions = false }: 
     finally { lock.current = false; setBusy(false); await client.invalidateQueries({ queryKey: ["activation-sales"] }); await client.invalidateQueries({ queryKey: ["gerencia-orders"] }); }
   }
   return <div className="min-w-0 space-y-3">
-    <p className="font-bold">Pix da venda: {(sale.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
+    <p className="font-bold">Valor: {(sale.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
     <p className="text-sm text-muted-foreground">{sale.status === "paid" ? "Pagamento recebido · aguardando ativação" : sale.status === "cancelled" ? "Pagamento cancelado" : pending ? "Aguardando pagamento" : "Pix expirado"}</p>
     {query.isError && <p className="text-xs text-destructive">Não foi possível consultar o pagamento.</p>}
-    {pending && sale.pix_code && <><code className="block select-all whitespace-pre-wrap break-all rounded-md bg-muted p-3 text-xs">{sale.pix_code}</code><Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(sale.pix_code ?? ""); toast.success("Pix da venda copiado"); } catch { toast.error("Selecione e copie o código."); } }}><Copy className="h-4 w-4" />Copiar Pix da venda</Button></>}
-    <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw className="h-4 w-4" />Consultar recebimento</Button>
+    {pending && sale.pix_code && <><code className="block select-all whitespace-pre-wrap break-all rounded-md bg-muted p-3 text-xs">{sale.pix_code}</code><Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(sale.pix_code ?? ""); toast.success("Pix copiado"); } catch { toast.error("Selecione e copie o código."); } }}><Copy className="h-4 w-4" />Copiar Pix</Button></>}
+    <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw className="h-4 w-4" />Consultar pagamento</Button>
     {ownerActions && sale.status === "paid" && !sale.supplier_order_id && <Button className="h-auto min-h-10 whitespace-normal" disabled={busy || submitted} onClick={() => void activate()}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Solicitar ativação ao fornecedor</Button>}
   </div>;
 }

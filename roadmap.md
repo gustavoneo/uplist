@@ -1,3 +1,7 @@
+# Customer-facing activation privacy
+- [x] Remove supplier/Owner payment explanations from shared purchase form and use neutral Pix/payment labels; keep supplier cost/payment tools exclusively in Owner management. No payment, permission or activation rule changed.
+- [x] Verified 200 app reviews and 200 payment states at 390/1280 in both themes using isolated views; screenshots inspected and 20 focused regressions passed. Shared customer view has no supplier explanation; Owner-only action remains available. Real Owner entry redirects to auth and paid activation remains unverified.
+
 # Store sale Pix separation
 - [x] Generate sale Pix with Owner Mercado Pago at saved sale price, independently of supplier payment; preserve private Owner rollout and disabled customer self-service.
 - [x] Require provider-confirmed sale payment before Owner-only supplier submission; keep supplier status/history and supplier Pix separate. Locked amount/recipient settlement and idempotency tested in applied SQL on isolated database; schema presence/RLS confirmed on Cloud.
