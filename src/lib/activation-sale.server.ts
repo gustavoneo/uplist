@@ -1,3 +1,4 @@
+import { notifyOwnerSalePaid } from "./owner-notify.server";
 import type { MpPayment } from "./mercado-pago";
 import { salePaymentMatches } from "./activation-sale";
 
@@ -13,5 +14,9 @@ export async function recordSalePayment(payment: MpPayment) {
     _cancelled: ["cancelled", "rejected"].includes(payment.status), _pix_code: payment.point_of_interaction?.transaction_data?.qr_code ?? "",
   });
   if (result.error) throw new Error("Não foi possível confirmar o Pix da venda.");
+  if (found.data.status !== "paid") {
+    const after = await supabaseAdmin.from("activation_sale_orders").select("status").eq("id", found.data.id).maybeSingle();
+    if (after.data?.status === "paid") await notifyOwnerSalePaid(found.data);
+  }
   return true;
 }
