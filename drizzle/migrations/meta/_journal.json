@@ -449,6 +449,13 @@
       "when": 1795209956222,
       "tag": "0063_reseller_submasters",
       "breakpoints": true
+    },
+    {
+      "idx": 64,
+      "version": "7",
+      "when": 1795210114237,
+      "tag": "0064_scope_reseller_list_invites",
+      "breakpoints": true
     }
   ]
 }
