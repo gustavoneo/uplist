@@ -435,6 +435,13 @@
       "when": 1795176630519,
       "tag": "0061_owner_supplier_token",
       "breakpoints": true
+    },
+    {
+      "idx": 62,
+      "version": "7",
+      "when": 1795201195702,
+      "tag": "0062_activation_buyer_history_visibility",
+      "breakpoints": true
     }
   ]
 }

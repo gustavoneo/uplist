@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const m = vi.hoisted(() => ({ read: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
-vi.mock("@/lib/activation-history.functions", () => ({ readOwnActivationHistory: m.read }));
+vi.mock("@/lib/activation-history.functions", () => ({ readOwnActivationHistory: m.read, removeOwnActivationHistory: vi.fn() }));
 import { ActivationHistoryDialog } from "./ActivationHistoryDialog";
 
 it("opens the current account history and displays the returned activation", async () => {

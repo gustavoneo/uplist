@@ -1,3 +1,9 @@
+# Customer activation history correction and removal
+- [x] Applied 0062 buyer-only SELECT; paid and pending purchases are shown, failed reads report errors and confirmed supplier activation retains the same entry ID.
+- [x] Added confirmed individual/all removal in the history page and dialog, using independent account tombstones without changing orders, payments or Owner obligations.
+- [x] 25 history, permission, confirmation and payment regressions passed; live database has one paid sale awaiting supplier activation.
+- [ ] Verify populated signed-in history and actual removal through the live UI — blocked: requester account reaches mandatory WhatsApp confirmation; no bypass or real history removal performed.
+
 # Paid sale linked to cancelled supplier order
 - [x] Provider read confirms R$16 Pix approved and local sale paid; linked supplier order from 03:51 is CANCELLED/PENDING. Signed payment webhook succeeded; no sale-settlement failure.
 - [x] Applied 0060: cancelled supplier rows retained without blocking an active replacement; fresh supplier status prevents cancelled reuse. Owner history offers explicit new supplier request without recharging the paid sale; failed supplier reads preserve paid status.

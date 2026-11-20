@@ -2,6 +2,7 @@ import { createFileRoute } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { readOwnActivationHistory } from "@/lib/activation-history.functions";
 import { ActivationHistoryPage } from "@/components/ActivationHistoryPage";
+import { useActivationHistoryRemoval } from "@/lib/use-activation-history-removal";
 
 const options = (userId: string) => queryOptions({ queryKey: ["activation-history", userId], queryFn: () => readOwnActivationHistory() });
 export const Route = createFileRoute("/_authenticated/historico-ativacoes")({
@@ -12,5 +13,6 @@ export const Route = createFileRoute("/_authenticated/historico-ativacoes")({
 function Page() {
   const { user } = Route.useRouteContext();
   const { data } = useSuspenseQuery(options(user.id));
-  return <ActivationHistoryPage key={user.id} entries={data} />;
+  const remove = useActivationHistoryRemoval(user.id);
+  return <ActivationHistoryPage key={user.id} entries={data} onRemove={remove} />;
 }

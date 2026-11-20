@@ -14,6 +14,24 @@ export type Database = {
   }
   public: {
     Tables: {
+      activation_history_dismissals: {
+        Row: {
+          created_at: string
+          entry_id: string
+          user_id: string
+        }
+        Insert: {
+          created_at?: string
+          entry_id: string
+          user_id: string
+        }
+        Update: {
+          created_at?: string
+          entry_id?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       activation_sale_orders: {
         Row: {
           amount_cents: number
