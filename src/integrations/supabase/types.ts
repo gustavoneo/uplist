@@ -14,6 +14,74 @@ export type Database = {
   }
   public: {
     Tables: {
+      activation_sale_orders: {
+        Row: {
+          amount_cents: number
+          app_name: string
+          app_slug: string
+          created_at: string
+          customer_name: string
+          customer_phone: string
+          expires_at: string
+          external_id: string | null
+          id: string
+          mac: string
+          owner_id: string
+          pix_code: string | null
+          request_id: string
+          status: string
+          supplier_order_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          amount_cents: number
+          app_name: string
+          app_slug: string
+          created_at?: string
+          customer_name?: string
+          customer_phone?: string
+          expires_at?: string
+          external_id?: string | null
+          id?: string
+          mac: string
+          owner_id: string
+          pix_code?: string | null
+          request_id: string
+          status?: string
+          supplier_order_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          amount_cents?: number
+          app_name?: string
+          app_slug?: string
+          created_at?: string
+          customer_name?: string
+          customer_phone?: string
+          expires_at?: string
+          external_id?: string | null
+          id?: string
+          mac?: string
+          owner_id?: string
+          pix_code?: string | null
+          request_id?: string
+          status?: string
+          supplier_order_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "activation_sale_orders_supplier_order_id_fkey"
+            columns: ["supplier_order_id"]
+            isOneToOne: false
+            referencedRelation: "activation_supplier_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       activation_supplier_orders: {
         Row: {
           activated_at: string | null
@@ -1170,6 +1238,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activation_record_sale_payment: {
+        Args: {
+          _amount_cents: number
+          _approved: boolean
+          _cancelled: boolean
+          _order_id: string
+          _owner_id: string
+          _payment_id: string
+          _pix_code: string
+          _request_id: string
+        }
+        Returns: undefined
+      }
       apply_client_changes: { Args: { _changes: Json }; Returns: undefined }
       customer_directory: {
         Args: {

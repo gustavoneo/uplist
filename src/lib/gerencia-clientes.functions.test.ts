@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ role: "owner", request: vi.fn(), insert: vi.fn(), update: vi.fn(), duplicate: false, from: vi.fn() }));
+const m = vi.hoisted(() => ({ role: "owner", saleStatus: "paid", request: vi.fn(), insert: vi.fn(), update: vi.fn(), duplicate: false, from: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   const b = { middleware: () => b, inputValidator: () => b, handler: (fn: (args: unknown) => unknown) => (input?: { data: unknown }) => fn({ data: input?.data, context: { userId: "owner-a", supabase: { from: m.from } } }) }; return b;
 } }));
@@ -9,9 +9,9 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from:
 import { createGerenciaActivation, readGerenciaConnection } from "./gerencia-clientes.functions";
 const input = { data: { requestId: "00000000-0000-4000-8000-000000000001", appSlug: "bob-player", fields: { mac: "AA:BB:CC:DD:EE:FF", deviceKey: "", name: "Alice", phone: "21999991234" } } };
 beforeEach(() => {
-  vi.clearAllMocks(); m.role = "owner"; m.duplicate = false; vi.stubEnv("GERENCIA_CLIENTES_TOKEN", "test-only");
+  vi.clearAllMocks(); m.role = "owner"; m.saleStatus = "paid"; m.duplicate = false; vi.stubEnv("GERENCIA_CLIENTES_TOKEN", "test-only");
   m.from.mockImplementation((table: string) => {
-    const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ error: null, data: table === "user_roles" ? { role: m.role } : table === "user_store" ? { value: [{ slug: "bob-player", enabled: true, salePrice: 16 }] } : { id: "existing", supplier_id: "supplier-id" } }) }; return q;
+    const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ error: null, data: table === "user_roles" ? { role: m.role } : table === "user_store" ? { value: [{ slug: "bob-player", enabled: true, salePrice: 16 }] } : table === "activation_sale_orders" ? { id: "sale", status: m.saleStatus, amount_cents: 1600, customer_name: "Alice", customer_phone: "21999991234" } : { id: "existing", supplier_id: "supplier-id" } }) }; return q;
   });
   m.insert.mockImplementation(() => ({ select: () => ({ single: async () => ({ data: { id: "order-a" }, error: m.duplicate ? { code: "23505" } : null }) }) }));
   m.update.mockImplementation(() => { const q = { eq: () => q, select: () => q, single: async () => ({ data: { id: "order-a", supplier_id: "supplier-id" }, error: null }), then: (resolve: (v: unknown) => unknown) => resolve({ error: null }) }; return q; });
@@ -19,6 +19,12 @@ beforeEach(() => {
 });
 it("denies a commercial Master before any supplier call", async () => {
   m.role = "master"; await expect(readGerenciaConnection()).rejects.toThrow("Owner"); expect(m.request).not.toHaveBeenCalled();
+});
+it("never calls the supplier before confirmed sale payment", async () => {
+  m.saleStatus = "pending";
+  await expect(createGerenciaActivation(input)).rejects.toThrow("Pix da venda");
+  expect(m.request).not.toHaveBeenCalled();
+  expect(m.insert).not.toHaveBeenCalled();
 });
 it("reserves before exactly one supplier POST and excludes Device Key", async () => {
   await createGerenciaActivation(input);

@@ -9,21 +9,21 @@ import { Input } from "@/components/ui/input";
 import { activationFormSchema } from "@/lib/activation-form";
 import { formatPhone } from "@/lib/iptv";
 import { ActivationCustomerLookup } from "./ActivationCustomerLookup";
-import { createGerenciaActivation } from "@/lib/gerencia-clientes.functions";
-import type { SupplierOrder } from "@/lib/gerencia-clientes";
-import { SupplierOrderDetails } from "./GerenciaActivationOrders";
+import { createActivationSalePix } from "@/lib/activation-sale.functions";
+import type { ActivationSale } from "@/lib/activation-sale";
+import { ActivationSaleDetails } from "./ActivationSaleOrders";
 
 export type ActivationApp = { slug: string; name: string; salePrice: number };
 const logos = import.meta.glob<{ url: string }>("../assets/activation-logos/*.asset.json", { eager: true, import: "default" });
 
 export function ActivationPurchaseDialog({ app, onClose, activationEnabled = false }: { app: ActivationApp; onClose: () => void; activationEnabled?: boolean }) {
-  const create = useServerFn(createGerenciaActivation);
+  const create = useServerFn(createActivationSalePix);
   const client = useQueryClient();
   const lock = useRef(false);
   const request = useRef<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [attempted, setAttempted] = useState(false);
-  const [order, setOrder] = useState<SupplierOrder | null>(null);
+  const [order, setOrder] = useState<ActivationSale | null>(null);
   const [fields, setFields] = useState({ mac: "", deviceKey: "", name: "", phone: "" });
   const [errors, setErrors] = useState<Partial<Record<"mac" | "deviceKey" | "name" | "phone", string>>>({});
   const [review, setReview] = useState(false);
@@ -33,8 +33,8 @@ export function ActivationPurchaseDialog({ app, onClose, activationEnabled = fal
     if (lock.current || attempted || !activationEnabled || lifetime) return;
     lock.current = true; setBusy(true); setAttempted(true);
     request.current ??= crypto.randomUUID();
-    try { setOrder(await create({ data: { requestId: request.current, appSlug: app.slug, fields } })); await client.invalidateQueries({ queryKey: ["gerencia-orders"] }); }
-    catch (e) { toast.error(e instanceof Error ? e.message : "Confira o pedido no fornecedor antes de reenviar."); await client.invalidateQueries({ queryKey: ["gerencia-orders"] }); }
+    try { setOrder(await create({ data: { requestId: request.current, appSlug: app.slug, fields } })); await client.invalidateQueries({ queryKey: ["activation-sales"] }); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Confira a venda antes de gerar outra cobrança."); await client.invalidateQueries({ queryKey: ["activation-sales"] }); }
     finally { lock.current = false; setBusy(false); }
   }
   function submit(event: FormEvent) {
@@ -61,8 +61,8 @@ export function ActivationPurchaseDialog({ app, onClose, activationEnabled = fal
           {!activationEnabled && <div><label htmlFor="activation-key" className="mb-2 flex items-center gap-2 text-sm font-bold"><KeyRound className="h-4 w-4 text-primary" />Device Key <span className="ml-auto text-xs font-normal text-muted-foreground">Opcional</span></label><Input id="activation-key" value={fields.deviceKey} maxLength={100} autoComplete="off" placeholder="Chave do dispositivo" aria-invalid={!!errors.deviceKey} onChange={(event) => setFields({ ...fields, deviceKey: event.target.value })} />{errors.deviceKey && <p className="mt-1 text-sm text-destructive">{errors.deviceKey}</p>}</div>}
           <div className="border-t border-border pt-4"><p className="mb-3 flex items-center gap-2 text-sm font-bold"><UserRound className="h-5 w-5 text-primary" />Dados do cliente<span className="ml-auto text-xs font-normal text-muted-foreground">Opcionais</span></p><div className="grid gap-3 sm:grid-cols-2"><div><label htmlFor="activation-name" className="mb-1 block text-sm font-semibold">Nome do cliente</label><Input id="activation-name" maxLength={100} placeholder="Ex: João Silva" value={fields.name} onChange={(event) => setFields({ ...fields, name: event.target.value })} /><ActivationCustomerLookup name={fields.name} appSlug={app.slug} onSelect={(name, phone, device) => setFields((current) => ({ ...current, name, phone: formatPhone(phone), ...(device ? { mac: device.mac.trim().toUpperCase() } : {}) }))} />{errors.name && <p className="mt-1 text-sm text-destructive">{errors.name}</p>}</div><div><label htmlFor="activation-phone" className="mb-1 flex items-center gap-1 text-sm font-semibold"><Phone className="h-3.5 w-3.5" />Telefone</label><Input id="activation-phone" type="tel" maxLength={40} placeholder="DDD ou +DDI" value={fields.phone} aria-invalid={!!errors.phone} onChange={(event) => setFields({ ...fields, phone: formatPhone(event.target.value) })} />{errors.phone && <p className="mt-1 text-sm text-destructive">{errors.phone}</p>}</div></div></div>
         </>}
-        <p className="flex gap-2 text-xs text-muted-foreground"><LockKeyhole className="h-4 w-4 shrink-0" />{activationEnabled ? "Pedido anual por MAC para o Gerencia Clientes. O pagamento será feito ao fornecedor; o valor Pix pode diferir do preço de venda. Clientes e aparelhos não serão alterados." : "Compras indisponíveis. Nenhum cliente ou aparelho será cadastrado nesta prévia."}</p>
-        {order ? <SupplierOrderDetails order={order} /> : review ? <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" disabled={busy || attempted} onClick={() => setReview(false)}>Editar dados</Button><Button type="button" disabled={!activationEnabled || lifetime || busy || attempted} onClick={() => void activate()} className="flex-1">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />}{activationEnabled ? attempted ? "Pedido enviado — confira os pedidos" : "Confirmar e gerar Pix do fornecedor" : "Compra indisponível"}</Button></div> : <Button type="submit" className="h-11 w-full font-bold">Revisar dados<ArrowRight className="h-4 w-4" /></Button>}
+        <p className="flex gap-2 text-xs text-muted-foreground"><LockKeyhole className="h-4 w-4 shrink-0" />{activationEnabled ? "O cliente paga este valor ao Owner. Após receber, o Owner solicita e paga a ativação ao fornecedor separadamente." : "Compras indisponíveis. Nenhum cliente ou aparelho será cadastrado nesta prévia."}</p>
+        {order ? <ActivationSaleDetails sale={order} /> : review ? <div className="flex flex-wrap gap-2"><Button type="button" variant="outline" disabled={busy || attempted} onClick={() => setReview(false)}>Editar dados</Button><Button type="button" disabled={!activationEnabled || lifetime || busy || attempted} onClick={() => void activate()} className="h-auto min-h-10 flex-1 whitespace-normal">{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <LockKeyhole className="h-4 w-4" />}{activationEnabled ? attempted ? "Confira a venda nos recebimentos" : "Confirmar e gerar meu Pix de venda" : "Compra indisponível"}</Button></div> : <Button type="submit" className="h-11 w-full font-bold">Revisar dados<ArrowRight className="h-4 w-4" /></Button>}
       </form>
     </DialogContent>
   </Dialog>;

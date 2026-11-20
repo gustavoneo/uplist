@@ -46,7 +46,7 @@ export function SupplierOrderDetails({ order: original }: { order: SupplierOrder
 export function GerenciaActivationOrders({ userId }: { userId: string }) {
   const read = useServerFn(readGerenciaOrders);
   const query = useQuery({ queryKey: ["gerencia-orders", userId], queryFn: () => read(), refetchInterval: 30000 });
-  return <section className="space-y-3 border-t border-border pt-5"><h2 className="text-lg font-bold">Pedidos Gerencia Clientes</h2>
+  return <section className="space-y-3 border-t border-border pt-5"><h2 className="text-lg font-bold">Fornecedor · pagamentos feitos pelo Owner</h2>
     {query.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : query.isError ? <div><p className="text-sm text-destructive">Não foi possível carregar os pedidos.</p><Button variant="outline" onClick={() => void query.refetch()}>Tentar novamente</Button></div> : !query.data.length ? <p className="text-sm text-muted-foreground">Nenhum pedido de ativação.</p> : <div className="grid gap-3 md:grid-cols-2">{query.data.map((order) => <article key={order.id} className="min-w-0 space-y-3 rounded-lg border border-border bg-card p-4"><h3 className="font-bold">{order.app_name}</h3><p className="break-all text-sm text-muted-foreground">{order.mac}</p><SupplierOrderDetails order={order} /></article>)}</div>}
   </section>;
 }

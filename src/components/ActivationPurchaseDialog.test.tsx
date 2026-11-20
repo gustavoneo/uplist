@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const m = vi.hoisted(() => ({ read: vi.fn(), create: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/gerencia-clientes.functions", () => ({ createGerenciaActivation: m.create, readGerenciaOrders: vi.fn(), refreshGerenciaActivation: vi.fn() }));
+vi.mock("@/lib/activation-sale.functions", () => ({ createActivationSalePix: m.create, checkActivationSalePix: vi.fn(), readActivationSales: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getUser: async () => ({ data: { user: { id: "a" } } }) } } }));
 vi.mock("@/lib/client-directory.functions", () => ({ readClientDirectory: m.read }));
 import { ActivationPurchaseDialog } from "./ActivationPurchaseDialog";
@@ -49,7 +50,7 @@ it("sends one reviewed Owner order despite repeated clicks and never sends durin
   render(<QueryClientProvider client={new QueryClient()}><ActivationPurchaseDialog app={{ slug: "bob-player", name: "BOB PLAYER", salePrice: 11 }} activationEnabled onClose={() => {}} /></QueryClientProvider>);
   fireEvent.change(screen.getByLabelText("Endereço MAC do dispositivo"), { target: { value: "AA:BB:CC:DD:EE:FF" } });
   fireEvent.click(screen.getByRole("button", { name: "Revisar dados" }));
-  const button = screen.getByRole("button", { name: "Confirmar e gerar Pix do fornecedor" });
+  const button = screen.getByRole("button", { name: "Confirmar e gerar meu Pix de venda" });
   fireEvent.click(button); fireEvent.click(button);
   expect(m.create).toHaveBeenCalledTimes(1);
   expect(m.create).toHaveBeenCalledWith({ data: expect.objectContaining({ appSlug: "bob-player", fields: expect.objectContaining({ mac: "AA:BB:CC:DD:EE:FF" }) }) });

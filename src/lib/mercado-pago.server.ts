@@ -19,6 +19,8 @@ export async function mpRequest(path: string, body?: object, idempotency?: strin
 
 // Only a provider response obtained with this project's token reaches settlement.
 export async function recordMpPayment(payment: MpPayment) {
+  const { recordSalePayment } = await import("./activation-sale.server");
+  if (await recordSalePayment(payment)) return;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const result = await supabaseAdmin.from("reseller_credit_orders").select("id,master_id,request_id,amount_cents,external_id,payment_provider,pix_expires_at").eq("id", payment.external_reference).single();
   if (result.error || !result.data || result.data.payment_provider !== "mercado_pago" || !paymentMatches(payment, result.data)) throw new Error("Pagamento não corresponde ao pedido.");

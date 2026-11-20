@@ -1,0 +1,17 @@
+import type { MpPayment } from "./mercado-pago";
+import { salePaymentMatches } from "./activation-sale";
+
+export async function recordSalePayment(payment: MpPayment) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const found = await supabaseAdmin.from("activation_sale_orders").select("*").eq("id", payment.external_reference).maybeSingle();
+  if (found.error) throw new Error("Não foi possível conferir a venda.");
+  if (!found.data) return false;
+  if (!salePaymentMatches(payment, found.data)) throw new Error("Pagamento não corresponde à venda.");
+  const result = await supabaseAdmin.rpc("activation_record_sale_payment", {
+    _order_id: found.data.id, _payment_id: payment.id, _request_id: found.data.request_id, _owner_id: found.data.owner_id,
+    _amount_cents: Math.round(payment.transaction_amount * 100), _approved: payment.status === "approved",
+    _cancelled: ["cancelled", "rejected"].includes(payment.status), _pix_code: payment.point_of_interaction?.transaction_data?.qr_code ?? "",
+  });
+  if (result.error) throw new Error("Não foi possível confirmar o Pix da venda.");
+  return true;
+}

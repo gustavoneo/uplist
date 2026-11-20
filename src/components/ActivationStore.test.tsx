@@ -8,6 +8,7 @@ vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/activation-store.functions", () => ({ selectAllActivationPreferences: mocks.selectAll, saveActivationPreference: mocks.save }));
 vi.mock("@/lib/client-directory.functions", () => ({ readClientDirectory: vi.fn() }));
 vi.mock("@/lib/gerencia-clientes.functions", () => ({ createGerenciaActivation: vi.fn(), readGerenciaOrders: vi.fn(), refreshGerenciaActivation: vi.fn() }));
+vi.mock("@/lib/activation-sale.functions", () => ({ createActivationSalePix: vi.fn(), checkActivationSalePix: vi.fn(), readActivationSales: vi.fn() }));
 import { ActivationStore, ActivationStorefront } from "./ActivationStore";
 
 beforeEach(() => vi.clearAllMocks());

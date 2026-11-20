@@ -1,3 +1,9 @@
+# Store sale Pix separation
+- [x] Generate sale Pix with Owner Mercado Pago at saved sale price, independently of supplier payment; preserve private Owner rollout and disabled customer self-service.
+- [x] Require provider-confirmed sale payment before Owner-only supplier submission; keep supplier status/history and supplier Pix separate. Locked amount/recipient settlement and idempotency tested in applied SQL on isolated database; schema presence/RLS confirmed on Cloud.
+- [x] Review all 200 items through search/MAC/review and 200 sale states in each of light/dark and 390/1280 layouts; no overflow or paid requests. Screenshots inspected and focused regressions pass.
+- [ ] Verify real paid sale, Owner supplier payment and final activation — blocked: requester has no matching app account for authorized Owner session; real entry redirects to auth. No real payment or supplier activation was sent.
+
 # Gerencia Clientes integration
 - [x] Connect Owner-only annual MAC activation, private durable duplicate-safe orders, supplier Pix and verified status/history; never treat HTTP 200 as activation success. No customer/device writes or TV adapter changes.
 - [x] Live token read confirms 200 official supplier apps, not paused; existing supplier history/status read contracts verified without exposing personal data or creating orders. Forty-seven focused tests pass and preview build OK; reported applyAttachedFileSpec absent from source.

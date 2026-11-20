@@ -393,6 +393,13 @@
       "when": 1795146269529,
       "tag": "0055_gerencia_activation_orders",
       "breakpoints": true
+    },
+    {
+      "idx": 56,
+      "version": "7",
+      "when": 1795147658104,
+      "tag": "0056_activation_sale_pix",
+      "breakpoints": true
     }
   ]
 }
