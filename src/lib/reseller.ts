@@ -22,7 +22,7 @@ export function effectiveStatus(status: string, validUntil: string | null, now =
   return status as AccountStatus;
 }
 export const STATUS_LABEL: Record<string, string> = { pending: "Pendente", trial: "Em teste", active: "Ativo", suspended: "Suspenso", expired: "Vencido", accepted: "Aceito", rejected: "Recusado", cancelled: "Cancelado" };
-export const OPERATION_LABEL: Record<string, string> = { purchase: "Compra", activation: "Ativação", renewal: "Renovação", upgrade: "Upgrade", adjustment: "Ajuste" };
+export const OPERATION_LABEL: Record<string, string> = { purchase: "Compra", activation: "Ativação", renewal: "Renovação", upgrade: "Upgrade", adjustment: "Ajuste", transfer_out: "Transferência enviada", transfer_in: "Créditos do Master" };
 
 /** Commercial change preview; the locked database operation remains authoritative. */
 export function planChangePreview(balance: number, plan: string, account: { plan: string; status: string; validUntil: string | null }, now = Date.now()) {

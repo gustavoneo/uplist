@@ -27,6 +27,7 @@ import {
 } from "lucide-react";
 import { ResellerRegistrationLinks } from "@/components/ResellerRegistrationLinks";
 import { MasterReferralLink } from "@/components/MasterReferralLink";
+import { SubMasterCredits, ParentMasterNotice, useParentMaster } from "@/components/SubMasterCredits";
 import { CreditPurchaseOptions, formatCreditPrice } from "@/components/CreditPurchaseOptions";
 import { MasterPixSettings } from "@/components/MasterPixSettings";
 import { MasterWhatsappSettings } from "@/components/MasterWhatsappSettings";
@@ -179,6 +180,7 @@ function MasterPanel({ userId }: { userId: string }) {
   const panelKey = ["master-panel", userId];
   const invitesKey = ["reseller-invites", userId];
   const q = useQuery({ queryKey: panelKey, queryFn: () => read() });
+  const parentQ = useParentMaster(userId);
   const inv = useQuery({ queryKey: invitesKey, queryFn: () => readInvites() });
   const { busy, run } = useRun([panelKey, invitesKey, ["master-referrals", userId]]);
   const [email, setEmail] = useState("");
@@ -609,11 +611,18 @@ function MasterPanel({ userId }: { userId: string }) {
               ))}
             </div>
           </div>
-          <CreditPurchaseOptions
-            pix
-            disabled={busy || suspended}
-            onSelect={(credits) => setPurchase({ credits, requestId: crypto.randomUUID() })}
-          />
+          {parentQ.data ? (
+            <ParentMasterNotice parent={parentQ.data} />
+          ) : parentQ.isSuccess ? (
+            <>
+              <CreditPurchaseOptions
+                pix
+                disabled={busy || suspended}
+                onSelect={(credits) => setPurchase({ credits, requestId: crypto.randomUUID() })}
+              />
+              <SubMasterCredits userId={userId} balance={d.balance} disabled={suspended} onDone={() => void cache.invalidateQueries({ queryKey: panelKey })} />
+            </>
+          ) : null}
           <section>
             <h2 className="mb-3 text-lg font-bold">Meus pedidos</h2>
             <DirectoryToolbar

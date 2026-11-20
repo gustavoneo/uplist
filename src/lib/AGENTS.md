@@ -35,3 +35,4 @@
 - KING 4K uses its own MAC-only adapter: no login, and queuedPortalAction fetches/solves a fresh captcha before every save, retrying only unread codes and never the send itself; deletion is unsupported because the portal only clears all lists.
 - The supplier token is pasted by the Owner in Configurações, tested once against the fixed host, then AES-GCM sealed in service-only owner_integration_secrets; the environment secret is only a fallback, so token changes never require secrets access or republishing.
 - Gerencia Clientes calls go through the fixed Railway relay when GERENCIA_RELAY_SECRET is set, because the supplier WAF rejects Cloudflare Worker egress.
+- Sub-revendas are reseller_masters rows with an Owner-set parent_master_id (one level only); they cannot buy Owner credits and receive balance only through the parent's locked, idempotent reseller_transfer_credits RPC, so credit totals stay conserved.

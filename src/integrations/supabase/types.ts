@@ -1105,6 +1105,7 @@ export type Database = {
           created_by: string
           display_name: string | null
           id: string
+          parent_master_id: string | null
           referral_code: string | null
           status: string
           updated_at: string
@@ -1117,6 +1118,7 @@ export type Database = {
           created_by?: string
           display_name?: string | null
           id?: string
+          parent_master_id?: string | null
           referral_code?: string | null
           status?: string
           updated_at?: string
@@ -1129,12 +1131,21 @@ export type Database = {
           created_by?: string
           display_name?: string | null
           id?: string
+          parent_master_id?: string | null
           referral_code?: string | null
           status?: string
           updated_at?: string
           user_id?: string
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "reseller_masters_parent_master_id_fkey"
+            columns: ["parent_master_id"]
+            isOneToOne: false
+            referencedRelation: "reseller_masters"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       reseller_referrals: {
         Row: {
@@ -1428,6 +1439,8 @@ export type Database = {
         Returns: boolean
       }
       reseller_list_invites: { Args: never; Returns: Json }
+      reseller_my_parent: { Args: never; Returns: Json }
+      reseller_my_submasters: { Args: never; Returns: Json }
       reseller_own_contact_missing: { Args: never; Returns: boolean }
       reseller_own_master_id: { Args: never; Returns: string }
       reseller_plan_charge: {
@@ -1480,6 +1493,10 @@ export type Database = {
       reseller_set_own_contact_phone: {
         Args: { _phone: string }
         Returns: boolean
+      }
+      reseller_transfer_credits: {
+        Args: { _amount: number; _request_id: string; _sub_id: string }
+        Returns: number
       }
       reseller_valid_plan_benefits: {
         Args: { _benefits: Json }

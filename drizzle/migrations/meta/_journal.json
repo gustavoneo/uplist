@@ -442,6 +442,13 @@
       "when": 1795201195702,
       "tag": "0062_activation_buyer_history_visibility",
       "breakpoints": true
+    },
+    {
+      "idx": 63,
+      "version": "7",
+      "when": 1795209956222,
+      "tag": "0063_reseller_submasters",
+      "breakpoints": true
     }
   ]
 }
