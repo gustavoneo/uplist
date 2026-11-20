@@ -1,12 +1,14 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { Settings2 } from "lucide-react";
+import { History, Settings2 } from "lucide-react";
+import { useState } from "react";
 import { Button } from "@/components/ui/button";
 import { ActivationStorefront } from "@/components/ActivationStore";
 import { readActivationStorefront } from "@/lib/activation-store.functions";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { areaAvailable } from "@/lib/admin";
 import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
+import { ActivationHistoryDialog } from "@/components/ActivationHistoryDialog";
 
 const options = (userId: string) => queryOptions({ queryKey: ["activation-storefront", userId], queryFn: () => readActivationStorefront() });
 export const Route = createFileRoute("/_authenticated/loja-apps")({
@@ -25,8 +27,10 @@ function Page() {
 }
 function Store({ userId, master }: { userId: string; master: boolean }) {
   const { data } = useSuspenseQuery(options(userId));
+  const [historyOpen, setHistoryOpen] = useState(false);
   return <div className="space-y-6">
-    <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-extrabold">Loja de Apps</h1><p className="mt-1 text-sm text-muted-foreground">Aplicativos disponíveis para ativação</p></div>{master && <Button asChild variant="outline"><Link to="/owner/apps"><Settings2 className="h-4 w-4" /> Gerenciar apps e custos</Link></Button>}</header>
+    <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-extrabold">Loja de Apps</h1><p className="mt-1 text-sm text-muted-foreground">Aplicativos disponíveis para ativação</p></div><div className="flex flex-wrap gap-2"><Button variant="outline" onClick={() => setHistoryOpen(true)}><History className="h-4 w-4" /> Histórico</Button>{master && <Button asChild variant="outline"><Link to="/owner/apps"><Settings2 className="h-4 w-4" /> Gerenciar apps e custos</Link></Button>}</div></header>
     <ActivationStorefront apps={data} previewAllowed={master} />
+    {historyOpen && <ActivationHistoryDialog key={userId} userId={userId} onClose={() => setHistoryOpen(false)} />}
   </div>;
 }

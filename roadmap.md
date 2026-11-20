@@ -1,3 +1,8 @@
+# Store search and individual activation history
+- [x] Add storefront app search and a private, caller-scoped read-only activation history dialog; preserve disabled purchases and never record previews as activations.
+- [x] Verify filtering, account isolation and history dialog through focused tests; preview build OK. Reported runAttachedTask is absent from source.
+- [ ] Verify real signed-in history through the Owner screen — blocked: no account matches the requester for session minting. Supplier-confirmed activation records remain unavailable until integration is provided.
+
 # Select all store apps
 - [x] Add “Marcar todos os apps” beside catalog search: explicit selection of all 200 apps in one authenticated Owner save, preserving prices, historical preferences and disabled purchases. UI query updates both catalog and storefront; filtered search never limits selection. Thirty-nine component/server/catalog/backup tests pass and preview build OK; reported applyAttachedFileSpec absent from source. No live preferences changed automatically.
 - [ ] Verify the action through the real Owner screen and reload — blocked: requester has no matching auth account for authorized session minting. Component interaction and server readback were verified with fixtures, not a live Owner account.

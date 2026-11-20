@@ -10,6 +10,7 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { activationCatalog, activationStoreAudience, ACTIVATION_RELEASED_SLUGS, type ActivationPreference } from "@/lib/activation-store";
 import { saveActivationPreference, selectAllActivationPreferences } from "@/lib/activation-store.functions";
 import { ActivationPurchaseDialog, type ActivationApp } from "@/components/ActivationPurchaseDialog";
+import { filterActivationApps } from "@/lib/activation-history";
 
 const logos = import.meta.glob<{ url: string }>("../assets/activation-logos/*.asset.json", { eager: true, import: "default" });
 const money = (value: number) => value.toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
@@ -74,8 +75,11 @@ export function ActivationStore({ preferences }: { preferences: ActivationPrefer
 
 export function ActivationStorefront({ apps, previewAllowed = false }: { apps: ActivationApp[]; previewAllowed?: boolean }) {
   const [selectedApp, setSelectedApp] = useState<ActivationApp | null>(null);
+  const [search, setSearch] = useState("");
+  const filtered = filterActivationApps(apps, search);
   return <>
-    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-4">{apps.map((app) => {
+    <div className="relative mb-4"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input aria-label="Buscar aplicativo na loja" placeholder="Buscar aplicativo..." value={search} onChange={(event) => setSearch(event.target.value)} className="pl-9" /></div>
+    <div className="grid grid-cols-[repeat(auto-fill,minmax(min(100%,19rem),1fr))] gap-4">{filtered.map((app) => {
       const lifetime = app.slug.includes("vitalicio");
       return <article key={app.slug} className="store-card relative flex min-w-0 flex-col overflow-hidden rounded-lg">
           <div className="store-card-heading flex flex-1 items-center gap-3 px-4 py-4"><div className="store-card-logo grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-lg"><Logo slug={app.slug} name={app.name} /></div>
@@ -84,7 +88,7 @@ export function ActivationStorefront({ apps, previewAllowed = false }: { apps: A
           <div className="px-4 pb-4"><Button variant="outline" disabled={!previewAllowed} onClick={() => setSelectedApp(app)} className="store-card-button h-10 w-full justify-between rounded-md px-3 text-xs font-bold disabled:opacity-60"><span className="inline-flex items-center gap-2"><LockKeyhole className="h-3.5 w-3.5" /> {previewAllowed ? "Preparar ativação" : "Ativação indisponível"}</span><ArrowUpRight className="h-4 w-4 shrink-0" /></Button></div>
       </article>;
     })}</div>
-    {!apps.length && <div className="py-12 text-center text-muted-foreground"><Store className="mx-auto mb-3 h-8 w-8" /><p>Nenhum aplicativo selecionado.</p></div>}
+    {!filtered.length && <div className="py-12 text-center text-muted-foreground"><Store className="mx-auto mb-3 h-8 w-8" /><p>{apps.length ? "Nenhum aplicativo encontrado." : "Nenhum aplicativo selecionado."}</p>{search && <Button variant="ghost" className="mt-3" onClick={() => setSearch("")}>Limpar busca</Button>}</div>}
     {selectedApp && previewAllowed && <ActivationPurchaseDialog key={selectedApp.slug} app={selectedApp} onClose={() => setSelectedApp(null)} />}
   </>;
 }

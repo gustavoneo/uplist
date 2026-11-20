@@ -6,9 +6,24 @@ import { activationCatalog, selectAllActivationApps, type ActivationPreference }
 const mocks = vi.hoisted(() => ({ selectAll: vi.fn(), save: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/activation-store.functions", () => ({ selectAllActivationPreferences: mocks.selectAll, saveActivationPreference: mocks.save }));
-import { ActivationStore } from "./ActivationStore";
+import { ActivationStore, ActivationStorefront } from "./ActivationStore";
 
 beforeEach(() => vi.clearAllMocks());
+
+it("filters the storefront and restores the apps when the search is cleared", () => {
+  render(<ActivationStorefront apps={[
+    { slug: "bob-player", name: "BOB PLAYER", salePrice: 11 },
+    { slug: "ibo-player", name: "IBO PLAYER", salePrice: 12 },
+  ]} />);
+  const search = screen.getByRole("textbox", { name: "Buscar aplicativo na loja" });
+  fireEvent.change(search, { target: { value: "bob" } });
+  expect(screen.getByRole("heading", { name: "BOB PLAYER" })).toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "IBO PLAYER" })).not.toBeInTheDocument();
+  fireEvent.change(search, { target: { value: "missing" } });
+  expect(screen.queryByRole("heading", { name: "BOB PLAYER" })).not.toBeInTheDocument();
+  fireEvent.click(screen.getByRole("button", { name: "Limpar busca" }));
+  expect(screen.getByRole("heading", { name: "IBO PLAYER" })).toBeInTheDocument();
+});
 
 it("selects the whole catalog even during a filtered search and retains custom prices in preview", async () => {
   const initial: ActivationPreference[] = [{ slug: "bob-player", enabled: false, salePrice: 27, costPrice: 8 }];
