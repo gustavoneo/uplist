@@ -177,7 +177,15 @@ export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requ
 export const activateReseller = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => activateInput.parse(input)).handler(async ({ data, context }) => {
   const { data: result, error } = await context.supabase.rpc("reseller_activate", { _account_id: data.accountId, _plan: data.plan, _request_id: data.requestId });
   if (error) fail(error, "Não foi possível ativar o revendedor.");
-  return result as { duplicate: boolean; balance: number; valid_until: string };
+  const r = result as { duplicate: boolean; balance: number; valid_until: string; operation?: string; cost?: number };
+  if (!r.duplicate) {
+    const n = await import("./owner-notify.server");
+    const m = await context.supabase.from("reseller_masters").select("id").eq("user_id", context.userId).maybeSingle();
+    const a = await context.supabase.from("reseller_accounts").select("display_name").eq("id", data.accountId).maybeSingle();
+    const op = r.operation === "upgrade" ? "Upgrade" : r.operation === "renewal" ? "Renovacao" : "Ativacao";
+    await n.notifyOwnerCredits(`${op} de cliente`, [m.data ? await n.masterLabel(m.data.id) : "Master", `Cliente: ${a.data?.display_name ?? "-"}`, `Plano: ${data.plan}`, `Gastou ${r.cost ?? "?"} credito(s) · saldo ${r.balance}`]);
+  }
+  return r;
 });
 
 export const getMyResellerAccount = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
@@ -265,6 +273,8 @@ export const editCreditTransaction = createServerFn({ method: "POST" }).middlewa
 export const adjustMasterCredits = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => adjustCreditsInput.parse(input)).handler(async ({ data, context }) => {
   const { data: balance, error } = await context.supabase.rpc("reseller_adjust_credits", { _master_id: data.masterId, _amount: data.amount, _description: data.description ?? "", _request_id: data.requestId });
   if (error) fail(error, "Não foi possível ajustar os créditos.");
+  const n = await import("./owner-notify.server");
+  await n.notifyOwnerCredits("Ajuste de creditos (Owner)", [await n.masterLabel(data.masterId), `${data.amount > 0 ? "+" : ""}${data.amount} creditos · saldo ${balance}`]);
   return { balance: balance as number };
 });
 
@@ -283,6 +293,10 @@ export const confirmMasterCreditOrder = createServerFn({ method: "POST" }).middl
   await requireOwner(context);
   const result = await context.supabase.rpc("reseller_confirm_order", { _order_id: data.orderId });
   if (result.error) fail(result.error, "Não foi possível confirmar o pagamento.");
+  const n = await import("./owner-notify.server");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const o = await supabaseAdmin.from("reseller_credit_orders").select("master_id,credits_count,amount_cents").eq("id", data.orderId).maybeSingle();
+  if (o.data) await n.notifyOwnerCredits("Compra de creditos confirmada", [await n.masterLabel(o.data.master_id), `${o.data.credits_count} creditos`, `Valor: ${n.creditBrl(o.data.amount_cents)}`], "moneybag");
   return { balance: result.data };
 });
 
@@ -304,4 +318,13 @@ export const claimReferral = createServerFn({ method: "POST" }).middleware([requ
   const result = await context.supabase.rpc("reseller_claim_referral", { _code: data.code });
   if (result.error) throw new Error("Não foi possível vincular sua indicação. Tente novamente.");
   return { linked: result.data === true };
+});
+
+export const transferSubMasterCredits = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => z.object({ subId: z.string().uuid(), amount: z.number().int().positive().max(100000), requestId: z.string().uuid() }).parse(input)).handler(async ({ data, context }) => {
+  const r = await context.supabase.rpc("reseller_transfer_credits", { _sub_id: data.subId, _amount: data.amount, _request_id: data.requestId });
+  if (r.error) fail(r.error, "Não foi possível transferir.");
+  const n = await import("./owner-notify.server");
+  const m = await context.supabase.from("reseller_masters").select("id").eq("user_id", context.userId).maybeSingle();
+  await n.notifyOwnerCredits("Transferencia para Sub-revenda", [`De: ${m.data ? await n.masterLabel(m.data.id) : "Master"}`, `Para: ${await n.masterLabel(data.subId)}`, `${data.amount} creditos`]);
+  return { balance: r.data as number };
 });

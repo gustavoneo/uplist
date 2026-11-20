@@ -22,7 +22,7 @@ export async function recordMpPayment(payment: MpPayment) {
   const { recordSalePayment } = await import("./activation-sale.server");
   if (await recordSalePayment(payment)) return;
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const result = await supabaseAdmin.from("reseller_credit_orders").select("id,master_id,request_id,amount_cents,external_id,payment_provider,pix_expires_at").eq("id", payment.external_reference).single();
+  const result = await supabaseAdmin.from("reseller_credit_orders").select("id,master_id,request_id,amount_cents,external_id,payment_provider,pix_expires_at,status,credits_count").eq("id", payment.external_reference).single();
   if (result.error || !result.data || result.data.payment_provider !== "mercado_pago" || !paymentMatches(payment, result.data)) throw new Error("Pagamento não corresponde ao pedido.");
   const saved = await supabaseAdmin.rpc("reseller_record_mp_payment", {
     _order_id: result.data.id, _payment_id: payment.id, _request_id: payment.metadata.request_id,
@@ -32,4 +32,8 @@ export async function recordMpPayment(payment: MpPayment) {
     _expires_at: payment.date_of_expiration ?? result.data.pix_expires_at ?? new Date().toISOString(),
   });
   if (saved.error) throw new Error("Não foi possível confirmar o pedido. Consulte novamente.");
+  if (result.data.status === "pending" && saved.data === "paid") {
+    const n = await import("./owner-notify.server");
+    await n.notifyOwnerCredits("Compra de creditos (Pix)", [await n.masterLabel(result.data.master_id), `${result.data.credits_count} creditos`, `Valor: ${n.creditBrl(result.data.amount_cents)}`], "moneybag");
+  }
 }

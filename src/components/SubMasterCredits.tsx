@@ -3,6 +3,8 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { toast } from "sonner";
 import { Users } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
+import { useServerFn } from "@tanstack/react-start";
+import { transferSubMasterCredits } from "@/lib/reseller.functions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
@@ -48,6 +50,7 @@ export function SubMasterCredits({ userId, balance, disabled, onDone }: { userId
   });
   const [amounts, setAmounts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
+  const send = useServerFn(transferSubMasterCredits);
   if (!q.data?.length) return null;
   const transfer = async (sub: Sub) => {
     const amount = Number(amounts[sub.id]);
@@ -55,8 +58,7 @@ export function SubMasterCredits({ userId, balance, disabled, onDone }: { userId
     if (amount > balance) { toast.error("Saldo insuficiente."); return; }
     setBusy(sub.id);
     try {
-      const { error } = await supabase.rpc("reseller_transfer_credits", { _sub_id: sub.id, _amount: amount, _request_id: crypto.randomUUID() });
-      if (error) throw error;
+      await send({ data: { subId: sub.id, amount, requestId: crypto.randomUUID() } });
       toast.success(`${amount} crédito(s) transferido(s) para ${sub.name ?? sub.email ?? "Sub-revenda"}.`);
       setAmounts((a) => ({ ...a, [sub.id]: "" }));
       await cache.invalidateQueries({ queryKey: key });

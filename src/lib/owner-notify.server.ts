@@ -21,3 +21,25 @@ export async function notifyOwnerSalePaid(sale: { app_name: string; mac: string;
     });
   } catch (e) { console.error("ntfy failed", e); }
 }
+
+/** Best-effort credit-movement push to the Owner; never throws. */
+export async function notifyOwnerCredits(title: string, lines: string[], tags = "coin") {
+  const topic = process.env["NTFY_TOPIC"];
+  if (!topic || topic.length > 64) return;
+  try {
+    await fetch(`https://ntfy.sh/${encodeURIComponent(topic.trim())}`, {
+      method: "POST", redirect: "manual", body: lines.join("\n"),
+      headers: { Title: title, Priority: "default", Tags: tags, Click: "https://uplist.site/owner/revendedores" },
+    });
+  } catch (e) { console.error("ntfy failed", e); }
+}
+
+export async function masterLabel(masterId: string) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const m = await supabaseAdmin.from("reseller_masters").select("display_name,user_id,parent_master_id").eq("id", masterId).maybeSingle();
+  if (!m.data) return "Master";
+  const p = await supabaseAdmin.from("profiles").select("email").eq("id", m.data.user_id).maybeSingle();
+  const kind = m.data.parent_master_id ? "Sub-revenda" : "Master";
+  return `${kind} ${m.data.display_name ?? p.data?.email ?? ""}`.trim();
+}
+export const creditBrl = (cents: number) => `R$ ${(cents / 100).toFixed(2).replace(".", ",")}`;

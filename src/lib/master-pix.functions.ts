@@ -88,6 +88,11 @@ async function record(order: any, raw: unknown) {
     _pix_code: p.point_of_interaction?.transaction_data?.qr_code ?? "", _expires_at: p.date_of_expiration ?? order.pix_expires_at,
   });
   if (r.error) throw new Error("Não foi possível confirmar o pagamento. Consulte novamente.");
+  if (order.status === "pending" && (r.data === "paid" || r.data === "paid_unfulfilled")) {
+    const n = await import("./owner-notify.server");
+    const c = await supabaseAdmin.from("profiles").select("email").eq("id", order.client_id).maybeSingle();
+    await n.notifyOwnerCredits(r.data === "paid" ? "Cliente pagou plano (Pix)" : "Cliente pagou, Master sem credito", [`Cliente: ${c.data?.email ?? "-"}`, `Plano: ${order.plan}`, `Valor: ${n.creditBrl(order.amount_cents)}`, await n.masterLabel(order.master_id)], r.data === "paid" ? "moneybag" : "warning");
+  }
 }
 
 async function clientCheckout(ctx: Ctx, id: string, create: boolean): Promise<PixCheckout> {
