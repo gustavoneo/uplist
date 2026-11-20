@@ -1,4 +1,5 @@
 # Supplier catalog prices
+- [x] Sweep catalog, Owner editor/settings, storefront/modal, authenticated save/read, manual/local/cloud restores, login/daily/Central backups and live database feature/write functions. Correct stale backup-test counts and add new-app custom-price readback regression; 49 tests pass. No additional live records, permissions or prices changed; inventory in supplier-catalog-sweep review.
 - [x] Import the supplied 200-app catalog and five original logos; default sale prices are supplier cost + R$ 5, editable afterward.
 - [x] Update all 18 existing Owner preferences to supplied cost + R$ 5, preserving all 18 selections; database readback confirms every margin. Nineteen regressions pass, five logos return HTTP 200 and preview build OK; reported executeAttachedConfig absent from source. Purchases remain disabled.
 - [ ] Verify saved prices through the actual Owner screen — blocked: requester has no matching auth account; authorized session mint failed and page redirects to /auth.

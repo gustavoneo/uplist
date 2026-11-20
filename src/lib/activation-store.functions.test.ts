@@ -39,6 +39,15 @@ it("saves and reads back an app outside the former six-app selection", async () 
   expect(await readActivationCatalog()).toEqual([{ slug: "assist-pro", salePrice: 30, costPrice: 11, enabled: true }]);
   expect(m.writes).toHaveBeenCalledWith(expect.objectContaining({ user_id: "owner-a", value: result }));
 });
+it("saves a new supplier app with an editable sale price and retains other selections", async () => {
+  m.rows = [{ slug: "bob-player", salePrice: 16.5, costPrice: 11.5, enabled: true }];
+  const result = await saveActivationPreference({ data: { slug: "nuvtv", salePrice: 19, costPrice: 11, enabled: true } });
+  m.rows = result;
+  expect(await readActivationCatalog()).toEqual([
+    { slug: "bob-player", salePrice: 16.5, costPrice: 11.5, enabled: true },
+    { slug: "nuvtv", salePrice: 19, costPrice: 11, enabled: true },
+  ]);
+});
 it("preserves saved settings for removed supplier apps when saving a new official app", async () => {
   m.rows = [{ slug: "clouddy", salePrice: 50, enabled: true }];
   expect(await readActivationCatalog()).toEqual(m.rows);

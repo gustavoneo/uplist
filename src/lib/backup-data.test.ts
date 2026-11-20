@@ -107,7 +107,7 @@ describe("complete account backup", () => {
 });
 
 describe("merge-only restore", () => {
-  it("restores activation settings by slug repeatedly without duplicating the 195 apps or dropping retired settings", async () => {
+  it("restores activation settings by slug repeatedly without duplicating the 200 apps or dropping retired settings", async () => {
     const db = accountDb();
     const current = [...activationCatalog().map(({ slug, enabled, salePrice }) => ({ slug, enabled, salePrice })), { slug: "clouddy", enabled: true, salePrice: 50 }];
     db.tables['user_store']?.push({ user_id: "a", key: ACTIVATION_STORE_KEY, value: current });
@@ -115,11 +115,12 @@ describe("merge-only restore", () => {
     await restoreAccountBackup(db.client, "a", incoming);
     await restoreAccountBackup(db.client, "a", incoming);
     const rows = activationPreferences.parse((await collectAccountBackup(db.client, "a")).store[ACTIVATION_STORE_KEY]);
-    expect(rows).toHaveLength(196);
+    expect(rows).toHaveLength(201);
     expect(rows.find((row) => row.slug === "assist-pro")).toEqual({ slug: "assist-pro", enabled: true, salePrice: 40 });
     expect(rows.find((row) => row.slug === "clouddy")).toEqual({ slug: "clouddy", enabled: true, salePrice: 50 });
-    expect(activationCatalog(rows)).toHaveLength(195);
+    expect(activationCatalog(rows)).toHaveLength(200);
     expect(activationCatalog(rows).find((app) => app.slug === "assist-pro")).toMatchObject({ enabled: true, salePrice: 40 });
+    expect(activationCatalog(rows).find((app) => app.slug === "nuvtv")).toMatchObject({ enabled: false, costPrice: 11, salePrice: 16 });
   });
   it("rejects malformed activation backup settings before any write", async () => {
     const db = accountDb();
