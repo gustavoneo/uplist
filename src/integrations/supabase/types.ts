@@ -14,6 +14,75 @@ export type Database = {
   }
   public: {
     Tables: {
+      activation_supplier_orders: {
+        Row: {
+          activated_at: string | null
+          activation_expires_at: string | null
+          activation_status: string
+          amount: number | null
+          app_name: string
+          app_slug: string
+          created_at: string
+          customer_name: string
+          customer_phone: string
+          id: string
+          mac: string
+          payment_expires_at: string | null
+          payment_status: string
+          pix_code: string | null
+          pix_qr_code: string | null
+          request_id: string
+          sale_price: number
+          supplier_id: string | null
+          updated_at: string
+          user_id: string
+        }
+        Insert: {
+          activated_at?: string | null
+          activation_expires_at?: string | null
+          activation_status?: string
+          amount?: number | null
+          app_name: string
+          app_slug: string
+          created_at?: string
+          customer_name?: string
+          customer_phone?: string
+          id?: string
+          mac: string
+          payment_expires_at?: string | null
+          payment_status?: string
+          pix_code?: string | null
+          pix_qr_code?: string | null
+          request_id: string
+          sale_price: number
+          supplier_id?: string | null
+          updated_at?: string
+          user_id: string
+        }
+        Update: {
+          activated_at?: string | null
+          activation_expires_at?: string | null
+          activation_status?: string
+          amount?: number | null
+          app_name?: string
+          app_slug?: string
+          created_at?: string
+          customer_name?: string
+          customer_phone?: string
+          id?: string
+          mac?: string
+          payment_expires_at?: string | null
+          payment_status?: string
+          pix_code?: string | null
+          pix_qr_code?: string | null
+          request_id?: string
+          sale_price?: number
+          supplier_id?: string | null
+          updated_at?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       admin_announcements: {
         Row: {
           body: string

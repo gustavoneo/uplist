@@ -1,0 +1,52 @@
+import { useEffect, useState } from "react";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { Copy, Loader2, RefreshCw } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "./ui/button";
+import { readGerenciaOrders, refreshGerenciaActivation } from "@/lib/gerencia-clientes.functions";
+import type { SupplierOrder } from "@/lib/gerencia-clientes";
+
+export function SupplierOrderDetails({ order: original }: { order: SupplierOrder }) {
+  const refresh = useServerFn(refreshGerenciaActivation);
+  const client = useQueryClient();
+  const [busy, setBusy] = useState(false);
+  const live = useQuery({ queryKey: ["gerencia-status", original.id], queryFn: () => refresh({ data: { id: original.id } }), enabled: !!original.supplier_id, retry: false, staleTime: 15000, refetchInterval: (q) => { const row = q.state.data; return row && (row.activation_status === "ACTIVATED" || row.activation_status === "FAILED" || row.payment_status === "CANCELLED") ? false : 15000; } });
+  const order = live.data ?? original;
+  useEffect(() => {
+    if (live.data?.payment_status === "PAID" && live.data.activation_status === "ACTIVATED") {
+      void client.invalidateQueries({ queryKey: ["activation-history"] });
+      void client.invalidateQueries({ queryKey: ["gerencia-orders"] });
+    }
+  }, [live.data?.payment_status, live.data?.activation_status, client]);
+  async function check() {
+    if (busy) return;
+    setBusy(true);
+    try { const result = await refresh({ data: { id: order.id } }); client.setQueryData(["gerencia-status", order.id], result); await client.invalidateQueries({ queryKey: ["gerencia-orders"] }); await client.invalidateQueries({ queryKey: ["activation-history"] }); }
+    catch (e) { toast.error(e instanceof Error ? e.message : "Não foi possível consultar."); }
+    finally { setBusy(false); }
+  }
+  const activated = order.payment_status === "PAID" && order.activation_status === "ACTIVATED";
+  const labels: Record<string, string> = { UNKNOWN: "A confirmar", PENDING: "Pendente", PAID: "Pago", CANCELLED: "Cancelado", SUBMITTING: "Envio iniciado", UNCERTAIN: "Resposta incerta — confira no fornecedor", PAID_WAITING: "Pago, aguardando ativação", ACTIVATED: "Ativado", FAILED: "Falhou", PROCESSING: "Processando" };
+  const qr = order.pix_qr_code;
+  const qrSrc = qr && (/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(qr) ? qr : /^[A-Za-z0-9+/=]+$/.test(qr) ? `data:image/png;base64,${qr}` : null);
+  return <div className="space-y-3">
+    {live.isError && <p className="text-xs text-destructive">Consulta indisponível. O pedido não foi reenviado.</p>}
+    <p className="break-words text-sm">Pagamento: {labels[order.payment_status] ?? "Em análise"} · Ativação: {labels[order.activation_status] ?? "Em análise"}</p>
+    {order.amount !== null && <p className="font-bold">Pix do fornecedor: {Number(order.amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>}
+    {order.payment_expires_at && <p className="text-xs text-muted-foreground">Vencimento do Pix: {new Date(order.payment_expires_at).toLocaleString("pt-BR")}</p>}
+    {!activated && order.payment_status !== "PAID" && order.payment_status !== "CANCELLED" && order.pix_code && <>
+      {qrSrc && <img src={qrSrc} alt="QR Code Pix do fornecedor" className="mx-auto h-44 w-44 object-contain" />}
+      <code className="block max-h-32 overflow-y-auto whitespace-pre-wrap break-all rounded-md bg-muted p-3 text-xs select-all">{order.pix_code}</code>
+      <Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(order.pix_code ?? ""); toast.success("Pix copiado"); } catch { toast.error("Selecione e copie o código Pix."); } }}><Copy className="h-4 w-4" />Copiar Pix</Button>
+    </>}
+    {order.supplier_id && <Button variant="outline" disabled={busy} onClick={() => void check()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}Consultar pagamento e ativação</Button>}
+  </div>;
+}
+export function GerenciaActivationOrders({ userId }: { userId: string }) {
+  const read = useServerFn(readGerenciaOrders);
+  const query = useQuery({ queryKey: ["gerencia-orders", userId], queryFn: () => read(), refetchInterval: 30000 });
+  return <section className="space-y-3 border-t border-border pt-5"><h2 className="text-lg font-bold">Pedidos Gerencia Clientes</h2>
+    {query.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : query.isError ? <div><p className="text-sm text-destructive">Não foi possível carregar os pedidos.</p><Button variant="outline" onClick={() => void query.refetch()}>Tentar novamente</Button></div> : !query.data.length ? <p className="text-sm text-muted-foreground">Nenhum pedido de ativação.</p> : <div className="grid gap-3 md:grid-cols-2">{query.data.map((order) => <article key={order.id} className="min-w-0 space-y-3 rounded-lg border border-border bg-card p-4"><h3 className="font-bold">{order.app_name}</h3><p className="break-all text-sm text-muted-foreground">{order.mac}</p><SupplierOrderDetails order={order} /></article>)}</div>}
+  </section>;
+}

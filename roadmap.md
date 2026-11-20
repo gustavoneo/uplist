@@ -1,3 +1,8 @@
+# Gerencia Clientes integration
+- [x] Connect Owner-only annual MAC activation, private durable duplicate-safe orders, supplier Pix and verified status/history; never treat HTTP 200 as activation success. No customer/device writes or TV adapter changes.
+- [x] Live token read confirms 200 official supplier apps, not paused; existing supplier history/status read contracts verified without exposing personal data or creating orders. Forty-seven focused tests pass and preview build OK; reported applyAttachedFileSpec absent from source.
+- [ ] Verify actual paid activation/receipt and signed-in Owner readback — blocked: requester has no matching auth account and no real payment was made. Supplier history is not bulk-imported; uncertain orders remain locked for manual provider reconciliation.
+
 # Activation customer device lookup
 - [x] Fill the selected app's MAC from an existing customer; require device choice when multiple matching devices exist and never use another app's MAC.
 - [x] Thirteen focused tests and four isolated desktop/mobile light/dark selection/review flows pass; purchases and customer writes remain disabled. Preview build OK; implementAttachedRequirements absent from source. Live signed-in lookup remains covered by the existing verification blocker below, not claimed as tested.
