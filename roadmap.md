@@ -1,3 +1,10 @@
+# Panel migration contacts and TV playlist replacement
+- [x] Carry uniquely matched customer name/phone into Sigma after import, using paginated exact destination lookup, full-record contact-only PUT, permission preflight and exact readback; contact failure never replays import.
+- [x] Replace source playlists on compatible TVs only after confirming the new list; preserve unrelated playlists, stop uncertain writes, save the resulting account lists and warn for upload-only manual TV cleanup.
+- [x] 76 focused regressions passed; preview build OK and signed-in entry inspected without runtime errors. No actual TV or paid panel write performed.
+- [ ] ProGestor contact transfer — blocked: existing integration/public code has no verified contact-write contract; show the limitation rather than invent a potentially destructive request. Office/Warez remain read-only destinations.
+- [ ] Real signed-in migration/send readback — blocked: requester's account reaches mandatory WhatsApp confirmation; no bypass or real customer writes performed.
+
 # Customer activation history correction and removal
 - [x] Applied 0062 buyer-only SELECT; paid and pending purchases are shown, failed reads report errors and confirmed supplier activation retains the same entry ID.
 - [x] Added confirmed individual/all removal in the history page and dialog, using independent account tombstones without changing orders, payments or Owner obligations.

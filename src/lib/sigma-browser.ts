@@ -1,6 +1,6 @@
 import { panelCanTrySigma, panelPageInput, panelCustomerName, PANEL_PAGE_SIZE, type PanelCustomer } from "./panels";
 import { z } from "zod";
-import { parseServers, parsePackages, parseMigrationItems, parseCustomers, findM3u } from "./x3";
+import { parseServers, parsePackages, parseMigrationItems, parseCustomers, findM3u, x3EditBody } from "./x3";
 import { canMoveCustomer } from "./panel-capabilities";
 import type { X3Customer, X3Server } from "./x3";
 
@@ -109,6 +109,36 @@ export const sigmaServerChange = {
   playlist: async (origin: string, token: string, customerId: string) =>
     findM3u(await callRaw(origin, `/customers/${identifier.parse(customerId)}`, token)),
 };
+
+/** One contact-only write after exact, fully paginated destination identification. */
+export async function syncSigmaMigrationContact(origin: string, token: string, username: string, serverId: string, contact: { name: string; whatsapp: string }, authorize: () => Promise<string>) {
+  const matches = new Map<string, X3Customer>();
+  let page = 1, pages = 1;
+  do {
+    const result = await sigmaServerChange.customers(origin, token, page, username, "");
+    pages = result.lastPage;
+    for (const row of result.customers) if (row.username === username && (!row.serverId || row.serverId === serverId)) matches.set(row.id, row);
+    page++;
+  } while (page <= pages);
+  const customer = matches.size === 1 ? [...matches.values()][0] : undefined;
+  if (!customer) throw new Error("Cliente de destino não identificado com segurança para enviar nome e telefone.");
+  const path = `/customers/${identifier.parse(customer.id)}`;
+  const reply = object.parse(await callRaw(origin, path, token));
+  const raw = object.parse(reply["data"] ?? reply);
+  if (text(raw["id"]) !== customer.id || text(raw["username"]) !== username) throw new Error("O cadastro retornado não corresponde ao cliente migrado.");
+  const change = {
+    ...(contact.name.trim() ? { name: contact.name.trim() } : {}),
+    ...(contact.whatsapp.trim() ? { whatsapp: contact.whatsapp.replace(/[^\d+]/g, "") } : {}),
+  };
+  if (!Object.keys(change).length) return;
+  if (await authorize() !== origin) throw new Error("A conexão de destino mudou; contato não enviado.");
+  const saved = object.parse(await callRaw(origin, path, token, x3EditBody(raw, change), "PUT"));
+  if (saved["success"] === false || saved["ok"] === false || saved["error"]) throw new Error("O painel recusou a atualização do contato.");
+  const readback = object.parse(await callRaw(origin, path, token));
+  const after = object.parse(readback["data"] ?? readback);
+  if ((change.name && after["name"] !== change.name) || (change.whatsapp && text(after["whatsapp"]).replace(/[^\d+]/g, "") !== change.whatsapp))
+    throw new Error("O painel não confirmou o nome e telefone enviados. Confira o cadastro no destino.");
+}
 
 /** Only repeat read-only lookups while the panel publishes the completed import. */
 export async function readSigmaMigratedPlaylist(origin: string, token: string, username: string, serverId: string, reply?: unknown): Promise<string | null> {

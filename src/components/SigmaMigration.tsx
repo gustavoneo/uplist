@@ -5,7 +5,10 @@ import { Textarea } from "@/components/ui/textarea";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { prepareSigmaMigration } from "@/lib/panels.functions";
-import { sigmaMigration, sigmaServerChange, readSigmaMigratedPlaylist, type SigmaSession } from "@/lib/sigma-browser";
+import { sigmaMigration, sigmaServerChange, readSigmaMigratedPlaylist, syncSigmaMigrationContact, type SigmaSession } from "@/lib/sigma-browser";
+import { CLIENTS_KEY, type Client } from "@/lib/clients";
+import { useCloudStore } from "@/hooks/use-cloud-store";
+import { migrationContact } from "@/lib/migration-contact";
 import type { X3Item, X3Server, X3MigrationItem } from "@/lib/x3";
 import { MigrationTVSend, type MigratedPlaylist } from "@/components/MigrationTVSend";
 import { playlistIdentity } from "@/lib/migration-targets";
@@ -17,6 +20,8 @@ import { useTransferScroll } from "@/hooks/use-transfer-scroll";
 
 export function SigmaMigration({ connectionId, connectionName = "", session, initialUrls = "", playlistOnly = false, onMigrated }: { connectionId: string; connectionName?: string; session: SigmaSession; initialUrls?: string; playlistOnly?: boolean; onMigrated?: (url: string, name: string) => void }) {
   const preflight = useServerFn(prepareSigmaMigration);
+  const [clients, , clientsReady] = useCloudStore<Client[]>(CLIENTS_KEY, []);
+  const [contactResults, setContactResults] = useState<string[]>([]);
   const [urls, setUrls] = useState(initialUrls);
   const [batch, setBatch] = useState("");
   const [items, setItems] = useState<X3MigrationItem[]>([]);
@@ -101,7 +106,7 @@ export function SigmaMigration({ connectionId, connectionName = "", session, ini
         <h3 className="flex items-center gap-2 font-bold tracking-normal"><ShieldCheck className="size-5 text-warning" />Confirmar migração</h3>
         <p className="text-sm">{picked.length} cliente(s) → {servers.find((server) => server.id === serverId)?.name} · {packages.find((plan) => plan.id === packageId)?.name} · {total.toFixed(2)} créditos estimados.</p>
         <div className="flex flex-wrap gap-2">
-          <Button variant="destructive" disabled={busy} onClick={() => void run(async () => {
+          <Button variant="destructive" disabled={busy || !clientsReady} onClick={() => void run(async () => {
             await checkDestination();
             const origin = await authorize();
             setSubmitted(true); setReview(false);
@@ -119,6 +124,15 @@ export function SigmaMigration({ connectionId, connectionName = "", session, ini
                 try {
                   url = await readSigmaMigratedPlaylist(await authorize(), session.token, item.username, serverId, result.reply);
                 } catch { /* readback failure never replays approval */ }
+                const contact = migrationContact(clients, oldUrl);
+                if (contact && (contact.name || contact.whatsapp)) {
+                  try {
+                    await syncSigmaMigrationContact(await authorize(), session.token, item.username, serverId, contact, authorize);
+                    setContactResults((all) => [...all, `${item.username}: nome e telefone confirmados no destino.`]);
+                  } catch (error) {
+                    setContactResults((all) => [...all, `${item.username}: migração aceita, mas o contato não foi confirmado. ${error instanceof Error ? error.message : "Confira no painel."}`]);
+                  }
+                } else setContactResults((all) => [...all, `${item.username}: não foi possível identificar um cadastro único com nome e telefone; contato preservado no UpLIST.`]);
                 outputs.push({ oldUrl, name, label: item.username, ...(url ? { url } : {}) });
               }
               setMigrated(outputs);
@@ -133,6 +147,7 @@ export function SigmaMigration({ connectionId, connectionName = "", session, ini
         </div>
       </div>}
       {completed && <TransferActivity success>Aprovação aceita pelo Sigma. Confira os clientes no painel.</TransferActivity>}
+      {contactResults.map((message) => <p key={message} role="status" className="text-sm text-muted-foreground">{message}</p>)}
       {newUrl && <div className="space-y-2"><p className="break-all text-xs">{newUrl}</p><Button variant="outline" onClick={() => void run(() => navigator.clipboard.writeText(newUrl))}>Copiar nova lista</Button></div>}
       {!playlistOnly && onMigrated && migrated.filter((row) => row.url).map((row) => <Button key={row.oldUrl} type="button" variant="outline" onClick={() => { if (row.url) onMigrated(row.url, row.name); }}>Usar nova lista · {row.label}</Button>)}
       {completed && !(playlistOnly && onMigrated) && (migrated.length ? <MigrationTVSend playlists={migrated} /> : <p className="text-sm text-muted-foreground">Não foi possível relacionar os clientes migrados às listas de origem; nenhum envio ao app foi feito.</p>)}

@@ -127,6 +127,7 @@ export function ProgestorMigration({ connectionId, connectionName = "", initialU
       {done.map((d) => (
         <TransferActivity key={d} success>{d}</TransferActivity>
       ))}
+      {!!done.length && <p role="status" className="text-sm text-muted-foreground">O ProGestor ainda não oferece atualização de nome e telefone confirmada nesta integração. Confira esses dados no painel de destino; o cadastro no UpLIST foi preservado.</p>}
     </div>
   );
 }

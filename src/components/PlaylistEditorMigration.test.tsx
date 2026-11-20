@@ -1,9 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ readback: vi.fn(), tvSend: vi.fn(), authorize: vi.fn(), customers: vi.fn(), servers: vi.fn(), create: vi.fn(), approve: vi.fn(), check: vi.fn(), importLine: vi.fn() }));
+const m = vi.hoisted(() => ({ contact: vi.fn(), clients: [] as import("@/lib/clients").Client[], readback: vi.fn(), tvSend: vi.fn(), authorize: vi.fn(), customers: vi.fn(), servers: vi.fn(), create: vi.fn(), approve: vi.fn(), check: vi.fn(), importLine: vi.fn() }));
+vi.mock("@/hooks/use-cloud-store", () => ({ useCloudStore: () => [m.clients, vi.fn(), true] }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/panels.functions", () => ({ prepareSigmaMigration: m.authorize, getPanelCustomers: m.customers, checkPanelMigration: m.check, importPanelMigration: m.importLine }));
-vi.mock("@/lib/sigma-browser", () => ({ sigmaMigration: { servers: m.servers, create: m.create, approve: m.approve }, sigmaServerChange: { customers: m.customers }, readSigmaMigratedPlaylist: m.readback }));
+vi.mock("@/lib/sigma-browser", () => ({ sigmaMigration: { servers: m.servers, create: m.create, approve: m.approve }, sigmaServerChange: { customers: m.customers }, readSigmaMigratedPlaylist: m.readback, syncSigmaMigrationContact: m.contact }));
 vi.mock("@/components/MigrationTVSend", () => ({ MigrationTVSend: (props: unknown) => { m.tvSend(props); return null; } }));
 vi.mock("@/components/ui/select", () => ({
   Select: ({ children, value, onValueChange, disabled }: { children: React.ReactNode; value: string; onValueChange: (value: string) => void; disabled: boolean }) => <select value={value} disabled={disabled} onChange={(e) => onValueChange(e.target.value)}>{children}</select>,
@@ -13,7 +14,7 @@ vi.mock("@/components/ui/select", () => ({
 import { SigmaMigration } from "./SigmaMigration";
 import { ProgestorMigration } from "./ProgestorMigration";
 const url = "https://old.example/get.php?username=marcelino&password=test";
-afterEach(() => { cleanup(); vi.resetAllMocks(); });
+afterEach(() => { cleanup(); vi.resetAllMocks(); m.clients = []; });
 
 async function confirmSigma() {
   fireEvent.click(screen.getByRole("button", { name: "Verificar listas" }));
@@ -24,6 +25,22 @@ async function confirmSigma() {
   fireEvent.click(screen.getByRole("button", { name: "Revisar migração" }));
   fireEvent.click(screen.getByRole("button", { name: "Confirmar e migrar" }));
 }
+
+it("copies the matched customer's name and phone after approval without repeating migration on contact failure", async () => {
+  m.clients = [{ id: "tv", name: "Maria", whatsapp: "+258 84 812 3551", appId: "ibo-player", mac: "AA:BB:CC:DD:EE:FF", key: "test", lastAccess: 0, playlists: [{ id: "old", name: "Old", url, status: "active" }] }];
+  m.authorize.mockResolvedValue({ origin: "https://painelx3.digital" });
+  m.servers.mockResolvedValue([{ id: "s1", name: "Destino", packages: [{ id: "p1", name: "Plano" }] }]);
+  m.create.mockResolvedValue({ batchId: "b1", items: [{ id: "i1", username: "marcelino", credits: "1", status: "ready" }] });
+  m.approve.mockResolvedValue({ url: null, reply: {} });
+  m.readback.mockResolvedValue("https://new.example/get.php?username=marcelino&password=new");
+  m.contact.mockRejectedValue(new Error("not confirmed"));
+  const onMigrated = vi.fn();
+  render(<SigmaMigration connectionId="x3" session={{ token: "synthetic", balance: "5" }} initialUrls={url} onMigrated={onMigrated} />);
+  await confirmSigma();
+  await waitFor(() => expect(m.contact).toHaveBeenCalledWith("https://painelx3.digital", "synthetic", "marcelino", "s1", { name: "Maria", whatsapp: "+258 84 812 3551" }, expect.any(Function)));
+  await waitFor(() => expect(m.tvSend).toHaveBeenCalled());
+  expect(m.approve).toHaveBeenCalledTimes(1);
+});
 
 it("automatically replaces the editor draft after Sigma returns the migrated playlist without a second TV send", async () => {
   const onMigrated = vi.fn();

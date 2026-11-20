@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { CLIENTS_KEY, type Client } from "@/lib/clients";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { matchingCustomerDevices } from "@/lib/migration-targets";
-import { sendPlaylistTo } from "@/lib/device-session";
+import { replaceMigratedPlaylistTo } from "@/lib/device-session";
 import { findApp } from "@/lib/app-catalog";
 import { getDriver } from "@/lib/portal-drivers";
 
@@ -35,6 +35,7 @@ export function MigrationTVSend({ playlists }: { playlists: MigratedPlaylist[] }
     {targets.map(({ client, playlist, key, supported }) => <div key={key} className="space-y-1">
       <label className="flex items-start gap-2 text-sm"><Checkbox className="mt-0.5 shrink-0" disabled={busy || !supported || !!results[key] || !validUrl(linkFor(playlist))} checked={selected.includes(key)} onCheckedChange={(checked) => setSelected((all) => checked ? [...new Set([...all, key])] : all.filter((id) => id !== key))} /><span className="min-w-0 break-words">{client.name} · {findApp(client.appId)?.name ?? client.appId} · {client.mac} → {playlist.name}</span></label>
       {!supported && <p className="text-sm text-muted-foreground">Envio indisponível para este aplicativo.</p>}
+      {supported && getDriver(client.appId)?.uploadPage && <p className="text-sm text-muted-foreground">Este app recebe a nova lista, mas a antiga precisa ser removida na TV.</p>}
       {results[key] && <p role="status" className="text-sm text-muted-foreground">{results[key]}</p>}
     </div>)}
     {!!targets.length && <Button disabled={busy || !ready || !selected.length} onClick={() => {
@@ -44,9 +45,9 @@ export function MigrationTVSend({ playlists }: { playlists: MigratedPlaylist[] }
         for (const { client, playlist, key } of targets.filter((target) => target.supported && !results[target.key] && selected.includes(target.key) && validUrl(linkFor(target.playlist)))) {
           setResults((all) => ({ ...all, [key]: "Envio solicitado…" }));
           try {
-            const updated = await sendPlaylistTo(client, { id: "", name: playlist.name, url: linkFor(playlist), status: "active" });
-            const saved = await setClients((all) => all.map((item) => item.id === client.id ? { ...item, playlists: updated } : item));
-            setResults((all) => ({ ...all, [key]: saved ? "Lista enviada e salva." : "Lista enviada à TV, mas não salva na conta." }));
+            const updated = await replaceMigratedPlaylistTo(client, { id: "", name: playlist.name, url: linkFor(playlist), status: "active" }, playlist.oldUrl);
+            const saved = await setClients((all) => all.map((item) => item.id === client.id ? { ...item, playlists: updated.playlists } : item));
+            setResults((all) => ({ ...all, [key]: [updated.warning || "Lista enviada e salva.", !saved ? "Não foi possível salvar na conta; confira a TV antes de reenviar." : ""].filter(Boolean).join(" ") }));
           } catch (error) {
             setResults((all) => ({ ...all, [key]: `Envio não confirmado: ${error instanceof Error ? error.message : "confira no aplicativo"}. A migração não foi repetida.` }));
           }

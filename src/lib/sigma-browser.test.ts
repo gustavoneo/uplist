@@ -1,8 +1,35 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { loginSigma, readSigma, sigmaMigration, sigmaServerChange, readSigmaMigratedPlaylist, SigmaSessionExpiredError } from "./sigma-browser";
+import { loginSigma, readSigma, sigmaMigration, sigmaServerChange, readSigmaMigratedPlaylist, SigmaSessionExpiredError, syncSigmaMigrationContact } from "./sigma-browser";
 import { panelCanTrySigma } from "./panels";
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 const json = (body: unknown) => new Response(JSON.stringify(body));
+it("updates matched Sigma contact once while preserving the full destination record", async () => {
+  const raw = { id: "c1", username: "one", password: "unchanged", package_id: "p1", expiry_date: "2026-12-20", name: "", whatsapp: "" };
+  const fetcher = vi.fn().mockResolvedValueOnce(json({ data: [{ ...raw, server_id: "s1" }], last_page: 1 }))
+    .mockResolvedValueOnce(json({ data: raw })).mockResolvedValueOnce(json({ success: true }))
+    .mockResolvedValueOnce(json({ data: { ...raw, name: "Maria", whatsapp: "+258848123551" } }));
+  vi.stubGlobal("fetch", fetcher);
+  const authorize = vi.fn().mockResolvedValue("https://painelx3.digital");
+  await syncSigmaMigrationContact("https://painelx3.digital", "synthetic", "one", "s1", { name: "Maria", whatsapp: "+258 84 812 3551" }, authorize);
+  expect(JSON.parse(fetcher.mock.calls[2]?.[1].body)).toEqual({ ...raw, name: "Maria", whatsapp: "+258848123551" });
+  expect(fetcher.mock.calls.map((args) => args[1].method)).toEqual(["GET", "GET", "PUT", "GET"]);
+  expect(authorize).toHaveBeenCalledTimes(1);
+});
+it("does not update a duplicate username found on a later Sigma page", async () => {
+  const fetcher = vi.fn().mockResolvedValueOnce(json({ data: [{ id: "c1", username: "one", server_id: "s1" }], last_page: 2 }))
+    .mockResolvedValueOnce(json({ data: [{ id: "c2", username: "one", server_id: "s1" }], last_page: 2 }));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(syncSigmaMigrationContact("https://painelx3.digital", "synthetic", "one", "s1", { name: "Maria", whatsapp: "11999991111" }, async () => "https://painelx3.digital")).rejects.toThrow("segurança");
+  expect(fetcher.mock.calls.every((args) => args[1].method === "GET")).toBe(true);
+});
+it("does not replay an uncertain contact write or any migration operation", async () => {
+  const fetcher = vi.fn().mockResolvedValueOnce(json({ data: [{ id: "c1", username: "one" }], last_page: 1 }))
+    .mockResolvedValueOnce(json({ id: "c1", username: "one" })).mockRejectedValueOnce(new Error("uncertain"));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(syncSigmaMigrationContact("https://painelx3.digital", "synthetic", "one", "s1", { name: "Maria", whatsapp: "11999991111" }, async () => "https://painelx3.digital")).rejects.toThrow();
+  expect(fetcher).toHaveBeenCalledTimes(3);
+  expect(fetcher.mock.calls.filter((args) => args[1].method === "PUT")).toHaveLength(1);
+});
 it("reads returned Sigma servers with their embedded plans", async () => {
   const fetcher = vi.fn().mockResolvedValue(json({ data: [{ id: "s1", name: "Principal", packages: [{ id: "p1", name: "Premium" }] }] }));
   vi.stubGlobal("fetch", fetcher);

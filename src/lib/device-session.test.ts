@@ -2,7 +2,7 @@ import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ call: vi.fn(), solve: vi.fn() }));
 vi.mock("@/lib/queued-portal", () => ({ queuedPortalAction: m.call }));
 vi.mock("@/lib/captcha.functions", () => ({ solveCaptcha: m.solve }));
-import { autoLogin, deviceCall, readPlaylistsFrom, sendPlaylistTo } from "./device-session";
+import { autoLogin, deviceCall, readPlaylistsFrom, sendPlaylistTo, replaceMigratedPlaylistTo } from "./device-session";
 beforeEach(() => vi.clearAllMocks());
 const smarters = { id: "tv", name: "Test", appId: "ibo-smarters", mac: "AA:BB:CC:DD:EE:FF", key: "sample-key", lastAccess: 0, playlists: [] };
 const funplay = { ...smarters, appId: "fun-play", mac: "SR:UN:NZ:QM:91:2J" };
@@ -82,4 +82,56 @@ it("stops after one unavailable captcha request without login or playlist writes
   expect(m.call).toHaveBeenCalledTimes(1);
   expect(m.call.mock.calls[0]?.[0].data.action).toBe("captcha");
   expect(m.solve).not.toHaveBeenCalled();
+});
+
+const oldUrl = "https://old.example/get.php?username=one&password=old";
+const newUrl = "https://new.example/get.php?username=one&password=new";
+const old = { id: "old", name: "Old", url: oldUrl, protected: false };
+const other = { id: "other", name: "Other", url: "https://other.example/get.php?username=two", protected: false };
+const fresh = { id: "new", name: "New", url: newUrl, protected: false };
+const draft = { id: "draft", name: "New", url: newUrl, status: "active" as const };
+it("confirms the new TV list before deleting the old one and preserves unrelated lists", async () => {
+  m.call.mockResolvedValueOnce({ ok: true, token: "sample" })
+    .mockResolvedValueOnce({ ok: true, playlists: [old, other] }).mockResolvedValueOnce({ ok: true })
+    .mockResolvedValueOnce({ ok: true, playlists: [old, other, fresh] }).mockResolvedValueOnce({ ok: true })
+    .mockResolvedValueOnce({ ok: true, playlists: [other, fresh] });
+  const result = await replaceMigratedPlaylistTo(smarters, draft, oldUrl);
+  expect(result.playlists.map((p) => p.id)).toEqual(["other", "new"]);
+  expect(m.call.mock.calls.map(([input]) => input.data.action)).toEqual(["login", "list", "save", "list", "delete", "list"]);
+  expect(m.call.mock.calls[4]?.[0].data.playlistId).toBe("old");
+});
+it("never deletes the old TV list when the new list is not confirmed", async () => {
+  m.call.mockResolvedValueOnce({ ok: true, token: "sample" }).mockResolvedValueOnce({ ok: true, playlists: [old] })
+    .mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: true, playlists: [old] });
+  const result = await replaceMigratedPlaylistTo(smarters, draft, oldUrl);
+  expect(result.playlists.map((p) => p.id)).toEqual(["old"]);
+  expect(result.warning).toBeTruthy();
+  expect(m.call.mock.calls.filter(([input]) => input.data.action === "delete")).toHaveLength(0);
+});
+it("does not retry deletion or resend the new list after an uncertain removal", async () => {
+  m.call.mockResolvedValueOnce({ ok: true, token: "sample" }).mockResolvedValueOnce({ ok: true, playlists: [old] })
+    .mockResolvedValueOnce({ ok: true }).mockResolvedValueOnce({ ok: true, playlists: [old, fresh] })
+    .mockResolvedValueOnce({ ok: false, error: "uncertain" });
+  const result = await replaceMigratedPlaylistTo(smarters, draft, oldUrl);
+  expect(result.playlists.map((p) => p.id)).toEqual(["old", "new"]);
+  expect(m.call.mock.calls.filter(([input]) => input.data.action === "save")).toHaveLength(1);
+  expect(m.call.mock.calls.filter(([input]) => input.data.action === "delete")).toHaveLength(1);
+});
+it("upload-only replacement cleans the local source but never claims remote deletion", async () => {
+  const client = { ...smarters, appId: "iptv-4k", playlists: [{ ...draft, id: "old", name: "Old", url: oldUrl }, { ...draft, id: "other", url: other.url }] };
+  m.call.mockResolvedValueOnce({ ok: true, token: "upload:sample" }).mockResolvedValueOnce({ ok: true });
+  const result = await replaceMigratedPlaylistTo(client, draft, oldUrl);
+  expect(result.playlists.map((p) => p.url)).toEqual([other.url, newUrl]);
+  expect(result.warning).toBeTruthy();
+  expect(m.call.mock.calls.map(([input]) => input.data.action)).toEqual(["login", "save"]);
+});
+it("never removes an unrelated same-username DNS when the exact source exists", async () => {
+  const another = { ...other, url: "https://other.example/get.php?username=one" };
+  const client = { ...smarters, playlists: [{ ...draft, id: "old", url: oldUrl }, { ...draft, id: "other", url: another.url }] };
+  m.call.mockResolvedValueOnce({ ok: true, token: "sample" }).mockResolvedValueOnce({ ok: true, playlists: [old, another, fresh] })
+    .mockResolvedValueOnce({ ok: true, playlists: [old, another, fresh] }).mockResolvedValueOnce({ ok: true })
+    .mockResolvedValueOnce({ ok: true, playlists: [another, fresh] });
+  const result = await replaceMigratedPlaylistTo(client, draft, oldUrl);
+  expect(result.playlists.map((p) => p.id)).toEqual(["other", "new"]);
+  expect(m.call.mock.calls.filter(([input]) => input.data.action === "save")).toHaveLength(0);
 });

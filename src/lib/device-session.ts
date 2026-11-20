@@ -4,6 +4,8 @@ import type { PortalInput } from "@/lib/portal.functions";
 import { queuedPortalAction } from "@/lib/queued-portal";
 import { solveCaptcha } from "@/lib/captcha.functions";
 import { captchaPng } from "@/lib/captcha-image";
+import { playlistIdentity } from "@/lib/migration-targets";
+import type { RemotePlaylist } from "@/lib/portal-drivers";
 
 export async function deviceCall(c: Client, extra: Omit<PortalInput, "appId" | "mac">) {
   try {
@@ -44,6 +46,60 @@ export async function sendPlaylistTo(c: Client, p: Playlist): Promise<Playlist[]
   const l = await deviceCall(c, { action: "list", token });
   if (!l.ok || !l.playlists?.length) return local;
   return l.playlists.map((x) => ({ id: x.id, name: x.name, url: x.url, locked: x.protected, status: x.protected ? "protected" as const : "active" as const, ...(c.playlists.find((y) => y.id === x.id)?.pin ? { pin: c.playlists.find((y) => y.id === x.id)?.pin } : {}) }));
+}
+
+/** Save and confirm the new list before removing only source-bound old lists. */
+export async function replaceMigratedPlaylistTo(c: Client, p: Playlist, oldUrl: string): Promise<{ playlists: Playlist[]; warning?: string }> {
+  const source = playlistIdentity(oldUrl);
+  if (!source) throw new Error("Lista de origem inválida; substituição bloqueada.");
+  const sameUser = c.playlists.filter((item) => {
+    const identity = playlistIdentity(item.url);
+    return identity?.username === source.username;
+  });
+  const exactSource = sameUser.filter((item) => playlistIdentity(item.url)?.origin === source.origin);
+  const localSource = exactSource.length ? exactSource : new Set(sameUser.map((item) => playlistIdentity(item.url)?.origin)).size === 1 ? sameUser : [];
+  const oldOrigins = new Set([source.origin, ...localSource.flatMap((item) => { const identity = playlistIdentity(item.url); return identity ? [identity.origin] : []; })]);
+  const belongs = (item: { url: string }) => {
+    const identity = playlistIdentity(item.url);
+    return identity?.username === source.username && oldOrigins.has(identity.origin);
+  };
+  const driver = getDriver(c.appId);
+  if (!driver) throw new Error("Envio indisponível para este aplicativo.");
+  const token = await autoLogin(c);
+  const local = [...c.playlists.filter((item) => !belongs(item)), { ...p, id: localSource[0]?.id ?? crypto.randomUUID() }];
+  if (driver.uploadPage || isUploadSession(token)) {
+    const saved = await deviceCall(c, { action: "save", token, playlist: { name: p.name, url: p.url, ...(p.pin ? { pin: p.pin } : {}) } });
+    if (!saved.ok) throw new Error(saved.error);
+    return { playlists: local, warning: "Nova lista enviada. Este app não permite apagar a antiga remotamente; remova-a na TV." };
+  }
+  const before = await deviceCall(c, { action: "list", token });
+  if (!before.ok || !before.playlists) throw new Error(before.ok ? "Não foi possível ler as listas antigas; nenhum envio realizado." : before.error);
+  const map = (items: RemotePlaylist[]): Playlist[] => items.map((item) => ({ id: item.id, name: item.name, url: item.url, locked: item.protected, status: item.protected ? "protected" : "active", ...(c.playlists.find((saved) => saved.id === item.id)?.pin ? { pin: c.playlists.find((saved) => saved.id === item.id)?.pin } : {}) }));
+  const existingNew = before.playlists.find((item) => item.url === p.url && item.name === p.name);
+  const old = before.playlists.filter((item) => belongs(item) && item.id !== existingNew?.id);
+  if (old.some((item) => item.protected && !c.playlists.find((saved) => saved.id === item.id)?.pin))
+    throw new Error("A lista antiga está protegida. Informe o PIN antes de substituir; nenhum envio realizado.");
+  if (!existingNew) {
+    const saved = await deviceCall(c, { action: "save", token, playlist: { name: p.name, url: p.url, ...(p.pin ? { pin: p.pin } : {}) } });
+    if (!saved.ok) throw new Error(saved.error);
+  }
+  const confirmed = await deviceCall(c, { action: "list", token });
+  if (!confirmed.ok || !confirmed.playlists) return { playlists: [...map(before.playlists), ...(existingNew ? [] : [{ ...p, id: crypto.randomUUID() }])], warning: "Envio solicitado, mas a nova lista não pôde ser confirmada. A antiga foi preservada; confira na TV antes de reenviar." };
+  const newList = confirmed.playlists.find((item) => item.url === p.url && item.name === p.name);
+  if (!newList) return { playlists: map(confirmed.playlists), warning: "A nova lista não apareceu na consulta do app. A antiga foi preservada; confira na TV antes de reenviar." };
+  let snapshot = confirmed.playlists;
+  for (const item of old.filter((item) => item.id !== newList.id)) {
+    // Do not delete an ID whose URL changed between the reads.
+    if (!snapshot.some((current) => current.id === item.id && current.url === item.url)) continue;
+    const pin = c.playlists.find((saved) => saved.id === item.id)?.pin;
+    const removed = await deviceCall(c, { action: "delete", token, playlistId: item.id, ...(pin ? { pin } : {}) });
+    if (!removed.ok) return { playlists: map(snapshot), warning: `Nova lista confirmada, mas a antiga não foi removida: ${removed.error}. Confira na TV; o envio não será repetido.` };
+    const readback = await deviceCall(c, { action: "list", token });
+    if (!readback.ok || !readback.playlists) return { playlists: map(snapshot), warning: "Nova lista confirmada; remoção da antiga ainda não confirmada. Confira na TV antes de qualquer nova tentativa." };
+    snapshot = readback.playlists;
+    if (snapshot.some((current) => current.id === item.id)) return { playlists: map(snapshot), warning: "O app manteve a lista antiga após a remoção. Confira na TV; nenhuma ação será repetida." };
+  }
+  return { playlists: map(snapshot) };
 }
 
 /** Logs into a device and returns its current playlists, or null when the app has no automatic portal. */

@@ -2,7 +2,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/re
 import { afterEach, expect, it, vi } from "vitest";
 import type { Client } from "@/lib/clients";
 const m = vi.hoisted(() => ({ send: vi.fn(), save: vi.fn(), clients: undefined as Client[] | undefined }));
-vi.mock("@/lib/device-session", () => ({ sendPlaylistTo: m.send }));
+vi.mock("@/lib/device-session", () => ({ replaceMigratedPlaylistTo: m.send }));
 vi.mock("@/hooks/use-cloud-store", () => ({ useCloudStore: () => [m.clients ?? [{ id: "tv", name: "Cliente", appId: "bob-player", mac: "AA:BB:CC:DD:EE:FF", key: "test", playlists: [{ url: "https://old.example/get.php?username=one&password=test" }] }], m.save, true] }));
 import { MigrationTVSend } from "./MigrationTVSend";
 afterEach(() => { cleanup(); vi.clearAllMocks(); m.clients = undefined; });
@@ -17,7 +17,7 @@ it("sends only after selecting a matching TV and confirming, without replay on u
   expect(screen.getByRole("checkbox")).toBeDisabled();
   expect(m.save).not.toHaveBeenCalled();
 });it("asks for the new link when the panel did not return it and sends only that reviewed link", async () => {
-  m.send.mockResolvedValue([]); m.save.mockResolvedValue(true);
+  m.send.mockResolvedValue({ playlists: [] }); m.save.mockResolvedValue(true);
   render(<MigrationTVSend playlists={[{ oldUrl: "https://old.example/get.php?username=one&password=test", name: "ProGestor", label: "153828" }]} />);
   expect(screen.getByRole("checkbox")).toBeDisabled();
   fireEvent.change(screen.getByLabelText(/Nova lista de 153828/), { target: { value: "https://new.example/get.php?username=153828&password=new" } });
@@ -37,7 +37,7 @@ it("sends the new list only to selected sibling apps, not unrelated customers or
     { ...source, id: "unsupported", appId: "unsupported", playlists: [] },
     { ...source, id: "unrelated", whatsapp: "11999992222", playlists: [] },
   ];
-  m.send.mockResolvedValue([]); m.save.mockResolvedValue(true);
+  m.send.mockResolvedValue({ playlists: [] }); m.save.mockResolvedValue(true);
   const { rerender } = render(<MigrationTVSend playlists={[{ oldUrl, url: newUrl, name: "New" }]} />);
   const choices = screen.getAllByRole("checkbox");
   expect(choices).toHaveLength(4);
@@ -69,7 +69,7 @@ it("shows alternate-DNS customer apps after a server change and sends only the s
   const newUrl = "https://new.example/get.php?username=353293380&password=new";
   const source: Client = { id: "source", name: "Gustavo Pacheco", whatsapp: "11999991111", appId: "bob-player", mac: "AA:BB:CC:DD:EE:FF", key: "sample", lastAccess: 0, playlists: [{ id: "old", name: "old", url: oldUrl.replace("panel.example", "saved.example"), status: "active" }] };
   m.clients = [source, { ...source, id: "ibo", appId: "ibo-player", playlists: [] }, { ...source, id: "unrelated", whatsapp: "11999992222", playlists: [] }];
-  m.send.mockResolvedValue([]); m.save.mockResolvedValue(true);
+  m.send.mockResolvedValue({ playlists: [] }); m.save.mockResolvedValue(true);
   render(<MigrationTVSend playlists={[{ oldUrl, url: newUrl, name: "Best Play" }]} />);
   const choices = screen.getAllByRole("checkbox");
   expect(choices).toHaveLength(2);
@@ -82,4 +82,5 @@ it("shows alternate-DNS customer apps after a server change and sends only the s
   expect(m.send).toHaveBeenCalledTimes(1);
   expect(m.send.mock.calls[0]?.[0].id).toBe("ibo");
   expect(m.send.mock.calls[0]?.[1].url).toBe(newUrl);
+  expect(m.send.mock.calls[0]?.[2]).toBe(oldUrl);
 });
