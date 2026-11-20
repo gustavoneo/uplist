@@ -5,6 +5,7 @@ import { BACKUP_STATUS_KEY, buildBackup, mergeValue, type BackupData } from "./b
 import { CLIENTS_KEY, personKey, type Client } from "./clients";
 import { OWN_DNS_KEY, type OwnDns } from "./own-dns";
 import { ACTIVATION_STORE_KEY, activationPreferences } from "./activation-store";
+import { ACTIVATION_HISTORY_KEY } from "./activation-history";
 
 type AccountClient = SupabaseClient<Database>;
 export const BACKUP_PAGE_SIZE = 500;
@@ -62,7 +63,8 @@ export const restoreBackupInput = z.object({ store: z.record(z.string(), z.unkno
 /** Add/update only: never prune devices, customers, playlists or DNS on restore. */
 export async function restoreAccountBackup(client: AccountClient, uid: string, incoming: { store: Record<string, unknown> }): Promise<void> {
   const current = await collectAccountBackup(client, uid);
-  const entries = Object.entries(incoming.store).filter(([key]) => key !== BACKUP_STATUS_KEY);
+  // Activation receipts are read-only: importing a file must never invent or alter a settled activation.
+  const entries = Object.entries(incoming.store).filter(([key]) => key !== BACKUP_STATUS_KEY && key !== ACTIVATION_HISTORY_KEY);
   const merged = new Map(entries.map(([key, value]) => {
     if (key === ACTIVATION_STORE_KEY) {
       const existing = activationPreferences.parse(current.store[key] ?? []);

@@ -30,7 +30,7 @@ export function ActivationStore({ preferences }: { preferences: ActivationPrefer
   const [busy, setBusy] = useState<string | null>(null);
   const apps = useMemo(() => activationCatalog(preferences), [preferences]);
   const selected = apps.filter((app) => app.enabled);
-  const filtered = [...apps].sort((a, b) => Number(b.released) - Number(a.released)).filter((app) => app.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()));
+  const filtered = filterActivationApps([...apps].sort((a, b) => Number(b.released) - Number(a.released)), search);
   async function update(slug: string, enabled: boolean, salePrice: number, costPrice: number) {
     if (actionBusy.current) return;
     if (![salePrice, costPrice].every((v) => Number.isFinite(v) && v >= 0)) { toast.error("Informe valores válidos."); return; }

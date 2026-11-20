@@ -1,4 +1,5 @@
 # Store search and individual activation history
+- [x] Sweep storefront, Owner catalog/preview, activation preparation, auth/cache, manual/JSON/cloud backups, login/daily/Central jobs and live database feature/store functions and RLS. Shared normalized search now covers catalog too; backup imports ignore activation receipts to preserve settled history. No live records, permissions, settings or example data changed.
 - [x] Add storefront app search and a private, caller-scoped read-only activation history dialog; preserve disabled purchases and never record previews as activations.
 - [x] Verify filtering, account isolation and history dialog through focused tests; preview build OK. Reported runAttachedTask is absent from source.
 - [ ] Verify real signed-in history through the Owner screen — blocked: no account matches the requester for session minting. Supplier-confirmed activation records remain unavailable until integration is provided.

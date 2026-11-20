@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
 import { activationCatalog, selectAllActivationApps, type ActivationPreference } from "@/lib/activation-store";
 
@@ -34,7 +34,8 @@ it("selects the whole catalog even during a filtered search and retains custom p
     return <ActivationStore preferences={data} />;
   }
   render(<QueryClientProvider client={queryClient}><View /></QueryClientProvider>);
-  fireEvent.change(screen.getByRole("textbox", { name: "Buscar aplicativos" }), { target: { value: "NUVTV" } });
+  fireEvent.change(screen.getByRole("textbox", { name: "Buscar aplicativos" }), { target: { value: " nuvtv " } });
+  expect(within(screen.getByRole("tabpanel")).getAllByRole("heading", { level: 2 }).map((heading) => heading.textContent)).toEqual(["NUVTV"]);
   fireEvent.click(screen.getByRole("button", { name: "Marcar todos os apps" }));
   await waitFor(() => expect(screen.getByRole("button", { name: "Todos selecionados" })).toBeDisabled());
   const stored = queryClient.getQueryData<ActivationPreference[]>(["activation-catalog", "owner-test"]) ?? [];

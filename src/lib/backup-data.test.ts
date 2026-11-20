@@ -6,6 +6,7 @@ import { CLIENTS_KEY } from "./clients";
 import { OWN_DNS_KEY } from "./own-dns";
 import { BACKUP_STATUS_KEY } from "./backup";
 import { ACTIVATION_STORE_KEY, activationCatalog, activationPreferences } from "./activation-store";
+import { ACTIVATION_HISTORY_KEY } from "./activation-history";
 
 type Row = Record<string, unknown>;
 function accountDb(migrated = true) {
@@ -107,6 +108,16 @@ describe("complete account backup", () => {
 });
 
 describe("merge-only restore", () => {
+  it("exports only own activation history and never changes settled activations on restore", async () => {
+    const db = accountDb();
+    const settled = [{ id: "paid-a", appName: "BOB PLAYER", mac: "AA:BB:CC:DD:EE:FF", activatedAt: "2026-11-20T00:00:00Z", salePrice: 11 }];
+    db.tables['user_store']?.push({ user_id: "a", key: ACTIVATION_HISTORY_KEY, value: settled }, { user_id: "b", key: ACTIVATION_HISTORY_KEY, value: [{ id: "paid-b" }] });
+    expect((await collectAccountBackup(db.client, "a")).store[ACTIVATION_HISTORY_KEY]).toEqual(settled);
+    await restoreAccountBackup(db.client, "a", { store: { [ACTIVATION_HISTORY_KEY]: [{ ...settled[0], salePrice: 999 }, { id: "invented" }], other: { updated: true } } });
+    expect((await collectAccountBackup(db.client, "a")).store[ACTIVATION_HISTORY_KEY]).toEqual(settled);
+    expect(db.writes.some((write) => write.rows.some((row) => row['key'] === ACTIVATION_HISTORY_KEY))).toBe(false);
+    expect((await collectAccountBackup(db.client, "a")).store['other']).toEqual({ updated: true });
+  });
   it("restores activation settings by slug repeatedly without duplicating the 200 apps or dropping retired settings", async () => {
     const db = accountDb();
     const current = [...activationCatalog().map(({ slug, enabled, salePrice }) => ({ slug, enabled, salePrice })), { slug: "clouddy", enabled: true, salePrice: 50 }];
