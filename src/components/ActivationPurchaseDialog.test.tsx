@@ -5,6 +5,7 @@ const m = vi.hoisted(() => ({ read: vi.fn(), create: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/gerencia-clientes.functions", () => ({ createGerenciaActivation: m.create, readGerenciaOrders: vi.fn(), refreshGerenciaActivation: vi.fn() }));
 vi.mock("@/lib/activation-sale.functions", () => ({ createActivationSalePix: m.create, checkActivationSalePix: vi.fn(), readActivationSales: vi.fn() }));
+vi.mock("@/lib/activation-order.functions", () => ({ hideActivationOrder: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getUser: async () => ({ data: { user: { id: "a" } } }) } } }));
 vi.mock("@/lib/client-directory.functions", () => ({ readClientDirectory: m.read }));
 import { ActivationPurchaseDialog } from "./ActivationPurchaseDialog";

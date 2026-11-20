@@ -41,3 +41,10 @@ it("never offers supplier operations in the customer-facing payment", async () =
   expect(screen.queryByRole("button", { name: "Gerar Pix do fornecedor" })).toBeNull();
   expect(m.submit).not.toHaveBeenCalled();
 });
+it("uses verified activation returned from sale checks without supplier operations", async () => {
+  m.check.mockResolvedValue({ ...sale, status: "paid", activated: true });
+  show(sale, false);
+  await waitFor(() => expect(m.check).toHaveBeenCalled());
+  expect(await screen.findByText("Pagamento recebido · app ativado")).toBeInTheDocument();
+  expect(m.submit).not.toHaveBeenCalled();
+});

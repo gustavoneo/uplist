@@ -11,7 +11,7 @@ const input = { data: { requestId: "00000000-0000-4000-8000-000000000001", appSl
 beforeEach(() => {
   vi.clearAllMocks(); m.role = "owner"; m.saleStatus = "paid"; m.duplicate = false; vi.stubEnv("GERENCIA_CLIENTES_TOKEN", "test-only");
   m.from.mockImplementation((table: string) => {
-    const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ error: null, data: table === "user_roles" ? { role: m.role } : table === "user_store" ? { value: [{ slug: "bob-player", enabled: true, salePrice: 16 }] } : table === "activation_sale_orders" ? { id: "sale", status: m.saleStatus, amount_cents: 1600, customer_name: "Alice", customer_phone: "21999991234" } : { id: "existing", supplier_id: "supplier-id" } }) }; return q;
+    const q = { select: () => q, eq: () => q, neq: () => q, maybeSingle: async () => ({ error: null, data: table === "user_roles" ? { role: m.role } : table === "user_store" ? { value: [{ slug: "bob-player", enabled: true, salePrice: 16 }] } : table === "activation_sale_orders" ? { id: "sale", request_id: input.data.requestId, status: m.saleStatus, amount_cents: 1600, customer_name: "Alice", customer_phone: "21999991234" } : { id: "existing", supplier_id: "supplier-id" } }) }; return q;
   });
   m.insert.mockImplementation(() => ({ select: () => ({ single: async () => ({ data: { id: "order-a" }, error: m.duplicate ? { code: "23505" } : null }) }) }));
   m.update.mockImplementation(() => { const q = { eq: () => q, select: () => q, single: async () => ({ data: { id: "order-a", supplier_id: "supplier-id" }, error: null }), then: (resolve: (v: unknown) => unknown) => resolve({ error: null }) }; return q; });
@@ -20,11 +20,16 @@ beforeEach(() => {
 it("denies a commercial Master before any supplier call", async () => {
   m.role = "master"; await expect(readGerenciaConnection()).rejects.toThrow("Owner"); expect(m.request).not.toHaveBeenCalled();
 });
-it("never calls the supplier before confirmed sale payment", async () => {
+it("creates the supplier order while customer payment is still pending", async () => {
   m.saleStatus = "pending";
-  await expect(createGerenciaActivation(input)).rejects.toThrow("Pix da venda");
+  await createGerenciaActivation(input);
+  expect(m.request.mock.calls.filter((call) => call[1] === "activate")).toHaveLength(1);
+  expect(m.rpc).not.toHaveBeenCalled();
+});
+it("never submits activation for a cancelled sale", async () => {
+  m.saleStatus = "cancelled";
+  await expect(createGerenciaActivation(input)).rejects.toThrow("Venda indisponível");
   expect(m.request).not.toHaveBeenCalled();
-  expect(m.insert).not.toHaveBeenCalled();
 });
 it("reserves before exactly one supplier POST and excludes Device Key", async () => {
   await createGerenciaActivation(input);

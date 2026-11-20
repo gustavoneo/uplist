@@ -1,3 +1,9 @@
+# Activation order sequence and cancelled repurchase
+- [x] Applied 0059: cancelled unlinked sales permit repurchase; the selected already-hidden cancelled sale retains payment evidence and no longer blocks a new request.
+- [x] Reserve the supplier order before sale Pix; keep supplier payment private and poll verified activation after payment. Supplier POST reservations remain duplicate-safe; customer rollout remains disabled.
+- [x] 34 focused regressions pass; live unique index and preview build OK verified. Reported Window call/main.tsx absent. Actual store entry redirects to auth without runtime errors; screenshot inspected.
+- [ ] Verify new order, real sale payment and final supplier activation as Owner — blocked: --self has no matching account and explicit Owner session mint is denied to this workspace member. No external charge or supplier POST was sent; online code changes require publication.
+
 # QR contrast and order removal
 - [x] Fix shared QR contrast in both themes; add confirmed Owner-scoped removal from sales and supplier lists without deleting payment records or cancelling external payments. Applied 0058 preserves settlement and duplicate safeguards.
 - [x] Show customer name/phone, device MAC and app in order details; 21 focused regressions pass, isolated desktop/mobile light/dark QR and identity checks pass, screenshots inspected and preview build OK. Reported Window identifier is absent.

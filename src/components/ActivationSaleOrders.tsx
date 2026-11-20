@@ -21,7 +21,7 @@ export function ActivationSaleDetails({ sale: original, ownerActions = false, su
   const [busy, setBusy] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [createdOrder, setCreatedOrder] = useState<SupplierOrder | null>(null);
-  const query = useQuery({ queryKey: ["activation-sale-status", original.id], queryFn: () => check({ data: { id: original.id } }), retry: false, refetchInterval: (q) => q.state.data?.status === "pending" ? 15000 : false });
+  const query = useQuery({ queryKey: ["activation-sale-status", original.id], queryFn: () => check({ data: { id: original.id } }), retry: false, refetchInterval: (q) => q.state.data?.status !== "cancelled" && !q.state.data?.activated ? 15000 : false });
   const sale = query.data ?? original;
   const order = createdOrder ?? supplierOrder;
   const pending = sale.status === "pending" && Date.parse(sale.expires_at) > Date.now();
@@ -35,7 +35,7 @@ export function ActivationSaleDetails({ sale: original, ownerActions = false, su
   return <div className="min-w-0 space-y-3">
     <ActivationOrderIdentity order={sale} />
     <p className="font-bold">Valor: {(sale.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
-    <p className="text-sm text-muted-foreground">{sale.status === "paid" ? "Pagamento recebido · aguardando ativação" : sale.status === "cancelled" ? "Pagamento cancelado" : pending ? "Aguardando pagamento" : "Pix expirado"}</p>
+    <p className="text-sm text-muted-foreground">{sale.activated ? "Pagamento recebido · app ativado" : sale.status === "paid" ? "Pagamento recebido · aguardando ativação" : sale.status === "cancelled" ? "Pagamento cancelado" : pending ? "Aguardando pagamento" : "Pix expirado"}</p>
     {query.isError && <p className="text-xs text-destructive">Não foi possível consultar o pagamento.</p>}
     {pending && sale.pix_code && <><ActivationPixCode code={sale.pix_code} /><code className="block select-all whitespace-pre-wrap break-all rounded-md bg-muted p-3 text-xs">{sale.pix_code}</code><Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(sale.pix_code ?? ""); toast.success("Pix copiado"); } catch { toast.error("Selecione e copie o código."); } }}><Copy className="h-4 w-4" />Copiar Pix</Button></>}
     <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw className="h-4 w-4" />Consultar pagamento</Button>

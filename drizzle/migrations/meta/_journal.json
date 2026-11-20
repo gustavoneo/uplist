@@ -414,6 +414,13 @@
       "when": 1795173617452,
       "tag": "0058_activation_order_history_removal",
       "breakpoints": true
+    },
+    {
+      "idx": 59,
+      "version": "7",
+      "when": 1795174111183,
+      "tag": "0059_activation_cancelled_sale_repurchase",
+      "breakpoints": true
     }
   ]
 }

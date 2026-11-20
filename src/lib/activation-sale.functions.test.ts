@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ role: "owner", request: vi.fn(), record: vi.fn(), insert: vi.fn(), from: vi.fn() }));
+const m = vi.hoisted(() => ({ role: "owner", request: vi.fn(), supplier: vi.fn(), record: vi.fn(), insert: vi.fn(), from: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   const b = { middleware: () => b, inputValidator: () => b, handler: (fn: (args: unknown) => unknown) => (input?: { data: unknown }) => fn({ data: input?.data, context: { userId: "owner", supabase: { from: m.from } } }) }; return b;
 } }));
@@ -7,10 +7,12 @@ vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth:
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: () => ({ insert: m.insert }) } }));
 vi.mock("./mercado-pago.server", () => ({ mpRequest: m.request }));
 vi.mock("./activation-sale.server", () => ({ recordSalePayment: m.record }));
+vi.mock("./activation-supplier.server", () => ({ submitGerenciaActivation: m.supplier }));
+vi.mock("./gerencia-clientes.functions", () => ({ refreshGerenciaActivation: vi.fn() }));
 import { createActivationSalePix } from "./activation-sale.functions";
 const input = { data: { requestId: "00000000-0000-4000-8000-000000000001", appSlug: "bob-player", fields: { mac: "AA:BB:CC:DD:EE:FF", deviceKey: "", name: "Alice", phone: "" } } };
 beforeEach(() => {
-  vi.clearAllMocks(); m.role = "owner"; vi.stubEnv("MERCADO_PAGO_ACCESS_TOKEN", "test-only");
+  vi.clearAllMocks(); m.role = "owner"; m.supplier.mockResolvedValue({ id: "supplier" }); vi.stubEnv("MERCADO_PAGO_ACCESS_TOKEN", "test-only");
   const row = { id: "sale", owner_id: "owner", request_id: input.data.requestId, amount_cents: 1600, app_name: "BOB PLAYER", status: "pending", external_id: null, expires_at: new Date(Date.now()+1800000).toISOString() };
   m.from.mockImplementation((table: string) => {
     const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: table === "user_roles" ? { role: m.role } : { value: [{ slug: "bob-player", enabled: true, salePrice: 16, costPrice: 11 }] }, error: null }), single: async () => ({ data: table === "profiles" ? { email: "fixture@example.invalid" } : { ...row, external_id: "123", pix_code: "sale-pix" }, error: null }) }; return q;
@@ -23,6 +25,16 @@ it("charges the saved R$16 sale to Owner Mercado Pago, not R$11 supplier cost", 
   expect(m.insert).toHaveBeenCalledWith(expect.objectContaining({ owner_id: "owner", amount_cents: 1600 }));
   expect(m.request).toHaveBeenCalledWith("", expect.objectContaining({ transaction_amount: 16, payment_method_id: "pix", metadata: { master_id: "owner", request_id: input.data.requestId } }), "sale");
   expect(m.request.mock.calls[0]).toHaveLength(3); // No supplier or Master-owned token override.
+});
+it("creates the supplier order before the customer sale Pix", async () => {
+  await createActivationSalePix(input);
+  expect(m.supplier).toHaveBeenCalledWith(expect.objectContaining({ userId: "owner" }), input.data, "sale");
+  expect(m.supplier.mock.invocationCallOrder[0]).toBeLessThan(m.request.mock.invocationCallOrder[0] ?? 0);
+});
+it("does not generate customer Pix when supplier submission is uncertain", async () => {
+  m.supplier.mockRejectedValue(new Error("Confira no fornecedor"));
+  await expect(createActivationSalePix(input)).rejects.toThrow("Confira no fornecedor");
+  expect(m.request).not.toHaveBeenCalled();
 });
 it("keeps customer self-service blocked during the private Owner rollout", async () => {
   m.role = "user";
