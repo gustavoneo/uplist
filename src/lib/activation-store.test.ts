@@ -1,7 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { activationCatalog, activationPreference, activationStoreAudience, activationPreferences, activationPurchasesEnabled, activationStoreAccess } from "./activation-store";
+import { activationCatalog, activationPreference, activationStoreAudience, activationPreferences, activationPurchasesEnabled, activationStoreAccess, selectAllActivationApps } from "./activation-store";
 
 describe("private activation store preparation", () => {
+  it("explicitly selects all 200 apps while preserving custom prices and historical settings", () => {
+    const saved = [{ slug: "bob-player", enabled: false, salePrice: 27, costPrice: 8 }, { slug: "clouddy", enabled: false, salePrice: 50 }];
+    const next = selectAllActivationApps(saved);
+    expect(activationCatalog(next).filter((app) => app.enabled)).toHaveLength(200);
+    expect(next.find((app) => app.slug === "bob-player")).toEqual({ slug: "bob-player", enabled: true, salePrice: 27, costPrice: 8 });
+    expect(next.find((app) => app.slug === "clouddy")).toEqual(saved[1]);
+    expect(selectAllActivationApps(next)).toEqual(next);
+    expect(activationPurchasesEnabled()).toBe(false);
+  });
   it("admits only Owner, never commercial Master or clients", () => {
     expect(activationStoreAccess("owner")).toBe(true);
     for (const role of ["master", "reseller", "admin", undefined]) expect(activationStoreAccess(role)).toBe(false);

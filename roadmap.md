@@ -1,3 +1,7 @@
+# Select all store apps
+- [x] Add “Marcar todos os apps” beside catalog search: explicit selection of all 200 apps in one authenticated Owner save, preserving prices, historical preferences and disabled purchases. UI query updates both catalog and storefront; filtered search never limits selection. Thirty-nine component/server/catalog/backup tests pass and preview build OK; reported applyAttachedFileSpec absent from source. No live preferences changed automatically.
+- [ ] Verify the action through the real Owner screen and reload — blocked: requester has no matching auth account for authorized session minting. Component interaction and server readback were verified with fixtures, not a live Owner account.
+
 # Supplier catalog prices
 - [x] Sweep catalog, Owner editor/settings, storefront/modal, authenticated save/read, manual/local/cloud restores, login/daily/Central backups and live database feature/write functions. Correct stale backup-test counts and add new-app custom-price readback regression; 49 tests pass. No additional live records, permissions or prices changed; inventory in supplier-catalog-sweep review.
 - [x] Import the supplied 200-app catalog and five original logos; default sale prices are supplier cost + R$ 5, editable afterward.

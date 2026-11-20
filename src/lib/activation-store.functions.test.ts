@@ -6,7 +6,7 @@ vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   return builder;
 } }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
-import { readActivationCatalog, saveActivationPreference } from "./activation-store.functions";
+import { readActivationCatalog, saveActivationPreference, selectAllActivationPreferences } from "./activation-store.functions";
 beforeEach(() => {
   vi.clearAllMocks(); m.role = "owner"; m.rows = []; m.readError = null;
   m.from.mockImplementation((table: string) => {
@@ -18,6 +18,7 @@ it.each([null, "master", "reseller"])("rejects catalog reads and writes for %s b
   m.role = role;
   await expect(readActivationCatalog()).rejects.toThrow("Owner");
   await expect(saveActivationPreference({ data: { slug: "bob-player", salePrice: 30, enabled: true } })).rejects.toThrow("Owner");
+  await expect(selectAllActivationPreferences()).rejects.toThrow("Owner");
   expect(m.from.mock.calls.some(([table]) => table === "user_store")).toBe(false);
   expect(m.writes).not.toHaveBeenCalled();
 });
@@ -31,7 +32,19 @@ it("saves only the authenticated Owner's preparation and preserves other app set
 it("does not overwrite preferences after a failed read", async () => {
   m.readError = new Error("offline");
   await expect(saveActivationPreference({ data: { slug: "bob-player", salePrice: 30, enabled: true } })).rejects.toThrow("ler");
+  await expect(selectAllActivationPreferences()).rejects.toThrow("ler");
   expect(m.writes).not.toHaveBeenCalled();
+});
+it("selects all 200 apps with one Owner-scoped save and reads back retained prices", async () => {
+  m.rows = [{ slug: "bob-player", salePrice: 27, costPrice: 8, enabled: false }, { slug: "clouddy", salePrice: 50, enabled: false }];
+  const result = await selectAllActivationPreferences();
+  m.rows = result;
+  const read = await readActivationCatalog();
+  expect(read.filter((app) => app.enabled)).toHaveLength(200);
+  expect(read.find((app) => app.slug === "bob-player")).toEqual({ slug: "bob-player", salePrice: 27, costPrice: 8, enabled: true });
+  expect(read.find((app) => app.slug === "clouddy")).toEqual({ slug: "clouddy", salePrice: 50, enabled: false });
+  expect(m.writes).toHaveBeenCalledTimes(1);
+  expect(m.writes).toHaveBeenCalledWith(expect.objectContaining({ user_id: "owner-a", key: "activation-store-catalog-v1", value: result }));
 });
 it("saves and reads back an app outside the former six-app selection", async () => {
   const result = await saveActivationPreference({ data: { slug: "assist-pro", salePrice: 30, costPrice: 11, enabled: true } });

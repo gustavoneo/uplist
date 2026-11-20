@@ -1,0 +1,30 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider, useQuery } from "@tanstack/react-query";
+import { activationCatalog, selectAllActivationApps, type ActivationPreference } from "@/lib/activation-store";
+
+const mocks = vi.hoisted(() => ({ selectAll: vi.fn(), save: vi.fn() }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/activation-store.functions", () => ({ selectAllActivationPreferences: mocks.selectAll, saveActivationPreference: mocks.save }));
+import { ActivationStore } from "./ActivationStore";
+
+beforeEach(() => vi.clearAllMocks());
+
+it("selects the whole catalog even during a filtered search and retains custom prices in preview", async () => {
+  const initial: ActivationPreference[] = [{ slug: "bob-player", enabled: false, salePrice: 27, costPrice: 8 }];
+  mocks.selectAll.mockResolvedValue(selectAllActivationApps(initial));
+  const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } });
+  function View() {
+    const { data } = useQuery({ queryKey: ["activation-catalog", "owner-test"], queryFn: async () => initial, initialData: initial, staleTime: Infinity });
+    return <ActivationStore preferences={data} />;
+  }
+  render(<QueryClientProvider client={queryClient}><View /></QueryClientProvider>);
+  fireEvent.change(screen.getByRole("textbox", { name: "Buscar aplicativos" }), { target: { value: "NUVTV" } });
+  fireEvent.click(screen.getByRole("button", { name: "Marcar todos os apps" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Todos selecionados" })).toBeDisabled());
+  const stored = queryClient.getQueryData<ActivationPreference[]>(["activation-catalog", "owner-test"]) ?? [];
+  expect(activationCatalog(stored).filter((app) => app.enabled)).toHaveLength(200);
+  expect(stored.find((app) => app.slug === "bob-player")).toMatchObject({ salePrice: 27, costPrice: 8 });
+  expect(mocks.selectAll).toHaveBeenCalledTimes(1);
+  expect(mocks.save).not.toHaveBeenCalled();
+});

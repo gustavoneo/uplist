@@ -16,6 +16,11 @@ export const activationPreferences = z.array(savedPreference).max(data.length + 
 export type ActivationPreference = z.infer<typeof activationPreference>;
 export function activationStoreAccess(role: string | undefined) { return role === "owner"; }
 export function activationPurchasesEnabled() { return false; }
+/** Explicit bulk selection retains existing prices and historical preferences. */
+export function selectAllActivationApps(preferences: ActivationPreference[]): ActivationPreference[] {
+  const selected = activationCatalog(preferences).map(({ slug, salePrice, costPrice }) => ({ slug, salePrice, costPrice, enabled: true }));
+  return [...preferences.filter((row) => !activationReleased(row.slug)), ...selected];
+}
 export function activationCatalog(preferences: ActivationPreference[] = []) {
   return data.map((app) => {
     const saved = preferences.find((row) => row.slug === app.slug);

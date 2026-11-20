@@ -1,14 +1,14 @@
-import { useMemo, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { LockKeyhole, Search, Save, Store, ImageOff, CalendarDays, ArrowUpRight } from "lucide-react";
+import { LockKeyhole, Search, Save, Store, ImageOff, CalendarDays, ArrowUpRight, ListChecks, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { activationCatalog, activationStoreAudience, ACTIVATION_RELEASED_SLUGS, type ActivationPreference } from "@/lib/activation-store";
-import { saveActivationPreference } from "@/lib/activation-store.functions";
+import { saveActivationPreference, selectAllActivationPreferences } from "@/lib/activation-store.functions";
 import { ActivationPurchaseDialog, type ActivationApp } from "@/components/ActivationPurchaseDialog";
 
 const logos = import.meta.glob<{ url: string }>("../assets/activation-logos/*.asset.json", { eager: true, import: "default" });
@@ -22,6 +22,8 @@ function Logo({ slug, name }: { slug: string; name: string }) {
 export function ActivationStore({ preferences }: { preferences: ActivationPreference[] }) {
   const queryClient = useQueryClient();
   const save = useServerFn(saveActivationPreference);
+  const selectAll = useServerFn(selectAllActivationPreferences);
+  const actionBusy = useRef(false);
   const [search, setSearch] = useState("");
   const [drafts, setDrafts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
@@ -29,8 +31,9 @@ export function ActivationStore({ preferences }: { preferences: ActivationPrefer
   const selected = apps.filter((app) => app.enabled);
   const filtered = [...apps].sort((a, b) => Number(b.released) - Number(a.released)).filter((app) => app.name.toLocaleLowerCase().includes(search.toLocaleLowerCase()));
   async function update(slug: string, enabled: boolean, salePrice: number, costPrice: number) {
-    if (busy) return;
+    if (actionBusy.current) return;
     if (![salePrice, costPrice].every((v) => Number.isFinite(v) && v >= 0)) { toast.error("Informe valores válidos."); return; }
+    actionBusy.current = true;
     setBusy(slug);
     try {
       const next = await save({ data: { slug, enabled, salePrice, costPrice } });
@@ -39,14 +42,26 @@ export function ActivationStore({ preferences }: { preferences: ActivationPrefer
       setDrafts((old) => { const next = { ...old }; delete next[slug]; delete next[`cost:${slug}`]; return next; });
       toast.success("Aplicativo salvo");
     } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível salvar."); }
-    finally { setBusy(null); }
+    finally { actionBusy.current = false; setBusy(null); }
+  }
+  async function markAll() {
+    if (actionBusy.current) return;
+    actionBusy.current = true;
+    setBusy("all");
+    try {
+      const next = await selectAll();
+      queryClient.setQueriesData({ queryKey: ["activation-catalog"] }, next);
+      void queryClient.invalidateQueries({ queryKey: ["activation-storefront"] });
+      toast.success("Todos os aplicativos selecionados");
+    } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível selecionar os aplicativos."); }
+    finally { actionBusy.current = false; setBusy(null); }
   }
   return <div className="space-y-6">
     <header className="flex flex-wrap items-center justify-between gap-3"><div><h1 className="text-2xl font-extrabold">Ativar Apps</h1><p className="mt-1 text-sm text-muted-foreground">Catálogo da revenda</p></div><span className="inline-flex items-center gap-2 rounded-md border border-warning/40 bg-warning/10 px-3 py-2 text-sm font-semibold text-warning"><LockKeyhole className="h-4 w-4" /> Exclusivo do Owner</span></header>
     <div className="grid grid-cols-2 gap-4 border-y border-border py-5 sm:grid-cols-3"><div><p className="text-xs text-muted-foreground">Aplicativos</p><p className="mt-1 text-2xl font-bold">{apps.length}</p></div><div><p className="text-xs text-muted-foreground">Selecionados</p><p className="mt-1 text-2xl font-bold">{selected.length}</p></div><div><p className="text-xs text-muted-foreground">Margem média</p><p className="mt-1 text-2xl font-bold">{money(selected.length ? selected.reduce((sum, app) => sum + app.salePrice - app.costPrice, 0) / selected.length : 0)}</p></div></div>
     <section aria-label="Visibilidade da loja" className="rounded-lg border bg-card p-4"><h2 className="font-bold">Quem vê a loja</h2><div className="mt-3 grid gap-2 sm:grid-cols-2"><label className="flex items-center gap-2 rounded-md border border-primary/50 bg-primary/10 p-3 text-sm"><input type="radio" name="audience" checked={activationStoreAudience() === "owner"} readOnly /> Somente eu (Owner)</label><label className="flex items-center gap-2 rounded-md border p-3 text-sm text-muted-foreground"><input type="radio" name="audience" checked={activationStoreAudience() === "everyone"} disabled readOnly /> Todos os clientes <LockKeyhole className="ml-auto h-4 w-4" /></label></div><p className="mt-2 text-xs text-muted-foreground">{ACTIVATION_RELEASED_SLUGS.length} aplicativos disponíveis para seleção. Compras e ativações continuam desativadas.</p></section>
     <Tabs defaultValue="catalog"><TabsList className="grid w-full grid-cols-2 sm:w-80"><TabsTrigger value="catalog">Catálogo</TabsTrigger><TabsTrigger value="store">Prévia da loja</TabsTrigger></TabsList>
-      <TabsContent value="catalog" className="space-y-4"><div className="relative mt-4"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input aria-label="Buscar aplicativos" placeholder="Buscar aplicativo..." value={search} onChange={(event) => setSearch(event.target.value)} className="pl-9" /></div>
+      <TabsContent value="catalog" className="space-y-4"><div className="mt-4 flex flex-col gap-3 sm:flex-row"><div className="relative min-w-0 flex-1"><Search className="absolute left-3 top-3 h-4 w-4 text-muted-foreground" /><Input aria-label="Buscar aplicativos" placeholder="Buscar aplicativo..." value={search} onChange={(event) => setSearch(event.target.value)} className="pl-9" /></div><Button variant="outline" disabled={!!busy || selected.length === apps.length} onClick={() => void markAll()}>{busy === "all" ? <Loader2 className="h-4 w-4 animate-spin" /> : <ListChecks className="h-4 w-4" />}{busy === "all" ? "Selecionando…" : selected.length === apps.length ? "Todos selecionados" : "Marcar todos os apps"}</Button></div>
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">{filtered.map((app) => <article key={app.slug} className={`min-w-0 rounded-lg border p-4 ${app.enabled ? "border-primary/40 bg-card" : "border-border bg-muted/30"}`}>
           <div className="flex items-center gap-3"><Logo slug={app.slug} name={app.name} /><div className="min-w-0 flex-1"><h2 className="break-words text-sm font-bold">{app.name}</h2><p className="mt-1 text-xs text-muted-foreground">{app.fieldType === "MAC_KEY" ? "MAC + Device Key" : "Apenas MAC"}</p></div><Switch aria-label={`Selecionar ${app.name}`} checked={app.enabled} disabled={!!busy} onCheckedChange={(enabled) => void update(app.slug, enabled, app.salePrice, app.costPrice)} /></div>
           {app.enabled ? <div className="mt-4 space-y-2"><div className="grid grid-cols-2 gap-2"><div><label className="block text-xs text-muted-foreground" htmlFor={`cost-${app.slug}`}>Custo (R$)</label><Input id={`cost-${app.slug}`} type="number" min="0" step="0.01" className="mt-1" value={drafts[`cost:${app.slug}`] ?? app.costPrice} disabled={!!busy} onChange={(event) => setDrafts((old) => ({ ...old, [`cost:${app.slug}`]: event.target.value }))} /></div><div><label className="block text-xs text-muted-foreground" htmlFor={`price-${app.slug}`}>Venda (R$)</label><Input id={`price-${app.slug}`} type="number" min="0" step="0.01" className="mt-1" value={drafts[app.slug] ?? app.salePrice} disabled={!!busy} onChange={(event) => setDrafts((old) => ({ ...old, [app.slug]: event.target.value }))} /></div></div><div className="flex items-center justify-between gap-2"><p className="text-xs text-muted-foreground">Margem: {money(Number(drafts[app.slug] ?? app.salePrice) - Number(drafts[`cost:${app.slug}`] ?? app.costPrice))}</p><Button size="sm" variant="outline" aria-label={`Salvar valores de ${app.name}`} disabled={!!busy || (drafts[app.slug] === undefined && drafts[`cost:${app.slug}`] === undefined)} onClick={() => void update(app.slug, app.enabled, Number(drafts[app.slug] ?? app.salePrice), Number(drafts[`cost:${app.slug}`] ?? app.costPrice))}><Save className="h-4 w-4" /> Salvar</Button></div></div> : <div className="mt-4 flex items-center justify-between gap-2 text-xs"><span className="text-muted-foreground">Custo</span><span>{money(app.costPrice)}</span></div>}

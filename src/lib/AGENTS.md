@@ -1,5 +1,6 @@
 # Connected panels
 - Activation commerce preparation stays separate from portal app-catalog adapters; authenticated Owner-only functions persist catalog preferences in owner-scoped user_store, with no purchase handler or activation records until rollout is authorized. Loja de Apps visibility is the default-off "loja-apps" feature area (global + per-account overrides); released accounts read only the Owner's enabled apps and sale prices through a feature-checked server read, never costs.
+- Bulk catalog selection uses one authenticated Owner save derived from current stored prices, retaining historical preferences; never send 200 individual saves because partial completion would leave the selection inconsistent.
 - Commercial plan-change previews mirror the locked reseller_activate RPC; immutable requested plan/result expiry metadata makes upgrades replay-safe despite later renewals or edited descriptions.
 - Commercial contact edits use authenticated caller-RLS updates of name/phone only: Owner edits Masters, active Masters edit explicit own linked account IDs; login and entitlement remain untouched.
 - Sent registration invite removal archives only the authorized issuer's row and cancels pending tokens in a locked RPC; accepted identities/licenses remain intact, and lists filter hidden_at.

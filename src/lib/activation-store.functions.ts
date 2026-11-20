@@ -1,7 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertMaster } from "./admin";
-import { ACTIVATION_STORE_KEY, activationCatalog, activationPreference, activationPreferences } from "./activation-store";
+import { ACTIVATION_STORE_KEY, activationCatalog, activationPreference, activationPreferences, selectAllActivationApps } from "./activation-store";
 import { assertAnyFeature } from "./feature-access";
 
 export const readActivationCatalog = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
@@ -21,6 +21,16 @@ export const saveActivationPreference = createServerFn({ method: "POST" }).middl
   const next = [...rows.filter((row) => row.slug !== data.slug), data];
   const saved = await context.supabase.from("user_store").upsert({ user_id: context.userId, key: ACTIVATION_STORE_KEY, value: next, updated_at: new Date().toISOString() });
   if (saved.error) throw new Error("Não foi possível salvar o aplicativo.");
+  return next;
+});
+export const selectAllActivationPreferences = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
+  assertMaster(role.data, role.error);
+  const result = await context.supabase.from("user_store").select("value").eq("user_id", context.userId).eq("key", ACTIVATION_STORE_KEY).maybeSingle();
+  if (result.error) throw new Error("Não foi possível ler o catálogo antes de selecionar.");
+  const next = selectAllActivationApps(activationPreferences.parse(result.data?.value ?? []));
+  const saved = await context.supabase.from("user_store").upsert({ user_id: context.userId, key: ACTIVATION_STORE_KEY, value: next, updated_at: new Date().toISOString() });
+  if (saved.error) throw new Error("Não foi possível selecionar todos os aplicativos.");
   return next;
 });
 /** Released accounts see only the Owner's activated apps and sale prices, never costs. */
