@@ -156,7 +156,9 @@ function OwnerResellersPage() {
   const masterOptions = d.masters
     .filter((m) => m.email)
     .map((m) => ({ value: m.email ?? "", label: m.name || m.email || "Master" }));
-  const mastersResult = mastersDirectory.apply(d.masters, (m) => ({
+  const directMasters = d.masters.filter((m) => !m.parentMasterId);
+  const subMasters = d.masters.filter((m) => m.parentMasterId);
+  const mastersResult = mastersDirectory.apply(directMasters, (m) => ({
     text: `${m.name ?? ""} ${m.email ?? ""} ${m.phone ?? ""}`,
     status: m.status,
     date: m.createdAt,
@@ -190,7 +192,7 @@ function OwnerResellersPage() {
     master: i.master_email ?? "",
     date: i.created_at,
   }));
-  const active = d.masters.filter((m) => m.status === "active").length;
+  const active = directMasters.filter((m) => m.status === "active").length;
   const circulating = d.masters.reduce((s, m) => s + m.balance, 0);
   const amount = Number(credit?.amount);
   const validAmount =
@@ -233,14 +235,15 @@ function OwnerResellersPage() {
           </Button>
         </div>
       </header>
-      <div className="dashboard-metrics grid grid-cols-2 lg:grid-cols-4">
+      <div className="dashboard-metrics grid grid-cols-2 lg:grid-cols-5">
         <Stat label="Masters ativos" value={active} icon={ShieldCheck} />
-        <Stat label="Masters suspensos" value={d.masters.length - active} icon={UserX} />
+        <Stat label="Masters suspensos" value={directMasters.length - active} icon={UserX} />
+        <Stat label="Sub-revendas" value={subMasters.length} icon={Handshake} />
         <Stat label="Clientes dos Masters" value={d.accounts.length} icon={Users} />
         <Stat label="Créditos em circulação" value={circulating} icon={Coins} />
       </div>
       <Tabs value={tab} onValueChange={setTab} className="dashboard-tabs min-w-0">
-        <TabsList className="master-tabs grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-3 xl:grid-cols-6 [&>button]:min-w-0 [&>button]:px-1 [&>button]:text-xs sm:[&>button]:text-sm">
+        <TabsList className="master-tabs grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-4 xl:grid-cols-7 [&>button]:min-w-0 [&>button]:px-1 [&>button]:text-xs sm:[&>button]:text-sm">
           <TabsTrigger value="overview">
             <LayoutDashboard className="h-4 w-4 shrink-0" />
             Visão geral
@@ -248,6 +251,10 @@ function OwnerResellersPage() {
           <TabsTrigger value="masters">
             <ShieldCheck className="h-4 w-4 shrink-0" />
             Masters
+          </TabsTrigger>
+          <TabsTrigger value="subs">
+            <Handshake className="h-4 w-4 shrink-0" />
+            Sub-revendas
           </TabsTrigger>
           <TabsTrigger value="accounts">
             <Users className="h-4 w-4 shrink-0" />
@@ -341,6 +348,7 @@ function OwnerResellersPage() {
                     <th className="py-3 pr-4">Status</th>
                     <th className="py-3 pr-4 text-right">Saldo</th>
                     <th className="py-3 pr-4 text-right">Revendedores</th>
+                    <th className="py-3 pr-4 text-right">Sub-revendas</th>
                     <th className="py-3 pr-4">Desde</th>
                     <th className="py-3 text-right">Ações</th>
                   </tr>
@@ -371,6 +379,15 @@ function OwnerResellersPage() {
                         className="py-3 pr-4 text-right tabular-nums"
                       >
                         {m.resellers}
+                      </td>
+                      <td data-label="Sub-revendas" className="py-3 pr-4 text-right tabular-nums">
+                        {m.subCount ? (
+                          <button type="button" className="font-semibold text-primary underline-offset-2 hover:underline" onClick={() => setTab("subs")}>
+                            {m.subCount}
+                          </button>
+                        ) : (
+                          0
+                        )}
                       </td>
                       <td data-label="Desde" className="py-3 pr-4">
                         {fmtDate(m.createdAt)}
@@ -443,6 +460,57 @@ function OwnerResellersPage() {
             <Empty>Nenhum Master encontrado.</Empty>
           )}
           <DirectoryPagination result={mastersResult} directory={mastersDirectory} />
+        </TabsContent>
+        <TabsContent value="subs" className="space-y-4 pt-4">
+          <p className="text-sm text-muted-foreground">Sub-revendas compram créditos do Master vinculado, não de você.</p>
+          {subMasters.length ? (
+            <div className="resale-table-wrap">
+              <table className="w-full text-left text-sm">
+                <thead className="border-b">
+                  <tr>
+                    <th className="py-3 pr-4">Sub-revenda</th>
+                    <th className="py-3 pr-4">Master vinculado</th>
+                    <th className="py-3 pr-4">Status</th>
+                    <th className="py-3 pr-4 text-right">Saldo</th>
+                    <th className="py-3 pr-4 text-right">Clientes</th>
+                    <th className="py-3 text-right">Ações</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {subMasters.map((m) => (
+                    <tr key={m.id} className="border-b">
+                      <td data-label="Sub-revenda" className="max-w-64 break-words py-3 pr-4">
+                        <div className="space-y-1">
+                          {m.name && <p className="font-semibold">{m.name}</p>}
+                          <p>{m.email ?? "—"}</p>
+                          {m.phone && <p className="text-xs text-muted-foreground">{formatPhone(m.phone)}</p>}
+                        </div>
+                      </td>
+                      <td data-label="Master vinculado" className="max-w-64 break-words py-3 pr-4">
+                        {m.parentName && <p className="font-semibold">{m.parentName}</p>}
+                        <p className="text-xs text-muted-foreground">{m.parentEmail ?? "—"}</p>
+                      </td>
+                      <td data-label="Status" className="py-3 pr-4"><StatusBadge status={m.status} /></td>
+                      <td data-label="Saldo" className="py-3 pr-4 text-right font-semibold tabular-nums">{m.balance}</td>
+                      <td data-label="Clientes" className="py-3 pr-4 text-right tabular-nums">{m.resellers}</td>
+                      <td data-label="Ações" className="py-3">
+                        <div className="flex flex-wrap justify-start gap-2 lg:justify-end">
+                          <Button size="icon" variant="outline" disabled={busy} title="Editar Sub-revenda" aria-label={`Editar Sub-revenda ${m.email ?? m.id}`} onClick={() => setEditing(m)}>
+                            <Pencil className="h-4 w-4" />
+                          </Button>
+                          <Button size="sm" variant={m.status === "active" ? "destructive" : "default"} disabled={busy} onClick={() => setToggle(m)}>
+                            {m.status === "active" ? (<><UserX className="mr-1 h-4 w-4" />Suspender</>) : (<><UserCheck className="mr-1 h-4 w-4" />Reativar</>)}
+                          </Button>
+                        </div>
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          ) : (
+            <Empty>Nenhuma Sub-revenda cadastrada.</Empty>
+          )}
         </TabsContent>
         <TabsContent value="accounts" className="space-y-4 pt-4">
           <DirectoryToolbar

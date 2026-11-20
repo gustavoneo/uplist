@@ -201,7 +201,7 @@ export const getMyResellerAccount = createServerFn({ method: "GET" }).middleware
 export const getOwnerResellers = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await requireOwner(context);
   const [masters, wallets, accounts, tx, orders, invites] = await Promise.all([
-    context.supabase.from("reseller_masters").select("id,user_id,status,created_at,display_name,contact_phone").order("created_at", { ascending: false }),
+    context.supabase.from("reseller_masters").select("id,user_id,status,created_at,display_name,contact_phone,parent_master_id").order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_wallets").select("master_id,balance"),
     context.supabase.from("reseller_accounts").select("id,reseller_id,master_id,plan,status,valid_until,trial_until,created_at").is("archived_at", null).order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_transactions").select("id,master_id,amount,balance_after,operation,description,created_at").order("created_at", { ascending: false }).limit(300),
@@ -213,7 +213,7 @@ export const getOwnerResellers = createServerFn({ method: "GET" }).middleware([r
   const balance = Object.fromEntries((wallets.data ?? []).map((w) => [w.master_id, w.balance]));
   const masterEmail = Object.fromEntries((masters.data ?? []).map((m) => [m.id, emails[m.user_id] ?? null]));
   return {
-    masters: (masters.data ?? []).map((m) => ({ id: m.id, email: emails[m.user_id] ?? null, name: m.display_name, phone: m.contact_phone, status: m.status, balance: balance[m.id] ?? 0, createdAt: m.created_at, resellers: (accounts.data ?? []).filter((a) => a.master_id === m.id).length })),
+    masters: (masters.data ?? []).map((m) => ({ parentMasterId: m.parent_master_id ?? null, parentName: (masters.data ?? []).find((p) => p.id === m.parent_master_id)?.display_name ?? null, parentEmail: m.parent_master_id ? masterEmail[m.parent_master_id] ?? null : null, subCount: (masters.data ?? []).filter((x) => x.parent_master_id === m.id).length, id: m.id, email: emails[m.user_id] ?? null, name: m.display_name, phone: m.contact_phone, status: m.status, balance: balance[m.id] ?? 0, createdAt: m.created_at, resellers: (accounts.data ?? []).filter((a) => a.master_id === m.id).length })),
     accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, masterEmail: masterEmail[a.master_id] ?? null, plan: a.plan, ...displayAccount(a) })),
     transactions: (tx.data ?? []).map((t) => ({ ...t, masterEmail: masterEmail[t.master_id] ?? null })),
     orders: (orders.data ?? []).map((o) => ({ ...o, masterEmail: masterEmail[o.master_id] ?? null })),
