@@ -16,8 +16,8 @@ import iconAsset from "@/assets/uplist_mark.png.asset.json";
 export const Route = createFileRoute("/cadastro-revendedor")({
   validateSearch: (s: Record<string, unknown>) => ({ token: typeof s['token'] === "string" ? s['token'] : "" }),
   head: () => ({ meta: [
-    { title: "Cadastro de Revendedor — UpLIST Revenda" }, { name: "description", content: "Cadastre sua conta de revendedor pelo convite do seu Master UpLIST." },
-    { property: "og:title", content: "Cadastro de Revendedor — UpLIST Revenda" }, { property: "og:description", content: "Cadastro seguro de revendedores convidados por Masters UpLIST." },
+    { title: "Cadastro de Cliente — UpLIST Revenda" }, { name: "description", content: "Cadastre sua conta pelo convite do seu Master UpLIST." },
+    { property: "og:title", content: "Cadastro de Cliente — UpLIST Revenda" }, { property: "og:description", content: "Cadastro seguro de clientes convidados por Masters UpLIST." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }, { name: "robots", content: "noindex,nofollow" }, { name: "referrer", content: "no-referrer" },
   ] }),
   component: ResellerRegistrationPage,

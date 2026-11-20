@@ -306,7 +306,7 @@ function MasterPanel({ userId }: { userId: string }) {
             className="min-w-0 flex-col gap-1 px-1 py-3 text-xs sm:flex-row sm:gap-2 sm:text-sm"
           >
             <Users className="h-4 w-4" />
-            Revendedores
+            Clientes
           </TabsTrigger>
           <TabsTrigger
             value="invites"
@@ -338,7 +338,7 @@ function MasterPanel({ userId }: { userId: string }) {
           <section className="master-welcome flex flex-wrap items-center justify-between gap-4"><div><p className="mb-2 text-xs font-semibold text-primary">Painel do Master</p><h2>Sua operação, em um só lugar</h2><p className="mt-2 text-sm text-muted-foreground">Clientes, ativações e créditos da sua rede UpLIST.</p></div><div className="flex flex-wrap gap-2"><Button disabled={suspended} onClick={() => setTab("invites")}><Link2 className="h-4 w-4" />Convidar cliente</Button><Button variant="outline" onClick={() => setTab("wallet")}><Coins className="h-4 w-4" />Comprar créditos</Button></div></section>
           <div className="dashboard-metrics grid grid-cols-2 lg:grid-cols-5">
             <Stat label="Saldo de créditos" value={d.balance} icon={Coins} />
-            <Stat label="Revendedores" value={d.accounts.length} icon={Users} />
+            <Stat label="Clientes" value={d.accounts.length} icon={Users} />
             <Stat label="Ativos" value={count("active")} icon={ShieldCheck} />
             <Stat label="Pendentes" value={count("pending")} icon={Clock} />
             <Stat label="Vencidos" value={count("expired")} icon={CalendarClock} />
@@ -396,7 +396,7 @@ function MasterPanel({ userId }: { userId: string }) {
         <TabsContent value="resellers" className="space-y-5 pt-4">
           <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
             <h2 className="text-lg font-bold">
-              Revendedores <span className="text-muted-foreground">({d.accounts.length})</span>
+              Clientes <span className="text-muted-foreground">({d.accounts.length})</span>
             </h2>
           </div>
           <DirectoryToolbar
@@ -414,7 +414,7 @@ function MasterPanel({ userId }: { userId: string }) {
               <table className="w-full text-left text-sm">
                 <thead className="border-b">
                   <tr>
-                    <th className="py-3 pr-4">Revendedor</th>
+                    <th className="py-3 pr-4">Cliente</th>
                     <th className="py-3 pr-4">Plano</th>
                     <th className="py-3 pr-4">Status</th>
                     <th className="py-3 pr-4">Vencimento</th>
@@ -425,7 +425,7 @@ function MasterPanel({ userId }: { userId: string }) {
                 <tbody>
                   {accountsResult.rows.map((a) => (
                     <tr key={a.id} className="border-b hover:bg-muted/50">
-                      <td data-label="Revendedor" className="max-w-64 break-words py-4 pr-4">
+                      <td data-label="Cliente" className="max-w-64 break-words py-4 pr-4">
                         <p className="font-semibold">{a.name ?? a.email ?? "—"}</p>
                         {a.name && <p className="mt-1 text-xs text-muted-foreground">{a.email}</p>}
                         {a.phone && (
@@ -798,7 +798,7 @@ function MasterPanel({ userId }: { userId: string }) {
           {confirm && preview && (
             <div className="space-y-4">
               <dl className="grid grid-cols-2 gap-y-2 text-sm">
-                <dt className="text-muted-foreground">Revendedor</dt>
+                <dt className="text-muted-foreground">Cliente</dt>
                 <dd className="break-words font-medium">{confirm.account.email ?? "—"}</dd>
                 <dt className="self-center text-muted-foreground">Plano</dt>
                 <dd>
@@ -890,7 +890,7 @@ function MasterPanel({ userId }: { userId: string }) {
                       }),
                     preview?.operation === "upgrade"
                       ? "Plano atualizado, mantendo o vencimento."
-                      : "Revendedor liberado por 30 dias.",
+                      : "Cliente liberado por 30 dias.",
                   ))
                 )
                   setConfirm(null);

@@ -61,12 +61,12 @@ import type { ResellerContact } from "@/lib/reseller-contact";
 export const Route = createFileRoute("/_authenticated/owner/revendedores")({
   head: () => ({
     meta: [
-      { title: "Revendedores · Owner — UpList" },
+      { title: "Rede de revenda · Owner — UpList" },
       {
         name: "description",
         content: "Administração de Masters, créditos e revendedores do UpList.",
       },
-      { property: "og:title", content: "Revendedores · Owner — UpList" },
+      { property: "og:title", content: "Rede de revenda · Owner — UpList" },
       { property: "og:description", content: "Administração da rede de revenda do UpList." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -209,7 +209,7 @@ function OwnerResellersPage() {
             <p className="dashboard-kicker">Owner · Gestão comercial</p>
             <h1 className="flex min-w-0 items-center gap-2 text-xl font-bold sm:text-2xl">
               <Handshake className="h-6 w-6 shrink-0 text-primary" />
-              <span className="truncate">Revendedores</span>
+              <span className="truncate">Rede de revenda</span>
             </h1>
             <p className="mt-1 text-sm text-muted-foreground">Masters, clientes e créditos</p>
           </div>
@@ -347,7 +347,7 @@ function OwnerResellersPage() {
                     <th className="py-3 pr-4">E-mail</th>
                     <th className="py-3 pr-4">Status</th>
                     <th className="py-3 pr-4 text-right">Saldo</th>
-                    <th className="py-3 pr-4 text-right">Revendedores</th>
+                    <th className="py-3 pr-4 text-right">Clientes</th>
                     <th className="py-3 pr-4 text-right">Sub-revendas</th>
                     <th className="py-3 pr-4">Desde</th>
                     <th className="py-3 text-right">Ações</th>
