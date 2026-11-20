@@ -456,6 +456,13 @@
       "when": 1795210114237,
       "tag": "0064_scope_reseller_list_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 65,
+      "version": "7",
+      "when": 1795210752584,
+      "tag": "0065_restrict_owner_reports_to_signed_in",
+      "breakpoints": true
     }
   ]
 }
