@@ -1,7 +1,7 @@
 # Activation customer registration
 - [x] Restore optional Device Key and persist it privately with the sale; supplier payload remains MAC-only.
 - [x] Register a new customer/device only after supplier PAID + ACTIVATED through an owner-locked RPC, preserving existing records and allowing safe rechecks.
-- [x] 18 focused regressions passed; isolated mobile/light and desktop/dark form/review checks passed; current preview build OK. No payment, activation or real customer write performed.
+- [x] 18 focused regressions passed; all 200 apps passed isolated search → form → review → edit checks at 390/1280 in light/dark (800 flows), retaining Device Key/name/phone with no horizontal overflow; screenshots inspected. Current preview build OK. Real store entry redirects to /auth; no payment, activation or real customer write performed.
 - [ ] Verify confirmed activation and customer readback in the real Owner session — blocked: --self has no matching account; no paid test activation authorized.
 
 # FUN PLAY PRO
