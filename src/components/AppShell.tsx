@@ -10,6 +10,7 @@ import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
 import { areaAvailable } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
 import { MySubscription } from "@/components/MySubscription";
+import { PendingSalesBadge, usePendingSupplierSales } from "@/components/PendingSalesAlert";
 import { ResaleNavLinks } from "@/components/ResaleNavLinks";
 import { OwnerTabs, OWNER_PATHS } from "@/components/OwnerTabs";
 import type { LicenseState } from "@/lib/license";
@@ -51,6 +52,7 @@ function useTheme() {
 
 export function AppShell({ children, email, access, license = null }: { children: ReactNode; email: string; access: Access & { allowed: true }; license?: LicenseState | null }) {
   const { master, settings, permissions } = useAdministrativeAccess();
+  const pendingSales = usePendingSupplierSales(master);
   const subscriptionVisible = license?.model !== "owner" && license?.model !== "commercial_master";
   const navigate = useNavigate();
   const signOut = async () => { await supabase.auth.signOut(); navigate({ to: "/auth", replace: true }); };
@@ -89,8 +91,8 @@ export function AppShell({ children, email, access, license = null }: { children
           {!mini && <p className="px-3 pb-1 text-[10px] font-bold uppercase text-sidebar-foreground/45">{group.label}</p>}
           {mini && <div className="mx-2 border-t border-sidebar-border" />}
           {items.map((n) => <Button key={n.to} asChild variant="ghost" className={`h-8 w-full text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}>
-            <Link to={n.to} title={n.label} aria-label={n.label} onClick={() => setOpen(false)} activeOptions={{ exact: true }} className="data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground data-[status=active]:font-bold">
-              <n.icon className="h-4 w-4 shrink-0" />{!mini && <span className="min-w-0 truncate">{n.label}</span>}
+            <Link to={n.to} title={n.label} style={{ position: "relative" }} aria-label={n.label} onClick={() => setOpen(false)} activeOptions={{ exact: true }} className="data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground data-[status=active]:font-bold">
+              <n.icon className="h-4 w-4 shrink-0" />{!mini && <span className="min-w-0 truncate">{n.label}</span>}{n.to === "/loja-apps" && <PendingSalesBadge count={pendingSales} mini={mini} />}
             </Link>
           </Button>)}
         </div>;

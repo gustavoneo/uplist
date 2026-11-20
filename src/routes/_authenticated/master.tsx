@@ -26,6 +26,7 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
 import { ADMIN_AREAS, DEFAULT_OFF_AREAS } from "@/lib/admin";
+import { PendingSalesCard } from "@/components/PendingSalesAlert";
 import { MasterOverview, MasterAccountControls } from "@/components/MasterInsights";
 import { userFeatureInput } from "@/lib/admin";
 import {
@@ -321,6 +322,7 @@ function MasterPage() {
               <p className="text-sm text-muted-foreground">Permissões individuais definidas</p>
             </div>
           </div>
+          <PendingSalesCard />
           <MasterOverview usage={data.usage} accounts={data.accounts} compact />
         </TabsContent>
         <TabsContent value="accounts" className="space-y-4 pt-4">
