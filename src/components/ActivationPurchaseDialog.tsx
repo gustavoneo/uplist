@@ -16,7 +16,7 @@ import { ActivationSaleDetails } from "./ActivationSaleOrders";
 export type ActivationApp = { slug: string; name: string; salePrice: number };
 const logos = import.meta.glob<{ url: string }>("../assets/activation-logos/*.asset.json", { eager: true, import: "default" });
 
-export function ActivationPurchaseDialog({ app, onClose, activationEnabled = false, unavailableReason }: { app: ActivationApp; onClose: () => void; activationEnabled?: boolean; unavailableReason?: string }) {
+export function ActivationPurchaseDialog({ app, onClose, activationEnabled = false, unavailableReason }: { app: ActivationApp; onClose: () => void; activationEnabled?: boolean; unavailableReason?: string | undefined }) {
   const create = useServerFn(createActivationSalePix);
   const client = useQueryClient();
   const lock = useRef(false);
