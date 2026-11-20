@@ -3,7 +3,7 @@ export async function gerenciaRequest(token: string, path: string, payload?: unk
   const response = await fetch(`https://painel.gerenciaclientes.com.br/api/app-store/${path}`, {
     method: payload === undefined ? "GET" : "POST", redirect: "manual",
     signal: AbortSignal.timeout(25000),
-    headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "Content-Type": "application/json" },
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36", "Content-Type": "application/json" },
     ...(payload === undefined ? {} : { body: JSON.stringify(payload) }),
   });
   if (!response.ok) {
