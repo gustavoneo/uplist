@@ -1,0 +1,16 @@
+@media print {
+  body:has(.activation-receipt) > * { visibility: hidden; }
+  body:has(.activation-receipt) .activation-receipt,
+  body:has(.activation-receipt) .activation-receipt * { visibility: visible; }
+  body:has(.activation-receipt) .activation-receipt {
+    position: absolute;
+    inset: 0;
+    transform: none;
+    max-width: none;
+    max-height: none;
+    overflow: visible;
+    box-shadow: none;
+  }
+  .activation-receipt .receipt-print-button,
+  .activation-receipt > button:last-child { display: none; }
+}

@@ -1,3 +1,9 @@
+# Activation customer lookup and history page
+- [x] Reuse caller-owned customer search in activation preparation; selecting a match fills name/phone without changing customer records or overwriting MAC.
+- [x] Add private history page with search, app/expiry filters, ordering, real counts/ranking and printable receipt with saved name/phone/app/MAC; retain unknown legacy fields without inventing expiry or payment details.
+- [x] Thirty-two focused regressions pass; isolated populated history/receipt checked at 320/390/1280 in light/dark with no horizontal overflow, and print controls hide correctly. Preview build OK; reported applyAttachedRequirements absent from source.
+- [ ] Verify real signed-in customer/history and supplier-confirmed receipts — blocked: no authorized requester account/integration; real history entry redirects to auth. Purchases remain disabled and no activation/customer records were created or changed.
+
 # Store search and individual activation history
 - [x] Sweep storefront, Owner catalog/preview, activation preparation, auth/cache, manual/JSON/cloud backups, login/daily/Central jobs and live database feature/store functions and RLS. Shared normalized search now covers catalog too; backup imports ignore activation receipts to preserve settled history. No live records, permissions, settings or example data changed.
 - [x] Add storefront app search and a private, caller-scoped read-only activation history dialog; preserve disabled purchases and never record previews as activations.

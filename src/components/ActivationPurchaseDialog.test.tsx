@@ -1,0 +1,20 @@
+import { expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+const m = vi.hoisted(() => ({ read: vi.fn() }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getUser: async () => ({ data: { user: { id: "a" } } }) } } }));
+vi.mock("@/lib/client-directory.functions", () => ({ readClientDirectory: m.read }));
+import { ActivationPurchaseDialog } from "./ActivationPurchaseDialog";
+it("selects an existing customer phone while retaining the entered device MAC and blocked purchase", async () => {
+  m.read.mockResolvedValue({ groups: [{ key: "a", name: "Alice Silva", whatsapp: "21999991234", apps: [] }] });
+  render(<QueryClientProvider client={new QueryClient()}><ActivationPurchaseDialog app={{ slug: "bob-player", name: "BOB PLAYER", salePrice: 11 }} onClose={() => {}} /></QueryClientProvider>);
+  fireEvent.change(screen.getByLabelText("Endereço MAC do dispositivo"), { target: { value: "AA:BB:CC:DD:EE:FF" } });
+  fireEvent.change(screen.getByLabelText("Nome do cliente"), { target: { value: "Alice" } });
+  fireEvent.click(await screen.findByRole("button", { name: /Alice Silva/ }));
+  expect(screen.getByLabelText("Nome do cliente")).toHaveValue("Alice Silva");
+  expect(screen.getByLabelText("Telefone")).toHaveValue("(21)99999-1234");
+  expect(screen.getByLabelText("Endereço MAC do dispositivo")).toHaveValue("AA:BB:CC:DD:EE:FF");
+  fireEvent.click(screen.getByRole("button", { name: "Revisar dados" }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Compra indisponível" })).toBeDisabled());
+});
