@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ role: "owner", request: vi.fn(), supplier: vi.fn(), record: vi.fn(), insert: vi.fn(), from: vi.fn() }));
+const m = vi.hoisted(() => ({ role: "owner", request: vi.fn(), refresh: vi.fn(), supplier: vi.fn(), record: vi.fn(), insert: vi.fn(), from: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   const b = { middleware: () => b, inputValidator: () => b, handler: (fn: (args: unknown) => unknown) => (input?: { data: unknown }) => fn({ data: input?.data, context: { userId: "owner", supabase: { from: m.from } } }) }; return b;
 } }));
@@ -8,8 +8,8 @@ vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from:
 vi.mock("./mercado-pago.server", () => ({ mpRequest: m.request }));
 vi.mock("./activation-sale.server", () => ({ recordSalePayment: m.record }));
 vi.mock("./activation-supplier.server", () => ({ submitGerenciaActivation: m.supplier }));
-vi.mock("./gerencia-clientes.functions", () => ({ refreshGerenciaActivation: vi.fn() }));
-import { createActivationSalePix } from "./activation-sale.functions";
+vi.mock("./gerencia-clientes.functions", () => ({ refreshGerenciaActivation: m.refresh }));
+import { createActivationSalePix, checkActivationSalePix } from "./activation-sale.functions";
 const input = { data: { requestId: "00000000-0000-4000-8000-000000000001", appSlug: "bob-player", fields: { mac: "AA:BB:CC:DD:EE:FF", deviceKey: "", name: "Alice", phone: "" } } };
 beforeEach(() => {
   vi.clearAllMocks(); m.role = "owner"; m.supplier.mockResolvedValue({ id: "supplier" }); vi.stubEnv("MERCADO_PAGO_ACCESS_TOKEN", "test-only");
@@ -44,4 +44,12 @@ it("keeps customer self-service blocked during the private Owner rollout", async
 it("retains Device Key privately with name, app, MAC and phone for later registration", async () => {
   await createActivationSalePix({ data: { ...input.data, fields: { ...input.data.fields, deviceKey: "123456", phone: "21999991234" } } });
   expect(m.insert).toHaveBeenCalledWith(expect.objectContaining({ device_key: "123456", customer_name: "Alice", customer_phone: "21999991234", app_slug: "bob-player", mac: "AA:BB:CC:DD:EE:FF" }));
+});
+it("keeps confirmed sale payment visible when supplier status is unavailable", async () => {
+  m.from.mockImplementation((table: string) => {
+    const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { role: "owner" }, error: null }), single: async () => ({ data: table === "activation_sale_orders" ? { id: "sale", status: "paid", supplier_order_id: "supplier", external_id: "123" } : null, error: null }) }; return q;
+  });
+  m.refresh.mockRejectedValue(new Error("Fornecedor indisponível"));
+  expect(await checkActivationSalePix({ data: { id: "00000000-0000-4000-8000-000000000001" } })).toMatchObject({ status: "paid", activated: false, activationCheckFailed: true });
+  expect(m.request).not.toHaveBeenCalled();
 });

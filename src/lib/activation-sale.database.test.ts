@@ -13,6 +13,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0056_activation_sale_pix.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0058_activation_order_history_removal.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0059_activation_cancelled_sale_repurchase.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0060_activation_supplier_cancelled_replacement.sql", "utf8"));
   await db.query("INSERT INTO activation_sale_orders(id,user_id,owner_id,request_id,app_slug,app_name,mac,amount_cents) VALUES ($1,$2,$2,$3,'bob-player','BOB PLAYER','AA:BB:CC:DD:EE:FF',1600)", [id,owner,req]);
 },30000);
 afterAll(async () => db?.close());
@@ -61,4 +62,12 @@ it("hides only the selected supplier order without deleting activation records",
     expect((await db.query("SELECT payment_status, activation_status, hidden_at IS NOT NULL AS hidden FROM activation_supplier_orders WHERE id=$1", [supplierId])).rows).toEqual([{ payment_status: "UNKNOWN", activation_status: "SUBMITTING", hidden: true }]);
     await expect(db.query("SELECT activation_hide_order($1,'supplier')", [id])).rejects.toThrow("Order not found");
   } finally { await db.exec("RESET ROLE"); }
+});
+it("retains cancelled supplier orders but allows one active replacement", async () => {
+  const mac = "DF:4D:07:E4:C1:FF";
+  const sql = "INSERT INTO activation_supplier_orders(user_id,request_id,app_slug,app_name,mac,sale_price,payment_status) VALUES ($1,gen_random_uuid(),'ibo-smarters-player','IBO SMARTERS PLAYER',$2,16,$3)";
+  await db.query(sql, [owner, mac, "CANCELLED"]);
+  await db.query(sql, [owner, mac, "PENDING"]);
+  await expect(db.query(sql, [owner, mac, "PENDING"])).rejects.toThrow("unique");
+  expect((await db.query("SELECT payment_status FROM activation_supplier_orders WHERE mac=$1 ORDER BY payment_status", [mac])).rows).toEqual([{ payment_status: "CANCELLED" }, { payment_status: "PENDING" }]);
 });

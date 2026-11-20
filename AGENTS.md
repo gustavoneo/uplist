@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Activation previews never write purchases; supplier reservation precedes sale Pix, and verified paid activation precedes registration to prevent false success.
+- Supplier reservation precedes sale Pix; only fresh confirmed cancellation permits explicit replacement, retaining paid sales and preventing duplicate activation.
 - Master WhatsApp self-service reuses reseller_masters.contact_phone through authenticated own-active-Master reads and contact-only writes; save separately from Pix so contact never requires a payment token or credits.
 - Commercial comparison cards derive fixed device/DNS benefits from license-plans; Master-specific supplementary benefits stay in owner-scoped Pix settings and are exposed only to linked clients, never changing entitlement or payment operations.
 - Preserve normalized referral codes in public Google/email callback URLs and signed-out redirects, and await authenticated claiming before protected entry/license reads; storage is supplementary and transport failures stop entry so callbacks cannot accidentally enter direct billing.

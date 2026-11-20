@@ -1,0 +1,2 @@
+ALTER TABLE public.activation_supplier_orders DROP CONSTRAINT activation_supplier_orders_user_id_app_slug_mac_key;
+CREATE UNIQUE INDEX activation_supplier_active_device_unique ON public.activation_supplier_orders(user_id,app_slug,mac) WHERE payment_status <> 'CANCELLED' OR activation_status = 'ACTIVATED';

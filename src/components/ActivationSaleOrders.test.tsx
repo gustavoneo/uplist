@@ -48,3 +48,11 @@ it("uses verified activation returned from sale checks without supplier operatio
   expect(await screen.findByText("Pagamento recebido · app ativado")).toBeInTheDocument();
   expect(m.submit).not.toHaveBeenCalled();
 });
+it("offers Owner explicit replacement of a cancelled supplier order without charging the sale again", async () => {
+  const paid = { ...sale, status: "paid", supplier_order_id: "old", supplierPaymentStatus: "CANCELLED" };
+  m.check.mockResolvedValue(paid);
+  m.submit.mockResolvedValue({ id: "new", supplier_id: null, payment_status: "PENDING", activation_status: "PENDING", amount: 11, pix_code: null });
+  show(paid);
+  fireEvent.click(await screen.findByRole("button", { name: "Gerar novo pedido no Gerencia Clientes" }));
+  await waitFor(() => expect(m.submit).toHaveBeenCalledTimes(1));
+});

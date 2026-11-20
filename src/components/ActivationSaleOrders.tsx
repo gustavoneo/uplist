@@ -37,9 +37,12 @@ export function ActivationSaleDetails({ sale: original, ownerActions = false, su
     <p className="font-bold">Valor: {(sale.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
     <p className="text-sm text-muted-foreground">{sale.activated ? "Pagamento recebido · app ativado" : sale.status === "paid" ? "Pagamento recebido · aguardando ativação" : sale.status === "cancelled" ? "Pagamento cancelado" : pending ? "Aguardando pagamento" : "Pix expirado"}</p>
     {query.isError && <p className="text-xs text-destructive">Não foi possível consultar o pagamento.</p>}
+    {sale.activationCheckFailed && <p className="text-xs text-destructive">Pagamento recebido. Consulta da ativação temporariamente indisponível.</p>}
+    {ownerActions && sale.supplierPaymentStatus === "CANCELLED" && <p className="text-sm text-destructive">O pedido no Gerencia Clientes foi cancelado. O pagamento da venda está preservado.</p>}
     {pending && sale.pix_code && <><ActivationPixCode code={sale.pix_code} /><code className="block select-all whitespace-pre-wrap break-all rounded-md bg-muted p-3 text-xs">{sale.pix_code}</code><Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(sale.pix_code ?? ""); toast.success("Pix copiado"); } catch { toast.error("Selecione e copie o código."); } }}><Copy className="h-4 w-4" />Copiar Pix</Button></>}
     <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw className="h-4 w-4" />Consultar pagamento</Button>
     {ownerActions && sale.status === "paid" && !sale.supplier_order_id && !order && <Button className="h-auto min-h-10 whitespace-normal" disabled={busy || submitted} onClick={() => void activate()}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Gerar Pix do fornecedor</Button>}
+    {ownerActions && sale.status === "paid" && !sale.activated && sale.supplierPaymentStatus === "CANCELLED" && <Button className="h-auto min-h-10 whitespace-normal" disabled={busy || submitted} onClick={() => void activate()}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Gerar novo pedido no Gerencia Clientes</Button>}
     {ownerActions && order && <div className="space-y-3 border-t border-border pt-3"><h4 className="text-sm font-bold">Pagamento ao Gerencia Clientes</h4><SupplierOrderDetails order={order} /></div>}
   </div>;
 }

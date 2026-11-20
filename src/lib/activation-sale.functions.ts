@@ -58,12 +58,17 @@ export const checkActivationSalePix = createServerFn({ method: "POST" }).middlew
   const own = await context.supabase.from("activation_sale_orders").select("*").eq("id", data.id).eq("owner_id", context.userId).single();
   if (own.error || !own.data) throw new Error("Venda não encontrada.");
   if (own.data.status !== "paid" && own.data.external_id) await recordSalePayment(await mpRequest(`/${own.data.external_id}`));
-  let activated = false;
-  if (own.data.status === "paid" && own.data.supplier_order_id) {
-    const supplier = await refreshGerenciaActivation({ data: { id: own.data.supplier_order_id } });
-    activated = supplier.payment_status === "PAID" && supplier.activation_status === "ACTIVATED";
-  }
   const saved = await context.supabase.from("activation_sale_orders").select("*").eq("id", data.id).eq("owner_id", context.userId).single();
   if (saved.error || !saved.data) throw new Error("Não foi possível atualizar a venda.");
-  return { ...saved.data, activated };
+  let activated = false;
+  let supplierPaymentStatus: string | null = null;
+  let activationCheckFailed = false;
+  if (saved.data.status === "paid" && saved.data.supplier_order_id) {
+    try {
+    const supplier = await refreshGerenciaActivation({ data: { id: saved.data.supplier_order_id } });
+    activated = supplier.payment_status === "PAID" && supplier.activation_status === "ACTIVATED";
+    supplierPaymentStatus = supplier.payment_status;
+    } catch { activationCheckFailed = true; }
+  }
+  return { ...saved.data, activated, supplierPaymentStatus, activationCheckFailed };
 });

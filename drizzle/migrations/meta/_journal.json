@@ -421,6 +421,13 @@
       "when": 1795174111183,
       "tag": "0059_activation_cancelled_sale_repurchase",
       "breakpoints": true
+    },
+    {
+      "idx": 60,
+      "version": "7",
+      "when": 1795174579092,
+      "tag": "0060_activation_supplier_cancelled_replacement",
+      "breakpoints": true
     }
   ]
 }

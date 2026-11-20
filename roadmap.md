@@ -1,3 +1,9 @@
+# Paid sale linked to cancelled supplier order
+- [x] Provider read confirms R$16 Pix approved and local sale paid; linked supplier order from 03:51 is CANCELLED/PENDING. Signed payment webhook succeeded; no sale-settlement failure.
+- [x] Applied 0060: cancelled supplier rows retained without blocking an active replacement; fresh supplier status prevents cancelled reuse. Owner history offers explicit new supplier request without recharging the paid sale; failed supplier reads preserve paid status.
+- [x] 30 targeted regressions pass and preview build OK; actual Mercado Pago GET confirms approved BRL Pix R$16 and exact sale identity. Actual supplier GET confirms CANCELLED/PENDING. Reported Window identifier absent.
+- [ ] Create replacement through signed-in Owner history and verify final activation — blocked: requester --self has no matching account; explicit Owner mint remains workspace-restricted. No new external request or payment sent. Publish changes, then Owner uses “Gerar novo pedido no Gerencia Clientes” and separately pays supplier; never pay the sale again.
+
 # Activation order sequence and cancelled repurchase
 - [x] Applied 0059: cancelled unlinked sales permit repurchase; the selected already-hidden cancelled sale retains payment evidence and no longer blocks a new request.
 - [x] Reserve the supplier order before sale Pix; keep supplier payment private and poll verified activation after payment. Supplier POST reservations remain duplicate-safe; customer rollout remains disabled.
