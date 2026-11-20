@@ -10,6 +10,7 @@ export const activationHistorySchema = z.array(z.object({
   expiresAt: z.string().datetime({ offset: true }).nullable().optional(),
   activatedAt: z.string().datetime({ offset: true }),
   salePrice: z.number().finite().nonnegative(),
+  status: z.enum(["activated", "awaiting_activation", "awaiting_payment"]).optional(),
 }));
 export type ActivationHistoryEntry = z.infer<typeof activationHistorySchema>[number];
 

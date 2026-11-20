@@ -26,5 +26,8 @@ export const readOwnActivationHistory = createServerFn({ method: "GET" })
         verified.push({ id: order.id, appName: order.app_name, mac: order.mac, customerName: sale.customer_name, customerPhone: sale.customer_phone, salePrice: sale.sale_amount / 100, activatedAt: order.activated_at, ...(order.activation_expires_at ? { expiresAt: order.activation_expires_at } : {}) });
       }
     }
-    return activationHistorySchema.parse([...verified, ...activationHistorySchema.parse(result.data?.value ?? [])]);
+    const open = await context.supabase.from("activation_sale_orders").select("id, supplier_order_id, status, app_name, mac, amount_cents, customer_name, customer_phone, created_at").eq("user_id", context.userId).in("status", ["paid", "pending"]).is("hidden_at", null).order("created_at", { ascending: false }).limit(100);
+    const done = new Set(verified.map((v) => v.id));
+    const pending = (open.data ?? []).filter((s) => !(s.supplier_order_id && done.has(s.supplier_order_id))).map((s) => ({ id: `sale-${s.id}`, appName: s.app_name, mac: s.mac, customerName: s.customer_name, customerPhone: s.customer_phone, salePrice: s.amount_cents / 100, activatedAt: new Date(s.created_at).toISOString(), status: s.status === "paid" ? "awaiting_activation" as const : "awaiting_payment" as const }));
+    return activationHistorySchema.parse([...pending, ...verified, ...activationHistorySchema.parse(result.data?.value ?? [])]);
   });

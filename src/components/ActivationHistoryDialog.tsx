@@ -16,7 +16,7 @@ export function ActivationHistoryDialog({ userId, onClose }: { userId: string; o
         : !data?.length ? <div className="py-10 text-center text-muted-foreground"><History className="mx-auto mb-3 h-8 w-8" /><p>Nenhuma ativação realizada.</p></div>
         : <div className="divide-y divide-border">{[...data].sort((a, b) => b.activatedAt.localeCompare(a.activatedAt)).map((entry) => <article key={entry.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
           <div className="min-w-0"><h3 className="break-words font-bold">{entry.appName}</h3><p className="mt-1 break-all font-mono text-xs text-muted-foreground">{entry.mac}</p>{entry.customerName && <p className="mt-1 break-words text-sm">{entry.customerName}</p>}<p className="mt-1 text-xs text-muted-foreground">{new Date(entry.activatedAt).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo" })}</p></div>
-          <div className="text-right"><p className="font-bold">{entry.salePrice.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p><p className="mt-1 text-xs text-success">Ativado</p></div>
+          <div className="text-right"><p className="font-bold">{entry.salePrice.toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p><p className={`mt-1 text-xs ${entry.status && entry.status !== "activated" ? "text-warning" : "text-success"}`}>{entry.status === "awaiting_payment" ? "Aguardando pagamento" : entry.status === "awaiting_activation" ? "Aguardando ativação" : "Ativado"}</p></div>
         </article>)}</div>}
     </DialogContent>
   </Dialog>;

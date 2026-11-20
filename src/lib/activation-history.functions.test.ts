@@ -11,7 +11,7 @@ beforeEach(() => {
   vi.clearAllMocks(); m.userId = "user-a"; m.error = null; m.orders = []; m.feature.mockResolvedValue(undefined);
   m.from.mockImplementation((table: string) => {
     let owner = "";
-    const q = { select: () => q, eq: (key: string, value: string) => { m.eq(key, value); if (key === "user_id") owner = value; return q; }, not: () => q, order: async () => ({ data: table === "activation_supplier_orders" && owner === "user-a" ? m.orders : [], error: null }), maybeSingle: async () => ({ data: owner === "user-a" ? { value: [{ id: "a", appName: "BOB PLAYER", mac: "AA:BB:CC:DD:EE:FF", activatedAt: "2026-11-20T00:00:00Z", salePrice: 11 }] } : null, error: m.error }) };
+    const q = { select: () => q, eq: (key: string, value: string) => { m.eq(key, value); if (key === "user_id") owner = value; return q; }, not: () => q, in: () => q, is: () => q, order: () => { const r = Promise.resolve({ data: table === "activation_supplier_orders" && owner === "user-a" ? m.orders : [], error: null }); return Object.assign(r, { limit: async () => ({ data: [], error: null }) }); }, maybeSingle: async () => ({ data: owner === "user-a" ? { value: [{ id: "a", appName: "BOB PLAYER", mac: "AA:BB:CC:DD:EE:FF", activatedAt: "2026-11-20T00:00:00Z", salePrice: 11 }] } : null, error: m.error }) };
     return q;
   });
 });
