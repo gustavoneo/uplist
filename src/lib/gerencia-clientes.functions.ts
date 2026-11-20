@@ -11,9 +11,13 @@ export const readGerenciaConnection = createServerFn({ method: "GET" }).middlewa
   const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
   assertMaster(role.data, role.error);
   const token = process.env['GERENCIA_CLIENTES_TOKEN'];
-  if (!token) return { connected: false, apps: [] as { slug: string; price: number }[], paused: false };
-  const apps = supplierAppsSchema.parse(await gerenciaRequest(token, "apps"));
-  return { connected: true, apps: apps.data, paused: apps.paused === true };
+  if (!token) return { connected: false, apps: [] as { slug: string; price: number }[], paused: false, error: null as string | null };
+  try {
+    const apps = supplierAppsSchema.parse(await gerenciaRequest(token, "apps"));
+    return { connected: true, apps: apps.data, paused: apps.paused === true, error: null as string | null };
+  } catch (e) {
+    return { connected: false, apps: [] as { slug: string; price: number }[], paused: false, error: e instanceof Error ? e.message : "Fornecedor não respondeu." };
+  }
 });
 
 export const readGerenciaOrders = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
