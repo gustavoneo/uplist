@@ -1,3 +1,8 @@
+# QR contrast and order removal
+- [x] Fix shared QR contrast in both themes; add confirmed Owner-scoped removal from sales and supplier lists without deleting payment records or cancelling external payments. Applied 0058 preserves settlement and duplicate safeguards.
+- [x] Show customer name/phone, device MAC and app in order details; 21 focused regressions pass, isolated desktop/mobile light/dark QR and identity checks pass, screenshots inspected and preview build OK. Reported Window identifier is absent.
+- [ ] Verify removal in real signed-in Owner history — blocked: requester has no matching app account for --self; actual history redirects to auth. No live order was removed; online changes still require publication.
+
 # Store sales history and Pix
 - [x] Separate sales and supplier payments from the app catalog in an Owner-only history page; customer activation history remains individual.
 - [x] Add scan-ready QR codes to sale Pix and supplier Pix; expose the supplier payment immediately after the Owner requests it following confirmed sale payment.

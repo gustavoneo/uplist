@@ -407,6 +407,13 @@
       "when": 1795150033880,
       "tag": "0057_activation_customer_device_key",
       "breakpoints": true
+    },
+    {
+      "idx": 58,
+      "version": "7",
+      "when": 1795173617452,
+      "tag": "0058_activation_order_history_removal",
+      "breakpoints": true
     }
   ]
 }

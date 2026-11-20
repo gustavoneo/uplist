@@ -25,6 +25,7 @@ export type Database = {
           device_key: string
           expires_at: string
           external_id: string | null
+          hidden_at: string | null
           id: string
           mac: string
           owner_id: string
@@ -45,6 +46,7 @@ export type Database = {
           device_key?: string
           expires_at?: string
           external_id?: string | null
+          hidden_at?: string | null
           id?: string
           mac: string
           owner_id: string
@@ -65,6 +67,7 @@ export type Database = {
           device_key?: string
           expires_at?: string
           external_id?: string | null
+          hidden_at?: string | null
           id?: string
           mac?: string
           owner_id?: string
@@ -96,6 +99,7 @@ export type Database = {
           created_at: string
           customer_name: string
           customer_phone: string
+          hidden_at: string | null
           id: string
           mac: string
           payment_expires_at: string | null
@@ -118,6 +122,7 @@ export type Database = {
           created_at?: string
           customer_name?: string
           customer_phone?: string
+          hidden_at?: string | null
           id?: string
           mac: string
           payment_expires_at?: string | null
@@ -140,6 +145,7 @@ export type Database = {
           created_at?: string
           customer_name?: string
           customer_phone?: string
+          hidden_at?: string | null
           id?: string
           mac?: string
           payment_expires_at?: string | null
@@ -1241,6 +1247,10 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activation_hide_order: {
+        Args: { _id: string; _kind: string }
+        Returns: undefined
+      }
       activation_record_sale_payment: {
         Args: {
           _amount_cents: number

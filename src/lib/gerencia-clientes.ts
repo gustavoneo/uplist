@@ -26,7 +26,7 @@ export const supplierAppsSchema = z.object({
   data: z.array(z.object({ slug: z.string(), price: z.number().finite().nonnegative() })),
 });
 export type SupplierOrder = {
-  id: string; app_name: string; mac: string; supplier_id: string | null;
+  id: string; app_name: string; mac: string; supplier_id: string | null; customer_name?: string; customer_phone?: string;
   amount: number | null; pix_code: string | null; pix_qr_code: string | null;
   payment_expires_at: string | null; payment_status: string; activation_status: string;
 };

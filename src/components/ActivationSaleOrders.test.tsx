@@ -7,6 +7,7 @@ const m = vi.hoisted(() => ({ check: vi.fn(), submit: vi.fn(), refresh: vi.fn() 
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
 vi.mock("@/lib/activation-sale.functions", () => ({ checkActivationSalePix: m.check, readActivationSales: vi.fn() }));
 vi.mock("@/lib/gerencia-clientes.functions", () => ({ createGerenciaActivation: m.submit, readGerenciaOrders: vi.fn(), refreshGerenciaActivation: m.refresh }));
+vi.mock("@/lib/activation-order.functions", () => ({ hideActivationOrder: vi.fn() }));
 import { ActivationSaleDetails } from "./ActivationSaleOrders";
 
 const sale: ActivationSale = { id: "sale-a", app_name: "BOB PLAYER", app_slug: "bob-player", mac: "AA:BB:CC:DD:EE:FF", customer_name: "Alice", customer_phone: "21999991234", amount_cents: 1600, status: "pending", pix_code: "sale-pix", expires_at: "2099-01-01T00:00:00Z", supplier_order_id: null };

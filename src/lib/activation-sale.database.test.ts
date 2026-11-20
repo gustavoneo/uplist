@@ -11,6 +11,7 @@ beforeAll(async () => {
   CREATE FUNCTION public.is_uplist_owner() RETURNS boolean LANGUAGE sql AS $$ SELECT auth.uid()='${owner}'::uuid $$;`);
   await db.exec(readFileSync("drizzle/migrations/0055_gerencia_activation_orders.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0056_activation_sale_pix.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0058_activation_order_history_removal.sql", "utf8"));
   await db.query("INSERT INTO activation_sale_orders(id,user_id,owner_id,request_id,app_slug,app_name,mac,amount_cents) VALUES ($1,$2,$2,$3,'bob-player','BOB PLAYER','AA:BB:CC:DD:EE:FF',1600)", [id,owner,req]);
 },30000);
 afterAll(async () => db?.close());
@@ -27,5 +28,29 @@ it("denies another account sale reads and browser payment confirmation", async (
   try {
     expect((await db.query("SELECT * FROM activation_sale_orders")).rows).toHaveLength(0);
     await expect(db.query("SELECT activation_record_sale_payment($1,'123',$2,$3,1600,true,false,'')",[id,req,owner])).rejects.toThrow("permission");
+  } finally { await db.exec("RESET ROLE"); }
+});
+it("allows Owner removal without deleting or changing the sale payment", async () => {
+  await db.exec(`SELECT set_config('app.uid','${owner}',false); SET ROLE authenticated;`);
+  try {
+    await db.query("SELECT activation_hide_order($1,'sale')", [id]);
+    await db.query("SELECT activation_hide_order($1,'sale')", [id]);
+    expect((await db.query("SELECT status, hidden_at IS NOT NULL AS hidden FROM activation_sale_orders WHERE id=$1", [id])).rows).toEqual([{ status: "paid", hidden: true }]);
+    expect((await db.query("SELECT * FROM activation_sale_orders WHERE hidden_at IS NULL")).rows).toHaveLength(0);
+  } finally { await db.exec("RESET ROLE"); }
+});
+it("denies removal by non-Owner accounts", async () => {
+  await db.exec(`SELECT set_config('app.uid','${other}',false); SET ROLE authenticated;`);
+  try { await expect(db.query("SELECT activation_hide_order($1,'sale')", [id])).rejects.toThrow("Owner access required"); }
+  finally { await db.exec("RESET ROLE"); }
+});
+it("hides only the selected supplier order without deleting activation records", async () => {
+  const supplierId = "00000000-0000-4000-8000-000000000005";
+  await db.query("INSERT INTO activation_supplier_orders(id,user_id,request_id,app_slug,app_name,mac,sale_price) VALUES ($1,$2,$3,'bob-player','BOB PLAYER','AA:BB:CC:DD:EE:FF',16)", [supplierId, owner, req]);
+  await db.exec(`SELECT set_config('app.uid','${owner}',false); SET ROLE authenticated;`);
+  try {
+    await db.query("SELECT activation_hide_order($1,'supplier')", [supplierId]);
+    expect((await db.query("SELECT payment_status, activation_status, hidden_at IS NOT NULL AS hidden FROM activation_supplier_orders WHERE id=$1", [supplierId])).rows).toEqual([{ payment_status: "UNKNOWN", activation_status: "SUBMITTING", hidden: true }]);
+    await expect(db.query("SELECT activation_hide_order($1,'supplier')", [id])).rejects.toThrow("Order not found");
   } finally { await db.exec("RESET ROLE"); }
 });

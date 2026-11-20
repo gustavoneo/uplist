@@ -10,6 +10,8 @@ import type { ActivationSale } from "@/lib/activation-sale";
 import type { SupplierOrder } from "@/lib/gerencia-clientes";
 import { ActivationPixCode } from "./ActivationPixCode";
 import { SupplierOrderDetails } from "./GerenciaActivationOrders";
+import { ActivationOrderIdentity } from "./ActivationOrderIdentity";
+import { ActivationOrderRemove } from "./ActivationOrderRemove";
 
 export function ActivationSaleDetails({ sale: original, ownerActions = false, supplierOrder }: { sale: ActivationSale; ownerActions?: boolean; supplierOrder?: SupplierOrder }) {
   const check = useServerFn(checkActivationSalePix);
@@ -31,6 +33,7 @@ export function ActivationSaleDetails({ sale: original, ownerActions = false, su
     finally { lock.current = false; setBusy(false); await client.invalidateQueries({ queryKey: ["activation-sales"] }); await client.invalidateQueries({ queryKey: ["gerencia-orders"] }); }
   }
   return <div className="min-w-0 space-y-3">
+    <ActivationOrderIdentity order={sale} />
     <p className="font-bold">Valor: {(sale.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
     <p className="text-sm text-muted-foreground">{sale.status === "paid" ? "Pagamento recebido · aguardando ativação" : sale.status === "cancelled" ? "Pagamento cancelado" : pending ? "Aguardando pagamento" : "Pix expirado"}</p>
     {query.isError && <p className="text-xs text-destructive">Não foi possível consultar o pagamento.</p>}
@@ -47,6 +50,6 @@ export function ActivationSaleOrders({ userId }: { userId: string }) {
   const suppliers = useQuery({ queryKey: ["gerencia-orders", userId], queryFn: () => readSupplier(), refetchInterval: 30000 });
   return <section className="space-y-3 border-t border-border pt-5"><h2 className="text-lg font-bold">Vendas · recebimentos no seu Pix</h2>{query.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : query.isError ? <Button variant="outline" onClick={() => void query.refetch()}>Recarregar vendas</Button> : !query.data.length ? <p className="text-sm text-muted-foreground">Nenhuma venda.</p> : <div className="grid items-start gap-3 md:grid-cols-2">{query.data.map((sale) => {
     const order = suppliers.data?.find((row) => row.id === sale.supplier_order_id);
-    return <article key={sale.id} className="min-w-0 space-y-3 rounded-lg border border-border bg-card p-4"><h3 className="font-bold">{sale.app_name}</h3><p className="break-all text-sm text-muted-foreground">{sale.customer_name} · {sale.mac}</p><ActivationSaleDetails sale={sale} ownerActions {...(order ? { supplierOrder: order } : {})} /></article>;
+    return <article key={sale.id} className="min-w-0 space-y-3 rounded-lg border border-border bg-card p-4"><header className="flex items-start justify-between gap-2"><h3 className="break-words font-bold">{sale.app_name}</h3><ActivationOrderRemove id={sale.id} kind="sale" /></header><ActivationSaleDetails sale={sale} ownerActions {...(order ? { supplierOrder: order } : {})} /></article>;
   })}</div>}</section>;
 }

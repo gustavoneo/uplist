@@ -20,7 +20,7 @@ export const readGerenciaConnection = createServerFn({ method: "GET" }).middlewa
 export const readGerenciaOrders = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
   assertMaster(role.data, role.error);
-  const result = await context.supabase.from("activation_supplier_orders").select("*").eq("user_id", context.userId).order("created_at", { ascending: false }).limit(100);
+  const result = await context.supabase.from("activation_supplier_orders").select("*").eq("user_id", context.userId).is("hidden_at", null).order("created_at", { ascending: false }).limit(100);
   if (result.error) throw new Error("Não foi possível carregar os pedidos.");
   return result.data;
 });

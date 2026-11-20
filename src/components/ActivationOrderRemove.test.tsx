@@ -1,0 +1,25 @@
+import { beforeEach, expect, it, vi } from "vitest";
+import { fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+const mocks = vi.hoisted(() => ({ remove: vi.fn() }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/activation-order.functions", () => ({ hideActivationOrder: mocks.remove }));
+import { ActivationOrderRemove } from "./ActivationOrderRemove";
+beforeEach(() => { vi.clearAllMocks(); mocks.remove.mockResolvedValue({ removed: true }); });
+it.each(["sale", "supplier"] as const)("removes only the confirmed %s order and refreshes its list", async (kind) => {
+  const client = new QueryClient();
+  const invalidate = vi.spyOn(client, "invalidateQueries");
+  render(<QueryClientProvider client={client}><ActivationOrderRemove id="00000000-0000-4000-8000-000000000005" kind={kind} /></QueryClientProvider>);
+  fireEvent.click(screen.getByRole("button", { name: "Apagar do histórico" }));
+  expect(mocks.remove).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Voltar" }));
+  expect(mocks.remove).not.toHaveBeenCalled();
+  fireEvent.click(screen.getByRole("button", { name: "Apagar do histórico" }));
+  const buttons = screen.getAllByRole("button", { name: "Apagar do histórico" });
+  const confirm = buttons.at(-1);
+  if (!confirm) throw new Error("Confirmation missing");
+  fireEvent.click(confirm); fireEvent.click(confirm);
+  await waitFor(() => expect(mocks.remove).toHaveBeenCalledTimes(1));
+  expect(mocks.remove).toHaveBeenCalledWith({ data: { id: "00000000-0000-4000-8000-000000000005", kind } });
+  await waitFor(() => expect(invalidate).toHaveBeenCalledWith({ queryKey: [kind === "sale" ? "activation-sales" : "gerencia-orders"] }));
+});
