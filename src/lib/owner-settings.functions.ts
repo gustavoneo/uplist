@@ -1,10 +1,67 @@
 import { createServerFn } from "@tanstack/react-start";
+import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertMaster } from "./admin";
 
-/** Owner-only: reports whether payment secrets exist, never their values. */
-export const readOwnerSettingsStatus = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
+type Ctx = { supabase: any; userId: string };
+async function ownerOnly(ctx: Ctx) {
+  const role = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId).maybeSingle();
   assertMaster(role.data, role.error);
-  return { mercadoPagoToken: !!process.env["MERCADO_PAGO_ACCESS_TOKEN"], mercadoPagoWebhook: !!process.env["MERCADO_PAGO_WEBHOOK_SECRET"] };
+}
+
+/** Owner-only: reports whether secrets exist (and a 4-char hint for the pasted supplier token), never values. */
+export const readOwnerSettingsStatus = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await ownerOnly(context);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const row = await supabaseAdmin.from("owner_integration_secrets").select("token_hint,updated_at").eq("provider", "gerencia-clientes").maybeSingle();
+  return {
+    mercadoPagoToken: !!process.env["MERCADO_PAGO_ACCESS_TOKEN"],
+    mercadoPagoWebhook: !!process.env["MERCADO_PAGO_WEBHOOK_SECRET"],
+    gerencia: { hint: row.data?.token_hint ?? null, updatedAt: row.data?.updated_at ?? null, fallback: !!process.env["GERENCIA_CLIENTES_TOKEN"] },
+  };
+});
+
+export const gerenciaTokenInput = z.object({ token: z.string().trim().min(10, "Cole o token completo.").max(500).regex(/^\S+$/, "O token não pode ter espaços.") }).strict();
+
+/** Tests the pasted token against the fixed supplier host once, then stores it encrypted. */
+export const saveGerenciaToken = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((i) => gerenciaTokenInput.parse(i)).handler(async ({ context, data }) => {
+  await ownerOnly(context);
+  const token = data.token.replace(/^Bearer\s+/i, "");
+  const { gerenciaRequest } = await import("./gerencia-clientes.server");
+  const { supplierAppsSchema } = await import("./gerencia-clientes");
+  let apps: number; let paused: boolean;
+  try {
+    const parsed = supplierAppsSchema.parse(await gerenciaRequest(token, "apps"));
+    apps = parsed.data.length; paused = parsed.paused === true;
+  } catch (e) {
+    throw new Error(e instanceof Error ? `Token não salvo: ${e.message}` : "Token não salvo: o fornecedor não respondeu.");
+  }
+  const { sealGerenciaToken, GERENCIA_PROVIDER } = await import("./gerencia-token.server");
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const saved = await supabaseAdmin.from("owner_integration_secrets").upsert({ provider: GERENCIA_PROVIDER, token_ciphertext: await sealGerenciaToken(token), token_hint: `…${token.slice(-4)}`, updated_by: context.userId, updated_at: new Date().toISOString() }, { onConflict: "provider" });
+  if (saved.error) throw new Error("Conexão confirmada, mas não foi possível salvar o token.");
+  return { apps, paused };
+});
+
+export const testGerenciaToken = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await ownerOnly(context);
+  const { readGerenciaToken } = await import("./gerencia-token.server");
+  const { token, source } = await readGerenciaToken();
+  if (!token) return { ok: false, source, apps: 0, paused: false, error: "Nenhum token cadastrado." };
+  const { gerenciaRequest } = await import("./gerencia-clientes.server");
+  const { supplierAppsSchema } = await import("./gerencia-clientes");
+  try {
+    const parsed = supplierAppsSchema.parse(await gerenciaRequest(token, "apps"));
+    return { ok: true, source, apps: parsed.data.length, paused: parsed.paused === true, error: null as string | null };
+  } catch (e) {
+    return { ok: false, source, apps: 0, paused: false, error: e instanceof Error ? e.message : "O fornecedor não respondeu." };
+  }
+});
+
+export const removeGerenciaToken = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await ownerOnly(context);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const removed = await supabaseAdmin.from("owner_integration_secrets").delete().eq("provider", "gerencia-clientes");
+  if (removed.error) throw new Error("Não foi possível remover o token.");
+  return { ok: true };
 });

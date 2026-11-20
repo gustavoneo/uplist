@@ -3,6 +3,7 @@ import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertMaster } from "./admin";
 import { gerenciaRequest } from "./gerencia-clientes.server";
+import { readGerenciaToken, requireGerenciaToken } from "./gerencia-token.server";
 import { submitGerenciaActivation } from "./activation-supplier.server";
 import { supplierActivationInput, supplierActivationConfirmed, supplierAppsSchema, supplierStatusSchema } from "./gerencia-clientes";
 import { activationDeviceAppId } from "./activation-customer-devices";
@@ -10,7 +11,7 @@ import { activationDeviceAppId } from "./activation-customer-devices";
 export const readGerenciaConnection = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
   assertMaster(role.data, role.error);
-  const token = process.env['GERENCIA_CLIENTES_TOKEN'];
+  const { token } = await readGerenciaToken();
   if (!token) return { connected: false, apps: [] as { slug: string; price: number }[], paused: false, error: null as string | null };
   try {
     const apps = supplierAppsSchema.parse(await gerenciaRequest(token, "apps"));
@@ -35,8 +36,7 @@ export const refreshGerenciaActivation = createServerFn({ method: "POST" }).midd
   assertMaster(role.data, role.error);
   const own = await context.supabase.from("activation_supplier_orders").select("*").eq("user_id", context.userId).eq("id", data.id).single();
   if (own.error || !own.data?.supplier_id) throw new Error("Pedido sem identificação confirmada; confira no portal do fornecedor.");
-  const token = process.env['GERENCIA_CLIENTES_TOKEN'];
-  if (!token) throw new Error("Token do Gerencia Clientes não configurado.");
+  const token = await requireGerenciaToken();
   const body = await gerenciaRequest(token, `status/${encodeURIComponent(own.data.supplier_id)}`);
   const status = supplierStatusSchema.parse(body.data);
   // The status endpoint omits activatedAt; resolve the exact confirmed record,

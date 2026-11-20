@@ -433,6 +433,30 @@ export type Database = {
         }
         Relationships: []
       }
+      owner_integration_secrets: {
+        Row: {
+          provider: string
+          token_ciphertext: string
+          token_hint: string
+          updated_at: string
+          updated_by: string
+        }
+        Insert: {
+          provider: string
+          token_ciphertext: string
+          token_hint: string
+          updated_at?: string
+          updated_by: string
+        }
+        Update: {
+          provider?: string
+          token_ciphertext?: string
+          token_hint?: string
+          updated_at?: string
+          updated_by?: string
+        }
+        Relationships: []
+      }
       panel_connections: {
         Row: {
           connected_at: string

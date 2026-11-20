@@ -5,6 +5,7 @@ vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
 } }));
 vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
 vi.mock("./gerencia-clientes.server", () => ({ gerenciaRequest: m.request }));
+vi.mock("./gerencia-token.server", () => ({ readGerenciaToken: async () => ({ token: "test-only", source: "reserva" }), requireGerenciaToken: async () => "test-only" }));
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: () => ({ insert: m.insert, update: m.update }) } }));
 import { createGerenciaActivation, readGerenciaConnection, refreshGerenciaActivation } from "./gerencia-clientes.functions";
 const input = { data: { requestId: "00000000-0000-4000-8000-000000000001", appSlug: "bob-player", fields: { mac: "AA:BB:CC:DD:EE:FF", deviceKey: "", name: "Alice", phone: "21999991234" } } };

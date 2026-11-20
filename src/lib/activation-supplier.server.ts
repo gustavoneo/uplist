@@ -6,12 +6,12 @@ import { ACTIVATION_STORE_KEY, activationCatalog, activationPreferences } from "
 import { supplierActivationInput, supplierActivationPayload, supplierAppsSchema, supplierPixSchema, supplierStatusSchema } from "./gerencia-clientes";
 
 import { gerenciaRequest } from "./gerencia-clientes.server";
+import { requireGerenciaToken } from "./gerencia-token.server";
 
 export async function submitGerenciaActivation(context: { userId: string; supabase: SupabaseClient<Database> }, data: z.infer<typeof supplierActivationInput>, saleId?: string) {
   const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
   assertMaster(role.data, role.error);
-  const token = process.env['GERENCIA_CLIENTES_TOKEN'];
-  if (!token) throw new Error("Token do Gerencia Clientes não configurado.");
+  const token = await requireGerenciaToken();
   let lookup = context.supabase.from("activation_sale_orders").select("*").eq("owner_id", context.userId).eq("app_slug", data.appSlug).eq("mac", data.fields.mac);
   lookup = saleId ? lookup.eq("id", saleId) : lookup.neq("status", "cancelled");
   const sale = await lookup.maybeSingle();
