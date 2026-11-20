@@ -32,3 +32,4 @@
 - Masters' own Mercado Pago tokens are AES-GCM sealed per master (panel-session binding mercado-pago-token) and never readable by browsers; client Pix settles through service-only reseller_client_record_payment, which spends Master credits or marks paid_unfulfilled, so paid clients are never lost.
 - KING 4K uses its own MAC-only adapter: no login, and queuedPortalAction fetches/solves a fresh captcha before every save, retrying only unread codes and never the send itself; deletion is unsupported because the portal only clears all lists.
 - The supplier token is pasted by the Owner in Configurações, tested once against the fixed host, then AES-GCM sealed in service-only owner_integration_secrets; the environment secret is only a fallback, so token changes never require secrets access or republishing.
+- Gerencia Clientes calls go through the fixed Railway relay when GERENCIA_RELAY_SECRET is set, because the supplier WAF rejects Cloudflare Worker egress.
