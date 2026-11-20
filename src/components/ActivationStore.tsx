@@ -74,7 +74,7 @@ export function ActivationStore({ preferences }: { preferences: ActivationPrefer
   </div>;
 }
 
-export function ActivationStorefront({ apps, previewAllowed = false, activationSlugs = [] }: { apps: ActivationApp[]; previewAllowed?: boolean; activationSlugs?: string[] }) {
+export function ActivationStorefront({ apps, previewAllowed = false, activationSlugs = [], unavailableReason }: { apps: ActivationApp[]; previewAllowed?: boolean; activationSlugs?: string[]; unavailableReason?: string }) {
   const [selectedApp, setSelectedApp] = useState<ActivationApp | null>(null);
   const [search, setSearch] = useState("");
   const filtered = filterActivationApps(apps, search);
@@ -90,6 +90,6 @@ export function ActivationStorefront({ apps, previewAllowed = false, activationS
       </article>;
     })}</div>
     {!filtered.length && <div className="py-12 text-center text-muted-foreground"><Store className="mx-auto mb-3 h-8 w-8" /><p>{apps.length ? "Nenhum aplicativo encontrado." : "Nenhum aplicativo selecionado."}</p>{search && <Button variant="ghost" className="mt-3" onClick={() => setSearch("")}>Limpar busca</Button>}</div>}
-    {selectedApp && previewAllowed && <ActivationPurchaseDialog key={selectedApp.slug} app={selectedApp} activationEnabled={activationSlugs.includes(selectedApp.slug)} onClose={() => setSelectedApp(null)} />}
+    {selectedApp && previewAllowed && <ActivationPurchaseDialog key={selectedApp.slug} app={selectedApp} activationEnabled={activationSlugs.includes(selectedApp.slug)} unavailableReason={unavailableReason} onClose={() => setSelectedApp(null)} />}
   </>;
 }
