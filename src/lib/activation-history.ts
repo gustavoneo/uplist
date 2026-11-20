@@ -7,8 +7,8 @@ export const activationHistorySchema = z.array(z.object({
   mac: z.string(),
   customerName: z.string().optional(),
   customerPhone: z.string().optional(),
-  expiresAt: z.string().datetime().nullable().optional(),
-  activatedAt: z.string().datetime(),
+  expiresAt: z.string().datetime({ offset: true }).nullable().optional(),
+  activatedAt: z.string().datetime({ offset: true }),
   salePrice: z.number().finite().nonnegative(),
 }));
 export type ActivationHistoryEntry = z.infer<typeof activationHistorySchema>[number];
