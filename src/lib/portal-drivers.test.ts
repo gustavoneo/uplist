@@ -1,8 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import { friendlyPortalError as fpe, externalPortal as ext, getDriver, isUploadOnlyApp, isUploadSession, macFor, parseAbeList, parseAbeExpiry } from "./portal-drivers";
-import { enabledApps } from "./app-catalog";
+import { enabledApps, findManualApp } from "./app-catalog";
 describe("portal error and external portals", () => {
+  it("keeps FUN PLAY PRO on the official human-verified portal, not the unrelated FUNPLAY adapter", () => {
+    expect(findManualApp("fun-play-pro")).toMatchObject({ name: "FUN PLAY PRO", site: "https://funpro.my/", needsKey: true });
+    expect(getDriver("fun-play-pro")).toBeUndefined();
+    expect(getDriver("fun-play")?.host).toBe("https://api.funplays.app");
+    expect(enabledApps().some((app) => app.id === "fun-play-pro")).toBe(false);
+  });
   it("hides raw anti-bot strings", () => {
     expect(fpe("w5568177.1793980236.MdENdpCahgwvWWO0Le9uzXcu9YkJtS82")).toMatch(/bloqueou a conexão/);
   });

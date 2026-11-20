@@ -1,3 +1,8 @@
+# FUN PLAY PRO
+- [x] Inspect official portal contract: web login requires fresh human Turnstile verification; read/create/edit/delete playlist paths confirmed in public portal code. Never reuse supplied tokens or claim automated login.
+- [x] Add supplied logo and manual FUN PLAY PRO option with MAC/Device Key and official portal, distinct from FUNPLAY automatic adapter.
+- [x] 44 portal regressions pass; isolated catalog/logo/official-link checked at 390/1280 light/dark and opens funpro.my. Actual protected entry redirects to auth; no device login or TV write performed. Direct automatic integration remains blocked by provider-domain human verification.
+
 # Customer-facing activation privacy
 - [x] Remove supplier/Owner payment explanations from shared purchase form and use neutral Pix/payment labels; keep supplier cost/payment tools exclusively in Owner management. No payment, permission or activation rule changed.
 - [x] Verified 200 app reviews and 200 payment states at 390/1280 in both themes using isolated views; screenshots inspected and 20 focused regressions passed. Shared customer view has no supplier explanation; Owner-only action remains available. Real Owner entry redirects to auth and paid activation remains unverified.

@@ -1,4 +1,5 @@
 import king4kLogo from "@/assets/activation-logos/king-4k.asset.json";
+import funPlayProLogo from "@/assets/fun-play-pro-logo.jpg.asset.json";
 import iboXPlayerLogo from "@/assets/ibo-xplayer-logo.png.asset.json";
 import assistPlusLogo from "@/assets/assist-plus-logo-square.png.asset.json";
 import duplexPlayLogo from "@/assets/iptv-duplex-play-logo-square.png.asset.json";
@@ -841,6 +842,7 @@ export const enabledApps = () => APP_CATALOG.filter((a) => a.direct);
 /** Apps whose sites require a human "Não sou um robô" check: lists are sent manually on the official site. */
 export interface ManualApp { id: string; name: string; logo: string; site: string; /** The official site also asks for the Device Key. */ needsKey?: boolean }
 export const MANUAL_APPS: ManualApp[] = [
+  { id: "fun-play-pro", name: "FUN PLAY PRO", logo: funPlayProLogo.url, site: "https://funpro.my/", needsKey: true },
   { id: "zuxo-player", name: "ZUXO PLAYER", logo: "/__l5e/assets-v1/7ac65290-9f56-4f65-a9ca-31b4e7a12db5/zuxo-logo-square.png", site: "https://zuxoplayer.com/playlist?lang=pt" },
   { id: "duplecast-iptv", name: "DUPLECAST IPTV", logo: "/__l5e/assets-v1/41ff0fd3-0e1f-4e1b-8044-a0ab29ebad01/duplecast-logo-square.png", site: "https://duplecast.com/plugin/duplecast/device_login/", needsKey: true },
 ];
