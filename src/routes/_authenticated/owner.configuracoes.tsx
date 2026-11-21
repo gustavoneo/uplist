@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
 import { CheckCircle2, AlertTriangle, CreditCard, Percent, Store, SlidersHorizontal } from "lucide-react";
 import { readOwnerSettingsStatus } from "@/lib/owner-settings.functions";
-import { creditDiscountPercent, creditPackageCents, RESELLER_PLANS } from "@/lib/reseller";
+import { CreditPricingEditor } from "@/components/CreditPricingEditor";
 import { ACTIVATION_RELEASED_SLUGS } from "@/lib/activation-store";
 import { GerenciaTokenCard } from "@/components/GerenciaTokenCard";
 
@@ -12,7 +12,6 @@ export const Route = createFileRoute("/_authenticated/owner/configuracoes")({
   head: () => ({ meta: [{ title: "Configurações — Painel Owner UpLIST" }, { name: "description", content: "Configurações do app, pagamentos Pix e loja do Owner UpLIST." }, { property: "og:title", content: "Configurações — Painel Owner UpLIST" }, { property: "og:description", content: "Pagamentos, preços de créditos e loja de ativações do Owner." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: Page,
 });
-const money = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 function Status({ ok, label }: { ok: boolean; label: string }) {
   return <p className={`flex items-center gap-2 text-sm ${ok ? "text-success" : "text-warning"}`}>{ok ? <CheckCircle2 className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}{label}: {ok ? "configurado" : "pendente"}</p>;
 }
@@ -29,9 +28,7 @@ function Page() {
         <p className="text-xs text-muted-foreground">Por segurança, as chaves ficam guardadas protegidas e nunca aparecem nesta tela. Para trocar, peça a atualização das chaves no chat.</p>
       </Card>
       <Card title="Créditos para Masters" icon={Percent}>
-        <p className="text-sm">Preço base: <b>{money(1500)}</b> por crédito</p>
-        <ul className="grid grid-cols-2 gap-2 text-sm sm:grid-cols-4">{[200, 300, 500, 1000].map((n) => <li key={n} className="rounded-md bg-muted p-2"><b>{n}+</b><br />{creditDiscountPercent(n)}% off<br /><span className="text-xs text-muted-foreground">{money(creditPackageCents(n))}</span></li>)}</ul>
-        <p className="text-xs text-muted-foreground">Custo dos planos: {RESELLER_PLANS.map((p) => `${p.label} ${p.credits} crédito${p.credits > 1 ? "s" : ""}`).join(" · ")}</p>
+        <CreditPricingEditor pricing={data.creditPricing} />
       </Card>
       <Card title="Loja Ativar Apps" icon={Store}>
         <p className="text-sm">{ACTIVATION_RELEASED_SLUGS.length} apps disponíveis para seleção pelo Owner. Compras e ativações desativadas.</p>

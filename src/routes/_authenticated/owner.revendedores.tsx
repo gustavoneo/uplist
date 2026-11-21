@@ -369,7 +369,7 @@ function OwnerResellersPage() {
                           {m.phone && (
                             <p className="text-xs text-muted-foreground">{formatPhone(m.phone)}</p>
                           )}
-                          <p className="text-xs text-primary">{formatCreditPrice(m.customCreditUnitPriceCents ?? DEFAULT_CREDIT_UNIT_CENTS)} / crédito{m.customCreditUnitPriceCents === null ? " · Padrão" : " · Personalizado"}</p>
+                          <p className="text-xs text-primary">{formatCreditPrice(m.customCreditUnitPriceCents ?? q.data?.creditPricing.unitPriceCents ?? DEFAULT_CREDIT_UNIT_CENTS)} / crédito{m.customCreditUnitPriceCents === null ? " · Padrão" : " · Personalizado"}</p>
                         </div>
                       </td>
                       <td data-label="Status" className="py-3 pr-4">
@@ -732,7 +732,7 @@ function OwnerResellersPage() {
         </TabsContent>
       </Tabs>
 
-      {priceMaster && <MasterCreditPriceDialog key={priceMaster.id} master={priceMaster} onClose={() => setPriceMaster(null)} onSave={(data) => run(() => saveCreditPrice({ data }), "Preço do crédito atualizado.")} />}
+      {priceMaster && <MasterCreditPriceDialog key={priceMaster.id} master={priceMaster} defaultUnitPriceCents={q.data?.creditPricing.unitPriceCents ?? DEFAULT_CREDIT_UNIT_CENTS} onClose={() => setPriceMaster(null)} onSave={(data) => run(() => saveCreditPrice({ data }), "Preço do crédito atualizado.")} />}
       <AlertDialog open={!!payment} onOpenChange={(o) => !o && !busy && setPayment(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>

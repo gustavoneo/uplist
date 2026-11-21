@@ -2,6 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertMaster } from "./admin";
+import { creditPricingInput } from "./reseller";
 
 type Ctx = { supabase: any; userId: string };
 async function ownerOnly(ctx: Ctx) {
@@ -12,13 +13,23 @@ async function ownerOnly(ctx: Ctx) {
 /** Owner-only: reports whether secrets exist (and a 4-char hint for the pasted supplier token), never values. */
 export const readOwnerSettingsStatus = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   await ownerOnly(context);
+  const pricing = await context.supabase.rpc("reseller_credit_pricing");
+  if (pricing.error) throw new Error("Não foi possível carregar a tabela de créditos.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const row = await supabaseAdmin.from("owner_integration_secrets").select("token_hint,updated_at").eq("provider", "gerencia-clientes").maybeSingle();
   return {
+    creditPricing: creditPricingInput.parse(pricing.data),
     mercadoPagoToken: !!process.env["MERCADO_PAGO_ACCESS_TOKEN"],
     mercadoPagoWebhook: !!process.env["MERCADO_PAGO_WEBHOOK_SECRET"],
     gerencia: { hint: row.data?.token_hint ?? null, updatedAt: row.data?.updated_at ?? null, fallback: !!process.env["GERENCIA_CLIENTES_TOKEN"] },
   };
+});
+
+export const saveCreditPricing = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => creditPricingInput.parse(input)).handler(async ({ context, data }) => {
+  await ownerOnly(context);
+  const result = await context.supabase.rpc("reseller_save_credit_pricing", { _unit_price_cents: data.unitPriceCents, _discount_tiers: data.discountTiers });
+  if (result.error) throw new Error("Não foi possível salvar a tabela de créditos.");
+  return { ok: true };
 });
 
 export const gerenciaTokenInput = z.object({ token: z.string().trim().min(10, "Cole o token completo.").max(500).regex(/^\S+$/, "O token não pode ter espaços.") }).strict();

@@ -1,3 +1,8 @@
+# Editable default credit pricing
+- [x] Applied Owner-only default price and editable discount tiers with initial defaults unchanged; individual prices take priority and existing orders retain amounts.
+- [x] Added settings editor and consistent Master purchase previews; 54 targeted tests passed including SQL authorization, configured Pix amounts and idempotent replay. Preview build OK; isolated add/remove/edit/validation checks fit 320/390/1280 in both themes without overflow or runtime errors.
+- [ ] Verify actual Owner save/reopen and linked Master readback — blocked: requester has no matching account for self-session minting; real settings entry redirects to auth. No live prices or payments changed.
+
 # Individual Master credit prices
 - [x] Applied Owner-only individual unit prices with R$15 fallback and unchanged volume discounts; existing order amounts remain immutable and direct-Master/own-read authorization is preserved.
 - [x] Add Owner price editor/default reset and matching prices in Master purchase options/Pix review; no changes to wallets, paid orders or Forgent.

@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { activateInput, adjustCreditsInput, editTransactionInput, createMasterInput, masterStatusInput, deleteMasterInput, requestCreditsInput, confirmOrderInput, displayAccount, masterCreditPriceInput, DEFAULT_CREDIT_UNIT_CENTS } from "./reseller";
+import { activateInput, adjustCreditsInput, editTransactionInput, createMasterInput, masterStatusInput, deleteMasterInput, requestCreditsInput, confirmOrderInput, displayAccount, masterCreditPriceInput, creditPricingInput } from "./reseller";
 import { cancelInviteInput, inviteListSchema, respondInviteInput, sendInviteInput } from "./reseller-invites";
 import { cancelMasterInviteInput, hashMasterInvite, masterInviteDetails, masterInviteEmail, masterInviteInput } from "./master-registration";
 import { resellerLinkInput, resellerLinkDetails } from "./reseller-registration";
@@ -166,6 +166,9 @@ export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requ
     context.supabase.from("reseller_master_credit_prices").select("unit_price_cents").eq("master_id", id).maybeSingle(),
   ]);
   if (wallet.error || accounts.error || tx.error || orders.error || subClients.error || pricing.error) throw new Error("Não foi possível carregar a revenda.");
+  const config = await context.supabase.rpc("reseller_credit_pricing");
+  if (config.error) throw new Error("Não foi possível carregar a tabela de créditos.");
+  const creditPricing = creditPricingInput.parse(config.data);
   const inherited = z.array(z.object({
     id: z.string().uuid(), email: z.string().nullable(), name: z.string().nullable(), phone: z.string().nullable(),
     plan: z.string(), status: z.string(), valid_until: z.string().nullable(), trial_until: z.string().nullable(),
@@ -175,7 +178,8 @@ export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requ
   return {
     status: master.data.status as "active" | "suspended",
     balance: wallet.data?.balance ?? 0,
-    creditUnitPriceCents: pricing.data?.unit_price_cents ?? DEFAULT_CREDIT_UNIT_CENTS,
+    creditUnitPriceCents: pricing.data?.unit_price_cents ?? creditPricing.unitPriceCents,
+    discountTiers: creditPricing.discountTiers,
     accounts: [
       ...(accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, name: a.display_name, phone: a.contact_phone, plan: a.plan, ...displayAccount(a), createdAt: a.created_at, readOnly: false, responsibleName: null as string | null })),
       ...inherited.map((a) => ({ id: a.id, email: a.email, name: a.name, phone: a.phone, plan: a.plan, ...displayAccount(a), createdAt: a.created_at, readOnly: true, responsibleName: a.responsibleName })),
@@ -221,10 +225,14 @@ export const getOwnerResellers = createServerFn({ method: "GET" }).middleware([r
     context.supabase.from("reseller_master_credit_prices").select("master_id,unit_price_cents"),
   ]);
   if ([masters, wallets, accounts, tx, orders, invites, pricing].some((r) => r.error)) throw new Error("Não foi possível carregar a revenda.");
+  const config = await context.supabase.rpc("reseller_credit_pricing");
+  if (config.error) throw new Error("Não foi possível carregar a tabela de créditos.");
+  const creditPricing = creditPricingInput.parse(config.data);
   const emails = await emailsFor([...(masters.data ?? []).map((m) => m.user_id), ...(accounts.data ?? []).map((a) => a.reseller_id)]);
   const balance = Object.fromEntries((wallets.data ?? []).map((w) => [w.master_id, w.balance]));
   const masterEmail = Object.fromEntries((masters.data ?? []).map((m) => [m.id, emails[m.user_id] ?? null]));
   return {
+    creditPricing,
     masters: (masters.data ?? []).map((m) => ({ customCreditUnitPriceCents: pricing.data?.find((p) => p.master_id === m.id)?.unit_price_cents ?? null, parentMasterId: m.parent_master_id ?? null, parentName: (masters.data ?? []).find((p) => p.id === m.parent_master_id)?.display_name ?? null, parentEmail: m.parent_master_id ? masterEmail[m.parent_master_id] ?? null : null, subCount: (masters.data ?? []).filter((x) => x.parent_master_id === m.id).length, id: m.id, email: emails[m.user_id] ?? null, name: m.display_name, phone: m.contact_phone, status: m.status, balance: balance[m.id] ?? 0, createdAt: m.created_at, resellers: (accounts.data ?? []).filter((a) => a.master_id === m.id).length })),
     accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, masterEmail: masterEmail[a.master_id] ?? null, plan: a.plan, ...displayAccount(a) })),
     transactions: (tx.data ?? []).map((t) => ({ ...t, masterEmail: masterEmail[t.master_id] ?? null })),

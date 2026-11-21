@@ -484,6 +484,13 @@
       "when": 1795226108847,
       "tag": "0068_reset_individual_master_credit_price",
       "breakpoints": true
+    },
+    {
+      "idx": 69,
+      "version": "7",
+      "when": 1795227455551,
+      "tag": "0069_editable_default_credit_pricing",
+      "breakpoints": true
     }
   ]
 }

@@ -51,9 +51,20 @@ export const CREDIT_PACKAGES = [5, 10, 20, 50, 100] as const;
 // Largest quantity whose discounted total fits the existing integer cents field.
 export const MAX_CREDIT_QUANTITY = 2045222;
 export const creditQuantityInput = z.number().int("Informe uma quantidade inteira.").min(1, "Informe pelo menos 1 crédito.").max(MAX_CREDIT_QUANTITY, "Quantidade acima do limite por pedido.");
-export const creditDiscountPercent = (credits: number) => credits >= 1000 ? 30 : credits >= 500 ? 20 : credits >= 300 ? 15 : credits >= 200 ? 10 : 0;
 export const DEFAULT_CREDIT_UNIT_CENTS = 1500;
-export const creditPackageCents = (credits: number, unitPriceCents = DEFAULT_CREDIT_UNIT_CENTS) => Math.round(credits * unitPriceCents * (100 - creditDiscountPercent(credits)) / 100);
+export const DEFAULT_DISCOUNT_TIERS = [{ minCredits: 200, percent: 10 }, { minCredits: 300, percent: 15 }, { minCredits: 500, percent: 20 }, { minCredits: 1000, percent: 30 }];
+export const creditPricingInput = z.object({
+  unitPriceCents: z.number().int().positive().max(2147483647),
+  discountTiers: z.array(z.object({ minCredits: creditQuantityInput, percent: z.number().int().min(0).max(99) }).strict()).max(10),
+}).strict().superRefine(({ discountTiers }, ctx) => {
+  discountTiers.forEach((tier, index) => {
+    const previous = discountTiers[index - 1];
+    if (previous && (tier.minCredits <= previous.minCredits || tier.percent < previous.percent)) ctx.addIssue({ code: "custom", path: ["discountTiers", index], message: "Use quantidades crescentes e descontos iguais ou maiores que a faixa anterior." });
+  });
+});
+export type CreditPricing = z.infer<typeof creditPricingInput>;
+export const creditDiscountPercent = (credits: number, tiers = DEFAULT_DISCOUNT_TIERS) => tiers.reduce((discount, tier) => credits >= tier.minCredits ? Math.max(discount, tier.percent) : discount, 0);
+export const creditPackageCents = (credits: number, unitPriceCents = DEFAULT_CREDIT_UNIT_CENTS, tiers = DEFAULT_DISCOUNT_TIERS) => Math.max(1, Math.round(credits * unitPriceCents * (100 - creditDiscountPercent(credits, tiers)) / 100));
 export const masterCreditPriceInput = z.object({ masterId: z.string().uuid(), unitPriceCents: z.number().int().positive().max(2147483647).nullable() }).strict();
 export const requestCreditsInput = z.object({ credits: creditQuantityInput, requestId: z.string().uuid() }).strict();
 export const confirmOrderInput = z.object({ orderId: z.string().uuid() }).strict();

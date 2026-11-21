@@ -26,6 +26,7 @@ beforeAll(async () => {
   await db.exec("ALTER TABLE reseller_masters ADD COLUMN parent_master_id uuid REFERENCES reseller_masters(id)");
   await db.exec(readFileSync("drizzle/migrations/0067_individual_master_credit_prices.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0068_reset_individual_master_credit_price.sql", "utf8"));
+  await db.exec(readFileSync("drizzle/migrations/0069_editable_default_credit_pricing.sql", "utf8"));
   masterId = (await as(owner, "INSERT INTO reseller_masters(user_id) VALUES ($1) RETURNING id", [master]))[0]?.["id"];
   await as(owner, "INSERT INTO reseller_masters(user_id) VALUES ($1)", [other]);
 }, 30000);
@@ -55,4 +56,35 @@ test("restoring default is Owner-only and preserves R$15 for subsequent orders",
 });
 test("high custom prices cannot overflow order cents", async () => {
   await expect(as(master, "SELECT reseller_priced_credit_total(2045222,2000)")).rejects.toThrow("limite");
+});
+test("only Owner edits default prices and discount tiers; Masters can read saved settings", async () => {
+  const tiers = JSON.stringify([{ minCredits: 100, percent: 12 }, { minCredits: 500, percent: 25 }]);
+  await expect(as(master, "SELECT reseller_save_credit_pricing(2000,$1::jsonb)", [tiers])).rejects.toThrow("Owner");
+  await expect(as(master, "INSERT INTO reseller_credit_pricing_settings(id) VALUES(true)")).rejects.toThrow();
+  await as(owner, "SELECT reseller_save_credit_pricing(2000,$1::jsonb)", [tiers]);
+  expect(await as(master, "SELECT reseller_credit_pricing() AS config")).toEqual([{ config: { unitPriceCents: 2000, discountTiers: JSON.parse(tiers) } }]);
+});
+test("new Pix orders use the edited default price and tiers", async () => {
+  const order = (await as(other, "SELECT reseller_request_pix(200,$1) AS id", [crypto.randomUUID()]))[0]?.["id"];
+  expect(await as(other, "SELECT amount_cents FROM reseller_credit_orders WHERE id=$1", [order])).toEqual([{ amount_cents: 352000 }]);
+});
+test("individual prices override edited default price but share configured discounts", async () => {
+  await as(owner, "SELECT reseller_set_master_credit_price($1,1000)", [masterId]);
+  const order = (await as(master, "SELECT reseller_request_pix(200,$1) AS id", [crypto.randomUUID()]))[0]?.["id"];
+  expect(await as(master, "SELECT amount_cents FROM reseller_credit_orders WHERE id=$1", [order])).toEqual([{ amount_cents: 176000 }]);
+});
+test("editing global pricing cannot reprice an existing Pix order or idempotent replay", async () => {
+  const request = crypto.randomUUID();
+  const order = (await as(other, "SELECT reseller_request_pix(200,$1) AS id", [request]))[0]?.["id"];
+  await as(owner, "SELECT reseller_save_credit_pricing(3000,'[]'::jsonb)");
+  expect((await as(other, "SELECT reseller_request_pix(200,$1) AS id", [request]))[0]?.["id"]).toBe(order);
+  expect(await as(other, "SELECT amount_cents FROM reseller_credit_orders WHERE id=$1", [order])).toEqual([{ amount_cents: 352000 }]);
+  const next = (await as(other, "SELECT reseller_request_pix(200,$1) AS id", [crypto.randomUUID()]))[0]?.["id"];
+  expect(await as(other, "SELECT amount_cents FROM reseller_credit_orders WHERE id=$1", [next])).toEqual([{ amount_cents: 600000 }]);
+});
+test("invalid global pricing is rejected without changing the stored table", async () => {
+  for (const tiers of ['[{"minCredits":200,"percent":100}]', '[{"minCredits":300,"percent":10},{"minCredits":200,"percent":20}]', '[{"minCredits":200,"percent":20},{"minCredits":500,"percent":10}]']) {
+    await expect(as(owner, "SELECT reseller_save_credit_pricing(1500,$1::jsonb)", [tiers])).rejects.toThrow();
+  }
+  expect(await as(owner, "SELECT unit_price_cents FROM reseller_credit_pricing_settings")).toEqual([{ unit_price_cents: 3000 }]);
 });

@@ -894,6 +894,27 @@ export type Database = {
           },
         ]
       }
+      reseller_credit_pricing_settings: {
+        Row: {
+          discount_tiers: Json
+          id: boolean
+          unit_price_cents: number
+          updated_at: string
+        }
+        Insert: {
+          discount_tiers?: Json
+          id?: boolean
+          unit_price_cents?: number
+          updated_at?: string
+        }
+        Update: {
+          discount_tiers?: Json
+          id?: boolean
+          unit_price_cents?: number
+          updated_at?: string
+        }
+        Relationships: []
+      }
       reseller_credit_transactions: {
         Row: {
           amount: number
@@ -1424,6 +1445,14 @@ export type Database = {
         Args: { _plan: string; _request_id: string }
         Returns: string
       }
+      reseller_configured_credit_total: {
+        Args: {
+          _credits: number
+          _discount_tiers: Json
+          _unit_price_cents: number
+        }
+        Returns: number
+      }
       reseller_confirm_order: { Args: { _order_id: string }; Returns: number }
       reseller_consume_registration_link: {
         Args: {
@@ -1448,6 +1477,7 @@ export type Database = {
         Args: { _credits: number }
         Returns: number
       }
+      reseller_credit_pricing: { Args: never; Returns: Json }
       reseller_delete_master: {
         Args: { _master_id: string }
         Returns: undefined
@@ -1522,6 +1552,10 @@ export type Database = {
       reseller_respond_invite: {
         Args: { _accept: boolean; _invite_id: string }
         Returns: string
+      }
+      reseller_save_credit_pricing: {
+        Args: { _discount_tiers: Json; _unit_price_cents: number }
+        Returns: undefined
       }
       reseller_send_invite: { Args: { _email: string }; Returns: string }
       reseller_set_master_credit_price: {

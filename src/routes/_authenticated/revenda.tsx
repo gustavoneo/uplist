@@ -619,6 +619,7 @@ function MasterPanel({ userId }: { userId: string }) {
               <CreditPurchaseOptions
                 pix
                 unitPriceCents={d.creditUnitPriceCents}
+                discountTiers={d.discountTiers}
                 disabled={busy || suspended}
                 onSelect={(credits) => setPurchase({ credits, requestId: crypto.randomUUID() })}
               />
@@ -748,11 +749,11 @@ function MasterPanel({ userId }: { userId: string }) {
             <div className="space-y-2">
               <p>
                 {purchase.credits.toLocaleString("pt-BR")} créditos ·{" "}
-                {formatCreditPrice(creditPackageCents(purchase.credits, d.creditUnitPriceCents))}
+                {formatCreditPrice(creditPackageCents(purchase.credits, d.creditUnitPriceCents, d.discountTiers))}
               </p>
-              {creditDiscountPercent(purchase.credits) > 0 && (
+              {creditDiscountPercent(purchase.credits, d.discountTiers) > 0 && (
                 <p className="text-sm text-primary">
-                  Desconto de {creditDiscountPercent(purchase.credits)}% aplicado
+                  Desconto de {creditDiscountPercent(purchase.credits, d.discountTiers)}% aplicado
                 </p>
               )}
             </div>

@@ -6,7 +6,8 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { DEFAULT_CREDIT_UNIT_CENTS, masterCreditPriceInput } from "@/lib/reseller";
 import { formatCreditPrice } from "@/components/CreditPurchaseOptions";
 
-export function MasterCreditPriceDialog({ master, onClose, onSave }: {
+export function MasterCreditPriceDialog({ master, onClose, onSave, defaultUnitPriceCents = DEFAULT_CREDIT_UNIT_CENTS }: {
+  defaultUnitPriceCents?: number;
   master: { id: string; email: string | null; customCreditUnitPriceCents: number | null };
   onClose: () => void;
   onSave: (data: { masterId: string; unitPriceCents: number | null }) => Promise<boolean>;
@@ -27,10 +28,10 @@ export function MasterCreditPriceDialog({ master, onClose, onSave }: {
         try { if (await onSave(parsed.data)) onClose(); } finally { setBusy(false); }
       }}>
         <div className="space-y-2"><label htmlFor="master-unit-price" className="text-sm font-medium">Valor de 1 crédito (R$)</label>
-          <Input id="master-unit-price" inputMode="decimal" value={value} disabled={busy} aria-invalid={!valid} onChange={(e) => setValue(e.target.value)} placeholder={(DEFAULT_CREDIT_UNIT_CENTS / 100).toFixed(2).replace(".", ",")} />
+          <Input id="master-unit-price" inputMode="decimal" value={value} disabled={busy} aria-invalid={!valid} onChange={(e) => setValue(e.target.value)} placeholder={(defaultUnitPriceCents / 100).toFixed(2).replace(".", ",")} />
           {!valid && <p role="alert" className="text-sm text-destructive">Informe um valor maior que zero com até duas casas decimais.</p>}
         </div>
-        <p className="text-sm text-muted-foreground">Padrão: {formatCreditPrice(DEFAULT_CREDIT_UNIT_CENTS)} por crédito. Os descontos por quantidade continuam iguais. Pedidos já gerados não mudam.</p>
+        <p className="text-sm text-muted-foreground">Padrão: {formatCreditPrice(defaultUnitPriceCents)} por crédito. Os descontos da tabela padrão se aplicam. Pedidos já gerados não mudam.</p>
         <Button type="button" variant="ghost" disabled={busy || empty} onClick={() => setValue("")}><RotateCcw className="h-4 w-4" />Usar preço padrão</Button>
       </form>
       <DialogFooter><Button variant="outline" disabled={busy} onClick={onClose}>Cancelar</Button><Button type="submit" form="master-price-form" disabled={busy || !valid}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Coins className="h-4 w-4" />}Salvar preço</Button></DialogFooter>
