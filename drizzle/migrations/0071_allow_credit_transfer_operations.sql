@@ -1,0 +1,2 @@
+ALTER TABLE public.reseller_credit_transactions DROP CONSTRAINT reseller_credit_transactions_operation_check;
+ALTER TABLE public.reseller_credit_transactions ADD CONSTRAINT reseller_credit_transactions_operation_check CHECK (operation = ANY (ARRAY['purchase','activation','renewal','adjustment','upgrade','transfer_out','transfer_in']));

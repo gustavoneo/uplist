@@ -498,6 +498,13 @@
       "when": 1795233835734,
       "tag": "0070_master_credit_price_tiers",
       "breakpoints": true
+    },
+    {
+      "idx": 71,
+      "version": "7",
+      "when": 1795260164262,
+      "tag": "0071_allow_credit_transfer_operations",
+      "breakpoints": true
     }
   ]
 }
