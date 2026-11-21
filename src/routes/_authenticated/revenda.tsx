@@ -248,7 +248,7 @@ function MasterPanel({ userId }: { userId: string }) {
               Área do Master
             </p>
             <h1 className="text-2xl font-bold sm:text-3xl">UpLIST Revenda</h1>
-            <p className="mt-1 text-sm text-muted-foreground">Sua rede de revendedores</p>
+            <p className="mt-1 text-sm text-muted-foreground">Seus clientes e Sub-revendas</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -269,7 +269,7 @@ function MasterPanel({ userId }: { userId: string }) {
           </Button>
           <Button disabled={suspended} onClick={() => setTab("invites")}>
             <Link2 className="h-4 w-4" />
-            Convidar revendedor
+            Convidar cliente
           </Button>
         </div>
       </header>
@@ -280,7 +280,7 @@ function MasterPanel({ userId }: { userId: string }) {
         >
           <AlertTriangle className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
           Sua conta Master está suspensa. Você pode consultar seus dados, mas não pode convidar nem
-          ativar revendedores.
+          ativar clientes.
         </div>
       )}
       {!suspended && d.balance < 3 && (
@@ -373,7 +373,7 @@ function MasterPanel({ userId }: { userId: string }) {
               <h2 className="text-lg font-bold">Sua rede</h2>
               <div
                 className="flex h-3 overflow-hidden rounded-full bg-muted"
-                aria-label={`${count("active")} revendedores ativos de ${d.accounts.length}`}
+                aria-label={`${count("active")} clientes ativos de ${d.accounts.length}`}
               >
                 <div
                   className="bg-success"
@@ -394,7 +394,7 @@ function MasterPanel({ userId }: { userId: string }) {
               </div>
               <Button variant="outline" onClick={() => setTab("resellers")} className="w-full">
                 <Users className="h-4 w-4" />
-                Ver revendedores
+                Ver clientes
               </Button>
             </section>
           </div>
@@ -514,7 +514,7 @@ function MasterPanel({ userId }: { userId: string }) {
           >
             <div className="min-w-0 flex-1">
               <label htmlFor="invite-email" className="mb-2 block text-sm font-medium">
-                E-mail da conta UpList do revendedor
+                E-mail da conta UpList do cliente
               </label>
               <Input
                 id="invite-email"
@@ -523,7 +523,7 @@ function MasterPanel({ userId }: { userId: string }) {
                 disabled={busy || suspended}
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                placeholder="revendedor@exemplo.com"
+                placeholder="cliente@exemplo.com"
               />
             </div>
             <Button type="submit" disabled={busy || suspended}>
@@ -532,7 +532,7 @@ function MasterPanel({ userId }: { userId: string }) {
             </Button>
           </form>
           <p className="text-sm text-muted-foreground">
-            O revendedor precisa aceitar o convite dentro do UpList. Convites expiram em 7 dias.
+            O cliente precisa aceitar o convite dentro do UpList. Convites expiram em 7 dias.
           </p>
           <DirectoryToolbar
             directory={invitesDirectory}
