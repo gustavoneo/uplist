@@ -11,7 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { ChartContainer, ChartTooltip, ChartTooltipContent } from "@/components/ui/chart";
 
 const areaLabel = (id: string) => ADMIN_AREAS.find((area) => area.id === id)?.label ?? id;
-const areaColor = (id: string) => `var(--usage-${id})`;
+const areaColor = (id: string) => `var(--usage-${id}, var(--primary))`;
 export function UsageChart({ rows, mode }: { rows: ReturnType<typeof summarizeUsage>["ranking"]; mode: "horizontal" | "vertical" | "pie" }) {
   const total = rows.reduce((sum, row) => sum + row.visits, 0);
   const data = rows.map((row) => ({ ...row, name: areaLabel(row.area), fill: areaColor(row.area), share: total ? Math.round(row.visits / total * 1000) / 10 : 0 }));
