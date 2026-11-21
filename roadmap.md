@@ -1,3 +1,9 @@
+# Sub-revenda network visibility and Owner recharge
+- [x] Applied 0066 projected direct-sub client directory; parent panel includes inherited clients labeled by responsible sub-revenda, read-only without changed billing ownership.
+- [x] Owner Sub-revendas tab offers existing locked manual credit adjustment, without debiting parent wallets or enabling direct Owner purchases.
+- [x] 27 permission/credit/UI regressions pass; preview build OK and live function presence confirmed. Júlio has 59 non-archived commercial clients.
+- [ ] Verify actual Owner recharge and Willian populated panel — blocked: available requester session reaches mandatory WhatsApp confirmation, not commercial administration. No real credits changed and no gate bypassed.
+
 # Panel migration contacts and TV playlist replacement
 - [x] Carry uniquely matched customer name/phone into Sigma after import, using paginated exact destination lookup, full-record contact-only PUT, permission preflight and exact readback; contact failure never replays import.
 - [x] Replace source playlists on compatible TVs only after confirming the new list; preserve unrelated playlists, stop uncertain writes, save the resulting account lists and warn for upload-only manual TV cleanup.

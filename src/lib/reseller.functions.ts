@@ -157,18 +157,27 @@ export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requ
   if (master.error) throw new Error("Não foi possível carregar a revenda.");
   if (!master.data) throw new Error("Acesso exclusivo de Masters.");
   const id = master.data.id;
-  const [wallet, accounts, tx, orders] = await Promise.all([
+  const [wallet, accounts, tx, orders, subClients] = await Promise.all([
     context.supabase.from("reseller_credit_wallets").select("balance").eq("master_id", id).maybeSingle(),
     context.supabase.from("reseller_accounts").select("id,reseller_id,plan,status,valid_until,trial_until,created_at,display_name,contact_phone").eq("master_id", id).is("archived_at", null).order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_transactions").select("id,amount,balance_after,operation,description,created_at").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
     context.supabase.from("reseller_credit_orders").select("id,credits_count,amount_cents,status,created_at,paid_at,payment_provider").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
+    context.supabase.rpc("reseller_sub_client_directory"),
   ]);
-  if (wallet.error || accounts.error || tx.error || orders.error) throw new Error("Não foi possível carregar a revenda.");
+  if (wallet.error || accounts.error || tx.error || orders.error || subClients.error) throw new Error("Não foi possível carregar a revenda.");
+  const inherited = z.array(z.object({
+    id: z.string().uuid(), email: z.string().nullable(), name: z.string().nullable(), phone: z.string().nullable(),
+    plan: z.string(), status: z.string(), valid_until: z.string().nullable(), trial_until: z.string().nullable(),
+    created_at: z.string(), responsibleName: z.string(),
+  })).parse(subClients.data);
   const emails = await emailsFor((accounts.data ?? []).map((a) => a.reseller_id));
   return {
     status: master.data.status as "active" | "suspended",
     balance: wallet.data?.balance ?? 0,
-    accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, name: a.display_name, phone: a.contact_phone, plan: a.plan, ...displayAccount(a), createdAt: a.created_at })),
+    accounts: [
+      ...(accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, name: a.display_name, phone: a.contact_phone, plan: a.plan, ...displayAccount(a), createdAt: a.created_at, readOnly: false, responsibleName: null as string | null })),
+      ...inherited.map((a) => ({ id: a.id, email: a.email, name: a.name, phone: a.phone, plan: a.plan, ...displayAccount(a), createdAt: a.created_at, readOnly: true, responsibleName: a.responsibleName })),
+    ],
     transactions: tx.data ?? [],
     orders: orders.data ?? [],
   };

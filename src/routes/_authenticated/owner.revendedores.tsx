@@ -498,6 +498,9 @@ function OwnerResellersPage() {
                           <Button size="icon" variant="outline" disabled={busy} title="Editar Sub-revenda" aria-label={`Editar Sub-revenda ${m.email ?? m.id}`} onClick={() => setEditing(m)}>
                             <Pencil className="h-4 w-4" />
                           </Button>
+                          <Button size="sm" variant="outline" disabled={busy} onClick={() => setCredit({ master: m, amount: "", description: "", requestId: crypto.randomUUID() })}>
+                            <Coins className="mr-1 h-4 w-4" />Créditos
+                          </Button>
                           <Button size="sm" variant={m.status === "active" ? "destructive" : "default"} disabled={busy} onClick={() => setToggle(m)}>
                             {m.status === "active" ? (<><UserX className="mr-1 h-4 w-4" />Suspender</>) : (<><UserCheck className="mr-1 h-4 w-4" />Reativar</>)}
                           </Button>

@@ -214,7 +214,7 @@ function MasterPanel({ userId }: { userId: string }) {
   const count = (s: string) => withStatus.filter((a) => a.effective === s).length;
   const preview = confirm ? planChangePreview(d.balance, confirm.plan, confirm.account) : null;
   const accountsResult = accountsDirectory.apply(withStatus, (a) => ({
-    text: `${a.name ?? ""} ${a.email ?? ""} ${a.phone ?? ""}`,
+    text: `${a.name ?? ""} ${a.email ?? ""} ${a.phone ?? ""} ${a.responsibleName ?? ""}`,
     status: a.effective,
     plan: a.validUntil ? a.plan : "unassigned",
     date: a.validUntil,
@@ -428,6 +428,7 @@ function MasterPanel({ userId }: { userId: string }) {
                       <td data-label="Cliente" className="max-w-64 break-words py-4 pr-4">
                         <p className="font-semibold">{a.name ?? a.email ?? "—"}</p>
                         {a.name && <p className="mt-1 text-xs text-muted-foreground">{a.email}</p>}
+                        {a.readOnly && <p className="mt-1 text-xs text-primary">Sub-revenda: {a.responsibleName}</p>}
                         {a.phone && (
                           <p className="mt-1 text-xs text-muted-foreground">
                             {maskVerificationPhone(a.phone)}
@@ -447,7 +448,7 @@ function MasterPanel({ userId }: { userId: string }) {
                         {planCredits(a.plan)}
                       </td>
                       <td data-label="Ação" className="py-3 text-right">
-                        <div className="flex flex-wrap justify-start gap-2 lg:justify-end">
+                        {a.readOnly ? <span className="text-xs text-muted-foreground">Consulta</span> : <div className="flex flex-wrap justify-start gap-2 lg:justify-end">
                           <Button
                             size="icon"
                             variant="outline"
@@ -482,7 +483,7 @@ function MasterPanel({ userId }: { userId: string }) {
                               </>
                             )}
                           </Button>
-                        </div>
+                        </div>}
                       </td>
                     </tr>
                   ))}

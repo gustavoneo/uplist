@@ -1494,6 +1494,7 @@ export type Database = {
         Args: { _phone: string }
         Returns: boolean
       }
+      reseller_sub_client_directory: { Args: never; Returns: Json }
       reseller_transfer_credits: {
         Args: { _amount: number; _request_id: string; _sub_id: string }
         Returns: number
