@@ -927,16 +927,35 @@
 .network-shell .network-kpis .dashboard-stat:nth-child(2) > svg { color: var(--tile-cyan); }
 .network-shell .network-kpis .dashboard-stat:nth-child(3) > svg { color: var(--tile-green); }
 .network-shell .network-kpis .dashboard-stat:nth-child(4) > svg { color: var(--tile-orange); }
-.network-shell .credit-performance, .network-plan-section, .network-ranking, .network-orders { padding: 22px 0; border-block: 1px solid var(--border); background: transparent; border-radius: 0; }
-.network-shell .credit-performance { border-inline-start: 0; }
-.network-shell .credit-performance-metrics { gap: 10px; }
-.network-shell .credit-performance-metrics strong { font-size: 22px; }
-.network-shell .credit-performance-chart { padding-bottom: 0; }
+.network-shell .credit-performance, .network-plan-section, .network-ranking, .network-orders { padding: 22px 0; border: 0; border-top: 1px solid var(--border); background: transparent; border-radius: 0; }
+.network-shell .credit-performance { min-width: 0; }
+.network-shell .credit-performance > header { padding: 0 0 20px; border-bottom: 0; }
+.network-shell .credit-performance-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); gap: 18px 24px; padding: 0 0 20px; }
+.network-shell .credit-performance-metrics > div { min-width: 0; padding-inline-start: 12px; border-inline-start: 2px solid var(--border); }
+.network-shell .credit-performance-metrics > div:first-child { border-color: var(--perf-used); }
+.network-shell .credit-performance-metrics > div:last-child { border-color: var(--perf-bought); }
+.network-shell .credit-performance-metrics span { font-size: 12px; }
+.network-shell .credit-performance-metrics strong { font-size: 28px; line-height: 1.5; }
+.network-shell .credit-performance-metrics small { display: block; font-size: 11px; overflow-wrap: anywhere; }
+.network-shell .credit-performance-chart { padding: 0; }
+.network-shell .credit-performance-chart > .flex { margin-top: 12px; flex-wrap: wrap; }
 .network-shell .resale-charts { --resale-chart-1: var(--network-blue); --resale-chart-2: var(--tile-green); --resale-chart-3: var(--tile-orange); --resale-chart-4: var(--tile-cyan); }
-.network-shell .resale-donut { height: 180px; }
+.network-shell .resale-donut { height: 240px; width: 100%; max-width: 320px; margin-inline: auto; }
 .network-shell .resale-chart-row { padding-block: 5px; }
 .network-shell .resale-charts .resale-chart-groups { margin-top: 12px; padding-bottom: 8px; }
 .network-shell .resale-chart-legend { margin-top: 10px; }
+.network-shell .resale-chart-row { border-bottom: 1px solid var(--border); padding-block: 10px; }
+.network-dashboard h2 { font-size: 17px; font-weight: 800; }
+.network-shell .network-kpis .dashboard-stat { border-top: 3px solid var(--tile-blue); }
+.network-shell .network-kpis .dashboard-stat:nth-child(2) { border-top-color: var(--tile-cyan); }
+.network-shell .network-kpis .dashboard-stat:nth-child(3) { border-top-color: var(--tile-green); }
+.network-shell .network-kpis .dashboard-stat:nth-child(4) { border-top-color: var(--tile-orange); }
+.network-paid-summary { margin-bottom: 4px; }
+@media (min-width: 1200px) {
+  .network-chart-grid { grid-template-columns: minmax(0,1.6fr) minmax(280px,1fr); gap: 32px; }
+  .network-plan-section { border-inline-start: 1px solid var(--border); padding-inline-start: 28px; }
+  .network-detail-grid > :last-child { border-inline-start: 1px solid var(--border); padding-inline-start: 28px; }
+}
 .network-avatar { background: var(--network-blue-soft); color: var(--primary); }
 .network-rank-row progress { overflow: hidden; border-radius: 3px; }
 .network-rank-row:nth-child(3) progress::-webkit-progress-value { background: var(--tile-green); }

@@ -1,3 +1,8 @@
+# Resale dashboard clarity and chart clipping
+- [x] Correct donut clipping with container-relative radii, remove negative credit-chart margins and duplicate chart gradient IDs; improve metric hierarchy, separators and available-order total labeling without changing data, permissions, prices or payments.
+- [x] Seven targeted regressions pass; populated isolated charts, period/mode controls and light/dark layouts at 320/390/1280 pass bounds/overflow checks without runtime errors. Screenshots inspected and preview build OK; reported main.tsx/executeAttachedConfig is absent from current source.
+- [ ] Verify populated actual Owner dashboard — blocked: requester has no matching auth account for self-session minting; actual entry redirects to /auth. No live records changed.
+
 # Dedicated resale network workspace
 - [x] Separate the Owner resale network at /rede-revenda with eight sections and its own shell/menu; old /owner/revendedores redirects, shared Owner operations and server authorization remain unchanged. Direct subscriptions and Master /revenda are unchanged; no database changes.
 - [x] Build reference-inspired real-data dashboard, credit chart, plan donut, ranked Masters and attention lists. 22 targeted tests passed; isolated populated navigation/search/price dialog/eight sections/menu collapse and 320/390/1280 light/dark checks passed without overflow or runtime errors; screenshots inspected and preview build OK.

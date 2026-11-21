@@ -33,7 +33,7 @@ export function ResaleCharts({ accounts, onAccounts, initialView = "bars" }: {
       <Button size="sm" variant={group === "status" ? "secondary" : "ghost"} aria-pressed={group === "status"} onClick={() => setGroup("status")}>Por situação</Button>
     </div>
     {view === "donut" && <div className="resale-donut relative">
-      {total > 0 ? <ResponsiveContainer width="100%" height="100%"><PieChart><Pie data={rows.filter((r) => r.value > 0)} dataKey="value" nameKey="label" innerRadius={65} outerRadius={94} paddingAngle={3} stroke="var(--card)" isAnimationActive={false}>
+      {total > 0 ? <ResponsiveContainer width="100%" height="100%"><PieChart margin={{ top: 12, bottom: 12, left: 12, right: 12 }}><Pie data={rows.filter((r) => r.value > 0)} dataKey="value" nameKey="label" innerRadius="60%" outerRadius="85%" paddingAngle={3} stroke="var(--card)" isAnimationActive={false}>
         {rows.filter((r) => r.value > 0).map((row) => <Cell key={row.id} fill={`var(--resale-chart-${rows.indexOf(row) + 1})`} />)}
       </Pie></PieChart></ResponsiveContainer> : <div className="flex h-full items-center justify-center text-muted-foreground"><Users className="h-10 w-10" /></div>}
       {total > 0 && <div className="resale-donut-total"><strong>{total}</strong><span>clientes</span></div>}
