@@ -732,13 +732,13 @@
 }
 /* Owner/Master panels: soft blue accents, neutral dark surfaces, colored status tiles. */
 .master-refresh {
-  --dashboard-blue: oklch(0.55 0.13 245); --dashboard-blue-soft: oklch(0.95 0.025 245); --primary: var(--dashboard-blue); --ring: var(--dashboard-blue); --accent-foreground: var(--dashboard-blue);
+  --dashboard-blue: oklch(0.50 0.13 245); --dashboard-blue-soft: oklch(0.93 0.03 245); --primary: var(--dashboard-blue); --ring: var(--dashboard-blue); --accent-foreground: var(--dashboard-blue);
   --tile-blue: var(--dashboard-blue); --tile-green: oklch(0.6 0.17 150); --tile-orange: oklch(0.7 0.16 60); --tile-red: oklch(0.6 0.21 25); --tile-cyan: oklch(0.65 0.13 230);
   --perf-used: oklch(0.65 0.17 150); --perf-bought: var(--dashboard-blue);
 }
 .dark .master-refresh {
   --dashboard-surface: oklch(0.17 0.012 245); --background: var(--dashboard-surface); --card: oklch(0.21 0.015 245); --muted: oklch(0.25 0.018 245); --border: oklch(0.34 0.025 245); --muted-foreground: oklch(0.74 0.02 245);
-  --dashboard-blue: oklch(0.76 0.105 245); --dashboard-blue-soft: oklch(0.28 0.04 245); --primary-foreground: oklch(0.17 0.012 245);
+  --dashboard-blue: oklch(0.69 0.12 245); --dashboard-blue-soft: oklch(0.26 0.04 245); --primary-foreground: oklch(0.17 0.012 245);
   --tile-blue: var(--dashboard-blue); --tile-green: oklch(0.75 0.17 150); --tile-orange: oklch(0.8 0.15 70); --tile-red: oklch(0.7 0.18 25); --tile-cyan: oklch(0.75 0.12 230);
   --perf-used: oklch(0.75 0.17 150); --perf-bought: var(--dashboard-blue);
 }
@@ -774,7 +774,7 @@
   --usage-clientes: oklch(0.57 0.2 255);
   --usage-playlists: oklch(0.52 0.16 165);
   --usage-troca-dns: oklch(0.62 0.17 65);
-  --usage-dns-propria: oklch(0.55 0.13 245);
+  --usage-dns-propria: oklch(0.50 0.13 245);
   --usage-m3u: oklch(0.55 0.19 25);
   --usage-manual-apps: oklch(0.53 0.13 215);
   --usage-backups: oklch(0.57 0.18 345);
@@ -788,7 +788,7 @@
   --usage-clientes: oklch(0.73 0.15 255);
   --usage-playlists: oklch(0.77 0.16 165);
   --usage-troca-dns: oklch(0.79 0.15 65);
-  --usage-dns-propria: oklch(0.76 0.105 245);
+  --usage-dns-propria: oklch(0.69 0.12 245);
   --usage-m3u: oklch(0.72 0.16 25);
   --usage-manual-apps: oklch(0.78 0.12 215);
   --usage-backups: oklch(0.74 0.15 345);
