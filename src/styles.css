@@ -771,33 +771,33 @@
 .perf-dot[data-kind="bought"] { background: var(--perf-bought); }
 @media (max-width: 767px) { .credit-performance-metrics { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 .usage-charts {
-  --usage-clientes: oklch(0.57 0.2 255);
-  --usage-playlists: oklch(0.52 0.16 165);
-  --usage-troca-dns: oklch(0.62 0.17 65);
-  --usage-dns-propria: oklch(0.50 0.13 245);
-  --usage-m3u: oklch(0.55 0.19 25);
-  --usage-manual-apps: oklch(0.53 0.13 215);
-  --usage-backups: oklch(0.57 0.18 345);
-  --usage-personalizacao: oklch(0.57 0.12 115);
-  --usage-painel-x3: oklch(0.48 0.12 260);
-  --usage-migracao: oklch(0.54 0.12 185);
-  --usage-paineis: oklch(0.65 0.12 90);
-  --usage-loja-apps: oklch(0.50 0.13 245);
+  --usage-clientes: oklch(0.60 0.22 250);
+  --usage-playlists: oklch(0.60 0.20 150);
+  --usage-troca-dns: oklch(0.67 0.20 50);
+  --usage-dns-propria: oklch(0.57 0.14 195);
+  --usage-m3u: oklch(0.60 0.24 25);
+  --usage-manual-apps: oklch(0.63 0.15 220);
+  --usage-backups: oklch(0.58 0.23 330);
+  --usage-personalizacao: oklch(0.66 0.18 125);
+  --usage-painel-x3: oklch(0.52 0.24 265);
+  --usage-migracao: oklch(0.61 0.15 170);
+  --usage-paineis: oklch(0.73 0.17 90);
+  --usage-loja-apps: oklch(0.62 0.24 355);
   min-width: 0;
 }
 .dark .usage-charts {
-  --usage-clientes: oklch(0.73 0.15 255);
-  --usage-playlists: oklch(0.77 0.16 165);
-  --usage-troca-dns: oklch(0.79 0.15 65);
-  --usage-dns-propria: oklch(0.69 0.12 245);
-  --usage-m3u: oklch(0.72 0.16 25);
-  --usage-manual-apps: oklch(0.78 0.12 215);
-  --usage-backups: oklch(0.74 0.15 345);
-  --usage-personalizacao: oklch(0.78 0.14 115);
-  --usage-painel-x3: oklch(0.69 0.12 260);
-  --usage-migracao: oklch(0.76 0.12 185);
-  --usage-paineis: oklch(0.84 0.15 90);
-  --usage-loja-apps: oklch(0.69 0.12 245);
+  --usage-clientes: oklch(0.70 0.19 250);
+  --usage-playlists: oklch(0.76 0.22 150);
+  --usage-troca-dns: oklch(0.76 0.20 50);
+  --usage-dns-propria: oklch(0.78 0.15 195);
+  --usage-m3u: oklch(0.70 0.22 25);
+  --usage-manual-apps: oklch(0.78 0.15 220);
+  --usage-backups: oklch(0.72 0.23 330);
+  --usage-personalizacao: oklch(0.83 0.22 125);
+  --usage-painel-x3: oklch(0.65 0.23 265);
+  --usage-migracao: oklch(0.82 0.18 170);
+  --usage-paineis: oklch(0.86 0.18 90);
+  --usage-loja-apps: oklch(0.71 0.23 355);
 }
 .usage-swatch { width: 10px; height: 10px; border-radius: 2px; flex-shrink: 0; }
 .usage-swatch[data-area="clientes"] { background: var(--usage-clientes); }
