@@ -1,3 +1,8 @@
+# Dedicated resale network workspace
+- [x] Separate the Owner resale network at /rede-revenda with eight sections and its own shell/menu; old /owner/revendedores redirects, shared Owner operations and server authorization remain unchanged. Direct subscriptions and Master /revenda are unchanged; no database changes.
+- [x] Build reference-inspired real-data dashboard, credit chart, plan donut, ranked Masters and attention lists. 22 targeted tests passed; isolated populated navigation/search/price dialog/eight sections/menu collapse and 320/390/1280 light/dark checks passed without overflow or runtime errors; screenshots inspected and preview build OK.
+- [ ] Verify actual populated Owner network and live save/readback — blocked: requester has no matching account for self-session minting; real /rede-revenda entry redirects to auth. No real customer data, credits or payments changed.
+
 # Editable default credit pricing
 - [x] Applied Owner-only default price and editable discount tiers with initial defaults unchanged; individual prices take priority and existing orders retain amounts.
 - [x] Added settings editor and consistent Master purchase previews; 54 targeted tests passed including SQL authorization, configured Pix amounts and idempotent replay. Preview build OK; isolated add/remove/edit/validation checks fit 320/390/1280 in both themes without overflow or runtime errors.

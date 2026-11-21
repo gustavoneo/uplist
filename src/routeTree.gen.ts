@@ -28,6 +28,7 @@ import { Route as AuthenticatedOwnerRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedPaineisRouteImport } from './routes/_authenticated/paineis'
 import { Route as AuthenticatedPainelX3RouteImport } from './routes/_authenticated/painel-x3'
 import { Route as AuthenticatedPersonalizacaoRouteImport } from './routes/_authenticated/personalizacao'
+import { Route as AuthenticatedRedeRevendaRouteImport } from './routes/_authenticated/rede-revenda'
 import { Route as AuthenticatedRevendaRouteImport } from './routes/_authenticated/revenda'
 import { Route as AuthenticatedTrocaDnsRouteImport } from './routes/_authenticated/troca-dns'
 import { Route as AuthenticatedTrocaServidorRouteImport } from './routes/_authenticated/troca-servidor'
@@ -35,6 +36,14 @@ import { Route as AuthenticatedOwnerIndexRouteImport } from './routes/_authentic
 import { Route as AuthenticatedOwnerAppsRouteImport } from './routes/_authenticated/owner.apps'
 import { Route as AuthenticatedOwnerConfiguracoesRouteImport } from './routes/_authenticated/owner.configuracoes'
 import { Route as AuthenticatedOwnerRevendedoresRouteImport } from './routes/_authenticated/owner.revendedores'
+import { Route as AuthenticatedRedeRevendaIndexRouteImport } from './routes/_authenticated/rede-revenda.index'
+import { Route as AuthenticatedRedeRevendaClientesRouteImport } from './routes/_authenticated/rede-revenda.clientes'
+import { Route as AuthenticatedRedeRevendaComprasRouteImport } from './routes/_authenticated/rede-revenda.compras'
+import { Route as AuthenticatedRedeRevendaConvitesRouteImport } from './routes/_authenticated/rede-revenda.convites'
+import { Route as AuthenticatedRedeRevendaMastersRouteImport } from './routes/_authenticated/rede-revenda.masters'
+import { Route as AuthenticatedRedeRevendaMovimentacoesRouteImport } from './routes/_authenticated/rede-revenda.movimentacoes'
+import { Route as AuthenticatedRedeRevendaPrecosRouteImport } from './routes/_authenticated/rede-revenda.precos'
+import { Route as AuthenticatedRedeRevendaSubRevendasRouteImport } from './routes/_authenticated/rede-revenda.sub-revendas'
 import { Route as ApiPublicMercadopagoRouteImport } from './routes/api/public/mercadopago'
 import { Route as ApiPublicCentralBackupRouteImport } from './routes/api/public/central/backup'
 import { Route as ApiPublicJobsDailyBackupRouteImport } from './routes/api/public/jobs/daily-backup'
@@ -136,6 +145,12 @@ const AuthenticatedPersonalizacaoRoute =
     path: '/personalizacao',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedRedeRevendaRoute =
+  AuthenticatedRedeRevendaRouteImport.update({
+    id: '/rede-revenda',
+    path: '/rede-revenda',
+    getParentRoute: () => AuthenticatedRouteRoute,
+  } as any)
 const AuthenticatedRevendaRoute = AuthenticatedRevendaRouteImport.update({
   id: '/revenda',
   path: '/revenda',
@@ -174,6 +189,54 @@ const AuthenticatedOwnerRevendedoresRoute =
     path: '/revendedores',
     getParentRoute: () => AuthenticatedOwnerRoute,
   } as any)
+const AuthenticatedRedeRevendaIndexRoute =
+  AuthenticatedRedeRevendaIndexRouteImport.update({
+    id: '/',
+    path: '/',
+    getParentRoute: () => AuthenticatedRedeRevendaRoute,
+  } as any)
+const AuthenticatedRedeRevendaClientesRoute =
+  AuthenticatedRedeRevendaClientesRouteImport.update({
+    id: '/clientes',
+    path: '/clientes',
+    getParentRoute: () => AuthenticatedRedeRevendaRoute,
+  } as any)
+const AuthenticatedRedeRevendaComprasRoute =
+  AuthenticatedRedeRevendaComprasRouteImport.update({
+    id: '/compras',
+    path: '/compras',
+    getParentRoute: () => AuthenticatedRedeRevendaRoute,
+  } as any)
+const AuthenticatedRedeRevendaConvitesRoute =
+  AuthenticatedRedeRevendaConvitesRouteImport.update({
+    id: '/convites',
+    path: '/convites',
+    getParentRoute: () => AuthenticatedRedeRevendaRoute,
+  } as any)
+const AuthenticatedRedeRevendaMastersRoute =
+  AuthenticatedRedeRevendaMastersRouteImport.update({
+    id: '/masters',
+    path: '/masters',
+    getParentRoute: () => AuthenticatedRedeRevendaRoute,
+  } as any)
+const AuthenticatedRedeRevendaMovimentacoesRoute =
+  AuthenticatedRedeRevendaMovimentacoesRouteImport.update({
+    id: '/movimentacoes',
+    path: '/movimentacoes',
+    getParentRoute: () => AuthenticatedRedeRevendaRoute,
+  } as any)
+const AuthenticatedRedeRevendaPrecosRoute =
+  AuthenticatedRedeRevendaPrecosRouteImport.update({
+    id: '/precos',
+    path: '/precos',
+    getParentRoute: () => AuthenticatedRedeRevendaRoute,
+  } as any)
+const AuthenticatedRedeRevendaSubRevendasRoute =
+  AuthenticatedRedeRevendaSubRevendasRouteImport.update({
+    id: '/sub-revendas',
+    path: '/sub-revendas',
+    getParentRoute: () => AuthenticatedRedeRevendaRoute,
+  } as any)
 const ApiPublicMercadopagoRoute = ApiPublicMercadopagoRouteImport.update({
   id: '/api/public/mercadopago',
   path: '/api/public/mercadopago',
@@ -210,14 +273,23 @@ export interface FileRoutesByFullPath {
   '/paineis': typeof AuthenticatedPaineisRoute
   '/painel-x3': typeof AuthenticatedPainelX3Route
   '/personalizacao': typeof AuthenticatedPersonalizacaoRoute
+  '/rede-revenda': typeof AuthenticatedRedeRevendaRouteWithChildren
   '/revenda': typeof AuthenticatedRevendaRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/troca-servidor': typeof AuthenticatedTrocaServidorRoute
   '/owner/apps': typeof AuthenticatedOwnerAppsRoute
   '/owner/configuracoes': typeof AuthenticatedOwnerConfiguracoesRoute
   '/owner/revendedores': typeof AuthenticatedOwnerRevendedoresRoute
+  '/rede-revenda/clientes': typeof AuthenticatedRedeRevendaClientesRoute
+  '/rede-revenda/compras': typeof AuthenticatedRedeRevendaComprasRoute
+  '/rede-revenda/convites': typeof AuthenticatedRedeRevendaConvitesRoute
+  '/rede-revenda/masters': typeof AuthenticatedRedeRevendaMastersRoute
+  '/rede-revenda/movimentacoes': typeof AuthenticatedRedeRevendaMovimentacoesRoute
+  '/rede-revenda/precos': typeof AuthenticatedRedeRevendaPrecosRoute
+  '/rede-revenda/sub-revendas': typeof AuthenticatedRedeRevendaSubRevendasRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/owner/': typeof AuthenticatedOwnerIndexRoute
+  '/rede-revenda/': typeof AuthenticatedRedeRevendaIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
   '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
 }
@@ -245,8 +317,16 @@ export interface FileRoutesByTo {
   '/owner/apps': typeof AuthenticatedOwnerAppsRoute
   '/owner/configuracoes': typeof AuthenticatedOwnerConfiguracoesRoute
   '/owner/revendedores': typeof AuthenticatedOwnerRevendedoresRoute
+  '/rede-revenda/clientes': typeof AuthenticatedRedeRevendaClientesRoute
+  '/rede-revenda/compras': typeof AuthenticatedRedeRevendaComprasRoute
+  '/rede-revenda/convites': typeof AuthenticatedRedeRevendaConvitesRoute
+  '/rede-revenda/masters': typeof AuthenticatedRedeRevendaMastersRoute
+  '/rede-revenda/movimentacoes': typeof AuthenticatedRedeRevendaMovimentacoesRoute
+  '/rede-revenda/precos': typeof AuthenticatedRedeRevendaPrecosRoute
+  '/rede-revenda/sub-revendas': typeof AuthenticatedRedeRevendaSubRevendasRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/owner': typeof AuthenticatedOwnerIndexRoute
+  '/rede-revenda': typeof AuthenticatedRedeRevendaIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
   '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
 }
@@ -270,6 +350,7 @@ export interface FileRoutesById {
   '/_authenticated/paineis': typeof AuthenticatedPaineisRoute
   '/_authenticated/painel-x3': typeof AuthenticatedPainelX3Route
   '/_authenticated/personalizacao': typeof AuthenticatedPersonalizacaoRoute
+  '/_authenticated/rede-revenda': typeof AuthenticatedRedeRevendaRouteWithChildren
   '/_authenticated/revenda': typeof AuthenticatedRevendaRoute
   '/_authenticated/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/_authenticated/troca-servidor': typeof AuthenticatedTrocaServidorRoute
@@ -277,8 +358,16 @@ export interface FileRoutesById {
   '/_authenticated/owner/apps': typeof AuthenticatedOwnerAppsRoute
   '/_authenticated/owner/configuracoes': typeof AuthenticatedOwnerConfiguracoesRoute
   '/_authenticated/owner/revendedores': typeof AuthenticatedOwnerRevendedoresRoute
+  '/_authenticated/rede-revenda/clientes': typeof AuthenticatedRedeRevendaClientesRoute
+  '/_authenticated/rede-revenda/compras': typeof AuthenticatedRedeRevendaComprasRoute
+  '/_authenticated/rede-revenda/convites': typeof AuthenticatedRedeRevendaConvitesRoute
+  '/_authenticated/rede-revenda/masters': typeof AuthenticatedRedeRevendaMastersRoute
+  '/_authenticated/rede-revenda/movimentacoes': typeof AuthenticatedRedeRevendaMovimentacoesRoute
+  '/_authenticated/rede-revenda/precos': typeof AuthenticatedRedeRevendaPrecosRoute
+  '/_authenticated/rede-revenda/sub-revendas': typeof AuthenticatedRedeRevendaSubRevendasRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
+  '/_authenticated/rede-revenda/': typeof AuthenticatedRedeRevendaIndexRoute
   '/api/public/central/backup': typeof ApiPublicCentralBackupRoute
   '/api/public/jobs/daily-backup': typeof ApiPublicJobsDailyBackupRoute
 }
@@ -303,14 +392,23 @@ export interface FileRouteTypes {
     | '/paineis'
     | '/painel-x3'
     | '/personalizacao'
+    | '/rede-revenda'
     | '/revenda'
     | '/troca-dns'
     | '/troca-servidor'
     | '/owner/apps'
     | '/owner/configuracoes'
     | '/owner/revendedores'
+    | '/rede-revenda/clientes'
+    | '/rede-revenda/compras'
+    | '/rede-revenda/convites'
+    | '/rede-revenda/masters'
+    | '/rede-revenda/movimentacoes'
+    | '/rede-revenda/precos'
+    | '/rede-revenda/sub-revendas'
     | '/api/public/mercadopago'
     | '/owner/'
+    | '/rede-revenda/'
     | '/api/public/central/backup'
     | '/api/public/jobs/daily-backup'
   fileRoutesByTo: FileRoutesByTo
@@ -338,8 +436,16 @@ export interface FileRouteTypes {
     | '/owner/apps'
     | '/owner/configuracoes'
     | '/owner/revendedores'
+    | '/rede-revenda/clientes'
+    | '/rede-revenda/compras'
+    | '/rede-revenda/convites'
+    | '/rede-revenda/masters'
+    | '/rede-revenda/movimentacoes'
+    | '/rede-revenda/precos'
+    | '/rede-revenda/sub-revendas'
     | '/api/public/mercadopago'
     | '/owner'
+    | '/rede-revenda'
     | '/api/public/central/backup'
     | '/api/public/jobs/daily-backup'
   id:
@@ -362,6 +468,7 @@ export interface FileRouteTypes {
     | '/_authenticated/paineis'
     | '/_authenticated/painel-x3'
     | '/_authenticated/personalizacao'
+    | '/_authenticated/rede-revenda'
     | '/_authenticated/revenda'
     | '/_authenticated/troca-dns'
     | '/_authenticated/troca-servidor'
@@ -369,8 +476,16 @@ export interface FileRouteTypes {
     | '/_authenticated/owner/apps'
     | '/_authenticated/owner/configuracoes'
     | '/_authenticated/owner/revendedores'
+    | '/_authenticated/rede-revenda/clientes'
+    | '/_authenticated/rede-revenda/compras'
+    | '/_authenticated/rede-revenda/convites'
+    | '/_authenticated/rede-revenda/masters'
+    | '/_authenticated/rede-revenda/movimentacoes'
+    | '/_authenticated/rede-revenda/precos'
+    | '/_authenticated/rede-revenda/sub-revendas'
     | '/api/public/mercadopago'
     | '/_authenticated/owner/'
+    | '/_authenticated/rede-revenda/'
     | '/api/public/central/backup'
     | '/api/public/jobs/daily-backup'
   fileRoutesById: FileRoutesById
@@ -520,6 +635,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedPersonalizacaoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
+    '/_authenticated/rede-revenda': {
+      id: '/_authenticated/rede-revenda'
+      path: '/rede-revenda'
+      fullPath: '/rede-revenda'
+      preLoaderRoute: typeof AuthenticatedRedeRevendaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
     '/_authenticated/revenda': {
       id: '/_authenticated/revenda'
       path: '/revenda'
@@ -569,6 +691,62 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedOwnerRevendedoresRouteImport
       parentRoute: typeof AuthenticatedOwnerRoute
     }
+    '/_authenticated/rede-revenda/': {
+      id: '/_authenticated/rede-revenda/'
+      path: '/'
+      fullPath: '/rede-revenda/'
+      preLoaderRoute: typeof AuthenticatedRedeRevendaIndexRouteImport
+      parentRoute: typeof AuthenticatedRedeRevendaRoute
+    }
+    '/_authenticated/rede-revenda/clientes': {
+      id: '/_authenticated/rede-revenda/clientes'
+      path: '/clientes'
+      fullPath: '/rede-revenda/clientes'
+      preLoaderRoute: typeof AuthenticatedRedeRevendaClientesRouteImport
+      parentRoute: typeof AuthenticatedRedeRevendaRoute
+    }
+    '/_authenticated/rede-revenda/compras': {
+      id: '/_authenticated/rede-revenda/compras'
+      path: '/compras'
+      fullPath: '/rede-revenda/compras'
+      preLoaderRoute: typeof AuthenticatedRedeRevendaComprasRouteImport
+      parentRoute: typeof AuthenticatedRedeRevendaRoute
+    }
+    '/_authenticated/rede-revenda/convites': {
+      id: '/_authenticated/rede-revenda/convites'
+      path: '/convites'
+      fullPath: '/rede-revenda/convites'
+      preLoaderRoute: typeof AuthenticatedRedeRevendaConvitesRouteImport
+      parentRoute: typeof AuthenticatedRedeRevendaRoute
+    }
+    '/_authenticated/rede-revenda/masters': {
+      id: '/_authenticated/rede-revenda/masters'
+      path: '/masters'
+      fullPath: '/rede-revenda/masters'
+      preLoaderRoute: typeof AuthenticatedRedeRevendaMastersRouteImport
+      parentRoute: typeof AuthenticatedRedeRevendaRoute
+    }
+    '/_authenticated/rede-revenda/movimentacoes': {
+      id: '/_authenticated/rede-revenda/movimentacoes'
+      path: '/movimentacoes'
+      fullPath: '/rede-revenda/movimentacoes'
+      preLoaderRoute: typeof AuthenticatedRedeRevendaMovimentacoesRouteImport
+      parentRoute: typeof AuthenticatedRedeRevendaRoute
+    }
+    '/_authenticated/rede-revenda/precos': {
+      id: '/_authenticated/rede-revenda/precos'
+      path: '/precos'
+      fullPath: '/rede-revenda/precos'
+      preLoaderRoute: typeof AuthenticatedRedeRevendaPrecosRouteImport
+      parentRoute: typeof AuthenticatedRedeRevendaRoute
+    }
+    '/_authenticated/rede-revenda/sub-revendas': {
+      id: '/_authenticated/rede-revenda/sub-revendas'
+      path: '/sub-revendas'
+      fullPath: '/rede-revenda/sub-revendas'
+      preLoaderRoute: typeof AuthenticatedRedeRevendaSubRevendasRouteImport
+      parentRoute: typeof AuthenticatedRedeRevendaRoute
+    }
     '/api/public/mercadopago': {
       id: '/api/public/mercadopago'
       path: '/api/public/mercadopago'
@@ -610,6 +788,38 @@ const AuthenticatedOwnerRouteChildren: AuthenticatedOwnerRouteChildren = {
 const AuthenticatedOwnerRouteWithChildren =
   AuthenticatedOwnerRoute._addFileChildren(AuthenticatedOwnerRouteChildren)
 
+interface AuthenticatedRedeRevendaRouteChildren {
+  AuthenticatedRedeRevendaClientesRoute: typeof AuthenticatedRedeRevendaClientesRoute
+  AuthenticatedRedeRevendaComprasRoute: typeof AuthenticatedRedeRevendaComprasRoute
+  AuthenticatedRedeRevendaConvitesRoute: typeof AuthenticatedRedeRevendaConvitesRoute
+  AuthenticatedRedeRevendaMastersRoute: typeof AuthenticatedRedeRevendaMastersRoute
+  AuthenticatedRedeRevendaMovimentacoesRoute: typeof AuthenticatedRedeRevendaMovimentacoesRoute
+  AuthenticatedRedeRevendaPrecosRoute: typeof AuthenticatedRedeRevendaPrecosRoute
+  AuthenticatedRedeRevendaSubRevendasRoute: typeof AuthenticatedRedeRevendaSubRevendasRoute
+  AuthenticatedRedeRevendaIndexRoute: typeof AuthenticatedRedeRevendaIndexRoute
+}
+
+const AuthenticatedRedeRevendaRouteChildren: AuthenticatedRedeRevendaRouteChildren =
+  {
+    AuthenticatedRedeRevendaClientesRoute:
+      AuthenticatedRedeRevendaClientesRoute,
+    AuthenticatedRedeRevendaComprasRoute: AuthenticatedRedeRevendaComprasRoute,
+    AuthenticatedRedeRevendaConvitesRoute:
+      AuthenticatedRedeRevendaConvitesRoute,
+    AuthenticatedRedeRevendaMastersRoute: AuthenticatedRedeRevendaMastersRoute,
+    AuthenticatedRedeRevendaMovimentacoesRoute:
+      AuthenticatedRedeRevendaMovimentacoesRoute,
+    AuthenticatedRedeRevendaPrecosRoute: AuthenticatedRedeRevendaPrecosRoute,
+    AuthenticatedRedeRevendaSubRevendasRoute:
+      AuthenticatedRedeRevendaSubRevendasRoute,
+    AuthenticatedRedeRevendaIndexRoute: AuthenticatedRedeRevendaIndexRoute,
+  }
+
+const AuthenticatedRedeRevendaRouteWithChildren =
+  AuthenticatedRedeRevendaRoute._addFileChildren(
+    AuthenticatedRedeRevendaRouteChildren,
+  )
+
 interface AuthenticatedRouteRouteChildren {
   AuthenticatedBackupsRoute: typeof AuthenticatedBackupsRoute
   AuthenticatedClientesRoute: typeof AuthenticatedClientesRoute
@@ -625,6 +835,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPaineisRoute: typeof AuthenticatedPaineisRoute
   AuthenticatedPainelX3Route: typeof AuthenticatedPainelX3Route
   AuthenticatedPersonalizacaoRoute: typeof AuthenticatedPersonalizacaoRoute
+  AuthenticatedRedeRevendaRoute: typeof AuthenticatedRedeRevendaRouteWithChildren
   AuthenticatedRevendaRoute: typeof AuthenticatedRevendaRoute
   AuthenticatedTrocaDnsRoute: typeof AuthenticatedTrocaDnsRoute
   AuthenticatedTrocaServidorRoute: typeof AuthenticatedTrocaServidorRoute
@@ -646,6 +857,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPaineisRoute: AuthenticatedPaineisRoute,
   AuthenticatedPainelX3Route: AuthenticatedPainelX3Route,
   AuthenticatedPersonalizacaoRoute: AuthenticatedPersonalizacaoRoute,
+  AuthenticatedRedeRevendaRoute: AuthenticatedRedeRevendaRouteWithChildren,
   AuthenticatedRevendaRoute: AuthenticatedRevendaRoute,
   AuthenticatedTrocaDnsRoute: AuthenticatedTrocaDnsRoute,
   AuthenticatedTrocaServidorRoute: AuthenticatedTrocaServidorRoute,

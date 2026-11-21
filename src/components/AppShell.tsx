@@ -14,6 +14,7 @@ import { PendingSalesBadge, usePendingSupplierSales } from "@/components/Pending
 import { ResaleNavLinks } from "@/components/ResaleNavLinks";
 import { OwnerTabs, OWNER_PATHS } from "@/components/OwnerTabs";
 import type { LicenseState } from "@/lib/license";
+import { ResaleNetworkShell } from "@/components/ResaleNetworkShell";
 
 const NAV = [
   { to: "/clientes", label: "Clientes", hint: "Cadastro e dispositivos", icon: Users },
@@ -100,6 +101,7 @@ export function AppShell({ children, email, access, license = null }: { children
       <div className="space-y-1">
         <ResaleNavLinks mini={mini} owner={master} onNavigate={() => setOpen(false)} />
         {master && <Button asChild variant="ghost" className={`h-8 w-full text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Link to="/master" onClick={() => setOpen(false)} title="Painel Owner" aria-label="Painel Owner" className="data-[status=active]:bg-sidebar-accent data-[status=active]:text-sidebar-foreground"><Users className="h-4 w-4 shrink-0" />{!mini && "Painel Owner"}</Link></Button>}
+        {master && <Button asChild variant="ghost" className={`h-8 w-full text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Link to="/rede-revenda" onClick={() => setOpen(false)} title="Rede de revenda" aria-label="Rede de revenda"><Users className="h-4 w-4 shrink-0" />{!mini && "Rede de revenda"}</Link></Button>}
       </div>
     </nav>
   );
@@ -116,6 +118,8 @@ export function AppShell({ children, email, access, license = null }: { children
     {subscriptionVisible && <Button variant="ghost" title="Minha Assinatura" aria-label="Minha Assinatura" onClick={() => { setOpen(false); setSubscriptionOpen(true); }} className={`h-8 w-full text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Sparkles className="h-4 w-4 shrink-0" />{!mini && "Minha Assinatura"}</Button>}
     <div className={mini ? "space-y-1" : "grid grid-cols-[minmax(0,1fr)_auto] gap-1"}><ThemeBtn mini={mini} /><Button variant="ghost" size="icon" onClick={signOut} aria-label="Sair" title="Sair" className={`text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "w-full" : ""}`}><LogOut className="h-4 w-4" /></Button></div>
   </div>;
+
+  if (master && (pathname === "/rede-revenda" || pathname.startsWith("/rede-revenda/"))) return <ResaleNetworkShell email={email} onSignOut={signOut}>{children}</ResaleNetworkShell>;
 
   return (
     <div className={`min-h-screen md:grid md:transition-[grid-template-columns] md:duration-300 motion-reduce:transition-none ${collapsed ? "md:grid-cols-[64px_minmax(0,1fr)]" : "md:grid-cols-[248px_minmax(0,1fr)]"}`}>

@@ -6,11 +6,12 @@ import { effectiveStatus, RESELLER_PLANS } from "@/lib/reseller";
 
 type Account = { plan: string; status: string; validUntil: string | null };
 
-export function ResaleCharts({ accounts, onAccounts }: {
+export function ResaleCharts({ accounts, onAccounts, initialView = "bars" }: {
+  initialView?: "bars" | "donut";
   accounts: Account[];
   onAccounts: (status: string) => void;
 }) {
-  const [view, setView] = useState<"bars" | "donut">("bars");
+  const [view, setView] = useState<"bars" | "donut">(initialView);
   const [group, setGroup] = useState<"plans" | "status">("plans");
   const rows = group === "plans"
     ? [...RESELLER_PLANS.map((plan) => ({ id: plan.id, label: plan.label, value: accounts.filter((a) => a.plan === plan.id && !!a.validUntil).length })),
