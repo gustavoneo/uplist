@@ -45,7 +45,7 @@ function ResellerRegistrationPage() {
       const { data } = await supabase.auth.getUser();
       if (!active) return;
       if (data.user) {
-        try { const p = await profile(); if (active && p.reseller && data.user.user_metadata?.['reseller_registration_token'] === token) { await navigate({ to: "/", replace: true }); return; } }
+        try { const p = await profile(); if (active && (p.reseller || p.master) && data.user.user_metadata?.['reseller_registration_token'] === token) { await navigate({ to: p.master ? "/revenda" : "/", replace: true }); return; } }
         catch { /* Read-only confirmation polling never replays a write. */ }
       }
       if (active && attempts++ < 15) timer = setTimeout(() => { void check(); }, 500);
@@ -55,7 +55,7 @@ function ResellerRegistrationPage() {
   const finish = async () => {
     await accept({ data: { token } });
     await cache.invalidateQueries({ predicate: (query) => ["reseller-profile", "reseller-account", "license", "master-panel"].includes(String(query.queryKey[0])) });
-    await navigate({ to: "/", replace: true });
+    await navigate({ to: q.data?.kind === "sub_master" ? "/revenda" : "/", replace: true });
   };
   const submit = async (e: FormEvent) => {
     e.preventDefault(); if (lock.current || !q.data) return;
@@ -88,7 +88,7 @@ function ResellerRegistrationPage() {
   return <main className="relative grid min-h-dvh place-items-center bg-background px-4 pb-10 pt-20">
     <Button variant="ghost" size="icon" className="absolute right-4 top-4" aria-label={dark ? "Modo claro" : "Modo escuro"} title={dark ? "Modo claro" : "Modo escuro"} onClick={() => { const next = !dark; document.documentElement.classList.toggle("dark", next); setDark(next); try { localStorage.setItem("uplist-theme", next ? "dark" : "light"); } catch { /* Keep switch available. */ } }}>{dark ? <Sun /> : <Moon />}</Button>
     <section className="w-full max-w-md space-y-6 rounded-lg border bg-card p-6 text-card-foreground shadow-lg sm:p-8">
-      <div className="flex items-center gap-3"><img src={iconAsset.url} alt="UpLIST" className="h-12 w-auto" /><div><h1 className="text-2xl font-bold">UpLIST Revenda</h1><p className="flex items-center gap-1 text-sm text-muted-foreground"><Handshake className="h-4 w-4" />Cadastro de revendedor</p></div></div>
+      <div className="flex items-center gap-3"><img src={iconAsset.url} alt="UpLIST" className="h-12 w-auto" /><div><h1 className="text-2xl font-bold">UpLIST Revenda</h1><p className="flex items-center gap-1 text-sm text-muted-foreground"><Handshake className="h-4 w-4" />{q.data?.kind === "sub_master" ? "Cadastro de Sub-revenda" : "Cadastro de cliente"}</p></div></div>
       {!valid || (!q.isPending && !q.isError && !q.data) ? <p role="alert">Convite inválido, expirado ou já utilizado. Peça um novo link ao seu Master.</p> : q.isPending ? <p role="status">Verificando convite…</p> : q.isError ? <div className="space-y-3"><p role="alert">Não foi possível verificar o convite.</p><Button variant="outline" onClick={() => q.refetch()}>Tentar novamente</Button></div> : waiting ? <div className="space-y-4"><h2 className="font-bold">Confirme seu e-mail</h2><p className="break-words text-sm text-muted-foreground">Abra a confirmação enviada para {email}. Seu cadastro ficará vinculado ao Master, aguardando ativação.</p><Button variant="outline" className="w-full" onClick={() => { setWaiting(false); setMode("signin"); }}>Já confirmei, entrar</Button></div> : <form onSubmit={submit} className="space-y-4">
         {mode === "signup" && <><div><label htmlFor="reseller-name" className="mb-1 block text-sm font-medium">Nome</label><Input id="reseller-name" required maxLength={100} disabled={busy} value={name} onChange={(e) => setName(e.target.value)} autoComplete="name" /></div><div><label htmlFor="reseller-phone" className="mb-1 block text-sm font-medium">Telefone</label><Input id="reseller-phone" type="tel" required disabled={busy} value={phone} onChange={(e) => setPhone(maskVerificationPhone(e.target.value))} placeholder="(XX) XXXXX-XXXX" autoComplete="tel-national" /></div></>}
         <div><label htmlFor="reseller-email" className="mb-1 block text-sm font-medium">E-mail</label><Input id="reseller-email" type="email" required maxLength={254} disabled={busy} value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" /></div>

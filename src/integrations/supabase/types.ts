@@ -1232,6 +1232,7 @@ export type Database = {
           id: string
           invited_email: string | null
           invited_user_id: string | null
+          kind: string
           master_id: string
           status: string
           token_hash: string
@@ -1244,6 +1245,7 @@ export type Database = {
           id?: string
           invited_email?: string | null
           invited_user_id?: string | null
+          kind?: string
           master_id: string
           status?: string
           token_hash: string
@@ -1256,6 +1258,7 @@ export type Database = {
           id?: string
           invited_email?: string | null
           invited_user_id?: string | null
+          kind?: string
           master_id?: string
           status?: string
           token_hash?: string
@@ -1472,10 +1475,9 @@ export type Database = {
         Args: { _email: string; _token_hash: string }
         Returns: string
       }
-      reseller_create_registration_link: {
-        Args: { _token_hash: string }
-        Returns: string
-      }
+      reseller_create_registration_link:
+        | { Args: { _token_hash: string }; Returns: string }
+        | { Args: { _kind: string; _token_hash: string }; Returns: string }
       reseller_credit_price_cents: {
         Args: { _credits: number }
         Returns: number

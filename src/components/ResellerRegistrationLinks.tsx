@@ -9,7 +9,7 @@ import { AlertDialog, AlertDialogContent, AlertDialogHeader, AlertDialogTitle, A
 import { createResellerRegistrationLink, listResellerRegistrationLinks, cancelResellerRegistrationLink, removeRegistrationInvite } from "@/lib/reseller.functions";
 import { fmtDate, StatusBadge } from "./ResellerUI";
 
-export function ResellerRegistrationLinks({ userId, suspended }: { userId: string; suspended: boolean }) {
+export function ResellerRegistrationLinks({ userId, suspended, kind = "client" }: { userId: string; suspended: boolean; kind?: "client" | "sub_master" }) {
   const create = useServerFn(createResellerRegistrationLink);
   const read = useServerFn(listResellerRegistrationLinks);
   const cancel = useServerFn(cancelResellerRegistrationLink);
@@ -17,7 +17,8 @@ export function ResellerRegistrationLinks({ userId, suspended }: { userId: strin
   const [removeId, setRemoveId] = useState<string | null>(null);
   const cache = useQueryClient();
   const key = ["reseller-registration-links", userId];
-  const q = useQuery({ queryKey: key, queryFn: () => read() });
+  const q = useQuery({ queryKey: key, queryFn: () => read(), select: (rows) => rows.filter((r) => (r.kind ?? "client") === kind) });
+  const sub = kind === "sub_master";
   const [link, setLink] = useState("");
   const [busy, setBusy] = useState(false);
   const [cancelId, setCancelId] = useState<string | null>(null);
@@ -31,8 +32,8 @@ export function ResellerRegistrationLinks({ userId, suspended }: { userId: strin
   };
   return <section className="space-y-5 border-b pb-6">
     <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-      <div><h2 className="flex items-center gap-2 text-lg font-bold"><Link2 className="h-5 w-5 text-primary" />Links de cadastro</h2><p className="mt-1 text-sm text-muted-foreground">Novo revendedor · Nome, telefone, e-mail e senha</p></div>
-      <Button disabled={busy || suspended} onClick={() => run(async () => { const result = await create(); setLink(new URL(result.path, window.location.origin).href); toast.success("Link de cadastro criado."); })}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}Criar link de cadastro</Button>
+      <div><h2 className="flex items-center gap-2 text-lg font-bold"><Link2 className="h-5 w-5 text-primary" />{sub ? "Convidar Sub-revenda" : "Convidar cliente final"}</h2><p className="mt-1 text-sm text-muted-foreground">{sub ? "Parceiro com painel de revenda e carteira própria" : "Cliente que usa o UpLIST · Nome, telefone, e-mail e senha"}</p></div>
+      <Button disabled={busy || suspended} onClick={() => run(async () => { const result = await create({ data: { kind } }); setLink(new URL(result.path, window.location.origin).href); toast.success("Link de cadastro criado."); })}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />}Criar link de cadastro</Button>
     </div>
     {link && <div className="flex min-w-0 gap-2"><Input aria-label="Link de cadastro do revendedor" readOnly value={link} className="min-w-0" /><Button variant="outline" size="icon" className="shrink-0" aria-label="Copiar link" title="Copiar link" onClick={async () => { try { await navigator.clipboard.writeText(link); toast.success("Link copiado."); } catch { toast.error("Não foi possível copiar. Selecione o link."); } }}><Copy className="h-4 w-4" /></Button></div>}
     {q.isError ? <div><p role="alert" className="text-sm text-destructive">Não foi possível carregar os links.</p><Button variant="outline" onClick={() => q.refetch()}>Tentar novamente</Button></div> : q.isPending ? <p className="text-sm text-muted-foreground">Carregando links…</p> : q.data.length ? <div className="resale-table-wrap"><table className="w-full text-left text-sm"><thead className="border-b"><tr><th className="py-3 pr-4">Cadastro</th><th className="py-3 pr-4">Criado</th><th className="py-3 pr-4">Expira</th><th className="py-3 pr-4">Status</th><th className="py-3 text-right">Ação</th></tr></thead><tbody>{q.data.map((i) => {

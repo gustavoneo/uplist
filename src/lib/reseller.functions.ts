@@ -87,16 +87,16 @@ export const acceptMasterRegistrationInvite = createServerFn({ method: "POST" })
   return { ok: true };
 });
 
-export const createResellerRegistrationLink = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+export const createResellerRegistrationLink = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => z.object({ kind: z.enum(["client", "sub_master"]).default("client") }).parse(input ?? {})).handler(async ({ data, context }) => {
   const token = Array.from(crypto.getRandomValues(new Uint8Array(32)), (byte) => byte.toString(16).padStart(2, "0")).join("");
-  const result = await context.supabase.rpc("reseller_create_registration_link", { _token_hash: await hashMasterInvite(token) });
+  const result = await context.supabase.rpc("reseller_create_registration_link", { _token_hash: await hashMasterInvite(token), _kind: data.kind });
   if (result.error) fail(result.error, "Não foi possível gerar o link.");
   return { path: `/cadastro-revendedor?token=${token}` };
 });
 export const listResellerRegistrationLinks = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
   const master = await context.supabase.from("reseller_masters").select("id").eq("user_id", context.userId).maybeSingle();
   if (master.error || !master.data) throw new Error("Acesso exclusivo de Masters.");
-  const result = await context.supabase.from("reseller_registration_links").select("id,status,created_at,expires_at,invited_email").eq("master_id", master.data.id).is("hidden_at", null).order("created_at", { ascending: false }).limit(100);
+  const result = await context.supabase.from("reseller_registration_links").select("id,status,created_at,expires_at,invited_email,kind").eq("master_id", master.data.id).is("hidden_at", null).order("created_at", { ascending: false }).limit(100);
   if (result.error) fail(result.error, "Não foi possível carregar os links.");
   return result.data ?? [];
 });

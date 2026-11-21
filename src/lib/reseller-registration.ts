@@ -3,7 +3,7 @@ import { masterInviteToken } from "./master-registration";
 import { phoneInput } from "./phone-verification";
 
 export const resellerLinkInput = z.object({ token: masterInviteToken });
-export const resellerLinkDetails = z.object({ expiresAt: z.string() }).nullable();
+export const resellerLinkDetails = z.object({ expiresAt: z.string(), kind: z.enum(["client", "sub_master"]).default("client") }).nullable();
 export const resellerRegistrationInput = z.object({
   name: z.string().trim().min(1, "Informe seu nome.").max(100),
   email: z.string().trim().email("Confira seu e-mail.").max(254).transform((v) => v.toLowerCase()),

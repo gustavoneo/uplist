@@ -711,6 +711,7 @@ function MasterPanel({ userId }: { userId: string }) {
         </TabsContent>
         <TabsContent value="subs" className="space-y-4 pt-4">
           <p className="text-sm">Seu saldo: <b className="tabular-nums">{d.balance}</b> crédito(s)</p>
+          <ResellerRegistrationLinks userId={userId} suspended={suspended} kind="sub_master" />
           <SubMasterCredits userId={userId} balance={d.balance} disabled={suspended} showEmpty onDone={() => void cache.invalidateQueries({ queryKey: panelKey })} />
         </TabsContent>
         <TabsContent value="settings" className="space-y-5 pt-4">

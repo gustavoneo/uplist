@@ -505,6 +505,13 @@
       "when": 1795260164262,
       "tag": "0071_allow_credit_transfer_operations",
       "breakpoints": true
+    },
+    {
+      "idx": 72,
+      "version": "7",
+      "when": 1795260649722,
+      "tag": "0072_sub_reseller_registration_links",
+      "breakpoints": true
     }
   ]
 }
