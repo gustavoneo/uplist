@@ -1,3 +1,7 @@
+# Soft blue management panels
+- [x] Replace lilac/violet management accents, tiles and chart tones with soft blue; preserve layouts, status colors, payments and data.
+- [x] Two overview tests pass and preview build OK; isolated light/dark palette checks at 390/1280 show no overflow and screenshots inspected. Reported src/pages/Index.tsx/applyAttachedFileSpec is absent; actual management entry redirects to auth, so signed-in management rendering remains unverified.
+
 # Sub-revenda network visibility and Owner recharge
 - [x] Applied 0066 projected direct-sub client directory; parent panel includes inherited clients labeled by responsible sub-revenda, read-only without changed billing ownership.
 - [x] Owner Sub-revendas tab offers existing locked manual credit adjustment, without debiting parent wallets or enabling direct Owner purchases.

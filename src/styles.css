@@ -730,21 +730,21 @@
   .master-plan-insight { border-inline-end: 0; padding-inline-end: 0; }
   .master-commerce-insight { border-top: 1px solid var(--border); padding-top: 20px; }
 }
-/* User-chosen reference palette for Owner/Master panels: navy surfaces, violet accent, colored status tiles. */
+/* Owner/Master panels: soft blue accents, neutral dark surfaces, colored status tiles. */
 .master-refresh {
-  --dashboard-blue: oklch(0.6 0.2 285); --dashboard-blue-soft: oklch(0.94 0.035 285); --primary: var(--dashboard-blue); --ring: var(--dashboard-blue); --accent-foreground: var(--dashboard-blue);
-  --tile-violet: oklch(0.6 0.2 285); --tile-green: oklch(0.6 0.17 150); --tile-orange: oklch(0.7 0.16 60); --tile-red: oklch(0.6 0.21 25); --tile-cyan: oklch(0.65 0.13 230);
-  --perf-used: oklch(0.65 0.17 150); --perf-bought: oklch(0.62 0.2 285);
+  --dashboard-blue: oklch(0.55 0.13 245); --dashboard-blue-soft: oklch(0.95 0.025 245); --primary: var(--dashboard-blue); --ring: var(--dashboard-blue); --accent-foreground: var(--dashboard-blue);
+  --tile-blue: var(--dashboard-blue); --tile-green: oklch(0.6 0.17 150); --tile-orange: oklch(0.7 0.16 60); --tile-red: oklch(0.6 0.21 25); --tile-cyan: oklch(0.65 0.13 230);
+  --perf-used: oklch(0.65 0.17 150); --perf-bought: var(--dashboard-blue);
 }
 .dark .master-refresh {
-  --dashboard-surface: oklch(0.17 0.035 275); --background: var(--dashboard-surface); --card: oklch(0.21 0.045 275); --muted: oklch(0.25 0.045 275); --border: oklch(0.3 0.045 275); --muted-foreground: oklch(0.72 0.03 275);
-  --dashboard-blue: oklch(0.68 0.18 285); --dashboard-blue-soft: oklch(0.28 0.07 285); --primary-foreground: oklch(0.99 0 0);
-  --tile-violet: oklch(0.72 0.16 285); --tile-green: oklch(0.75 0.17 150); --tile-orange: oklch(0.8 0.15 70); --tile-red: oklch(0.7 0.18 25); --tile-cyan: oklch(0.75 0.12 230);
-  --perf-used: oklch(0.75 0.17 150); --perf-bought: oklch(0.72 0.16 285);
+  --dashboard-surface: oklch(0.17 0.012 245); --background: var(--dashboard-surface); --card: oklch(0.21 0.015 245); --muted: oklch(0.25 0.018 245); --border: oklch(0.34 0.025 245); --muted-foreground: oklch(0.74 0.02 245);
+  --dashboard-blue: oklch(0.76 0.105 245); --dashboard-blue-soft: oklch(0.28 0.04 245); --primary-foreground: oklch(0.17 0.012 245);
+  --tile-blue: var(--dashboard-blue); --tile-green: oklch(0.75 0.17 150); --tile-orange: oklch(0.8 0.15 70); --tile-red: oklch(0.7 0.18 25); --tile-cyan: oklch(0.75 0.12 230);
+  --perf-used: oklch(0.75 0.17 150); --perf-bought: var(--dashboard-blue);
 }
 .master-refresh .master-welcome { background: linear-gradient(120deg, color-mix(in oklab, var(--primary) 22%, var(--card)), var(--card)); border: 1px solid var(--border); border-radius: 12px; }
 .master-refresh .dashboard-tabs > [role="tablist"] > button[data-state="active"] { background: color-mix(in oklab, var(--primary) 22%, transparent); color: var(--foreground); }
-.master-refresh .dashboard-stat > svg { --tone: var(--tile-violet); color: var(--tone); background: color-mix(in oklab, var(--tone) 18%, transparent); }
+.master-refresh .dashboard-stat > svg { --tone: var(--tile-blue); color: var(--tone); background: color-mix(in oklab, var(--tone) 18%, transparent); }
 .master-refresh .dashboard-stat:nth-child(2) > svg { --tone: var(--tile-cyan); color: var(--tone); background: color-mix(in oklab, var(--tone) 18%, transparent); }
 .master-refresh .dashboard-stat:nth-child(3) > svg { --tone: var(--tile-green); }
 .master-refresh .dashboard-stat:nth-child(4) > svg { --tone: var(--tile-orange); color: var(--tone); background: color-mix(in oklab, var(--tone) 18%, transparent); }
@@ -774,12 +774,12 @@
   --usage-clientes: oklch(0.57 0.2 255);
   --usage-playlists: oklch(0.52 0.16 165);
   --usage-troca-dns: oklch(0.62 0.17 65);
-  --usage-dns-propria: oklch(0.54 0.2 300);
+  --usage-dns-propria: oklch(0.55 0.13 245);
   --usage-m3u: oklch(0.55 0.19 25);
   --usage-manual-apps: oklch(0.53 0.13 215);
   --usage-backups: oklch(0.57 0.18 345);
   --usage-personalizacao: oklch(0.57 0.12 115);
-  --usage-painel-x3: oklch(0.53 0.2 280);
+  --usage-painel-x3: oklch(0.48 0.12 260);
   --usage-migracao: oklch(0.54 0.12 185);
   --usage-paineis: oklch(0.65 0.12 90);
   min-width: 0;
@@ -788,12 +788,12 @@
   --usage-clientes: oklch(0.73 0.15 255);
   --usage-playlists: oklch(0.77 0.16 165);
   --usage-troca-dns: oklch(0.79 0.15 65);
-  --usage-dns-propria: oklch(0.74 0.16 300);
+  --usage-dns-propria: oklch(0.76 0.105 245);
   --usage-m3u: oklch(0.72 0.16 25);
   --usage-manual-apps: oklch(0.78 0.12 215);
   --usage-backups: oklch(0.74 0.15 345);
   --usage-personalizacao: oklch(0.78 0.14 115);
-  --usage-painel-x3: oklch(0.72 0.16 280);
+  --usage-painel-x3: oklch(0.69 0.12 260);
   --usage-migracao: oklch(0.76 0.12 185);
   --usage-paineis: oklch(0.84 0.15 90);
 }
