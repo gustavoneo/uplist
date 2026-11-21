@@ -28,12 +28,12 @@ export function CreditPricingEditor({ pricing }: { pricing: CreditPricing }) {
     } catch (error) { toast.error(error instanceof Error ? error.message : "Não foi possível salvar."); }
     finally { setBusy(false); }
   }}>
-    <div className="space-y-2"><label htmlFor="default-credit-price" className="text-sm font-medium">Preço padrão de 1 crédito (R$)</label><Input id="default-credit-price" inputMode="decimal" value={price} disabled={busy} onChange={(e) => setPrice(e.target.value)} /></div>
+    <div className="space-y-2"><label htmlFor="default-credit-price" className="text-sm font-medium">Preço padrão de 1 crédito (R$)</label><Input className="text-foreground" id="default-credit-price" inputMode="decimal" value={price} disabled={busy} onChange={(e) => setPrice(e.target.value)} /></div>
     <div className="space-y-3">
       <h3 className="text-sm font-semibold">Descontos por quantidade</h3>
       {tiers.map((tier, index) => <div key={index} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] items-end gap-2">
-        <div className="min-w-0 space-y-1"><label htmlFor={`tier-min-${index}`} className="text-xs text-muted-foreground">A partir de (créditos)</label><Input id={`tier-min-${index}`} type="number" min={1} step={1} value={tier.minCredits} disabled={busy} onChange={(e) => change(index, "minCredits", e.target.value)} /></div>
-        <div className="min-w-0 space-y-1"><label htmlFor={`tier-percent-${index}`} className="text-xs text-muted-foreground">Desconto (%)</label><Input id={`tier-percent-${index}`} type="number" min={0} max={99} step={1} value={tier.percent} disabled={busy} onChange={(e) => change(index, "percent", e.target.value)} /></div>
+        <div className="min-w-0 space-y-1"><label htmlFor={`tier-min-${index}`} className="text-xs text-muted-foreground">A partir de (créditos)</label><Input className="text-foreground" id={`tier-min-${index}`} type="number" min={1} step={1} value={tier.minCredits} disabled={busy} onChange={(e) => change(index, "minCredits", e.target.value)} /></div>
+        <div className="min-w-0 space-y-1"><label htmlFor={`tier-percent-${index}`} className="text-xs text-muted-foreground">Desconto (%)</label><Input className="text-foreground" id={`tier-percent-${index}`} type="number" min={0} max={99} step={1} value={tier.percent} disabled={busy} onChange={(e) => change(index, "percent", e.target.value)} /></div>
         <Button type="button" size="icon" variant="ghost" title="Remover faixa" aria-label={`Remover faixa ${index + 1}`} disabled={busy} onClick={() => setTiers((rows) => rows.filter((_, i) => i !== index))}><Trash2 className="h-4 w-4" /></Button>
       </div>)}
       <Button type="button" variant="outline" size="sm" disabled={busy || tiers.length >= 10} onClick={() => { const last = tiers.at(-1); setTiers([...tiers, { minCredits: String(Number(last?.minCredits ?? 0) + 100), percent: last?.percent ?? "0" }]); }}><Plus className="h-4 w-4" />Adicionar faixa</Button>
