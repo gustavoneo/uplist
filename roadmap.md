@@ -1,3 +1,9 @@
+# Individual Master credit prices
+- [x] Applied Owner-only individual unit prices with R$15 fallback and unchanged volume discounts; existing order amounts remain immutable and direct-Master/own-read authorization is preserved.
+- [x] Add Owner price editor/default reset and matching prices in Master purchase options/Pix review; no changes to wallets, paid orders or Forgent.
+- [x] 49 targeted tests pass, including Owner save/reopen/reset and SQL isolation/frozen orders/overflow; isolated dialog fits 320/390/1280 in both themes, screenshots inspected and preview build OK. Live pricing schema/functions confirmed; reported Window call is absent.
+- [ ] Verify actual Owner save and linked Master price readback in a signed-in live session — blocked: requester has no matching app account for self-session minting; actual management entry redirects to auth. No live prices, credits or payments changed.
+
 # Soft blue management panels
 - [x] Replace lilac/violet management accents, tiles and chart tones with soft blue; preserve layouts, status colors, payments and data.
 - [x] Two overview tests pass and preview build OK; isolated light/dark palette checks at 390/1280 show no overflow and screenshots inspected. Reported src/pages/Index.tsx/applyAttachedFileSpec is absent; actual management entry redirects to auth, so signed-in management rendering remains unverified.

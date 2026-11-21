@@ -1014,6 +1014,32 @@ export type Database = {
           },
         ]
       }
+      reseller_master_credit_prices: {
+        Row: {
+          master_id: string
+          unit_price_cents: number
+          updated_at: string
+        }
+        Insert: {
+          master_id: string
+          unit_price_cents: number
+          updated_at?: string
+        }
+        Update: {
+          master_id?: string
+          unit_price_cents?: number
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "reseller_master_credit_prices_master_id_fkey"
+            columns: ["master_id"]
+            isOneToOne: true
+            referencedRelation: "reseller_masters"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       reseller_master_invites: {
         Row: {
           accepted_at: string | null
@@ -1451,6 +1477,10 @@ export type Database = {
         Returns: number
       }
       reseller_plan_cost: { Args: { _plan: string }; Returns: number }
+      reseller_priced_credit_total: {
+        Args: { _credits: number; _unit_price_cents: number }
+        Returns: number
+      }
       reseller_read_master_invite: { Args: { _token: string }; Returns: Json }
       reseller_read_registration_link: {
         Args: { _token: string }
@@ -1485,11 +1515,19 @@ export type Database = {
         Args: { _credits: number; _request_id: string }
         Returns: string
       }
+      reseller_reset_master_credit_price: {
+        Args: { _master_id: string }
+        Returns: undefined
+      }
       reseller_respond_invite: {
         Args: { _accept: boolean; _invite_id: string }
         Returns: string
       }
       reseller_send_invite: { Args: { _email: string }; Returns: string }
+      reseller_set_master_credit_price: {
+        Args: { _master_id: string; _unit_price_cents: number }
+        Returns: undefined
+      }
       reseller_set_own_contact_phone: {
         Args: { _phone: string }
         Returns: boolean

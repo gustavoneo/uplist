@@ -57,6 +57,10 @@ import { formatPhone } from "@/lib/iptv";
 import { ResellerContactDialog } from "@/components/ResellerContactDialog";
 import { editResellerMasterContact, editCreditTransaction } from "@/lib/reseller.functions";
 import type { ResellerContact } from "@/lib/reseller-contact";
+import { MasterCreditPriceDialog } from "@/components/MasterCreditPriceDialog";
+import { setMasterCreditPrice } from "@/lib/reseller.functions";
+import { DEFAULT_CREDIT_UNIT_CENTS } from "@/lib/reseller";
+import { formatCreditPrice } from "@/components/CreditPurchaseOptions";
 
 export const Route = createFileRoute("/_authenticated/owner/revendedores")({
   head: () => ({
@@ -101,6 +105,8 @@ function OwnerResellersPage() {
   const confirmOrder = useServerFn(confirmMasterCreditOrder);
   const editContact = useServerFn(editResellerMasterContact);
   const editTx = useServerFn(editCreditTransaction);
+  const saveCreditPrice = useServerFn(setMasterCreditPrice);
+  const [priceMaster, setPriceMaster] = useState<{ id: string; email: string | null; customCreditUnitPriceCents: number | null } | null>(null);
   const [txEdit, setTxEdit] = useState<{ id: string; description: string } | null>(null);
   const [editing, setEditing] = useState<ResellerContact | null>(null);
   const cache = useQueryClient();
@@ -363,6 +369,7 @@ function OwnerResellersPage() {
                           {m.phone && (
                             <p className="text-xs text-muted-foreground">{formatPhone(m.phone)}</p>
                           )}
+                          <p className="text-xs text-primary">{formatCreditPrice(m.customCreditUnitPriceCents ?? DEFAULT_CREDIT_UNIT_CENTS)} / crédito{m.customCreditUnitPriceCents === null ? " · Padrão" : " · Personalizado"}</p>
                         </div>
                       </td>
                       <td data-label="Status" className="py-3 pr-4">
@@ -404,6 +411,7 @@ function OwnerResellersPage() {
                           >
                             <Pencil className="h-4 w-4" />
                           </Button>
+                          <Button size="icon" variant="outline" disabled={busy} title="Preço do crédito" aria-label={`Preço do crédito de ${m.email ?? m.id}`} onClick={() => setPriceMaster(m)}><Coins className="h-4 w-4" /></Button>
                           <Button
                             size="sm"
                             variant="outline"
@@ -724,6 +732,7 @@ function OwnerResellersPage() {
         </TabsContent>
       </Tabs>
 
+      {priceMaster && <MasterCreditPriceDialog key={priceMaster.id} master={priceMaster} onClose={() => setPriceMaster(null)} onSave={(data) => run(() => saveCreditPrice({ data }), "Preço do crédito atualizado.")} />}
       <AlertDialog open={!!payment} onOpenChange={(o) => !o && !busy && setPayment(null)}>
         <AlertDialogContent>
           <AlertDialogHeader>

@@ -2,11 +2,11 @@ import { useState } from "react";
 import { Coins, ArrowUpRight, ScanLine, SlidersHorizontal, BadgePercent } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import { CREDIT_PACKAGES, MAX_CREDIT_QUANTITY, creditQuantityInput, creditDiscountPercent, creditPackageCents } from "@/lib/reseller";
+import { CREDIT_PACKAGES, MAX_CREDIT_QUANTITY, creditQuantityInput, creditDiscountPercent, creditPackageCents, DEFAULT_CREDIT_UNIT_CENTS } from "@/lib/reseller";
 
 export const formatCreditPrice = (cents: number) => (cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" });
 
-export function CreditPurchaseOptions({ disabled, onSelect, pix = false }: { disabled: boolean; onSelect: (credits: number) => void; pix?: boolean }) {
+export function CreditPurchaseOptions({ disabled, onSelect, pix = false, unitPriceCents = DEFAULT_CREDIT_UNIT_CENTS }: { disabled: boolean; onSelect: (credits: number) => void; pix?: boolean; unitPriceCents?: number }) {
   const [quantity, setQuantity] = useState("200");
   const parsed = creditQuantityInput.safeParse(quantity.trim() ? Number(quantity) : 0);
   const credits = parsed.success ? parsed.data : null;
@@ -14,7 +14,7 @@ export function CreditPurchaseOptions({ disabled, onSelect, pix = false }: { dis
   return <section className="dashboard-credit-options space-y-5">
     <div className="flex flex-wrap items-center justify-between gap-3"><h2 className="text-lg font-bold">Comprar créditos</h2>{pix && <span className="flex items-center gap-2 text-xs font-semibold text-primary"><ScanLine className="h-4 w-4" />Pagamento via Pix</span>}</div>
     <div className="credit-package-grid grid grid-cols-2 gap-3 lg:grid-cols-5">{CREDIT_PACKAGES.map((count) => <article key={count} className="credit-package flex min-w-0 flex-col rounded-lg border bg-card p-4">
-      <Coins className="mb-5 h-5 w-5 text-primary" /><h3><strong className="text-3xl tabular-nums">{count}</strong><span className="mt-1 block text-sm text-muted-foreground">créditos</span></h3><p className="mb-5 mt-4 font-semibold tabular-nums">{formatCreditPrice(creditPackageCents(count))}</p>
+      <Coins className="mb-5 h-5 w-5 text-primary" /><h3><strong className="text-3xl tabular-nums">{count}</strong><span className="mt-1 block text-sm text-muted-foreground">créditos</span></h3><p className="mb-5 mt-4 font-semibold tabular-nums">{formatCreditPrice(creditPackageCents(count, unitPriceCents))}</p>
       <Button variant="outline" className="mt-auto w-full justify-between" disabled={disabled} onClick={() => onSelect(count)}>{pix ? "Comprar" : "Solicitar"}<ArrowUpRight className="h-4 w-4" /></Button>
     </article>)}</div>
     <form className="credit-custom space-y-4 border-y py-5" onSubmit={(event) => { event.preventDefault(); if (credits !== null && !disabled) onSelect(credits); }}>
@@ -26,9 +26,9 @@ export function CreditPurchaseOptions({ disabled, onSelect, pix = false }: { dis
           <div className="credit-discounts grid grid-cols-2 gap-2 pt-2 text-xs text-muted-foreground">{[[200,10],[300,15],[500,20],[1000,30]].map(([threshold, percent]) => <p key={threshold} data-active={discount === percent}><BadgePercent className="h-4 w-4" /><span>{threshold?.toLocaleString("pt-BR")}+ <strong>{percent}%</strong></span></p>)}</div>
         </div>
         <div className="min-w-0 space-y-3" aria-live="polite">
-          {credits !== null && <><div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-muted-foreground">Valor sem desconto</span><span>{formatCreditPrice(credits * 1500)}</span></div>
-            <div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-muted-foreground">Desconto {discount}%</span><strong className="text-primary">− {formatCreditPrice(credits * 1500 - creditPackageCents(credits))}</strong></div>
-            <div className="flex flex-wrap items-baseline justify-between gap-2 border-t pt-3"><span className="font-medium">Total</span><strong className="break-all text-2xl tabular-nums">{formatCreditPrice(creditPackageCents(credits))}</strong></div></>}
+          {credits !== null && <><div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-muted-foreground">Valor sem desconto</span><span>{formatCreditPrice(credits * unitPriceCents)}</span></div>
+            <div className="flex flex-wrap justify-between gap-2 text-sm"><span className="text-muted-foreground">Desconto {discount}%</span><strong className="text-primary">− {formatCreditPrice(credits * unitPriceCents - creditPackageCents(credits, unitPriceCents))}</strong></div>
+            <div className="flex flex-wrap items-baseline justify-between gap-2 border-t pt-3"><span className="font-medium">Total</span><strong className="break-all text-2xl tabular-nums">{formatCreditPrice(creditPackageCents(credits, unitPriceCents))}</strong></div></>}
           <Button type="submit" className="w-full" disabled={disabled || credits === null}><Coins className="h-4 w-4" />{pix ? "Comprar via Pix" : "Solicitar créditos"}</Button>
         </div>
       </div>
