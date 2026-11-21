@@ -12,6 +12,6 @@ export function isNewAccount(createdAt: string | null | undefined, now = Date.no
   return Number.isFinite(t) && now - t >= 0 && now - t <= NEW_ACCOUNT_WINDOW_MS;
 }
 
-export function newClientMessage(c: { name?: string | null; email?: string | null; phone?: string | null; origin: string }) {
+export function newClientMessage(c: { name?: string | null | undefined; email?: string | null | undefined; phone?: string | null | undefined; origin: string }) {
   return [`Nome: ${c.name || "—"}`, `E-mail: ${c.email || "—"}`, `Telefone: ${c.phone || "—"}`, `Origem: ${c.origin}`].join("\n");
 }
