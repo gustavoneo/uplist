@@ -80,7 +80,7 @@ export function OwnerResellersPage({ user, tab, setTab }: { user: { id: string }
   const editContact = useServerFn(editResellerMasterContact);
   const editTx = useServerFn(editCreditTransaction);
   const saveCreditPrice = useServerFn(setMasterCreditPrice);
-  const [priceMaster, setPriceMaster] = useState<{ id: string; email: string | null; customCreditUnitPriceCents: number | null } | null>(null);
+  const [priceMaster, setPriceMaster] = useState<{ id: string; email: string | null; customCreditUnitPriceCents: number | null; customCreditTiers: { minCredits: number; unitPriceCents: number }[] } | null>(null);
   const [txEdit, setTxEdit] = useState<{ id: string; description: string } | null>(null);
   const [editing, setEditing] = useState<ResellerContact | null>(null);
   const cache = useQueryClient();
@@ -259,7 +259,7 @@ export function OwnerResellersPage({ user, tab, setTab }: { user: { id: string }
                           {m.phone && (
                             <p className="text-xs text-muted-foreground">{formatPhone(m.phone)}</p>
                           )}
-                          <p className="text-xs text-primary">{formatCreditPrice(m.customCreditUnitPriceCents ?? q.data?.creditPricing.unitPriceCents ?? DEFAULT_CREDIT_UNIT_CENTS)} / crédito{m.customCreditUnitPriceCents === null ? " · Padrão" : " · Personalizado"}</p>
+                          <p className="text-xs text-primary">{formatCreditPrice(m.customCreditUnitPriceCents ?? q.data?.creditPricing.unitPriceCents ?? DEFAULT_CREDIT_UNIT_CENTS)} / crédito{m.customCreditTiers.length ? " · Tabela própria" : m.customCreditUnitPriceCents === null ? " · Padrão" : " · Personalizado"}</p>
                         </div>
                       </td>
                       <td data-label="Status" className="py-3 pr-4">

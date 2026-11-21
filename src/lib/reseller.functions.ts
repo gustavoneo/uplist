@@ -1,6 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
-import { activateInput, adjustCreditsInput, editTransactionInput, createMasterInput, masterStatusInput, deleteMasterInput, requestCreditsInput, confirmOrderInput, displayAccount, masterCreditPriceInput, creditPricingInput } from "./reseller";
+import { activateInput, adjustCreditsInput, editTransactionInput, createMasterInput, masterStatusInput, deleteMasterInput, requestCreditsInput, confirmOrderInput, displayAccount, masterCreditPriceInput, creditPricingInput, creditPriceTiersSchema } from "./reseller";
 import { cancelInviteInput, inviteListSchema, respondInviteInput, sendInviteInput } from "./reseller-invites";
 import { cancelMasterInviteInput, hashMasterInvite, masterInviteDetails, masterInviteEmail, masterInviteInput } from "./master-registration";
 import { resellerLinkInput, resellerLinkDetails } from "./reseller-registration";
@@ -163,7 +163,7 @@ export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requ
     context.supabase.from("reseller_credit_transactions").select("id,amount,balance_after,operation,description,created_at").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
     context.supabase.from("reseller_credit_orders").select("id,credits_count,amount_cents,status,created_at,paid_at,payment_provider").eq("master_id", id).order("created_at", { ascending: false }).limit(200),
     context.supabase.rpc("reseller_sub_client_directory"),
-    context.supabase.from("reseller_master_credit_prices").select("unit_price_cents").eq("master_id", id).maybeSingle(),
+    context.supabase.from("reseller_master_credit_prices").select("unit_price_cents,price_tiers").eq("master_id", id).maybeSingle(),
   ]);
   if (wallet.error || accounts.error || tx.error || orders.error || subClients.error || pricing.error) throw new Error("Não foi possível carregar a revenda.");
   const config = await context.supabase.rpc("reseller_credit_pricing");
@@ -179,6 +179,7 @@ export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requ
     status: master.data.status as "active" | "suspended",
     balance: wallet.data?.balance ?? 0,
     creditUnitPriceCents: pricing.data?.unit_price_cents ?? creditPricing.unitPriceCents,
+    creditPriceTiers: creditPriceTiersSchema.catch([]).parse(pricing.data?.price_tiers ?? []),
     discountTiers: creditPricing.discountTiers,
     accounts: [
       ...(accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, name: a.display_name, phone: a.contact_phone, plan: a.plan, ...displayAccount(a), createdAt: a.created_at, readOnly: false, responsibleName: null as string | null })),
@@ -222,7 +223,7 @@ export const getOwnerResellers = createServerFn({ method: "GET" }).middleware([r
     context.supabase.from("reseller_credit_transactions").select("id,master_id,amount,balance_after,operation,description,created_at").order("created_at", { ascending: false }).limit(300),
     context.supabase.from("reseller_credit_orders").select("id,master_id,credits_count,amount_cents,status,created_at,paid_at,payment_provider").order("created_at", { ascending: false }).limit(200),
     context.supabase.rpc("reseller_list_invites"),
-    context.supabase.from("reseller_master_credit_prices").select("master_id,unit_price_cents"),
+    context.supabase.from("reseller_master_credit_prices").select("master_id,unit_price_cents,price_tiers"),
   ]);
   if ([masters, wallets, accounts, tx, orders, invites, pricing].some((r) => r.error)) throw new Error("Não foi possível carregar a revenda.");
   const config = await context.supabase.rpc("reseller_credit_pricing");
@@ -233,7 +234,7 @@ export const getOwnerResellers = createServerFn({ method: "GET" }).middleware([r
   const masterEmail = Object.fromEntries((masters.data ?? []).map((m) => [m.id, emails[m.user_id] ?? null]));
   return {
     creditPricing,
-    masters: (masters.data ?? []).map((m) => ({ customCreditUnitPriceCents: pricing.data?.find((p) => p.master_id === m.id)?.unit_price_cents ?? null, parentMasterId: m.parent_master_id ?? null, parentName: (masters.data ?? []).find((p) => p.id === m.parent_master_id)?.display_name ?? null, parentEmail: m.parent_master_id ? masterEmail[m.parent_master_id] ?? null : null, subCount: (masters.data ?? []).filter((x) => x.parent_master_id === m.id).length, id: m.id, email: emails[m.user_id] ?? null, name: m.display_name, phone: m.contact_phone, status: m.status, balance: balance[m.id] ?? 0, createdAt: m.created_at, resellers: (accounts.data ?? []).filter((a) => a.master_id === m.id).length })),
+    masters: (masters.data ?? []).map((m) => ({ customCreditUnitPriceCents: pricing.data?.find((p) => p.master_id === m.id)?.unit_price_cents ?? null, customCreditTiers: creditPriceTiersSchema.catch([]).parse(pricing.data?.find((p) => p.master_id === m.id)?.price_tiers ?? []), parentMasterId: m.parent_master_id ?? null, parentName: (masters.data ?? []).find((p) => p.id === m.parent_master_id)?.display_name ?? null, parentEmail: m.parent_master_id ? masterEmail[m.parent_master_id] ?? null : null, subCount: (masters.data ?? []).filter((x) => x.parent_master_id === m.id).length, id: m.id, email: emails[m.user_id] ?? null, name: m.display_name, phone: m.contact_phone, status: m.status, balance: balance[m.id] ?? 0, createdAt: m.created_at, resellers: (accounts.data ?? []).filter((a) => a.master_id === m.id).length })),
     accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, masterEmail: masterEmail[a.master_id] ?? null, plan: a.plan, ...displayAccount(a) })),
     transactions: (tx.data ?? []).map((t) => ({ ...t, masterEmail: masterEmail[t.master_id] ?? null })),
     orders: (orders.data ?? []).map((o) => ({ ...o, masterEmail: masterEmail[o.master_id] ?? null })),
@@ -265,9 +266,15 @@ export const setResellerMasterStatus = createServerFn({ method: "POST" }).middle
 
 export const setMasterCreditPrice = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => masterCreditPriceInput.parse(input)).handler(async ({ data, context }) => {
   await requireOwner(context);
-  const result = data.unitPriceCents === null
+  const result = data.priceTiers?.length
+    ? await context.supabase.rpc("reseller_set_master_credit_tiers", { _master_id: data.masterId, _tiers: data.priceTiers })
+    : data.unitPriceCents === null
     ? await context.supabase.rpc("reseller_reset_master_credit_price", { _master_id: data.masterId })
     : await context.supabase.rpc("reseller_set_master_credit_price", { _master_id: data.masterId, _unit_price_cents: data.unitPriceCents });
+  if (!result.error && !data.priceTiers?.length && data.unitPriceCents !== null) {
+    const cleared = await context.supabase.rpc("reseller_set_master_credit_tiers", { _master_id: data.masterId, _tiers: [] });
+    if (cleared.error) fail(cleared.error, "Não foi possível salvar o preço do crédito.");
+  }
   if (result.error) fail(result.error, "Não foi possível salvar o preço do crédito.");
   return { ok: true };
 });

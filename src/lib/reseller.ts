@@ -65,6 +65,14 @@ export const creditPricingInput = z.object({
 export type CreditPricing = z.infer<typeof creditPricingInput>;
 export const creditDiscountPercent = (credits: number, tiers = DEFAULT_DISCOUNT_TIERS) => tiers.reduce((discount, tier) => credits >= tier.minCredits ? Math.max(discount, tier.percent) : discount, 0);
 export const creditPackageCents = (credits: number, unitPriceCents = DEFAULT_CREDIT_UNIT_CENTS, tiers = DEFAULT_DISCOUNT_TIERS) => Math.max(1, Math.round(credits * unitPriceCents * (100 - creditDiscountPercent(credits, tiers)) / 100));
-export const masterCreditPriceInput = z.object({ masterId: z.string().uuid(), unitPriceCents: z.number().int().positive().max(2147483647).nullable() }).strict();
+export type CreditPriceTier = { minCredits: number; unitPriceCents: number };
+export const creditPriceTiersSchema = z.array(z.object({ minCredits: creditQuantityInput, unitPriceCents: z.number().int().positive().max(2147483647) }).strict()).max(10).superRefine((tiers, ctx) => {
+  tiers.forEach((t, i) => { const p = tiers[i - 1]; if (p && t.minCredits <= p.minCredits) ctx.addIssue({ code: "custom", path: [i], message: "Use quantidades crescentes." }); });
+});
+/** Unit price of the highest tier reached; below the first tier, the first tier's price applies. */
+export const tierUnitPrice = (credits: number, tiers: CreditPriceTier[]) => [...tiers].sort((a, b) => b.minCredits - a.minCredits).find((t) => credits >= t.minCredits)?.unitPriceCents ?? [...tiers].sort((a, b) => a.minCredits - b.minCredits)[0]?.unitPriceCents ?? DEFAULT_CREDIT_UNIT_CENTS;
+/** Order total: Master price table when set, otherwise unit price with percentage discounts. */
+export const creditOrderCents = (credits: number, unitPriceCents: number, discountTiers: typeof DEFAULT_DISCOUNT_TIERS, priceTiers: CreditPriceTier[] = []) => priceTiers.length ? credits * tierUnitPrice(credits, priceTiers) : creditPackageCents(credits, unitPriceCents, discountTiers);
+export const masterCreditPriceInput = z.object({ masterId: z.string().uuid(), unitPriceCents: z.number().int().positive().max(2147483647).nullable(), priceTiers: creditPriceTiersSchema.optional() }).strict();
 export const requestCreditsInput = z.object({ credits: creditQuantityInput, requestId: z.string().uuid() }).strict();
 export const confirmOrderInput = z.object({ orderId: z.string().uuid() }).strict();

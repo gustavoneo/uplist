@@ -18,3 +18,12 @@ test.each([
   { unitPriceCents: 1500, discountTiers: [{ minCredits: 200, percent: 20 }, { minCredits: 500, percent: 10 }] },
   { unitPriceCents: 1500, discountTiers: [{ minCredits: 300, percent: 10 }, { minCredits: 200, percent: 20 }] },
 ])("rejects invalid pricing %j", (data) => expect(creditPricingInput.safeParse(data).success).toBe(false));
+import { creditOrderCents as orderCents, tierUnitPrice as unitFor } from "./reseller";
+const table = [{ minCredits: 10, unitPriceCents: 1400 }, { minCredits: 25, unitPriceCents: 1300 }, { minCredits: 50, unitPriceCents: 1200 }, { minCredits: 100, unitPriceCents: 1100 }];
+test("Master price table charges the reached tier per credit", () => {
+  expect(orderCents(10, 1500, [], table)).toBe(14000);
+  expect(orderCents(25, 1500, [], table)).toBe(32500);
+  expect(orderCents(60, 1500, [], table)).toBe(72000);
+  expect(orderCents(100, 1500, [], table)).toBe(110000);
+  expect(unitFor(5, table)).toBe(1400);
+});

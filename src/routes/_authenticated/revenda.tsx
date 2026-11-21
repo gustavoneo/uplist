@@ -74,7 +74,7 @@ import {
   planCredits,
   planLabel,
   RESELLER_PLANS,
-  creditPackageCents,
+  creditOrderCents,
   creditDiscountPercent,
   type ResellerPlan,
 } from "@/lib/reseller";
@@ -620,6 +620,7 @@ function MasterPanel({ userId }: { userId: string }) {
                 pix
                 unitPriceCents={d.creditUnitPriceCents}
                 discountTiers={d.discountTiers}
+                priceTiers={d.creditPriceTiers}
                 disabled={busy || suspended}
                 onSelect={(credits) => setPurchase({ credits, requestId: crypto.randomUUID() })}
               />
@@ -749,9 +750,9 @@ function MasterPanel({ userId }: { userId: string }) {
             <div className="space-y-2">
               <p>
                 {purchase.credits.toLocaleString("pt-BR")} créditos ·{" "}
-                {formatCreditPrice(creditPackageCents(purchase.credits, d.creditUnitPriceCents, d.discountTiers))}
+                {formatCreditPrice(creditOrderCents(purchase.credits, d.creditUnitPriceCents, d.discountTiers, d.creditPriceTiers))}
               </p>
-              {creditDiscountPercent(purchase.credits, d.discountTiers) > 0 && (
+              {!d.creditPriceTiers.length && creditDiscountPercent(purchase.credits, d.discountTiers) > 0 && (
                 <p className="text-sm text-primary">
                   Desconto de {creditDiscountPercent(purchase.credits, d.discountTiers)}% aplicado
                 </p>

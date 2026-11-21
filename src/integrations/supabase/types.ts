@@ -1038,16 +1038,19 @@ export type Database = {
       reseller_master_credit_prices: {
         Row: {
           master_id: string
+          price_tiers: Json
           unit_price_cents: number
           updated_at: string
         }
         Insert: {
           master_id: string
+          price_tiers?: Json
           unit_price_cents: number
           updated_at?: string
         }
         Update: {
           master_id?: string
+          price_tiers?: Json
           unit_price_cents?: number
           updated_at?: string
         }
@@ -1562,11 +1565,19 @@ export type Database = {
         Args: { _master_id: string; _unit_price_cents: number }
         Returns: undefined
       }
+      reseller_set_master_credit_tiers: {
+        Args: { _master_id: string; _tiers: Json }
+        Returns: undefined
+      }
       reseller_set_own_contact_phone: {
         Args: { _phone: string }
         Returns: boolean
       }
       reseller_sub_client_directory: { Args: never; Returns: Json }
+      reseller_tier_unit_price: {
+        Args: { _credits: number; _tiers: Json }
+        Returns: number
+      }
       reseller_transfer_credits: {
         Args: { _amount: number; _request_id: string; _sub_id: string }
         Returns: number
