@@ -13,6 +13,8 @@ async function central(path: string, body: unknown): Promise<Record<string, unkn
 export const checkLicense = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }): Promise<LicenseState> => {
+    const { notifyNewClientOnce } = await import("./ntfy.server");
+    await notifyNewClientOnce(context.userId);
     const commercial = await context.supabase.rpc("uplist_commercial_license");
     if (commercial.error) throw new Error("Não foi possível verificar seu modelo de acesso.");
     const resolved = commercialLicense(commercial.data);

@@ -5,6 +5,7 @@ import { readOwnerSettingsStatus } from "@/lib/owner-settings.functions";
 import { CreditPricingEditor } from "@/components/CreditPricingEditor";
 import { ACTIVATION_RELEASED_SLUGS } from "@/lib/activation-store";
 import { GerenciaTokenCard } from "@/components/GerenciaTokenCard";
+import { NtfyCard } from "@/components/NtfyCard";
 
 const options = queryOptions({ queryKey: ["owner-settings-status"], queryFn: () => readOwnerSettingsStatus() });
 export const Route = createFileRoute("/_authenticated/owner/configuracoes")({
@@ -35,6 +36,7 @@ function Page() {
         <Link to="/owner/apps" className="text-sm font-semibold text-primary underline">Gerenciar catálogo e preços</Link>
       </Card>
       <GerenciaTokenCard status={data.gerencia} />
+      <NtfyCard configured={data.ntfy} />
       <Card title="Recursos do app e painéis" icon={SlidersHorizontal}>
         <p className="text-sm">Liberar ou bloquear áreas (Troca de DNS, Migração, Painéis…) para todos ou por usuário.</p>
         <Link to="/master" className="text-sm font-semibold text-primary underline">Abrir controle de recursos</Link>

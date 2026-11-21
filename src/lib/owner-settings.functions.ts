@@ -21,6 +21,7 @@ export const readOwnerSettingsStatus = createServerFn({ method: "GET" }).middlew
     creditPricing: creditPricingInput.parse(pricing.data),
     mercadoPagoToken: !!process.env["MERCADO_PAGO_ACCESS_TOKEN"],
     mercadoPagoWebhook: !!process.env["MERCADO_PAGO_WEBHOOK_SECRET"],
+    ntfy: !!process.env["NTFY_TOPIC"],
     gerencia: { hint: row.data?.token_hint ?? null, updatedAt: row.data?.updated_at ?? null, fallback: !!process.env["GERENCIA_CLIENTES_TOKEN"] },
   };
 });
@@ -75,4 +76,11 @@ export const removeGerenciaToken = createServerFn({ method: "POST" }).middleware
   const removed = await supabaseAdmin.from("owner_integration_secrets").delete().eq("provider", "gerencia-clientes");
   if (removed.error) throw new Error("Não foi possível remover o token.");
   return { ok: true };
+});
+
+export const testNtfy = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  await ownerOnly(context);
+  const { sendNtfy } = await import("./ntfy.server");
+  try { return { ok: await sendNtfy("Teste UpLIST", "Notificacoes de novos clientes funcionando.", "white_check_mark") }; }
+  catch { return { ok: false }; }
 });
