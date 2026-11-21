@@ -407,3 +407,4 @@
 
 - [x] Vídeo demonstrativo 16:9 com dados embaçados
 - [x] Vídeo demonstrativo 9:16 (Reels)
+- [x] Vídeos 16:9 e 9:16 (modo celular) sem embaçar, com narração em português
