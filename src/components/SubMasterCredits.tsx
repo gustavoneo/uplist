@@ -37,7 +37,7 @@ export function ParentMasterNotice({ parent }: { parent: NonNullable<Parent> }) 
   );
 }
 
-export function SubMasterCredits({ userId, balance, disabled, onDone }: { userId: string; balance: number; disabled?: boolean; onDone: () => void }) {
+export function SubMasterCredits({ userId, balance, disabled, onDone, showEmpty }: { userId: string; balance: number; disabled?: boolean; onDone: () => void; showEmpty?: boolean }) {
   const cache = useQueryClient();
   const key = ["reseller-submasters", userId];
   const q = useQuery({
@@ -51,7 +51,7 @@ export function SubMasterCredits({ userId, balance, disabled, onDone }: { userId
   const [amounts, setAmounts] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState<string | null>(null);
   const send = useServerFn(transferSubMasterCredits);
-  if (!q.data?.length) return null;
+  if (!q.data?.length) return showEmpty && q.isSuccess ? <p className="text-sm text-muted-foreground">Você ainda não tem Sub-revendas.</p> : null;
   const transfer = async (sub: Sub) => {
     const amount = Number(amounts[sub.id]);
     if (!Number.isInteger(amount) || amount <= 0) { toast.error("Informe uma quantidade válida."); return; }
@@ -81,7 +81,7 @@ export function SubMasterCredits({ userId, balance, disabled, onDone }: { userId
             <p className="mt-2 text-sm">Saldo: <b>{s.balance}</b> · Clientes: <b>{s.clients}</b></p>
             <div className="mt-3 flex gap-2">
               <Input type="number" min={1} inputMode="numeric" placeholder="Créditos" aria-label={`Créditos para ${s.name ?? s.email}`} value={amounts[s.id] ?? ""} onChange={(e) => setAmounts((a) => ({ ...a, [s.id]: e.target.value }))} disabled={disabled || busy === s.id} />
-              <Button onClick={() => transfer(s)} disabled={disabled || busy === s.id}>Transferir</Button>
+              <Button onClick={() => transfer(s)} disabled={disabled || busy === s.id}>Repor créditos</Button>
             </div>
           </div>
         ))}

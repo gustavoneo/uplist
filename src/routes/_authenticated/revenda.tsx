@@ -293,7 +293,7 @@ function MasterPanel({ userId }: { userId: string }) {
         </div>
       )}
       <Tabs value={tab} onValueChange={setTab} className="dashboard-tabs min-w-0">
-        <TabsList className="master-tabs grid h-auto w-full grid-cols-3 gap-1 rounded-lg border bg-muted p-1 lg:grid-cols-6 sm:p-2">
+        <TabsList className="master-tabs grid h-auto w-full grid-cols-3 gap-1 rounded-lg border bg-muted p-1 lg:grid-cols-7 sm:p-2">
           <TabsTrigger
             value="overview"
             className="min-w-0 flex-col gap-1 px-1 py-3 text-xs sm:flex-row sm:gap-2 sm:text-sm"
@@ -329,6 +329,12 @@ function MasterPanel({ userId }: { userId: string }) {
             <ReceiptText className="h-4 w-4" />
             Extrato
           </TabsTrigger>
+          {parentQ.isSuccess && !parentQ.data && (
+            <TabsTrigger value="subs" className="min-w-0 flex-col gap-1 px-1 py-3 text-xs sm:flex-row sm:gap-2 sm:text-sm">
+              <Users className="h-4 w-4" />
+              Sub-revendas
+            </TabsTrigger>
+          )}
           <TabsTrigger value="settings" className="min-w-0 flex-col gap-1 px-1 py-3 text-xs sm:flex-row sm:gap-2 sm:text-sm">
             <Settings2 className="h-4 w-4" />
             Configurações
@@ -702,6 +708,10 @@ function MasterPanel({ userId }: { userId: string }) {
           </p>
           <Statement rows={txResult.rows} />
           <DirectoryPagination result={txResult} directory={txDirectory} />
+        </TabsContent>
+        <TabsContent value="subs" className="space-y-4 pt-4">
+          <p className="text-sm">Seu saldo: <b className="tabular-nums">{d.balance}</b> crédito(s)</p>
+          <SubMasterCredits userId={userId} balance={d.balance} disabled={suspended} showEmpty onDone={() => void cache.invalidateQueries({ queryKey: panelKey })} />
         </TabsContent>
         <TabsContent value="settings" className="space-y-5 pt-4">
           <header><h2 className="text-lg font-bold">Configurações da revenda</h2></header>
