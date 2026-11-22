@@ -26,7 +26,7 @@ export async function notifyNewClientOnce(userId: string) {
       supabaseAdmin.from("profiles").select("email,phone").eq("id", userId).maybeSingle(),
       supabaseAdmin.from("user_roles").select("role").eq("user_id", userId).maybeSingle(),
       supabaseAdmin.from("reseller_masters").select("id").eq("user_id", userId).maybeSingle(),
-      supabaseAdmin.from("reseller_accounts").select("master_id").eq("reseller_id", userId).maybeSingle(),
+      supabaseAdmin.from("reseller_accounts").select("master_id,contact_phone").eq("reseller_id", userId).maybeSingle(),
     ]);
     if (roles.data || master.data) return; // Owner/Masters are not clients
     let origin = "Cadastro direto";
@@ -35,7 +35,7 @@ export async function notifyNewClientOnce(userId: string) {
       origin = `Indicação de ${m.data?.display_name || "Master"}`;
     }
     const meta = (au.user.user_metadata ?? {}) as Record<string, string>;
-    const phone = profile.data?.phone || meta["phone"] || null;
+    const phone = profile.data?.phone || account.data?.contact_phone || meta["phone"] || null;
     await sendNtfy("Novo cliente no UpLIST", newClientMessage({ name: meta["full_name"] || meta["name"], email: profile.data?.email ?? au.user.email, phone: phone ? formatPhone(phone) : null, origin }));
   } catch (e) { console.error("ntfy notify failed", e); }
 }
