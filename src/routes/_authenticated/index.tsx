@@ -15,7 +15,9 @@ import { PlaylistDialog } from "@/components/PlaylistDialog";
 import { APP_CATALOG, enabledApps, findApp, findManualApp } from "@/lib/app-catalog";
 import { AppLogo } from "@/components/AppLogo";
 import { CLIENTS_KEY, groupClients, personKey, type Client, type Playlist } from "@/lib/clients";
-import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
+import { formatPhone, relativeTime } from "@/lib/iptv";
+import { isValidDeviceIdentifier } from "@/lib/device-identifier";
+import { DeviceIdentifierInput } from "@/components/DeviceIdentifierInput";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { useIsTrial, usePlan } from "@/hooks/use-trial";
 import { planLimitError } from "@/lib/license-plans";
@@ -259,7 +261,7 @@ function PlaylistsPage() {
   }
 
   function connect() {
-    if (!isValidMac(mac)) { toast.error("MAC inválido", { description: "Use o formato XX:XX:XX:XX:XX:XX" }); return; }
+    if (!isValidDeviceIdentifier(appId, mac)) { toast.error("Identificação inválida", { description: appId === "cap-player" ? "Informe o MAC ou marque Usuário Windows e informe o UUID completo." : "Use o formato XX:XX:XX:XX:XX:XX" }); return; }
     if (needsDeviceKey(appId) && !key.trim()) { toast.error("Informe a Device Key / senha do app"); return; }
     const deviceKey = needsDeviceKey(appId) ? key : "";
     const existing = clients.find((x) => x.mac === mac && x.appId === appId);
@@ -355,8 +357,8 @@ function PlaylistsPage() {
             </div>
           </div>
 
-          <Field label="Endereço MAC da TV / Aparelho:">
-            <Input className="h-12 rounded-xl bg-field font-mono" placeholder="00:1A:79:XX:XX:XX" value={mac} onChange={(e) => setMac(formatMac(e.target.value))} />
+          <Field label={appId === "cap-player" ? "MAC / UUID do aparelho:" : "Endereço MAC da TV / Aparelho:"}>
+            <DeviceIdentifierInput appId={appId} className="h-12 rounded-xl bg-field font-mono" value={mac} onChange={setMac} />
           </Field>
           {needsDeviceKey(appId) && <Field label="Device Key / Senha do app:" extra={
             <button type="button" onClick={() => setShowKey(!showKey)} className="flex items-center gap-1 text-xs font-semibold text-highlight">
@@ -494,7 +496,7 @@ function ClientDialog({ open, onClose, onSave, defaultAppId }: { open: boolean; 
   if (!open && wasOpen) setWasOpen(false);
   function submit() {
     if (!name.trim()) { toast.error("Informe o nome do cliente"); return; }
-    if (!isValidMac(mac)) { toast.error("MAC inválido"); return; }
+    if (!isValidDeviceIdentifier(appId, mac)) { toast.error("MAC ou UUID inválido"); return; }
     onSave({ id: crypto.randomUUID(), name: name.trim(), whatsapp: whatsapp || undefined, appId, mac, key: needsDeviceKey(appId) ? key : "", lastAccess: Date.now(), playlists: [] });
     onClose();
   }
@@ -508,7 +510,7 @@ function ClientDialog({ open, onClose, onSave, defaultAppId }: { open: boolean; 
           <select value={appId} onChange={(e) => setAppId(e.target.value)} className="h-9 w-full rounded-md border bg-card px-3 text-sm">
             {ACTIVE_APPS.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
           </select>
-          <Input className="font-mono" placeholder="MAC (XX:XX:XX:XX:XX:XX)" value={mac} onChange={(e) => setMac(formatMac(e.target.value))} />
+          <DeviceIdentifierInput appId={appId} value={mac} onChange={setMac} />
           {needsDeviceKey(appId) && <Input placeholder="Device Key / Senha" value={key} onChange={(e) => setKey(e.target.value)} />}
         </div>
         <DialogFooter><Button onClick={submit}>Cadastrar</Button></DialogFooter>

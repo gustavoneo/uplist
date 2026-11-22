@@ -1,3 +1,8 @@
+# CAP PLAYER Windows UUID
+- [x] Add Windows identifier selection to connection and customer forms, validate UUID only for CAP PLAYER and derive the official windows_user login flag from the stored identifier, preserving shared sending/backup flows without schema changes.
+- [x] Reported runAttachedTask is absent from current source; preview build OK and 87 focused regressions pass. Official public login confirms windows_user=on; existing CAP save contract matches the supplied request.
+- [ ] Verify real CAP login/send/readback — blocked: temporary authenticated account reaches mandatory WhatsApp confirmation, and no authorized CAP device was supplied; no actual TV writes performed.
+
 # Resale dashboard clarity and chart clipping
 - [x] Correct donut clipping with container-relative radii, remove negative credit-chart margins and duplicate chart gradient IDs; improve metric hierarchy, separators and available-order total labeling without changing data, permissions, prices or payments.
 - [x] Seven targeted regressions pass; populated isolated charts, period/mode controls and light/dark layouts at 320/390/1280 pass bounds/overflow checks without runtime errors. Screenshots inspected and preview build OK; reported main.tsx/executeAttachedConfig is absent from current source.

@@ -17,7 +17,9 @@ import { TrialLocked } from "@/components/TrialLocked";
 import { CLIENTS_KEY, personKey, updateClientDetails, TRIAL_LIMITS, type Client, type ClientGroup } from "@/lib/clients";
 import { directoryInput, legacyDirectory, type DirectoryInput } from "@/lib/client-directory";
 import { readClientDirectory } from "@/lib/client-directory.functions";
-import { formatMac, formatPhone, isValidMac, relativeTime } from "@/lib/iptv";
+import { formatPhone, relativeTime } from "@/lib/iptv";
+import { isValidDeviceIdentifier } from "@/lib/device-identifier";
+import { DeviceIdentifierInput } from "@/components/DeviceIdentifierInput";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { PlaylistDialog } from "@/components/PlaylistDialog";
 import { sendPlaylistTo, readPlaylistsFrom } from "@/lib/device-session";
@@ -325,7 +327,7 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
   async function submit() {
     if (saving) return;
     if (!name.trim()) { toast.error("Informe o nome do cliente"); return; }
-    if (!isValidMac(mac)) { toast.error("MAC inválido", { description: "Use o formato XX:XX:XX:XX:XX:XX" }); return; }
+    if (!isValidDeviceIdentifier(appId, mac)) { toast.error("Identificação inválida", { description: appId === "cap-player" ? "Informe o MAC ou marque Usuário Windows e informe o UUID completo." : "Use o formato XX:XX:XX:XX:XX:XX" }); return; }
     if (isDuplicate(mac, appId, initial?.id)) { toast.error("Já existe um cliente com esse MAC nesse aplicativo"); return; }
     setSaving(true);
     const ok = await onSave({
@@ -356,7 +358,7 @@ function ClientForm({ open, initial, onClose, onSave, isDuplicate }: {
               ))}
             </div>
           </div>
-          <Input className="font-mono" placeholder="MAC (XX:XX:XX:XX:XX:XX)" value={mac} onChange={(e) => setMac(formatMac(e.target.value))} />
+          <DeviceIdentifierInput appId={appId} value={mac} onChange={setMac} />
           {needsDeviceKey(appId) && <Input placeholder="Device Key / Senha do app" value={key} onChange={(e) => setKey(e.target.value)} />}
           <Input placeholder="Observações (opcional)" value={notes} onChange={(e) => setNotes(e.target.value)} />
         </div>

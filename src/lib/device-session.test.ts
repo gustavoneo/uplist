@@ -6,6 +6,16 @@ import { autoLogin, deviceCall, readPlaylistsFrom, sendPlaylistTo, replaceMigrat
 beforeEach(() => vi.clearAllMocks());
 const smarters = { id: "tv", name: "Test", appId: "ibo-smarters", mac: "AA:BB:CC:DD:EE:FF", key: "sample-key", lastAccess: 0, playlists: [] };
 const funplay = { ...smarters, appId: "fun-play", mac: "SR:UN:NZ:QM:91:2J" };
+it("preserves CAP Windows UUID during shared login, send and readback", async () => {
+  const client = { ...smarters, appId: "cap-player", mac: "12345678-ABCD-1234-ABCD-123456789ABC" };
+  m.call.mockResolvedValueOnce({ ok: true, token: "sample-session" }).mockResolvedValueOnce({ ok: true })
+    .mockResolvedValueOnce({ ok: true, playlists: [{ id: "remote", name: "Sala", url: "https://example.com/list", protected: false }] });
+  const result = await sendPlaylistTo(client, { id: "draft", name: "Sala", url: "https://example.com/list", status: "active" });
+  expect(m.call.mock.calls.map(([input]) => [input.data.appId, input.data.mac, input.data.action])).toEqual([
+    ["cap-player", client.mac, "login"], ["cap-player", client.mac, "save"], ["cap-player", client.mac, "list"],
+  ]);
+  expect(result[0]?.id).toBe("remote");
+});
 it("skips read-only sync for every upload-only app without replacing saved IPTV 4K lists", async () => {
   const existing = { id: "saved", name: "Atual", url: "https://example.com/old", status: "active" as const };
   const client = { ...smarters, appId: "iptv-4k", playlists: [existing] };

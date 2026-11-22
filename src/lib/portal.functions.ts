@@ -6,6 +6,7 @@ import { iboSmartersPortal } from "@/lib/ibo-smarters";
 import { vuPlayerPortal } from "@/lib/vu-player-pro";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAnyFeature } from "@/lib/feature-access";
+import { capLoginFields, isValidDeviceIdentifier } from "@/lib/device-identifier";
 import { extractExpiry, extractMessage, extractPlaylists, extractToken, friendlyPortalError, getDriver, parseAbeExpiry, parseAbeList, isUploadSession, macFor, UPLOAD_SESSION, type PortalDriver } from "@/lib/portal-drivers";
 
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36";
@@ -13,7 +14,7 @@ const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML,
 const input = z.object({
   appId: z.string().min(1).max(60),
   action: z.enum(["captcha", "login", "list", "save", "delete"]),
-  mac: z.string().regex(/^([0-9A-Za-z]{2}:){5}[0-9A-Za-z]{2}$/),
+  mac: z.string().max(36),
   key: z.string().max(200).optional(),
   captcha: z.string().max(40).optional(),
   captchaToken: z.string().max(200).optional(),
@@ -27,6 +28,8 @@ const input = z.object({
   }).optional(),
   playlistId: z.string().max(100).optional(),
   pin: z.string().max(10).optional(),
+}).superRefine((data, ctx) => {
+  if (!isValidDeviceIdentifier(data.appId, data.mac)) ctx.addIssue({ code: "custom", path: ["mac"], message: "MAC ou UUID inválido para este aplicativo." });
 });
 export type PortalInput = z.infer<typeof input>;
 type Input = PortalInput;
@@ -228,7 +231,7 @@ async function abe(d: PortalDriver, data: Input, mac: string) {
   };
   switch (data.action) {
     case "login": {
-      const r = await call(`${h}/login`, { method: "POST", headers: { Origin: h, Referer: `${h}/login` }, urlencoded: { mac_address: mac, device_key: data.key ?? "" }, manual: true });
+      const r = await call(`${h}/login`, { method: "POST", headers: { Origin: h, Referer: `${h}/login` }, urlencoded: data.appId === "cap-player" ? capLoginFields(mac, data.key ?? "") : { mac_address: mac, device_key: data.key ?? "" }, manual: true });
       if (r.status !== 302 || r.location !== "/mylist" || !r.cookies.length) return { ok: false as const, error: "MAC ou Device Key inválidos" };
       const token = r.cookies.join("; ");
       const l = await readList(token).then((x) => x, () => null);
