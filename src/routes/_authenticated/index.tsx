@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import {
   Eye, EyeOff, KeyRound, ListPlus, Monitor, Plus, Search, Trash2, Pencil, RefreshCw, Copy, LogOut,
-  Lock, UserRound, History, UserPlus, Loader2, ExternalLink,
+  Lock, UserRound, History, UserPlus, Loader2, ExternalLink, Share2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +12,7 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PlaylistDialog } from "@/components/PlaylistDialog";
+import { ReplicatePlaylistDialog } from "@/components/ReplicatePlaylistDialog";
 import { APP_CATALOG, enabledApps, findApp, findManualApp } from "@/lib/app-catalog";
 import { AppLogo } from "@/components/AppLogo";
 import { CLIENTS_KEY, groupClients, personKey, type Client, type Playlist } from "@/lib/clients";
@@ -233,6 +234,7 @@ function PlaylistsPage() {
   } : null;
 
   const siblings = session ? clients.filter((c) => c.id !== session.id && personKey(c) === personKey(session)) : [];
+  const otherDevices = session ? clients.filter((c) => c.id !== session.id && !findManualApp(c.appId)) : [];
   async function replicate(p: Playlist, targets: Client[]) {
     let ok = 0; const fails: string[] = [];
     const id = toast.loading(`Enviando "${p.name}" para ${targets.length} aparelho(s)...`);
@@ -383,7 +385,7 @@ function PlaylistsPage() {
           <AnimatePresence mode="wait">
             {session ? (
               <motion.div key={session.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0 }}>
-                <DevicePanel connectionRevision={connectionRevision} client={session} siblings={siblings} onReplicate={replicate} remote={remoteOps} onChange={updateSession} openNewPlaylist={novaPlaylist === true && session.id === clientParam} onDisconnect={() => { setSession(null); setRemote(null); setSelectedClient(""); setSelectedPerson(""); }} />
+                <DevicePanel connectionRevision={connectionRevision} client={session} siblings={siblings} devices={otherDevices} onReplicate={replicate} remote={remoteOps} onChange={updateSession} openNewPlaylist={novaPlaylist === true && session.id === clientParam} onDisconnect={() => { setSession(null); setRemote(null); setSelectedClient(""); setSelectedPerson(""); }} />
               </motion.div>
             ) : (
               <motion.div key="empty" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="flex h-full flex-col items-center justify-center py-8 text-center">
@@ -527,7 +529,7 @@ interface RemoteOps {
   remove: (p: Playlist, pin: string) => Promise<boolean>;
 }
 
-function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote, onChange, onDisconnect, openNewPlaylist = false }: { connectionRevision: number; client: Client; siblings: Client[]; onReplicate: (p: Playlist, targets: Client[]) => Promise<void>; remote: RemoteOps | null; onChange: (c: Client) => void; onDisconnect: () => void; openNewPlaylist?: boolean }) {
+function DevicePanel({ connectionRevision, client, siblings, devices, onReplicate, remote, onChange, onDisconnect, openNewPlaylist = false }: { connectionRevision: number; client: Client; siblings: Client[]; devices: Client[]; onReplicate: (p: Playlist, targets: Client[]) => Promise<void>; remote: RemoteOps | null; onChange: (c: Client) => void; onDisconnect: () => void; openNewPlaylist?: boolean }) {
   const playlistsRef = usePlaylistScroll(connectionRevision);
   const [busy, setBusy] = useState(false);
   const run = async (fn: () => Promise<unknown>) => { setBusy(true); try { await fn(); } finally { setBusy(false); } };
@@ -542,6 +544,7 @@ function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote
       setAdding(true);
     }
   }, [openNewPlaylist, client.id]);
+  const [sharing, setSharing] = useState<Playlist | null>(null);
   const [toDelete, setToDelete] = useState<Playlist | null>(null);
   const [pinTry, setPinTry] = useState("");
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
@@ -596,9 +599,10 @@ function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote
                 </div>
               </div>
               <StatusBadge s={p.pin || p.locked ? "protected" : p.status} />
-              <div className={`col-span-2 grid ${uploadOnly ? "grid-cols-2" : "grid-cols-4"} gap-1.5 sm:flex sm:gap-1`}>
+              <div className={`col-span-2 grid ${uploadOnly ? "grid-cols-3" : "grid-cols-5"} gap-1.5 sm:flex sm:gap-1`}>
                 <IconBtn label="Mostrar URL" onClick={() => setReveal((r) => ({ ...r, [p.id]: !r[p.id] }))}>{reveal[p.id] ? <EyeOff /> : <Eye />}</IconBtn>
                 <IconBtn label="Copiar" onClick={() => { navigator.clipboard.writeText(p.url); toast.success("URL copiada"); }}><Copy /></IconBtn>
+                <IconBtn label="Enviar para outros aparelhos" onClick={() => setSharing(p)}><Share2 /></IconBtn>
                 {!uploadOnly && <IconBtn label="Editar" onClick={() => setEditing(p)}><Pencil /></IconBtn>}
                 {!uploadOnly && <IconBtn label="Excluir" onClick={() => { setPinTry(""); setToDelete(p); }}><Trash2 /></IconBtn>}
               </div>
@@ -608,6 +612,8 @@ function DevicePanel({ connectionRevision, client, siblings, onReplicate, remote
       )}
 
       <PlaylistDialog open={adding || !!editing} initial={editing} onClose={() => { setAdding(false); setEditing(null); }} siblings={siblings} contact={client} onSave={savePlaylist} />
+
+      <ReplicatePlaylistDialog playlist={sharing} devices={devices} onClose={() => setSharing(null)} onSend={(p, targets) => void run(() => onReplicate(p, targets))} />
 
       <Dialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <DialogContent>
