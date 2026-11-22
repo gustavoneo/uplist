@@ -16,6 +16,8 @@ export interface PortalDriver {
   deviceBound?: boolean;
   /** Express portals that require explicit general playlist fields. */
   generalPlaylist?: boolean;
+  /** Login must be confirmed by an authenticated playlist-page read. */
+  confirmPlaylistSession?: boolean;
 }
 
 export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
@@ -45,6 +47,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "iptv-4k": { family: "quick", host: "https://api.iptv-4k.live", macCase: "lower", uploadPage: true },
   "iptv-player": { family: "quick", host: "https://api.iptvplayer.in", macCase: "lower", uploadPage: true, macOnly: true },
   "abe-player": { family: "abe", host: "https://abeplayertv.com", macCase: "lower" },
+  "flixnet-player": { family: "abe", host: "https://flixnettv.com", macCase: "lower", confirmPlaylistSession: true },
   "cap-player": { family: "abe", host: "https://capplayer.com", macCase: "lower", generalPlaylist: true },
   "hd-player": { family: "quick", host: "https://api.hdplayer.live", macCase: "lower", uploadPage: true },
   "iptv-playerio": { family: "quick", host: "https://api.iptvplayer.io", macCase: "lower", uploadPage: true },

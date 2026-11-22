@@ -1,3 +1,8 @@
+# FLIXNET PLAYER integration
+- [x] Inspect official public MAC/Device Key login, reuse the Express-cookie adapter with required session confirmation, fixed host and documented save/delete forms; import the supplied logo without using attached credentials or cookies.
+- [x] 96 focused portal/session regressions pass; preview build OK, supplied logo returns PNG/200 and authenticated temporary entry has no runtime errors. Reported applyAttachedRequirements is absent from current source; no unrelated root changes made.
+- [ ] Verify actual FLIXNET login/send/readback — blocked: temporary account requires WhatsApp confirmation and no authorized test TV was supplied; attached sessions were not reused and real playlists were not changed.
+
 # FLIX PRO PLAYER integration
 - [x] Inspect public official scripts and add device-confirmed login/read/create/edit/delete with asymmetric obfuscation offsets, fixed hosts, existing-PIN edit checks, membership validation and no redirects/write replay; import the supplied logo and reuse the existing catalog identity. Attached device sessions/credentials were not used.
 - [x] 86 focused portal/session regressions passed and preview build OK; reported src/pages/Index.tsx/runAttachedTask is absent from current source. Authenticated temporary entry has no runtime errors; screenshot confirms mandatory WhatsApp gate remains intact.

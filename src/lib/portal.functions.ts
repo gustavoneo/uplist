@@ -236,7 +236,7 @@ async function abe(d: PortalDriver, data: Input, mac: string) {
       if (r.status !== 302 || r.location !== "/mylist" || !r.cookies.length) return { ok: false as const, error: "MAC ou Device Key inválidos" };
       const token = r.cookies.join("; ");
       const l = await readList(token).then((x) => x, () => null);
-      if (d.generalPlaylist && !l) return { ok: false as const, error: "O portal não confirmou a conexão. Conecte novamente." };
+      if ((d.generalPlaylist || d.confirmPlaylistSession) && !l) return { ok: false as const, error: "O portal não confirmou a conexão. Conecte novamente." };
       return { ok: true as const, token, cookie: token, expires: l?.expires ?? null };
     }
     case "list": {
@@ -255,7 +255,7 @@ async function abe(d: PortalDriver, data: Input, mac: string) {
       return { ok: true as const };
     }
     case "delete": {
-      if (d.generalPlaylist && !data.playlistId) return { ok: false as const, error: "Identificador da playlist ausente." };
+      if ((d.generalPlaylist || d.confirmPlaylistSession) && !data.playlistId) return { ok: false as const, error: "Identificador da playlist ausente." };
       const pinError = await checkPin(data.playlistId ?? "");
       if (pinError) return pinError;
       const r = await call(`${h}/deletePlayListUrl`, { method: "DELETE", headers: sess(), manual: true, urlencoded: { playlist_url_id: data.playlistId ?? "" } });

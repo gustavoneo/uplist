@@ -18,6 +18,7 @@ import iboSmartersLogo from "@/assets/ibo-smarters-player-logo.jpg.asset.json";
 import vuPlayerLogo from "@/assets/vu-player-pro.png.asset.json";
 import iptv4kLogo from "@/assets/iptv-4k-logo.png.asset.json";
 import flixProLogo from "@/assets/flix-pro-player.png.asset.json";
+import flixnetLogo from "@/assets/flixnet-player.png.asset.json";
 
 // App catalog supplied by the user (name + logo URL).
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
@@ -279,8 +280,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "flixnet-player",
   "name": "FLIXNET PLAYER",
-  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051607508x501035573975693760/Flixnet%20Player.png",
-  "direct": false
+  "logo": flixnetLogo.url,
+  "direct": true
  },
  {
   "id": "flixtra-player",
