@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { epicPortal } from "@/lib/epic-portal";
+import { flixProPortal } from "@/lib/flix-pro-portal";
 import { ibPlayerPortal } from "@/lib/ib-player-pro";
 import { iboSmartersPortal } from "@/lib/ibo-smarters";
 import { vuPlayerPortal } from "@/lib/vu-player-pro";
@@ -434,6 +435,7 @@ export const portalAction = createServerFn({ method: "POST" })
     if (["list", "save", "delete"].includes(data.action) && !data.token) return { ok: false, error: "Sessão expirada. Conecte novamente." };
     const mac = macFor(driver, data.mac);
     try {
+      if (driver.family === "flix-pro") return await flixProPortal(data, mac, call);
       if (driver.family === "vu") return await vuPlayerPortal(data, mac, call);
       if (driver.family === "ative") return await iboSmartersPortal(data, mac, call);
       if (driver.family === "ib-pro") return await ibPlayerPortal(data, mac, call);

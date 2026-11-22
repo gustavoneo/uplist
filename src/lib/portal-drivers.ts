@@ -1,6 +1,6 @@
 // Browser-safe description of which apps have a direct portal integration.
 
-export type DriverFamily = "mkas" | "bob" | "quick" | "abe" | "epic" | "ib-pro" | "ative" | "vu" | "king";
+export type DriverFamily = "mkas" | "bob" | "quick" | "abe" | "epic" | "ib-pro" | "ative" | "vu" | "king" | "flix-pro";
 
 export interface PortalDriver {
   family: DriverFamily;
@@ -19,6 +19,7 @@ export interface PortalDriver {
 }
 
 export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
+  "flix-pro-player": { family: "flix-pro", host: "https://api.flixproplayer.com", macCase: "lower" },
   "vu-player-pro": { family: "vu", host: "https://vuplayer.pro", macCase: "lower" },
   "ibo-smarters": { family: "ative", host: "https://ativeplay-production-production.up.railway.app", macCase: "upper" },
   "ib-player-pro": { family: "ib-pro", host: "https://api.iboproapp.com", macCase: "lower" },

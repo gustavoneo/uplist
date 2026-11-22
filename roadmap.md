@@ -1,3 +1,8 @@
+# FLIX PRO PLAYER integration
+- [x] Inspect public official scripts and add device-confirmed login/read/create/edit/delete with asymmetric obfuscation offsets, fixed hosts, existing-PIN edit checks, membership validation and no redirects/write replay; import the supplied logo and reuse the existing catalog identity. Attached device sessions/credentials were not used.
+- [x] 86 focused portal/session regressions passed and preview build OK; reported src/pages/Index.tsx/runAttachedTask is absent from current source. Authenticated temporary entry has no runtime errors; screenshot confirms mandatory WhatsApp gate remains intact.
+- [ ] Verify actual signed-in FLIX PRO login/send/readback — blocked: temporary account requires WhatsApp confirmation and no authorized test TV was supplied; no actual TV writes performed.
+
 # CAP PLAYER Windows UUID
 - [x] Add Windows identifier selection to connection and customer forms, validate UUID only for CAP PLAYER and derive the official windows_user login flag from the stored identifier, preserving shared sending/backup flows without schema changes.
 - [x] Reported runAttachedTask is absent from current source; preview build OK and 87 focused regressions pass. Official public login confirms windows_user=on; existing CAP save contract matches the supplied request.
