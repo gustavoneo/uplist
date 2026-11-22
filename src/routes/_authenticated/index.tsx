@@ -225,10 +225,10 @@ function PlaylistsPage() {
       const list = await fetchRemoteList(session, remote.token);
       if (list) updateSession({ ...session, playlists: list.playlists });
     },
-    remove: async (p: Playlist, pin: string) => {
+    remove: async (p: Playlist, pin: string, quiet?: boolean) => {
       const r = await portal(session, { action: "delete", token: remote.token, playlistId: p.id, ...(pin ? { pin } : {}) });
       if (!r.ok) { toast.error("O portal não excluiu a playlist", { description: r.error }); return false; }
-      toast.success("Playlist excluída do aparelho");
+      if (!quiet) toast.success("Playlist excluída do aparelho");
       updateSession({ ...session, playlists: session.playlists.filter((x) => x.id !== p.id) });
       return true;
     },
@@ -527,7 +527,7 @@ interface RemoteOps {
   uploadOnly: boolean;
   refresh: () => Promise<void>;
   save: (p: Playlist, isEdit: boolean) => Promise<void>;
-  remove: (p: Playlist, pin: string) => Promise<boolean>;
+  remove: (p: Playlist, pin: string, quiet?: boolean) => Promise<boolean>;
 }
 
 function DevicePanel({ connectionRevision, client, siblings, devices, onReplicate, remote, onChange, onDisconnect, openNewPlaylist = false }: { connectionRevision: number; client: Client; siblings: Client[]; devices: Client[]; onReplicate: (p: Playlist, targets: Client[]) => Promise<void>; remote: RemoteOps | null; onChange: (c: Client) => void; onDisconnect: () => void; openNewPlaylist?: boolean }) {
@@ -548,7 +548,26 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
   const [sharing, setSharing] = useState<Playlist | null>(null);
   const [toDelete, setToDelete] = useState<Playlist | null>(null);
   const [pinTry, setPinTry] = useState("");
+  const [wipeStep, setWipeStep] = useState<0 | 1 | 2>(0);
   const [reveal, setReveal] = useState<Record<string, boolean>>({});
+
+  /** Deletes every unprotected playlist of this device after two confirmations. PIN-protected lists are skipped. */
+  async function wipeAll() {
+    const removable = client.playlists.filter((p) => !p.pin && !p.locked);
+    const skipped = client.playlists.length - removable.length;
+    let ok = 0; const fails: string[] = [];
+    if (remote) {
+      for (const p of removable) { if (await remote.remove(p, "", true)) ok++; else fails.push(p.name); }
+    } else {
+      onChange({ ...client, playlists: client.playlists.filter((p) => p.pin || p.locked) });
+      ok = removable.length;
+    }
+    const parts = [`${ok} playlist(s) excluída(s)`];
+    if (fails.length) parts.push(`${fails.length} com erro`);
+    if (skipped) parts.push(`${skipped} protegida(s) por PIN mantida(s)`);
+    if (fails.length) toast.warning("Exclusão concluída com falhas", { description: `${parts.join(" · ")}\n${fails.join("\n")}` });
+    else toast.success(parts.join(" · "));
+  }
 
   const savePlaylist = (p: Playlist, targets: Client[] = []) => {
     if (targets.length) void run(async () => { if (remote) await remote.save(p, false); else onChange({ ...client, playlists: [...client.playlists, p] }); await onReplicate(p, targets); });
@@ -584,7 +603,12 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
       </div>
       <div ref={playlistsRef} key={`arrive-${connectionRevision}`} className="playlist-arrive -mx-2 flex rounded-xl px-2 py-1 scroll-mt-[calc(var(--license-banner-height,0px)+6.5rem)] flex-col gap-2 md:scroll-mt-[calc(var(--license-banner-height,0px)+2rem)] sm:flex-row sm:items-center sm:justify-between">
         <h3 className="font-extrabold">Playlists do aparelho ({client.playlists.length})</h3>
-        <Button className="bg-cta h-11 w-full rounded-xl sm:h-9 sm:w-auto text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          {client.playlists.length > 0 && (
+            <Button variant="outline" className="h-11 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive sm:h-9" disabled={busy} onClick={() => setWipeStep(1)}><Trash2 className="h-4 w-4" /> Excluir todas</Button>
+          )}
+          <Button className="bg-cta h-11 rounded-xl sm:h-9 text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
+        </div>
       </div>
 
       {client.playlists.length === 0 ? (
@@ -615,6 +639,35 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
       <PlaylistDialog open={adding || !!editing} initial={editing} onClose={() => { setAdding(false); setEditing(null); }} siblings={siblings} contact={client} onSave={savePlaylist} />
 
       <ReplicatePlaylistDialog playlist={sharing} devices={devices} onClose={() => setSharing(null)} onSend={(p, targets) => void run(() => onReplicate(p, targets))} />
+
+      <Dialog open={wipeStep > 0} onOpenChange={(o) => !o && setWipeStep(0)}>
+        <DialogContent>
+          {wipeStep === 1 ? (
+            <>
+              <DialogHeader><DialogTitle>Excluir TODAS as playlists de "{client.name}"?</DialogTitle></DialogHeader>
+              <p className="text-sm text-muted-foreground">
+                Isso vai apagar as <strong>{client.playlists.length} playlist(s)</strong> deste aparelho{remote ? " e do portal oficial" : ""}.
+                {client.playlists.some((p) => p.pin || p.locked) && " Listas protegidas por PIN serão mantidas."}
+              </p>
+              <DialogFooter>
+                <Button variant="secondary" onClick={() => setWipeStep(0)}>Cancelar</Button>
+                <Button variant="destructive" onClick={() => setWipeStep(2)}>Continuar</Button>
+              </DialogFooter>
+            </>
+          ) : (
+            <>
+              <DialogHeader><DialogTitle>Tem certeza absoluta?</DialogTitle></DialogHeader>
+              <p className="text-sm text-muted-foreground">Esta é a última confirmação. Depois de excluídas, as playlists <strong>não poderão ser recuperadas</strong> por aqui.</p>
+              <DialogFooter>
+                <Button variant="secondary" onClick={() => setWipeStep(1)}>Voltar</Button>
+                <Button variant="destructive" disabled={busy} onClick={() => { const step = wipeStep; setWipeStep(0); if (step === 2) void run(wipeAll); }}>
+                  {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} Sim, excluir tudo
+                </Button>
+              </DialogFooter>
+            </>
+          )}
+        </DialogContent>
+      </Dialog>
 
       <Dialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <DialogContent>
