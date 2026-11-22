@@ -1,8 +1,9 @@
 import { act, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
 
-const mocks = vi.hoisted(() => ({ signup: vi.fn(), signin: vi.fn(), navigate: vi.fn(), google: vi.fn(), profile: vi.fn(), getUser: vi.fn(), claim: vi.fn(), search: "" }));
+const mocks = vi.hoisted(() => ({ signup: vi.fn(), signin: vi.fn(), navigate: vi.fn(), google: vi.fn(), profile: vi.fn(), getUser: vi.fn(), claim: vi.fn(), notify: vi.fn(), search: "" }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/ntfy.functions", () => ({ notifyNewSignup: mocks.notify }));
 vi.mock("@/lib/reseller.functions", () => ({ getResellerProfile: mocks.profile, claimReferral: mocks.claim }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: unknown) => options, useNavigate: () => mocks.navigate, useLocation: () => mocks.search }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { signUp: mocks.signup, signInWithPassword: mocks.signin, getUser: mocks.getUser } } }));
@@ -10,7 +11,7 @@ vi.mock("@/integrations/lovable/index", () => ({ lovable: { auth: { signInWithOA
 import { Route } from "./auth";
 const AuthPage = (Route as unknown as { component: () => React.JSX.Element }).component;
 
-beforeEach(() => { vi.clearAllMocks(); mocks.search = ""; localStorage.clear(); mocks.claim.mockResolvedValue({ linked: true }); mocks.getUser.mockResolvedValue({ data: { user: null } }); mocks.profile.mockResolvedValue({ master: null }); });
+beforeEach(() => { vi.clearAllMocks(); mocks.search = ""; localStorage.clear(); mocks.claim.mockResolvedValue({ linked: true }); mocks.notify.mockResolvedValue({ ok: true }); mocks.getUser.mockResolvedValue({ data: { user: null } }); mocks.profile.mockResolvedValue({ master: null }); });
 
 function signupForm(phone: string) {
   render(<AuthPage />);

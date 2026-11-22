@@ -12,6 +12,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { getResellerProfile } from "@/lib/reseller.functions";
 import { accountEntryPath } from "@/lib/account-entry";
 import { claimReferral } from "@/lib/reseller.functions";
+import { notifyNewSignup } from "@/lib/ntfy.functions";
 import { captureReferral, claimStoredReferral, normalizeReferral, readReferral, referralReturnUrl } from "@/lib/referral";
 
 export const Route = createFileRoute("/auth")({
@@ -96,6 +97,7 @@ function AuthPage() {
         const code = referral || readReferral();
         const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: referralReturnUrl(window.location.origin, code), data: { full_name: fullName.trim().slice(0, 100), phone: digits, ...(code ? { referral_code: code } : {}) } } });
         if (error) throw error;
+        if (data.user?.id) void notifyNewSignup({ data: { userId: data.user.id } }).catch(() => {});
         if (!data.session) toast.success("Conta criada! Confirme pelo link enviado ao seu e-mail.");
         else await enterAccount();
       } else {
