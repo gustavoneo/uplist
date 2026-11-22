@@ -20,6 +20,13 @@ export async function notifyNewClientOnce(userId: string) {
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { data: au } = await supabaseAdmin.auth.admin.getUserById(userId);
     if (!au.user || !isNewAccount(au.user.created_at)) return;
+    const meta = (au.user.user_metadata ?? {}) as Record<string, string>;
+    const [pre, preAcc] = await Promise.all([
+      supabaseAdmin.from("profiles").select("phone").eq("id", userId).maybeSingle(),
+      supabaseAdmin.from("reseller_accounts").select("contact_phone").eq("reseller_id", userId).maybeSingle(),
+    ]);
+    // Wait for the phone (Google signups save it on the mandatory screen) so the alert is complete.
+    if (!pre.data?.phone && !preAcc.data?.contact_phone && !meta["phone"]) return;
     const claim = await supabaseAdmin.from("user_store").upsert({ user_id: userId, key: NTFY_NOTIFIED_KEY, value: { at: new Date().toISOString() } }, { onConflict: "user_id,key", ignoreDuplicates: true }).select("user_id");
     if (claim.error || !claim.data?.length) return;
     const [profile, roles, master, account] = await Promise.all([
@@ -34,7 +41,6 @@ export async function notifyNewClientOnce(userId: string) {
       const m = await supabaseAdmin.from("reseller_masters").select("display_name").eq("id", account.data.master_id).maybeSingle();
       origin = `Indicação de ${m.data?.display_name || "Master"}`;
     }
-    const meta = (au.user.user_metadata ?? {}) as Record<string, string>;
     const phone = profile.data?.phone || account.data?.contact_phone || meta["phone"] || null;
     await sendNtfy("Novo cliente no UpLIST", newClientMessage({ name: meta["full_name"] || meta["name"], email: profile.data?.email ?? au.user.email, phone: phone ? formatPhone(phone) : null, origin }));
   } catch (e) { console.error("ntfy notify failed", e); }

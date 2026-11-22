@@ -1,3 +1,4 @@
+import { notifyNewSignup } from "@/lib/ntfy.functions";
 import { useState } from "react";
 import { Loader2, Smartphone } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -16,6 +17,10 @@ export function ContactPhoneGate({ onDone }: { onDone: () => Promise<unknown> })
     if (!valid) { setMessage(PHONE_INCOMPLETE_MESSAGE); return; }
     setBusy(true); setMessage("");
     const { error } = await supabase.rpc("reseller_set_own_contact_phone", { _phone: phone });
+    if (!error) {
+      const { data: u } = await supabase.auth.getUser();
+      if (u.user) void notifyNewSignup({ data: { userId: u.user.id } }).catch(() => undefined);
+    }
     if (error) { setMessage(error.message || "Não foi possível salvar. Tente novamente."); setBusy(false); return; }
     await onDone();
     setBusy(false);
