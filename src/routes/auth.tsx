@@ -51,6 +51,7 @@ function AuthPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [phone, setPhone] = useState("");
+  const [fullName, setFullName] = useState("");
   const [busy, setBusy] = useState(false);
   const submitting = useRef(false);
   const phoneValid = phoneInput.safeParse({ phone }).success;
@@ -84,6 +85,7 @@ function AuthPage() {
   const submit = async (e: FormEvent) => {
     e.preventDefault();
     if (submitting.current) return;
+    if (mode === "up" && fullName.trim().length < 2) { toast.error("Informe seu nome."); return; }
     if (mode === "up" && !phoneValid) { toast.error("Informe o DDD e o número de telefone."); return; }
     submitting.current = true;
     setBusy(true);
@@ -92,7 +94,7 @@ function AuthPage() {
         const digits = phone.replace(/\D/g, "");
         if (digits.length < 10 || digits.length > 11) { toast.error("Informe o DDD e o número de telefone."); return; }
         const code = referral || readReferral();
-        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: referralReturnUrl(window.location.origin, code), data: { phone: digits, ...(code ? { referral_code: code } : {}) } } });
+        const { data, error } = await supabase.auth.signUp({ email, password, options: { emailRedirectTo: referralReturnUrl(window.location.origin, code), data: { full_name: fullName.trim().slice(0, 100), phone: digits, ...(code ? { referral_code: code } : {}) } } });
         if (error) throw error;
         if (!data.session) toast.success("Conta criada! Confirme pelo link enviado ao seu e-mail.");
         else await enterAccount();
@@ -144,13 +146,14 @@ function AuthPage() {
         </button>
         <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />ou<span className="h-px flex-1 bg-border" /></div>
         <form onSubmit={submit} className="space-y-3">
+          {mode === "up" && <Input required minLength={2} maxLength={100} autoComplete="name" aria-label="Nome completo" placeholder="Nome completo" disabled={busy} value={fullName} onChange={(e) => setFullName(e.target.value)} />}
           <Input type="email" required placeholder="E-mail" value={email} onChange={(e) => setEmail(e.target.value)} />
           {mode === "up" && <>
             <Input type="tel" inputMode="numeric" autoComplete="tel-national" aria-label="WhatsApp com DDD" required maxLength={15} disabled={busy} placeholder="(XX) XXXXX-XXXX" value={phone} onChange={(e) => setPhone(maskVerificationPhone(e.target.value))} />
             {phoneValid && <p className="text-sm font-medium text-primary">Confira seu WhatsApp: {phone}</p>}
           </>}
           <Input type="password" required minLength={6} placeholder="Senha" value={password} onChange={(e) => setPassword(e.target.value)} />
-          <Button type="submit" className="w-full" disabled={busy || (mode === "up" && !phoneValid)} aria-busy={busy}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Aguarde…</> : mode === "in" ? "Entrar" : "Criar conta grátis"}</Button>
+          <Button type="submit" className="w-full" disabled={busy || (mode === "up" && (!phoneValid || fullName.trim().length < 2))} aria-busy={busy}>{busy ? <><Loader2 className="h-4 w-4 animate-spin" /> Aguarde…</> : mode === "in" ? "Entrar" : "Criar conta grátis"}</Button>
         </form>
         <Button type="button" variant="link" disabled={busy} className="mt-4 w-full text-center text-sm text-primary" onClick={() => setMode(mode === "in" ? "up" : "in")}>
           {mode === "in" ? "Não tem conta? Teste grátis por 3 dias" : "Já tem conta? Entrar"}

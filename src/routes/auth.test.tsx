@@ -17,6 +17,7 @@ function signupForm(phone: string) {
   fireEvent.click(screen.getByRole("button", { name: /Não tem conta/ }));
   fireEvent.change(screen.getByPlaceholderText("E-mail"), { target: { value: "example@example.test" } });
   fireEvent.change(screen.getByPlaceholderText("Senha"), { target: { value: "test-only-password" } });
+  fireEvent.change(screen.getByRole("textbox", { name: "Nome completo" }), { target: { value: "Maria Souza" } });
   fireEvent.change(screen.getByRole("textbox", { name: "WhatsApp com DDD" }), { target: { value: phone } });
   const form = screen.getByRole("textbox", { name: "WhatsApp com DDD" }).closest("form");
   if (!form) throw new Error("Missing signup form");
