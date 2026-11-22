@@ -23,7 +23,7 @@ export function ReplicatePlaylistDialog({ playlist, devices, onClose, onSend }: 
       <DialogContent className="max-w-lg">
         <DialogHeader>
           <DialogTitle>Enviar "{playlist?.name}" para outros aparelhos</DialogTitle>
-          <DialogDescription>Escolha os aparelhos que vão receber esta mesma lista.</DialogDescription>
+          <DialogDescription>Escolha os aparelhos deste mesmo cliente que vão receber esta lista. Aparelhos de outros clientes não aparecem aqui.</DialogDescription>
         </DialogHeader>
         <div className="relative">
           <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -34,7 +34,7 @@ export function ReplicatePlaylistDialog({ playlist, devices, onClose, onSend }: 
           Selecionar todos ({shown.length})
         </label>
         <div className="max-h-72 divide-y overflow-y-auto rounded-xl border">
-          {shown.length === 0 ? <p className="p-4 text-center text-sm text-muted-foreground">Nenhum outro aparelho encontrado.</p> : shown.map((c) => (
+          {shown.length === 0 ? <p className="p-4 text-center text-sm text-muted-foreground">Este cliente possui apenas 1 aparelho cadastrado. Vincule outro aparelho a este cliente para poder replicar a lista.</p> : shown.map((c) => (
             <label key={c.id} className="flex cursor-pointer items-center gap-3 p-3">
               <Checkbox checked={picked.has(c.id)} onCheckedChange={() => toggle(c.id)} />
               <div className="min-w-0">

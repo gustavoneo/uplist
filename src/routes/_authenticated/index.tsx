@@ -30,6 +30,7 @@ import { externalPortal, friendlyPortalError, getDriver, isUploadOnlyApp, isUplo
 import type { PortalInput as FullPortalInput } from "@/lib/portal.functions";
 import { queuedPortalAction } from "@/lib/queued-portal";
 import { sendPlaylistTo } from "@/lib/device-session";
+import { replicationTargets } from "@/lib/replication";
 import { usePlaylistScroll } from "@/hooks/use-playlist-scroll";
 
 interface Remote { token: string; expires: string | null }
@@ -234,7 +235,7 @@ function PlaylistsPage() {
   } : null;
 
   const siblings = session ? clients.filter((c) => c.id !== session.id && personKey(c) === personKey(session)) : [];
-  const otherDevices = session ? clients.filter((c) => c.id !== session.id && !findManualApp(c.appId)) : [];
+  const otherDevices = replicationTargets(clients, session);
   async function replicate(p: Playlist, targets: Client[]) {
     let ok = 0; const fails: string[] = [];
     const id = toast.loading(`Enviando "${p.name}" para ${targets.length} aparelho(s)...`);
