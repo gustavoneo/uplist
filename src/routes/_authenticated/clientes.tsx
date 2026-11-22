@@ -18,6 +18,7 @@ import { CLIENTS_KEY, personKey, updateClientDetails, TRIAL_LIMITS, type Client,
 import { directoryInput, legacyDirectory, type DirectoryInput } from "@/lib/client-directory";
 import { readClientDirectory } from "@/lib/client-directory.functions";
 import { formatPhone, relativeTime } from "@/lib/iptv";
+import { deviceLabel } from "@/lib/device-label";
 import { isValidDeviceIdentifier } from "@/lib/device-identifier";
 import { DeviceIdentifierInput } from "@/components/DeviceIdentifierInput";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
@@ -124,7 +125,7 @@ function ClientsPage() {
     try {
       for (const device of g.apps) {
         const full = clients.find((c) => c.id === device.id) ?? device;
-        const label = `${findApp(full.appId)?.name ?? full.appId} · ${full.mac}`;
+        const label = deviceLabel(full);
         try {
           const r = await wipeDevicePlaylists(full);
           removed += r.removed; kept += r.kept; if (r.manual) manual++;
@@ -252,7 +253,7 @@ function ClientsPage() {
                               <Link to="/" search={{ client: c.id }}><ListVideo className="h-4 w-4" /></Link>
                             </Button>
                             <Button disabled={preparing} size="icon" variant="ghost" className="h-8 w-8 rounded-lg" aria-label="Editar aparelho" title="Editar aparelho" onClick={() => void prepare(() => { setEditing(c); setOpen(true); })}><Pencil className="h-3.5 w-3.5" /></Button>
-                            <Button disabled={preparing} size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10" aria-label="Excluir" onClick={() => void prepare(() => setToDelete(c))}><Trash2 className="h-3.5 w-3.5" /></Button>
+                            <Button disabled={preparing} size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10" aria-label={`Excluir ${app.name}`} title={`Excluir ${app.name}`} onClick={() => void prepare(() => setToDelete(c))}><Trash2 className="h-3.5 w-3.5" /></Button>
                             </div>
                           </div>
                           {c.notes && <p className="mt-1.5 line-clamp-2 text-[11px] text-muted-foreground">{c.notes}</p>}
@@ -330,11 +331,11 @@ function ClientsPage() {
 
       <Dialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Excluir o cliente "{toDelete?.name}"?</DialogTitle></DialogHeader>
-          <p className="text-sm text-muted-foreground">As playlists salvas desse cliente também serão apagadas.</p>
+          <DialogHeader><DialogTitle>Excluir o aparelho "{toDelete ? deviceLabel(toDelete) : ""}"?</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">Este aplicativo será removido de {toDelete?.name || "este cliente"} e as playlists salvas nele serão apagadas.</p>
           <DialogFooter>
             <Button variant="secondary" onClick={() => setToDelete(null)}>Cancelar</Button>
-            <Button variant="destructive" onClick={async () => { if (!await setClients((all) => all.filter((x) => x.id !== toDelete?.id))) return; setToDelete(null); toast.success("Cliente excluído"); }}>Excluir</Button>
+            <Button variant="destructive" onClick={async () => { if (!await setClients((all) => all.filter((x) => x.id !== toDelete?.id))) return; setToDelete(null); toast.success("Aparelho excluído"); }}>Excluir</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
