@@ -111,3 +111,28 @@ export async function readPlaylistsFrom(c: Client): Promise<Playlist[] | null> {
   if (!l.ok) throw new Error(l.error);
   return (l.playlists ?? []).map((x) => ({ id: x.id, name: x.name, url: x.url, locked: x.protected, status: x.protected ? "protected" as const : "active" as const, ...(c.playlists.find((y) => y.id === x.id)?.pin ? { pin: c.playlists.find((y) => y.id === x.id)?.pin } : {}) }));
 }
+
+/** Removes every playlist that can be removed safely from one device; PIN-protected lists without a saved PIN are kept. Never retries a delete. */
+export async function wipeDevicePlaylists(c: Client): Promise<{ playlists: Playlist[]; removed: number; kept: number; failed: number; manual: boolean }> {
+  const driver = getDriver(c.appId);
+  const keepLocal = (p: Playlist) => !!(p.locked && !p.pin);
+  if (!driver || driver.uploadPage) {
+    const playlists = c.playlists.filter(keepLocal);
+    return { playlists, removed: c.playlists.length - playlists.length, kept: playlists.length, failed: 0, manual: !!driver };
+  }
+  const token = await autoLogin(c);
+  if (isUploadSession(token)) return { playlists: c.playlists.filter(keepLocal), removed: 0, kept: 0, failed: 0, manual: true };
+  const before = await deviceCall(c, { action: "list", token });
+  if (!before.ok || !before.playlists) throw new Error(before.ok ? "Não foi possível ler as listas" : before.error);
+  let removed = 0, kept = 0, failed = 0;
+  for (const item of before.playlists) {
+    const pin = c.playlists.find((s) => s.id === item.id)?.pin;
+    if (item.protected && !pin) { kept++; continue; }
+    const r = await deviceCall(c, { action: "delete", token, playlistId: item.id, ...(pin ? { pin } : {}) });
+    if (r.ok) removed++; else failed++;
+  }
+  const after = await deviceCall(c, { action: "list", token });
+  const source = after.ok && after.playlists ? after.playlists : before.playlists;
+  const playlists = source.map((x) => ({ id: x.id, name: x.name, url: x.url, locked: x.protected, status: x.protected ? "protected" as const : "active" as const, ...(c.playlists.find((y) => y.id === x.id)?.pin ? { pin: c.playlists.find((y) => y.id === x.id)?.pin } : {}) }));
+  return { playlists, removed, kept, failed, manual: false };
+}

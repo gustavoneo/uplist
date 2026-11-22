@@ -22,7 +22,7 @@ import { isValidDeviceIdentifier } from "@/lib/device-identifier";
 import { DeviceIdentifierInput } from "@/components/DeviceIdentifierInput";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { PlaylistDialog } from "@/components/PlaylistDialog";
-import { sendPlaylistTo, readPlaylistsFrom } from "@/lib/device-session";
+import { sendPlaylistTo, readPlaylistsFrom, wipeDevicePlaylists } from "@/lib/device-session";
 import type { Playlist } from "@/lib/clients";
 import { needsDeviceKey } from "@/lib/portal-drivers";
 import { getResellerProfile } from "@/lib/reseller.functions";
@@ -113,6 +113,32 @@ function ClientsPage() {
   const [personPhone, setPersonPhone] = useState("");
   const [playlistPerson, setPlaylistPerson] = useState<ClientGroup | null>(null);
   const [sending, setSending] = useState(false);
+
+  const [wipe, setWipe] = useState<{ group: ClientGroup; step: 1 | 2 } | null>(null);
+  const [wiping, setWiping] = useState(false);
+  async function wipeGroup(g: ClientGroup) {
+    setWiping(true);
+    const notice = toast.loading(`Apagando listas de ${g.apps.length} aparelho(s)…`);
+    let removed = 0, kept = 0, manual = 0;
+    const errors: string[] = [];
+    try {
+      for (const device of g.apps) {
+        const full = clients.find((c) => c.id === device.id) ?? device;
+        const label = `${findApp(full.appId)?.name ?? full.appId} · ${full.mac}`;
+        try {
+          const r = await wipeDevicePlaylists(full);
+          removed += r.removed; kept += r.kept; if (r.manual) manual++;
+          if (r.failed) errors.push(`${label}: ${r.failed} lista(s) não apagada(s)`);
+          if (!await setClients((all) => all.map((c) => c.id === full.id ? { ...c, playlists: r.playlists } : c))) errors.push(`${label}: não salvo na conta`);
+        } catch (error) { errors.push(`${label}: ${error instanceof Error ? error.message : "falhou"}`); }
+      }
+      const parts = [`${removed} lista(s) apagada(s)`];
+      if (kept) parts.push(`${kept} protegida(s) por PIN mantida(s)`);
+      if (manual) parts.push(`${manual} app(s) só de envio: apague também na TV`);
+      if (errors.length) toast.warning(`Concluído com ${errors.length} erro(s)`, { description: `${parts.join(" · ")}\n${errors.join("\n")}` });
+      else toast.success(parts.join(" · "));
+    } finally { toast.dismiss(notice); setWiping(false); }
+  }
 
   async function sendPlaylist(p: Playlist, targets: Client[] = []) {
     if (!playlistPerson || sending || targets.length === 0) return;
@@ -245,6 +271,9 @@ function ClientsPage() {
                     <Button disabled={preparing} variant="outline" className="h-9 rounded-xl" onClick={() => void prepare(() => { setEditing({ name: g.name, whatsapp: g.whatsapp }); setOpen(true); })}>
                       <Plus className="h-4 w-4" /> Adicionar app
                     </Button>
+                    {total > 0 && <Button disabled={preparing || wiping || sending} variant="outline" className="h-9 rounded-xl border-destructive/40 text-destructive hover:bg-destructive/10 hover:text-destructive sm:col-span-2" onClick={() => void prepare(() => setWipe({ group: g, step: 1 }))}>
+                      {wiping ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} Apagar listas de todos os aparelhos
+                    </Button>}
                   </div>
                 </div>
               );
@@ -281,6 +310,21 @@ function ClientsPage() {
               <Button type="submit">Salvar</Button>
             </DialogFooter>
           </form>
+        </DialogContent>
+      </Dialog>
+
+      <Dialog open={!!wipe} onOpenChange={(o) => !o && setWipe(null)}>
+        <DialogContent>
+          <DialogHeader><DialogTitle>{wipe?.step === 2 ? "Tem certeza absoluta?" : `Apagar as listas de todos os aparelhos de ${wipe?.group.name}?`}</DialogTitle></DialogHeader>
+          <p className="text-sm text-muted-foreground">{wipe?.step === 2
+            ? "Isso não pode ser desfeito. Todos os aparelhos deste cliente ficarão sem lista."
+            : `Serão apagadas as listas de ${wipe?.group.apps.length ?? 0} aparelho(s) deste cliente. Listas protegidas por PIN serão mantidas.`}</p>
+          <DialogFooter>
+            <Button variant="secondary" onClick={() => setWipe(null)}>Cancelar</Button>
+            {wipe?.step === 2
+              ? <Button variant="destructive" onClick={() => { const g = wipe.group; setWipe(null); void wipeGroup(g); }}>Sim, apagar tudo</Button>
+              : <Button variant="destructive" onClick={() => wipe && setWipe({ ...wipe, step: 2 })}>Continuar</Button>}
+          </DialogFooter>
         </DialogContent>
       </Dialog>
 
