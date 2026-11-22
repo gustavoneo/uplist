@@ -252,7 +252,7 @@ function ClientsPage() {
                             <Button asChild size="icon" className="bg-cta h-8 w-8 rounded-lg text-primary-foreground" aria-label="Abrir playlists" title="Abrir playlists">
                               <Link to="/" search={{ client: c.id }}><ListVideo className="h-4 w-4" /></Link>
                             </Button>
-                            <Button disabled={preparing} size="icon" variant="ghost" className="h-8 w-8 rounded-lg" aria-label="Editar aparelho" title="Editar aparelho" onClick={() => void prepare(() => { setEditing(c); setOpen(true); })}><Pencil className="h-3.5 w-3.5" /></Button>
+                            <Button disabled={preparing} size="icon" variant="ghost" className="h-8 w-8 rounded-lg" aria-label="Editar aplicativo" title="Editar aplicativo" onClick={() => void prepare(() => { setEditing(c); setOpen(true); })}><Pencil className="h-3.5 w-3.5" /></Button>
                             <Button disabled={preparing} size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10" aria-label={`Excluir ${app.name}`} title={`Excluir ${app.name}`} onClick={() => void prepare(() => setToDelete(c))}><Trash2 className="h-3.5 w-3.5" /></Button>
                             </div>
                           </div>
@@ -331,11 +331,11 @@ function ClientsPage() {
 
       <Dialog open={!!toDelete} onOpenChange={(o) => !o && setToDelete(null)}>
         <DialogContent>
-          <DialogHeader><DialogTitle>Excluir o aparelho "{toDelete ? deviceLabel(toDelete) : ""}"?</DialogTitle></DialogHeader>
+          <DialogHeader className="items-center text-center"><DialogTitle>Excluir o aplicativo {toDelete ? (findApp(toDelete.appId)?.name ?? toDelete.appId) : ""}?</DialogTitle>{toDelete?.mac && <span className="mt-1 inline-block rounded-md bg-muted px-2 py-0.5 font-mono text-xs font-semibold tracking-wider text-primary">{toDelete.mac.toUpperCase()}</span>}</DialogHeader>
           <p className="text-sm text-muted-foreground">Este aplicativo será removido de {toDelete?.name || "este cliente"} e as playlists salvas nele serão apagadas.</p>
           <DialogFooter>
             <Button variant="secondary" onClick={() => setToDelete(null)}>Cancelar</Button>
-            <Button variant="destructive" onClick={async () => { if (!await setClients((all) => all.filter((x) => x.id !== toDelete?.id))) return; setToDelete(null); toast.success("Aparelho excluído"); }}>Excluir</Button>
+            <Button variant="destructive" onClick={async () => { if (!await setClients((all) => all.filter((x) => x.id !== toDelete?.id))) return; setToDelete(null); toast.success("Aplicativo excluído"); }}>Excluir</Button>
           </DialogFooter>
         </DialogContent>
       </Dialog>
