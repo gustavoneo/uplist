@@ -82,6 +82,9 @@ export const isUploadSession = (token?: string) => !!token && token.startsWith(U
 
 export const getDriver = (appId: string): PortalDriver | undefined => PORTAL_DRIVERS[appId];
 
+/** True when the app has a direct UpLIST playlist integration; new drivers get the store badge automatically. */
+export const hasUplistIntegration = (appId: string): boolean => appId in PORTAL_DRIVERS;
+
 /** Upload-only capabilities are fixed by the app, even without a portal session. */
 export const isUploadOnlyApp = (appId: string): boolean => getDriver(appId)?.uploadPage === true;
 
