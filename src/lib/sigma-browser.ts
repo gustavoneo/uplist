@@ -4,6 +4,7 @@ import { parseServers, parsePackages, parseMigrationItems, parseCustomers, findM
 import { canMoveCustomer } from "./panel-capabilities";
 import { parseTrialServers, pickPlaylistTemplate, parseTrialResult, trialRequest } from "./sigma-trial";
 import type { X3Customer, X3Server } from "./x3";
+import { parseRenewCustomer, parseRenewPackages, parseRenewQuote, parseRenewResult, renewRequest } from "./sigma-renew";
 
 const object = z.record(z.unknown());
 const text = (value: unknown) => value == null ? "" : String(value);
@@ -230,5 +231,21 @@ export const sigmaTrial = {
   playlistText: async (origin: string, token: string, customerId: string) => {
     if (!/^[a-zA-Z0-9_-]{1,160}$/.test(customerId)) return "";
     try { return pickPlaylistTemplate(await callRaw(origin, `/customers/${customerId}/playlist`, token)); } catch { return ""; }
+  },
+};
+
+/** Renewal: reads plus a cost preview; the paid POST /renew runs once after explicit confirmation and is never retried. */
+export const sigmaRenew = {
+  customer: async (origin: string, token: string, customerId: string) =>
+    parseRenewCustomer(await callRaw(origin, `/customers/${identifier.parse(customerId)}`, token)),
+  packages: async (origin: string, token: string, serverId: string) => parseRenewPackages(await callRaw(origin, "/servers", token), serverId),
+  quote: async (origin: string, token: string, input: { customerId: string; package_id: string; connections: number }) => {
+    const b = renewRequest.parse(input);
+    return parseRenewQuote(await callRaw(origin, `/customers/${b.customerId}/calculate-renew-credits`, token, { package_id: b.package_id, connections: b.connections }));
+  },
+  renew: async (origin: string, token: string, input: { customerId: string; package_id: string; connections: number }) => {
+    const b = renewRequest.parse(input);
+    return parseRenewResult(await callRaw(origin, `/customers/${b.customerId}/renew`, token,
+      { package_id: b.package_id, connections: b.connections, reference: "", create_manual_customer_order: false, manual_payment_total: null }), b.customerId);
   },
 };

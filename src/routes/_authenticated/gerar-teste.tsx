@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, Clock, Copy, History, Loader2, MessageCircle, Monitor, Search, Server, Trash2, Zap } from "lucide-react";
+import { CheckCircle2, Clock, RefreshCw, Copy, History, Loader2, MessageCircle, Monitor, Search, Server, Trash2, Zap } from "lucide-react";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { areaAvailable } from "@/lib/admin";
 import { getPanelConnection, prepareSigmaServerChange } from "@/lib/panels.functions";
@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { TrialSendToDevice } from "@/components/TrialSendToDevice";
 import { QuickPanelTrial } from "@/components/QuickPanelTrial";
+import { SigmaRenewDialog } from "@/components/SigmaRenewDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -39,7 +40,7 @@ export const Route = createFileRoute("/_authenticated/gerar-teste")({
   component: GenerateTrial,
 });
 
-type TrialEntry = TrialResult & { id: string; createdAt: string; panel: string; client: string; whatsapp: string; apps: PartnerApp[]; hours: number | null; connections: number };
+type TrialEntry = TrialResult & { id: string; createdAt: string; panel: string; panelId?: string; client: string; whatsapp: string; apps: PartnerApp[]; hours: number | null; connections: number };
 
 function GenerateTrial() {
   const { user } = Route.useRouteContext();
@@ -59,6 +60,8 @@ function GenerateTrial() {
   const [result, setResult] = useState<TrialEntry | null>(null);
   const [history, setHistory] = useCloudStore<TrialEntry[]>("trial-history", []);
   const [serverSearch, setServerSearch] = useState("");
+  const [renewUser, setRenewUser] = useState("");
+  const [renewing, setRenewing] = useState<{ panelId: string } | null>(null);
   const panel = panels.find((p) => p.id === panelId);
   const quick = panel && panel.engine !== "sigma" ? panel : undefined;
   const session = panel && !quick ? sessions[panel.id] : undefined;
@@ -91,7 +94,7 @@ function GenerateTrial() {
       const panelText = r.id ? await sigmaTrial.playlistText(origin, session.token, r.id) : "";
       const source = panelText || (pkg.template ? fillTemplate(pkg.template, { ...base, connections: pkg.connections }) : "");
       const apps = source ? parsePartnerApps(partnerSection(source)) : [];
-      const entry: TrialEntry = { ...base, id: crypto.randomUUID(), createdAt: new Date().toISOString(), panel: panel.name, client: name.trim(), whatsapp: whatsapp.trim(), apps, hours: pkg.hours, connections: pkg.connections };
+      const entry: TrialEntry = { ...base, id: crypto.randomUUID(), createdAt: new Date().toISOString(), panel: panel.name, panelId: panel.id, client: name.trim(), whatsapp: whatsapp.trim(), apps, hours: pkg.hours, connections: pkg.connections };
       setResult(entry);
       setHistory((prev) => [entry, ...prev].slice(0, 20));
       toast.success("Teste gerado");
@@ -108,6 +111,9 @@ function GenerateTrial() {
   const apps = result?.apps ?? [];
   const fullMessage = apps.length ? `${message}\n\n📲 Apps parceiros:\n${apps.map((a) => `• ${a.name} — Código: ${a.code}`).join("\n")}` : message;
   const resetResult = () => setResult(null);
+  const sigmaPanelOf = (h: TrialEntry) => panels.find((p) => p.engine === "sigma" && (h.panelId ? p.id === h.panelId : p.name === h.panel));
+  const renewPanel = renewing ? panels.find((p) => p.id === renewing.panelId) : undefined;
+  const renewSession = renewPanel ? sessions[renewPanel.id] : undefined;
   const shownServers = (servers ?? []).filter((s) => s.name.toLowerCase().includes(serverSearch.trim().toLowerCase()));
   const fmt = (v: string) => { const d = new Date(v); return v && !Number.isNaN(d.getTime()) ? d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"; };
 
@@ -125,6 +131,8 @@ function GenerateTrial() {
         </Select>
       </div>}
     </div>
+
+    {panel && session && !quick && <div className="flex justify-end"><Button variant="outline" onClick={() => { setRenewUser(""); setRenewing({ panelId: panel.id }); }}><RefreshCw className="size-4" />Renovar cliente</Button></div>}
 
     {search.cliente && <p className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">Teste para <strong>{search.cliente}</strong>. Depois de gerar, escolha um app já cadastrado dele ou um app novo para subir a lista.</p>}
     {!panels.length && <p className="text-sm text-muted-foreground">Nenhum painel Sigma, K-Office ou Warez conectado. <Link to="/paineis" className="text-primary underline">Cadastre em Painéis</Link>.</p>}
@@ -192,12 +200,19 @@ function GenerateTrial() {
               <span className="block truncate text-xs text-muted-foreground">{h.server} · {h.pkg} · gerado {fmt(h.createdAt)} · vence {fmt(h.expiresAt)}{h.apps?.length ? ` · ${h.apps.length} apps` : ""}</span>
             </button>
             <div className="flex shrink-0 gap-1">
+              {sigmaPanelOf(h) && sessions[sigmaPanelOf(h)!.id] && h.username && <Button size="sm" variant="outline" onClick={() => {
+                // History keeps its own ID; the dialog resolves the panel customer by exact username.
+                setRenewUser(h.username); setRenewing({ panelId: sigmaPanelOf(h)!.id });
+              }}><RefreshCw className="size-4" />Renovar</Button>}
               <Button size="sm" variant="outline" onClick={() => setResult(h)}>Abrir</Button>
               <Button size="icon" variant="ghost" aria-label="Apagar teste do histórico" onClick={() => setHistory((prev) => prev.filter((x) => x.id !== h.id))}><Trash2 className="size-4" /></Button>
             </div>
           </div>)}
         </div>}
     </section>
+
+    {renewPanel && renewSession && <SigmaRenewDialog key={`${renewPanel.id}:${renewUser}`} open onOpenChange={(o) => { if (!o) { setRenewing(null); setRenewUser(""); } }}
+      panel={renewPanel} token={renewSession.token} initialUsername={renewUser} />}
 
     <Dialog open={!!result} onOpenChange={(o) => { if (!o) resetResult(); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
