@@ -11,10 +11,10 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 
-type Props = { panel: { id: string; name: string; engine: string }; onDone: (r: TrialResult, client: string, phone: string, hours: number) => void };
+type Props = { initialName?: string; initialPhone?: string; panel: { id: string; name: string; engine: string }; onDone: (r: TrialResult, client: string, phone: string, hours: number) => void };
 
 /** Quick test for K-Office (duration only) and Warez (IPTV package + duration). */
-export function QuickPanelTrial({ panel, onDone }: Props) {
+export function QuickPanelTrial({ panel, onDone, initialName = "", initialPhone = "" }: Props) {
   const warez = panel.engine === "warez";
   const progestor = panel.engine === "progestor";
   const createProgestor = useServerFn(createProgestorTrial);
@@ -25,8 +25,8 @@ export function QuickPanelTrial({ panel, onDone }: Props) {
   const [loadError, setLoadError] = useState("");
   const [packageId, setPackageId] = useState("");
   const [hours, setHours] = useState("1");
-  const [name, setName] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
+  const [name, setName] = useState(initialName);
+  const [whatsapp, setWhatsapp] = useState(initialPhone);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {

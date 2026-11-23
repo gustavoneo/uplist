@@ -21,6 +21,10 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_authenticated/gerar-teste")({
+  validateSearch: (s: Record<string, unknown>): { cliente?: string; telefone?: string } => ({
+    ...(typeof s["cliente"] === "string" && s["cliente"] ? { cliente: s["cliente"].slice(0, 120) } : {}),
+    ...(typeof s["telefone"] === "string" && s["telefone"] ? { telefone: s["telefone"].slice(0, 30) } : {}),
+  }),
   beforeLoad: async () => {
     const access = await getAdminAccess();
     if (!areaAvailable("/gerar-teste", access.settings, access.master, access.permissions)) throw redirect({ to: "/" });
@@ -39,6 +43,7 @@ type TrialEntry = TrialResult & { id: string; createdAt: string; panel: string; 
 
 function GenerateTrial() {
   const { user } = Route.useRouteContext();
+  const search = Route.useSearch();
   const query = useSuspenseQuery(queryOptions({ queryKey: ["panel-connection", user.id], queryFn: () => getPanelConnection() }));
   const { sessions } = usePanelSessions();
   const authorize = useServerFn(prepareSigmaServerChange);
@@ -48,8 +53,8 @@ function GenerateTrial() {
   const [loadError, setLoadError] = useState("");
   const [serverId, setServerId] = useState("");
   const [packageId, setPackageId] = useState("");
-  const [name, setName] = useState("");
-  const [whatsapp, setWhatsapp] = useState("");
+  const [name, setName] = useState(search.cliente ?? "");
+  const [whatsapp, setWhatsapp] = useState(search.telefone ?? "");
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<TrialEntry | null>(null);
   const [history, setHistory] = useCloudStore<TrialEntry[]>("trial-history", []);
@@ -121,11 +126,12 @@ function GenerateTrial() {
       </div>}
     </div>
 
+    {search.cliente && <p className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">Teste para <strong>{search.cliente}</strong>. Depois de gerar, escolha um app já cadastrado dele ou um app novo para subir a lista.</p>}
     {!panels.length && <p className="text-sm text-muted-foreground">Nenhum painel Sigma, K-Office ou Warez conectado. <Link to="/paineis" className="text-primary underline">Cadastre em Painéis</Link>.</p>}
     {panel && !quick && !session && <p className="text-sm text-muted-foreground">Conecte este painel em <Link to="/paineis" className="text-primary underline">Painéis</Link> com usuário e senha.</p>}
     {panels.length > 0 && !panel && <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Selecione um painel para ver os servidores.</p>}
 
-    {quick && <QuickPanelTrial key={quick.id} panel={quick} onDone={(r, client, phone, hours) => {
+    {quick && <QuickPanelTrial key={quick.id} panel={quick} initialName={search.cliente ?? ""} initialPhone={search.telefone ?? ""} onDone={(r, client, phone, hours) => {
       const entry: TrialEntry = { ...r, id: crypto.randomUUID(), createdAt: new Date().toISOString(), panel: quick.name, client, whatsapp: phone, apps: [], hours, connections: 1 };
       setResult(entry); setHistory((prev) => [entry, ...prev].slice(0, 20));
     }} />}
