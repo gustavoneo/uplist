@@ -64,6 +64,17 @@ function accountDb(migrated = true) {
 }
 
 describe("complete account backup", () => {
+  it("keeps original trial names in authoritative data and trial history", async () => {
+    const db = accountDb();
+    const names = ["⚡ TITAN PLAY ⚡", "🪒 Razor's 🪒", "🐎 Brasil + TV 🐎"];
+    db.tables['playlists'] = names.map((name, i) => ({ id: `p${i}`, reseller_id: "a", device_id: "d", legacy_id: `trial${i}`, name, url: `https://example.test/trial${i}`, status: "active", pin: null, locked: false }));
+    const history = names.map((server, i) => ({ id: `h${i}`, server }));
+    db.tables['user_store']?.push({ user_id: "a", key: "trial-history", value: history });
+    const out = await collectAccountBackup(db.client, "a");
+    expect(out.clientes[0]?.playlists.map((p) => p.name)).toEqual(names);
+    expect(out.store['trial-history']).toEqual(history);
+    expect(db.writes).toEqual([]);
+  });
   it("uses authoritative clients and DNS while retaining other saved rows", async () => {
     const db = accountDb();
     db.tables['user_store']?.push({ user_id: "a", key: BACKUP_STATUS_KEY, value: { ok: true } });

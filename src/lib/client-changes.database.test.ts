@@ -65,3 +65,12 @@ it("renames a person across multiple apps in a single transaction", async () => 
  await apply([change("two", { name: "Bia Silva" }, { name: "Bia" }), change("three", { name: "Bia Silva" }, { name: "Bia" })]);
  expect((await db.query("SELECT c.name FROM devices d JOIN customers c ON c.id=d.customer_id ORDER BY d.legacy_id")).rows).toEqual([{ name: "Bia Silva" }, { name: "Bia Silva" }]);
 });
+it("stores original trial names and mirrors them without rewriting symbols or punctuation", async () => {
+ const names = ["⚡ TITAN PLAY ⚡", "🪒 Razor's 🪒", "🐎 Brasil + TV 🐎"];
+ await apply([change("two", {}, {}, { playlists: names.map((name, i) => ({ id: `trial-name-${i}`, create: true, before: {}, changes: { name, url: `https://example.test/trial-${i}`, status: "active" } })) })]);
+ const rows = await db.query<{ name: string }>("SELECT name FROM playlists WHERE legacy_id LIKE 'trial-name-%' ORDER BY legacy_id");
+ expect(rows.rows.map((p) => p.name)).toEqual(names);
+ const mirror = await db.query<{ value: { id: string; playlists: { id: string; name: string }[] }[] }>("SELECT value FROM user_store WHERE user_id=$1", [uid]);
+ const mirrored = mirror.rows[0]?.value.find((c) => c.id === "two")?.playlists ?? [];
+ expect(names.map((_, i) => mirrored.find((p) => p.id === `trial-name-${i}`)?.name)).toEqual(names);
+});

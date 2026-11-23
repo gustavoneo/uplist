@@ -454,3 +454,7 @@
 - [x] Vídeo demonstrativo 9:16 (Reels)
 - [x] Vídeos 16:9 e 9:16 (modo celular) sem embaçar, com narração em português
 - [x] Prints 9:16 das telas no modo celular
+
+# Original trial server names
+- [x] Audit trial generation, customer/device playlist dialogs, TV sends/readback, history, storage and backup paths; no additional name stripping found. Inventory: .lovable/reviews/trial-server-name-sweep.md. Existing sent records, permissions and settings unchanged.
+- [x] 123 focused regressions pass, including original names in TV-send payloads/readback, backup/history and the local database mirror; preview build OK. Real authenticated panel generation, TV/provider acceptance and external backup delivery remain unverified; no live sends or data changes performed.

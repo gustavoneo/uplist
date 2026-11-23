@@ -3,9 +3,37 @@ const m = vi.hoisted(() => ({ call: vi.fn(), solve: vi.fn() }));
 vi.mock("@/lib/queued-portal", () => ({ queuedPortalAction: m.call }));
 vi.mock("@/lib/captcha.functions", () => ({ solveCaptcha: m.solve }));
 import { autoLogin, deviceCall, readPlaylistsFrom, sendPlaylistTo, replaceMigratedPlaylistTo, wipeDevicePlaylists } from "./device-session";
+import { trialDraftName, trialListName } from "./sigma-trial";
+import { diffClients } from "./client-changes";
+import { buildBackup, parseBackup } from "./backup";
+import { CLIENTS_KEY } from "./clients";
 beforeEach(() => vi.clearAllMocks());
 const smarters = { id: "tv", name: "Test", appId: "ibo-smarters", mac: "AA:BB:CC:DD:EE:FF", key: "sample-key", lastAccess: 0, playlists: [] };
 const funplay = { ...smarters, appId: "fun-play", mac: "SR:UN:NZ:QM:91:2J" };
+it.each([
+  ["ibo-smarters", "⚡ TITAN PLAY ⚡"], ["ibo-smarters", "🪒 Razor's 🪒"], ["ibo-smarters", "🐎 Brasil + TV 🐎"],
+  ["iptv-4k", "⚡ TITAN PLAY ⚡"], ["iptv-4k", "🪒 Razor's 🪒"], ["iptv-4k", "🐎 Brasil + TV 🐎"],
+])("preserves original trial names through %s send, client changes and backup: %s", async (appId, name) => {
+  const previous = { id: "sent", name: "Anterior", url: "https://example.com/old", status: "active" as const };
+  const client = { ...smarters, appId, playlists: [previous] };
+  const url = "https://example.com/trial";
+  const upload = appId === "iptv-4k";
+  m.call.mockResolvedValueOnce({ ok: true, token: upload ? "upload:sample-key" : "sample-token" }).mockResolvedValueOnce({ ok: true });
+  if (!upload) m.call.mockResolvedValueOnce({ ok: true, playlists: [
+    { ...previous, protected: false }, { id: "remote", name, url, protected: false },
+  ] });
+  expect(trialListName(name)).toBe(name);
+  const playlists = await sendPlaylistTo(client, { id: "draft", name: trialDraftName(name), url, status: "active" });
+  expect(m.call.mock.calls.find(([input]) => input.data.action === "save")?.[0].data.playlist.name).toBe(name);
+  expect(playlists.find((p) => p.url === url)?.name).toBe(name);
+  const saved = { ...client, playlists };
+  const changes = diffClients([client], [saved]);
+  expect(changes[0]?.playlists.find((p) => p.create)?.changes["name"]).toBe(name);
+  const backup = buildBackup([{ key: CLIENTS_KEY, value: [saved] }]);
+  const restored = parseBackup(JSON.parse(JSON.stringify(backup)));
+  expect(restored?.clientes[0]?.playlists.find((p) => p.url === url)?.name).toBe(name);
+  expect(client.playlists).toEqual([previous]);
+});
 it.each(["orion-play", "box-prime", "box-lite", "iptv-play"])("%s sends through the shared flow without remote reads or deleting saved lists", async (appId) => {
   const existing = { id: "saved", name: "Atual", url: "https://example.com/old", status: "active" as const };
   const client = { ...smarters, appId, playlists: [existing] };
