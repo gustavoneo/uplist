@@ -11,8 +11,8 @@ import { Progress } from "@/components/ui/progress";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { useCloudStore as useLocalStore } from "@/hooks/use-cloud-store";
 import { daysUntil, parseM3uUrl, relativeTime } from "@/lib/iptv";
-import { testM3u } from "@/lib/iptv.functions";
-import { testM3uInBrowser } from "@/lib/xtream-test";
+import { loadM3uContent, testM3u } from "@/lib/iptv.functions";
+import { loadM3uContentInBrowser, testM3uInBrowser, type XtreamKind } from "@/lib/xtream-test";
 
 export const Route = createFileRoute("/_authenticated/m3u")({
   head: () => ({
@@ -29,6 +29,9 @@ export const Route = createFileRoute("/_authenticated/m3u")({
 });
 
 type Result = Extract<Awaited<ReturnType<typeof testM3u>>, { ok: true }>;
+type Section = Result["live"];
+type ContentState = Partial<Record<XtreamKind, Section | "loading" | "error">>;
+const KINDS: XtreamKind[] = ["live", "vod", "series"];
 interface HistoryItem { id: string; label?: string | undefined; host: string; username: string; password: string; live: number; vod: number; series: number; at: number }
 
 const STEPS = ["Conectando ao servidor...", "Autenticando credenciais...", "Carregando categorias...", "Mapeando canais, filmes e séries..."];
@@ -43,6 +46,23 @@ function M3uPage() {
   const [step, setStep] = useState(0);
   const [result, setResult] = useState<Result | null>(null);
   const [elapsed, setElapsed] = useState(0);
+  const [content, setContent] = useState<ContentState>({});
+  const contentRun = useRef(0);
+
+  /** Starts only after a successful test, one section at a time, so it never slows the test itself. */
+  async function loadContent(creds: { host: string; username: string; password: string }) {
+    const id = ++contentRun.current;
+    setContent({ live: "loading", vod: "loading", series: "loading" });
+    for (const kind of KINDS) {
+      let r: Awaited<ReturnType<typeof loadM3uContent>>;
+      try {
+        r = await loadM3uContent({ data: { ...creds, kind } });
+        if (!r.ok && r.browserFallback) r = await loadM3uContentInBrowser(creds, kind);
+      } catch { r = { ok: false as const, browserFallback: false, error: "" }; }
+      if (contentRun.current !== id) return;
+      setContent((c) => ({ ...c, [kind]: r.ok ? r.data : "error" }));
+    }
+  }
   const [history, setHistory] = useLocalStore<HistoryItem[]>("toolpro.history", []);
   const resultRef = useRef<HTMLDivElement>(null);
   const runLock = useRef(false);
@@ -80,6 +100,8 @@ function M3uPage() {
     runLock.current = true;
     setRunning(true);
     setResult(null);
+    contentRun.current++;
+    setContent({});
     try {
       const t0 = performance.now();
       let r = await testM3u({ data: { host: h, username: u, password: p } });
@@ -92,6 +114,7 @@ function M3uPage() {
       }
       setElapsed(performance.now() - t0);
       setResult(r);
+      void loadContent({ host: h, username: u, password: p });
       toast.success("Linha testada com sucesso", r.partial ? { description: "Parte do catálogo não respondeu; os dados da conta estão corretos." } : undefined);
       setHistory((all) => [{ id: crypto.randomUUID(), label: l || undefined, host: h, username: u, password: p, live: r.live.total, vod: r.vod.total, series: r.series.total, at: Date.now() },
         ...all.filter((x) => !(x.host === h && x.username === u))].slice(0, 10));
@@ -160,7 +183,7 @@ function M3uPage() {
         )}
       </AnimatePresence>
 
-      {result && <div ref={resultRef} className="scroll-mt-24"><ResultView r={result} ms={elapsed} /></div>}
+      {result && <div ref={resultRef} className="scroll-mt-24"><ResultView r={result} ms={elapsed} content={content} /></div>}
 
       <section className="panel p-5 md:p-6">
         <div className="mb-4 flex items-center gap-2">
@@ -219,7 +242,7 @@ function Chip({ children }: { children: React.ReactNode }) {
   return <span className="rounded-full bg-field px-2.5 py-1 text-foreground/80">{children}</span>;
 }
 
-function ResultView({ r, ms }: { r: Result; ms: number }) {
+function ResultView({ r, ms, content }: { r: Result; ms: number; content: ContentState }) {
   const days = daysUntil(r.account.expDate);
   const st = r.account.status.toLowerCase();
   const active = st === "active";
@@ -299,7 +322,7 @@ function ResultView({ r, ms }: { r: Result; ms: number }) {
           )}
         </div>
       </div>
-      <Explorer r={r} />
+      <Explorer r={r} content={content} />
     </motion.div>
   );
 }
@@ -318,13 +341,15 @@ function Row({ k, v }: { k: string; v: string }) {
   return <div className="flex justify-between gap-4 border-t py-2 text-sm first-of-type:border-t-0"><span className="text-muted-foreground">{k}</span><span className="truncate font-mono">{v}</span></div>;
 }
 
-function Explorer({ r }: { r: Result }) {
+function Explorer({ r, content }: { r: Result; content: ContentState }) {
   const [tab, setTab] = useState<"live" | "vod" | "series">("live");
   const [cat, setCat] = useState<string | null>(null);
   const [q, setQ] = useState("");
   const [dq, setDq] = useState("");
   useEffect(() => { const t = setTimeout(() => setDq(q.toLowerCase()), 250); return () => clearTimeout(t); }, [q]);
-  const data = r[tab];
+  const loaded = content[tab];
+  const full = typeof loaded === "object" ? loaded : null;
+  const data = full ?? r[tab];
   const items = useMemo(() => data.items.filter((i) => (!cat || i.category === cat) && (!dq || i.name.toLowerCase().includes(dq))).slice(0, 300), [data, cat, dq]);
   return (
     <div className="panel p-5">
@@ -343,8 +368,10 @@ function Explorer({ r }: { r: Result }) {
           {data.categories.map((c) => <CatBtn key={c.id} active={cat === c.name} onClick={() => setCat(c.name)} name={c.name} count={c.count} />)}
         </div>
         <div className="max-h-96 overflow-auto rounded-xl border bg-card">
-          {data.total > data.items.length && <p className="border-b px-3 py-2 text-xs text-muted-foreground">Catálogo grande: mostrando os primeiros {data.items.length.toLocaleString("pt-BR")} de {data.total.toLocaleString("pt-BR")} itens na busca.</p>}
-          {items.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">Nada encontrado.</p> : items.map((i) => (
+          {loaded === "loading" && <p className="flex items-center gap-2 border-b px-3 py-2 text-xs font-semibold text-primary"><Loader2 className="h-3.5 w-3.5 animate-spin" /> Lista aprovada. Carregando todo o conteúdo para busca...</p>}
+          {loaded === "error" && <p className="border-b px-3 py-2 text-xs text-destructive">Não foi possível carregar todo o conteúdo desta aba. O teste da lista continua válido.</p>}
+          {full && data.total > data.items.length && <p className="border-b px-3 py-2 text-xs text-muted-foreground">Catálogo grande: mostrando os primeiros {data.items.length.toLocaleString("pt-BR")} de {data.total.toLocaleString("pt-BR")} itens na busca.</p>}
+          {items.length === 0 && loaded === "loading" ? null : items.length === 0 ? <p className="p-6 text-center text-sm text-muted-foreground">Nada encontrado.</p> : items.map((i) => (
             <div key={`${i.id}-${i.name}`} className="flex items-center gap-3 border-b px-3 py-2 text-sm transition-colors last:border-b-0 hover:bg-field">
               <span className="w-16 shrink-0 font-mono text-xs text-muted-foreground">#{i.id}</span>
               <span className="flex-1 truncate">{i.name}</span>

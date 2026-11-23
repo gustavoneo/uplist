@@ -2,7 +2,7 @@ import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAnyFeature } from "./feature-access";
 import { z } from "zod";
-import { readXtream } from "@/lib/xtream-test";
+import { readXtream, readXtreamContent } from "@/lib/xtream-test";
 import { isAllowedProxyHost, isBlockedHostname, normalizeHost } from "@/lib/iptv";
 
 export const testM3u = createServerFn({ method: "POST" })
@@ -25,7 +25,23 @@ export const testM3u = createServerFn({ method: "POST" })
     }
     return readXtream(data, (input, init) => fetch(input, {
       ...init, headers: { "User-Agent": "IPTVSmartersPlayer" }, redirect: "manual",
-    }));
+    }), 0);
+  });
+
+/** Second step after a successful test: loads one full catalog section (channels, movies or series). */
+export const loadM3uContent = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((d: unknown) =>
+    z.object({ host: z.string().min(3).max(300), username: z.string().min(1).max(200), password: z.string().min(1).max(200), kind: z.enum(["live", "vod", "series"]) }).parse(d),
+  )
+  .handler(async ({ data, context }) => {
+    await assertAnyFeature(context.supabase, ["m3u"]);
+    let url: URL;
+    try { url = new URL(normalizeHost(data.host)); } catch { return { ok: false as const, browserFallback: false, error: "Endereço do servidor inválido." }; }
+    if (isBlockedHostname(url.hostname) || !['http:', 'https:'].includes(url.protocol) || url.username || url.password) {
+      return { ok: false as const, browserFallback: false, error: "Endereço do servidor inválido." };
+    }
+    return readXtreamContent(data, data.kind, (input, init) => fetch(input, { ...init, headers: { "User-Agent": "IPTVSmartersPlayer" }, redirect: "manual" }));
   });
 
 export const playlistProxy = createServerFn({ method: "POST" })

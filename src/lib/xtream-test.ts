@@ -1,6 +1,15 @@
 import { isBlockedHostname, normalizeHost, type XtreamCreds } from "./iptv";
 import { scanXtreamStream, summarize, type ScanResult } from "./xtream-scan";
 
+export type XtreamKind = 'live' | 'vod' | 'series';
+/** Full-content reads run only after a successful test; this cap keeps very large catalogs within browser memory. */
+export const FULL_CONTENT_LIMIT = 150_000;
+const KIND_ACTIONS: Record<XtreamKind, { cats: string; streams: string; key: string }> = {
+  live: { cats: 'get_live_categories', streams: 'get_live_streams', key: 'stream_id' },
+  vod: { cats: 'get_vod_categories', streams: 'get_vod_streams', key: 'stream_id' },
+  series: { cats: 'get_series_categories', streams: 'get_series', key: 'series_id' },
+};
+
 class XtreamHttpError extends Error {
   constructor(public status: number) { super(`HTTP ${status}`); }
 }
@@ -23,7 +32,7 @@ export function isXtreamTransportFailure(error: unknown) {
   return error instanceof TypeError || (typeof error === 'object' && error !== null && 'name' in error && error.name === 'AbortError');
 }
 
-export async function readXtream(data: XtreamCreds, request: typeof fetch) {
+export async function readXtream(data: XtreamCreds, request: typeof fetch, itemLimit?: number) {
   const url = new URL(normalizeHost(data.host));
   const base = new URL('/player_api.php', url.origin);
   base.searchParams.set('username', data.username);
@@ -53,7 +62,7 @@ export async function readXtream(data: XtreamCreds, request: typeof fetch) {
       try { return await (await response(action)).json(); } catch { return []; }
     };
     const scan = async (action: string, key: string) => {
-      try { return await scanXtreamStream((await response(action)).body, key); } catch { return null; }
+      try { return await scanXtreamStream((await response(action)).body, key, itemLimit); } catch { return null; }
     };
     const lc = await categories('get_live_categories');
     const vc = await categories('get_vod_categories');
@@ -73,10 +82,44 @@ export async function readXtream(data: XtreamCreds, request: typeof fetch) {
   } finally { clearTimeout(timer); }
 }
 
+/** Reads one complete catalog section after the line was already tested successfully. */
+export async function readXtreamContent(data: XtreamCreds, kind: XtreamKind, request: typeof fetch) {
+  const url = new URL(normalizeHost(data.host));
+  const base = new URL('/player_api.php', url.origin);
+  base.searchParams.set('username', data.username);
+  base.searchParams.set('password', data.password);
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), 120_000);
+  const get = async (action: string) => {
+    const target = new URL(base);
+    target.searchParams.set('action', action);
+    const res = await request(target.href, { signal: ctrl.signal });
+    if (!res.ok) { await res.body?.cancel(); throw new XtreamHttpError(res.status); }
+    return res;
+  };
+  const a = KIND_ACTIONS[kind];
+  try {
+    let cats: unknown = [];
+    try { cats = await (await get(a.cats)).json(); } catch { cats = []; }
+    const scan = await scanXtreamStream((await get(a.streams)).body, a.key, FULL_CONTENT_LIMIT);
+    return { ok: true as const, data: summarize(scan, cats) };
+  } catch (error) {
+    return { ok: false as const, browserFallback: isXtreamTransportFailure(error), error: ctrl.signal.aborted ? 'Tempo esgotado ao carregar o conteúdo.' : 'Não foi possível carregar o conteúdo completo.' };
+  } finally { clearTimeout(timer); }
+}
+
+const browserFetch: typeof fetch = (input, init) => fetch(input, { ...init, mode: 'cors', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' });
+
+/** Called only after the authenticated server content read admits this operation and reports a transport failure. */
+export async function loadM3uContentInBrowser(data: XtreamCreds, kind: XtreamKind) {
+  try { return await readXtreamContent({ ...data, host: browserXtreamHost(data.host) }, kind, browserFetch); }
+  catch { return { ok: false as const, browserFallback: false, error: 'Não foi possível carregar o conteúdo pela conexão direta.' }; }
+}
+
 /** Called only after the authenticated server test admits this operation. */
 export async function testM3uInBrowser(data: XtreamCreds) {
   try {
-    const result = await readXtream({ ...data, host: browserXtreamHost(data.host) }, (input, init) => fetch(input, { ...init, mode: 'cors', credentials: 'omit', redirect: 'error', referrerPolicy: 'no-referrer' }));
+    const result = await readXtream({ ...data, host: browserXtreamHost(data.host) }, browserFetch, 0);
     if (!result.ok && result.browserFallback) return { ...result, error: 'O servidor da lista também não respondeu pela conexão direta HTTPS.' };
     return result;
   } catch {
