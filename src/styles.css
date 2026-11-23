@@ -992,3 +992,16 @@
   .network-shell .credit-performance-chart .flex { flex-wrap: wrap; }
   .network-workspace > header > div:last-child > button:not([aria-label]) { padding-inline: 10px; font-size: 12px; }
 }
+
+/* Readable destructive action (filled soft red) in both themes. */
+@utility danger-soft {
+  border-color: color-mix(in oklab, var(--destructive) 55%, transparent) !important;
+  background-color: color-mix(in oklab, var(--destructive) 14%, transparent) !important;
+  color: color-mix(in oklab, var(--destructive) 55%, var(--foreground)) !important;
+  font-weight: 700 !important;
+  &:hover {
+    background-color: var(--destructive) !important;
+    border-color: var(--destructive) !important;
+    color: var(--destructive-foreground) !important;
+  }
+}
