@@ -9,7 +9,7 @@ import { areaAvailable } from "@/lib/admin";
 import { getPanelConnection, prepareSigmaServerChange } from "@/lib/panels.functions";
 import { panelCanTrySigma } from "@/lib/panels";
 import { sigmaTrial } from "@/lib/sigma-browser";
-import { fillTemplate, parsePartnerApps, partnerSection, trialMessage, type PartnerApp, type TrialResult, type TrialServer } from "@/lib/sigma-trial";
+import { fillTemplate, parsePartnerApps, partnerSection, trialMessage, trialServerName, type PartnerApp, type TrialResult, type TrialServer } from "@/lib/sigma-trial";
 import { usePanelSessions } from "@/components/PanelSessions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -91,7 +91,7 @@ function GenerateTrial() {
         ...(pkg.hours ? { trial_hours: pkg.hours } : {}),
         ...(name.trim() ? { name: name.trim() } : {}), ...(whatsapp.trim() ? { whatsapp } : {}),
       });
-      const base = { ...r, server: r.server || server.name, pkg: r.pkg || pkg.name };
+      const base = { ...r, server: trialServerName(server.name), pkg: r.pkg || pkg.name };
       const panelText = r.id ? await sigmaTrial.playlistText(origin, session.token, r.id) : "";
       const source = panelText || (pkg.template ? fillTemplate(pkg.template, { ...base, connections: pkg.connections }) : "");
       const apps = source ? parsePartnerApps(partnerSection(source)) : [];
@@ -252,7 +252,7 @@ function GenerateTrial() {
             </div>
             <p className="break-all rounded-lg bg-background p-2.5 font-mono text-xs leading-relaxed">{result.m3u}</p>
           </div>}
-          <TrialSendToDevice key={result.id} listName={`${result.client || "Teste"} - ${result.server}`.slice(0, 80)} url={result.m3u} initialName={result.client} initialPhone={result.whatsapp} />
+          <TrialSendToDevice key={result.id} listName={result.server || result.panel} url={result.m3u} initialName={result.client} initialPhone={result.whatsapp} />
           {apps.length > 0 && <div className="space-y-2">
             <h3 className="flex items-center gap-2 text-sm font-bold"><span className="h-4 w-1 rounded-full bg-cta" />Apps parceiros <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{apps.length}</span></h3>
             <div className="grid gap-2 sm:grid-cols-2">

@@ -1,5 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { parseTrialResult, parseTrialServers, trialMessage } from "./sigma-trial";
+import { parseTrialResult, parseTrialServers, trialMessage, trialServerName, trialListName } from "./sigma-trial";
+
+describe("generated trial server names", () => {
+  it("keeps only the server identity and preserves its display artwork", () => {
+    expect(trialServerName("🛡️P2 Ultimate🛡️ (SERVIDOR NOVO)")).toBe("🛡️P2 Ultimate🛡️");
+    expect(trialServerName("CineHUB")).toBe("CineHUB");
+  });
+  it("adapts the server identity for TV apps without appending panel annotations", () => {
+    expect(trialListName("🛡️P2 Ultimate🛡️ (SERVIDOR NOVO)")).toBe("P2 Ultimate");
+    expect(trialListName("Servidor Á Premium com um nome muito comprido")).toBe("Servidor A Premium com um nome");
+  });
+});
 
 describe("sigma trial", () => {
   it("keeps only trial packages and drops servers without them", () => {

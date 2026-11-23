@@ -15,6 +15,17 @@ const list = (j: unknown): Obj[] => {
 export type TrialPackage = { id: string; name: string; hours: number | null; connections: number; template: string };
 export type TrialServer = { id: string; name: string; packages: TrialPackage[] };
 
+/** Removes trailing panel annotations without discarding the server's name or emoji. */
+export function trialServerName(name: string): string {
+  const original = name.trim();
+  return original.replace(/(?:\s*\([^()]*\))+\s*$/u, "").trim() || original;
+}
+
+/** TV apps accept a restricted name of at most 30 characters. */
+export function trialListName(name: string): string {
+  return trialServerName(name).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ._-]/g, "").replace(/\s+/g, " ").trim().slice(0, 30).trim();
+}
+
 /** Keeps only packages the panel marks as trials (is_trial YES). */
 export function parseTrialServers(reply: unknown): TrialServer[] {
   return list(reply).map((server) => ({

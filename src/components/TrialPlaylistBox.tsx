@@ -6,7 +6,7 @@ import { Loader2, Zap } from "lucide-react";
 import { getPanelConnection, prepareSigmaServerChange } from "@/lib/panels.functions";
 import { panelCanTrySigma } from "@/lib/panels";
 import { sigmaTrial } from "@/lib/sigma-browser";
-import type { TrialResult, TrialServer } from "@/lib/sigma-trial";
+import { trialServerName, type TrialResult, type TrialServer } from "@/lib/sigma-trial";
 import { usePanelSessions } from "@/components/PanelSessions";
 import { QuickPanelTrial } from "@/components/QuickPanelTrial";
 import { cleanListName } from "@/components/TrialSendToDevice";
@@ -69,7 +69,7 @@ function TrialPicker({ clientName, clientPhone, onGenerated }: Props) {
         ...(pkg.hours ? { trial_hours: pkg.hours } : {}),
         ...(clientName.trim() ? { name: clientName.trim() } : {}), ...(clientPhone.trim() ? { whatsapp: clientPhone } : {}),
       });
-      finish({ ...r, server: r.server || server.name, pkg: r.pkg || pkg.name }, panel.name, pkg.hours, pkg.connections);
+      finish({ ...r, server: trialServerName(server.name), pkg: r.pkg || pkg.name }, panel.name, pkg.hours, pkg.connections);
     } catch (e) {
       // Never retried automatically: the panel may already have created the test.
       toast.error(e instanceof Error ? e.message : "Falha ao gerar o teste. Confira no painel antes de tentar de novo.");
@@ -92,7 +92,7 @@ function TrialPicker({ clientName, clientPhone, onGenerated }: Props) {
       : !servers.length ? <p className="text-sm text-muted-foreground">Este painel não tem pacotes de teste.</p>
       : <>
         <div className="space-y-1"><Label>Servidor</Label>
-          <Select value={serverId} onValueChange={(v) => { setServerId(v); const s = servers.find((x) => x.id === v); setPackageId(s?.packages.length === 1 ? s.packages[0]!.id : ""); }}>
+          <Select value={serverId} onValueChange={(v) => { setServerId(v); const s = servers.find((x) => x.id === v); setPackageId(s?.packages.length === 1 ? s.packages[0]?.id ?? "" : ""); }}>
             <SelectTrigger><SelectValue placeholder="Selecione o servidor" /></SelectTrigger>
             <SelectContent className="max-h-72">{servers.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
           </Select></div>

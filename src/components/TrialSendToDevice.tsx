@@ -8,6 +8,7 @@ import { hasUplistIntegration, needsDeviceKey } from "@/lib/portal-drivers";
 import { isValidDeviceIdentifier } from "@/lib/device-identifier";
 import { formatMac, formatPhone } from "@/lib/iptv";
 import { sendPlaylistTo } from "@/lib/device-session";
+import { trialListName } from "@/lib/sigma-trial";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -17,7 +18,7 @@ const NEW = "__new__";
 
 /** Removes symbols/emoji many TV apps reject and fits their 30-character name limit. */
 export function cleanListName(name: string) {
-  return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ._-]/g, "").replace(/\s+/g, " ").trim().slice(0, 30).trim();
+  return trialListName(name);
 }
 
 /** Sends a generated test list to a TV app, reusing the customer found by phone or creating one. */
