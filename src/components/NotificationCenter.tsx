@@ -10,7 +10,7 @@ import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 type Item = { id: string; kind: "notice" | "signup"; title: string; body: string; at: string | null };
-type Ctx = { items: Item[]; unread: number; isRead: (id: string) => boolean; markRead: (ids: string[]) => void; remove: (ids: string[]) => void };
+type Ctx = { items: Item[]; unread: number; isRead: (id: string) => boolean; markRead: (ids: string[]) => void; remove: (ids: string[]) => void; openNotice: (id: string) => void };
 const NotificationContext = createContext<Ctx | null>(null);
 
 // Announcement ids keep the legacy read-list format; signups are prefixed so they never collide.
@@ -25,6 +25,7 @@ export function NotificationProvider({ userId, children }: { userId: string; chi
   const [readList, setRead, readReady] = useCloudStore<string[]>("uplist.dismissed-announcements", []);
   const [deletedList, setDeleted, deletedReady] = useCloudStore<string[]>("uplist.deleted-notifications", []);
   const [closed, setClosed] = useState<string[]>([]);
+  const [viewing, setViewing] = useState<string | null>(null);
   const read = Array.isArray(readList) ? readList : [];
   const deleted = Array.isArray(deletedList) ? deletedList : [];
   const items = useMemo<Item[]>(() => [
@@ -37,10 +38,12 @@ export function NotificationProvider({ userId, children }: { userId: string; chi
   const markRead = (ids: string[]) => setRead([...read.filter((id) => !ids.includes(id)), ...ids].slice(-400));
   const remove = (ids: string[]) => { setDeleted([...deleted.filter((id) => !ids.includes(id)), ...ids].slice(-400)); markRead(ids); };
   const pending = ready ? items.filter((i) => i.kind === "notice" && !isRead(i.id) && !closed.includes(i.id)) : [];
-  const popup = pending[0];
-  const close = () => popup && setClosed((c) => [...c, popup.id]);
+  const viewed = viewing ? items.find((i) => i.id === viewing && i.kind === "notice") : undefined;
+  const popup = viewed ?? pending[0];
+  const close = () => { if (viewed) { setViewing(null); return; } if (popup) setClosed((c) => [...c, popup.id]); };
+  const openNotice = (id: string) => setViewing(id);
   return (
-    <NotificationContext.Provider value={{ items, unread, isRead, markRead, remove }}>
+    <NotificationContext.Provider value={{ items, unread, isRead, markRead, remove, openNotice }}>
       {children}
       {popup && (
         <Dialog open onOpenChange={(o) => { if (!o) close(); }}>
@@ -48,12 +51,12 @@ export function NotificationProvider({ userId, children }: { userId: string; chi
             <DialogHeader>
               <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary"><Megaphone className="h-6 w-6" /></div>
               <DialogTitle className="break-words text-center">{popup.title}</DialogTitle>
-              <DialogDescription className="text-center text-xs">{pending.length > 1 ? `Comunicado · mais ${pending.length - 1} não lido(s)` : "Comunicado"}</DialogDescription>
+              <DialogDescription className="text-center text-xs">{!viewed && pending.length > 1 ? `Comunicado · mais ${pending.length - 1} não lido(s)` : "Comunicado"}</DialogDescription>
             </DialogHeader>
             <p className="max-h-[50vh] overflow-y-auto whitespace-pre-wrap break-words text-sm leading-relaxed">{popup.body}</p>
             <DialogFooter className="gap-2 sm:gap-2">
               <Button type="button" variant="outline" onClick={close}>Fechar</Button>
-              <Button type="button" onClick={() => { markRead([popup.id]); close(); }}><CheckCheck className="h-4 w-4" /> Marcar como lido</Button>
+              {!isRead(popup.id) && <Button type="button" onClick={() => { markRead([popup.id]); close(); }}><CheckCheck className="h-4 w-4" /> Marcar como lido</Button>}
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -66,7 +69,7 @@ export function NotificationBell({ className = "" }: { className?: string }) {
   const ctx = useContext(NotificationContext);
   const [open, setOpen] = useState(false);
   if (!ctx) return null;
-  const { items, unread, isRead, markRead, remove } = ctx;
+  const { items, unread, isRead, markRead, remove, openNotice } = ctx;
   return (
     <Popover open={open} onOpenChange={setOpen}>
       <PopoverTrigger asChild>
@@ -93,12 +96,17 @@ export function NotificationBell({ className = "" }: { className?: string }) {
                 <div className="mt-0.5 grid h-8 w-8 shrink-0 place-items-center rounded-full bg-primary/15 text-primary"><Icon className="h-4 w-4" /></div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-start gap-2">
-                    <p className={`min-w-0 flex-1 break-words text-sm ${unreadItem ? "font-bold" : "font-medium"}`}>{i.title}</p>
+                    {i.kind === "notice" ? (
+                      <button type="button" className={`min-w-0 flex-1 break-words text-left text-sm hover:underline ${unreadItem ? "font-bold" : "font-medium"}`} onClick={() => { setOpen(false); openNotice(i.id); }}>{i.title}</button>
+                    ) : (
+                      <p className={`min-w-0 flex-1 break-words text-sm ${unreadItem ? "font-bold" : "font-medium"}`}>{i.title}</p>
+                    )}
                     {unreadItem && <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-primary" aria-label="Não lida" />}
                   </div>
                   <p className="mt-0.5 line-clamp-4 whitespace-pre-wrap break-words text-xs text-muted-foreground">{i.body}</p>
                   <div className="mt-1.5 flex items-center gap-3 text-[11px] text-muted-foreground">
                     {i.at && <span>{when(i.at)}</span>}
+                    {i.kind === "notice" && <button type="button" className="font-semibold text-primary hover:underline" onClick={() => { setOpen(false); openNotice(i.id); }}>Ler</button>}
                     {unreadItem && <button type="button" className="font-semibold text-primary hover:underline" onClick={() => markRead([i.id])}>Marcar como lida</button>}
                     <button type="button" className="ml-auto inline-flex items-center gap-1 hover:text-destructive" aria-label="Excluir notificação" onClick={() => remove([i.id])}><Trash2 className="h-3 w-3" /> Excluir</button>
                   </div>
