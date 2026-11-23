@@ -3,7 +3,8 @@ import { useEffect, useMemo, useState } from "react";
 import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2, RefreshCw, ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -262,7 +263,21 @@ function ClientsPage() {
                     })}
                   </div>
                   <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
-                    <span className="flex w-full items-center gap-1.5 text-xs text-muted-foreground sm:col-span-2"><Layers className="h-3.5 w-3.5 text-primary" /> {total} {total === 1 ? "lista" : "listas"} no total</span>
+                    <div className="flex w-full items-center justify-between gap-2 sm:col-span-2">
+                      <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Layers className="h-3.5 w-3.5 text-primary" /> {total} {total === 1 ? "lista" : "listas"} no total</span>
+                      {total > 0 && <DropdownMenu>
+                        <DropdownMenuTrigger asChild>
+                          <Button size="icon" variant="ghost" className="h-7 w-7 rounded-lg text-muted-foreground" aria-label="Mais opções" title="Mais opções" disabled={preparing || wiping || sending}>
+                            {wiping ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreHorizontal className="h-4 w-4" />}
+                          </Button>
+                        </DropdownMenuTrigger>
+                        <DropdownMenuContent align="end">
+                          <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => void prepare(() => setWipe({ group: g, step: 1 }))}>
+                            <Trash2 className="h-4 w-4" /> Apagar listas de todos os aparelhos
+                          </DropdownMenuItem>
+                        </DropdownMenuContent>
+                      </DropdownMenu>}
+                    </div>
                     <Button disabled={sending || preparing} onClick={() => void prepare(() => setPlaylistPerson(g))} className="bg-cta h-10 w-full min-w-0 max-w-full px-3 text-sm text-primary-foreground sm:col-span-2">
                       {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Nova playlist
                     </Button>
@@ -272,9 +287,7 @@ function ClientsPage() {
                     <Button disabled={preparing} variant="outline" className="h-9 rounded-xl" onClick={() => void prepare(() => { setEditing({ name: g.name, whatsapp: g.whatsapp }); setOpen(true); })}>
                       <Plus className="h-4 w-4" /> Adicionar app
                     </Button>
-                    {total > 0 && <button type="button" disabled={preparing || wiping || sending} className="justify-self-end inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive disabled:opacity-50 sm:col-span-2" onClick={() => void prepare(() => setWipe({ group: g, step: 1 }))}>
-                      {wiping ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />} Apagar listas
-                    </button>}
+                    
                   </div>
                 </div>
               );
