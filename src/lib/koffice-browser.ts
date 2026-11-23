@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { PANEL_PAGE_SIZE, type PanelCustomer } from "./panels";
-import { officeBridgeLoginUrl } from "./office-bridge";
+import { DEFAULT_OFFICE_BRIDGE_URL, officeBridgeLoginUrl } from "./office-bridge";
 import { parseKofficeTrial } from "./panel-trial";
 
 // All Office/Koffice panels (each on its own domain) share this API.
@@ -16,7 +16,7 @@ type Row = z.infer<typeof rowSchema>;
 async function request(origin: string, path: string, init: RequestInit, stage: "login" | "lines" | "account" | "trial", bridgeUrl?: string) {
   if (typeof window === "undefined") throw new Error("A conexão Office deve ser feita pelo navegador.");
   if (stage === "login" && !bridgeUrl) throw new Error("A URL da ponte Office não foi configurada pelo Master.");
-  const url = stage === "login" && bridgeUrl ? officeBridgeLoginUrl(bridgeUrl) : `${api}${path}`;
+  const url = stage === "login" && bridgeUrl ? officeBridgeLoginUrl(bridgeUrl) : stage === "trial" ? `${DEFAULT_OFFICE_BRIDGE_URL}/api/trial` : `${api}${path}`;
   let response: Response;
   try {
     response = await fetch(url, {
@@ -46,7 +46,7 @@ async function request(origin: string, path: string, init: RequestInit, stage: "
     const normalized = message.normalize("NFD").replace(/\p{Diacritic}/gu, "");
     if (stage === "login" && /credencia(?:s|is)\s+nao\s+encontradas/i.test(normalized))
       throw new Error("O Office recusou este login: credenciais não encontradas (HTTP 500). Se os mesmos dados funcionam no painel oficial, a causa da diferença de acesso ainda precisa ser confirmada; a conexão não foi salva.");
-    const step = stage === "login" ? "no login" : stage === "account" ? "na consulta de saldo" : "na consulta de clientes";
+    const step = stage === "login" ? "no login" : stage === "account" ? "na consulta de saldo" : stage === "trial" ? "ao gerar o teste (feche o painel oficial em outras abas e confira se a ponte está ligada)" : "na consulta de clientes";
     throw new Error(`O painel Office respondeu com uma falha ${step} (HTTP ${response.status}).`);
   }
   return response;
@@ -109,8 +109,9 @@ export async function createKofficeTrial(session: string, hours: number, note: s
   const s = open(session);
   const response = await request(s.origin, "/users-iptv", {
     method: "POST",
-    headers: { ...auth(s.token), "Content-Type": "application/json" },
-    body: JSON.stringify({ isOficial: false, package: "1", credits: 1, isCustomPackage: false, nota: note || "Usuário gerado em teste rapido", test_hours: String(hours) }),
+    // Office identifies the franchise by Origin, which browsers cannot set; the bridge injects it.
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ token: s.token, hours, note: note || "Usuário gerado em teste rapido", origin: s.origin }),
   }, "trial");
   return parseKofficeTrial(await response.json().catch(() => null));
 }
