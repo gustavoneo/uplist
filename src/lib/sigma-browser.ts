@@ -2,7 +2,7 @@ import { panelCanTrySigma, panelPageInput, panelCustomerName, PANEL_PAGE_SIZE, t
 import { z } from "zod";
 import { parseServers, parsePackages, parseMigrationItems, parseCustomers, findM3u, x3EditBody } from "./x3";
 import { canMoveCustomer } from "./panel-capabilities";
-import { parseTrialServers, parseTrialResult, trialRequest } from "./sigma-trial";
+import { parseTrialServers, pickPlaylistTemplate, parseTrialResult, trialRequest } from "./sigma-trial";
 import type { X3Customer, X3Server } from "./x3";
 
 const object = z.record(z.unknown());
@@ -225,5 +225,10 @@ export const sigmaTrial = {
     if (body.name) clean["name"] = body.name;
     if (body.whatsapp?.replace(/\D/g, "")) clean["whatsapp"] = body.whatsapp.replace(/[^\d+]/g, "");
     return parseTrialResult(await callRaw(origin, "/customers", token, clean));
+  },
+  /** Read-only: the panel's filled per-server message (partner apps). Empty when unavailable. */
+  playlistText: async (origin: string, token: string, customerId: string) => {
+    if (!/^[a-zA-Z0-9_-]{1,160}$/.test(customerId)) return "";
+    try { return pickPlaylistTemplate(await callRaw(origin, `/customers/${customerId}/playlist`, token)); } catch { return ""; }
   },
 };

@@ -29,7 +29,7 @@ export function parseTrialServers(reply: unknown): TrialServer[] {
   })).filter((server) => server.id && server.packages.length);
 }
 
-export type TrialResult = { username: string; password: string; m3u: string; expiresAt: string; server: string; pkg: string; dns: string };
+export type TrialResult = { id?: string; username: string; password: string; m3u: string; expiresAt: string; server: string; pkg: string; dns: string };
 
 /** Extracts only the fields the customer needs from the panel's create reply. */
 export function parseTrialResult(reply: unknown): TrialResult {
@@ -42,7 +42,7 @@ export function parseTrialResult(reply: unknown): TrialResult {
   if (!dns && m3u) try { dns = new URL(m3u).origin; } catch { /* sem DNS */ }
   const srv = d.server, pkg = d.package;
   return {
-    username, password, m3u, dns,
+    ...(d.id ? { id: s(d.id) } : {}), username, password, m3u, dns,
     expiresAt: s(d.expires_at ?? d.expiry_date ?? d.exp_date),
     server: s(typeof srv === "object" && srv ? srv.name : srv ?? d.server_name),
     pkg: s(typeof pkg === "object" && pkg ? pkg.name : pkg ?? d.package_name),
@@ -97,4 +97,24 @@ export function parsePartnerApps(text: string): PartnerApp[] {
     i = j - 1;
   }
   return apps;
+}
+
+/** Picks the Portuguese filled template from GET /customers/{id}/playlist (falls back to any real one). */
+export function pickPlaylistTemplate(reply: unknown): string {
+  const items = list(reply).filter((i) => typeof i?.template === "string" && !/não configurou um template/i.test(i.template));
+  const pt = items.find((i) => /^pt/i.test(s(i.key)));
+  return s((pt ?? items[0])?.template);
+}
+
+/** Restricts parsing to the "PARCEIROS" section when the message has one. */
+export function partnerSection(text: string): string {
+  const lines = text.split(/\r?\n/);
+  const start = lines.findIndex((l) => /parceir/i.test(l) && !boxLine.test(l));
+  if (start < 0) return text;
+  const isSep = (l: string) => /^[━─=]{5,}$/.test(l.trim());
+  let i = start + 1;
+  if (isSep(lines[i] ?? "")) i++;
+  let end = i;
+  while (end < lines.length && !isSep(lines[end]!)) end++;
+  return lines.slice(start, end).join("\n");
 }

@@ -9,7 +9,7 @@ import { areaAvailable } from "@/lib/admin";
 import { getPanelConnection, prepareSigmaServerChange } from "@/lib/panels.functions";
 import { panelCanTrySigma } from "@/lib/panels";
 import { sigmaTrial } from "@/lib/sigma-browser";
-import { fillTemplate, parsePartnerApps, trialMessage, type PartnerApp, type TrialResult, type TrialServer } from "@/lib/sigma-trial";
+import { fillTemplate, parsePartnerApps, partnerSection, trialMessage, type PartnerApp, type TrialResult, type TrialServer } from "@/lib/sigma-trial";
 import { usePanelSessions } from "@/components/PanelSessions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -80,7 +80,9 @@ function GenerateTrial() {
         ...(name.trim() ? { name: name.trim() } : {}), ...(whatsapp.trim() ? { whatsapp } : {}),
       });
       const base = { ...r, server: r.server || server.name, pkg: r.pkg || pkg.name };
-      const apps = pkg.template ? parsePartnerApps(fillTemplate(pkg.template, { ...base, connections: pkg.connections })) : [];
+      const panelText = r.id ? await sigmaTrial.playlistText(origin, session.token, r.id) : "";
+      const source = panelText || (pkg.template ? fillTemplate(pkg.template, { ...base, connections: pkg.connections }) : "");
+      const apps = source ? parsePartnerApps(partnerSection(source)) : [];
       const entry: TrialEntry = { ...base, id: crypto.randomUUID(), createdAt: new Date().toISOString(), panel: panel.name, client: name.trim(), whatsapp: whatsapp.trim(), apps, hours: pkg.hours, connections: pkg.connections };
       setResult(entry);
       setHistory((prev) => [entry, ...prev].slice(0, 20));
@@ -154,7 +156,7 @@ function GenerateTrial() {
             <div className="col-span-2 min-w-0"><dt className="text-xs text-muted-foreground">Servidor</dt><dd className="truncate font-medium">{server.name}</dd></div>
             <div><dt className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="size-3" />Duração</dt><dd className="font-medium">{pkg.hours ? `${pkg.hours} hora${pkg.hours > 1 ? "s" : ""}` : "Do pacote"}</dd></div>
             <div><dt className="flex items-center gap-1 text-xs text-muted-foreground"><Monitor className="size-3" />Telas</dt><dd className="font-medium">{pkg.connections}</dd></div>
-            <div className="col-span-2"><dt className="text-xs text-muted-foreground">Apps parceiros</dt><dd className="font-medium">{pkg.template ? "Mostrados após gerar" : "Não informados pelo painel"}</dd></div>
+            <div className="col-span-2"><dt className="text-xs text-muted-foreground">Apps parceiros</dt><dd className="font-medium">Mostrados após gerar</dd></div>
           </dl>}
           <div className="space-y-1"><Label htmlFor="trial-name">Nome do cliente (opcional)</Label><Input id="trial-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
           <div className="space-y-1"><Label htmlFor="trial-wa">WhatsApp (opcional)</Label><Input id="trial-wa" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} maxLength={30} /></div>

@@ -30,3 +30,12 @@ describe("partner apps", () => {
     expect(apps[0]!.text).toContain("Usuário: u1");
   });
 });
+
+describe("panel playlist message", () => {
+  it("uses pt template and keeps only partner apps", async () => {
+    const { pickPlaylistTemplate, partnerSection, parsePartnerApps } = await import("./sigma-trial");
+    const msg = "━━━━━━━━━━\n📲 APLICATIVOS DE PARCEIROS\n━━━━━━━━━━\n\n⚫️ UTMPLAY\n├─ Código: 11\n├─ Usuário: u\n├─ Código Downloader (Android): 4673102\n╰─ ok\n\n⚫️ CLASSE PLAY\n├─ Código: p2painelx3\n├─ TV Box:\n│   ├─ Código Downloader: 5971421\n╰─ ok\n\n━━━━━━━━━━\n🚀 APLICATIVOS OFICIAIS X3\n━━━━━━━━━━\n🤖 X3 PLAYER\n├─ Código: 999\n╰─ x";
+    const text = pickPlaylistTemplate([{ key: "en", template: "O administrador do painel não configurou um template" }, { key: "pt", template: msg }]);
+    expect(parsePartnerApps(partnerSection(text)).map((a) => [a.name, a.code])).toEqual([["UTMPLAY", "11"], ["CLASSE PLAY", "p2painelx3"]]);
+  });
+});
