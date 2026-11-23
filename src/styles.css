@@ -587,7 +587,7 @@
   --resale-chart-5: oklch(0.64 0.2 150);
   --resale-chart-6: oklch(0.6 0.23 15);
   --resale-chart-trial: oklch(0.72 0.19 45);
-  --resale-chart-trial-ended: oklch(0.55 0.06 45);
+  --resale-chart-trial-ended: oklch(0.52 0 0);
 }
 .dark .resale-charts {
   --resale-chart-1: oklch(0.68 0.2 250);
@@ -597,7 +597,7 @@
   --resale-chart-5: oklch(0.76 0.19 150);
   --resale-chart-6: oklch(0.7 0.21 15);
   --resale-chart-trial: oklch(0.8 0.18 45);
-  --resale-chart-trial-ended: oklch(0.6 0.05 45);
+  --resale-chart-trial-ended: oklch(0.7 0 0);
 }
 .resale-chart-row { --chart-tone: var(--resale-chart-1); padding-block: 10px; }
 .resale-chart-row[data-color="2"] { --chart-tone: var(--resale-chart-2); }
@@ -951,7 +951,6 @@
 .network-shell .credit-performance-metrics small { display: block; font-size: 11px; overflow-wrap: anywhere; }
 .network-shell .credit-performance-chart { padding: 0; }
 .network-shell .credit-performance-chart > .flex { margin-top: 12px; flex-wrap: wrap; }
-.network-shell .resale-charts { --resale-chart-1: var(--network-blue); --resale-chart-2: var(--tile-green); --resale-chart-3: var(--tile-orange); --resale-chart-4: var(--tile-cyan); }
 .network-shell .resale-donut { height: 240px; width: 100%; max-width: 320px; margin-inline: auto; }
 .network-shell .resale-chart-row { padding-block: 5px; }
 .network-shell .resale-charts .resale-chart-groups { margin-top: 12px; padding-bottom: 8px; }
