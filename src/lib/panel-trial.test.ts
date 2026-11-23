@@ -36,3 +36,12 @@ describe("parseProgestorTrial", () => {
     expect(() => parseProgestorTrial({ result: "error", message: "Sem créditos" })).toThrow("Sem créditos");
   });
 });
+
+describe("parseProgestorTrial without list", () => {
+  it("builds the M3U from the fixed DNS when only credentials come back", async () => {
+    const { parseProgestorTrial } = await import("./panel-trial");
+    const r = parseProgestorTrial({ result: "success", data: { user: "abc123", pass: "xyz789" } });
+    expect(r.m3u).toBe("http://hprodns.top/get.php?username=abc123&password=xyz789&type=m3u_plus&output=ts".replace("hprodns.top/", "hprodns.top:80/"));
+    expect(r.dns).toBe("http://hprodns.top");
+  });
+});

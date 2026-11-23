@@ -120,7 +120,15 @@ export async function createProgestorFastTrial(session: string) {
   const { parseProgestorTrial } = await import("./panel-trial");
   const headers = { Cookie: session, Accept: "application/json", "X-Requested-With": "XMLHttpRequest", Referer: "https://progestor.net/dashboard" };
   const created = await request(`${endpoint}?action=fast_test&type=iptv&result_cb=json`, { headers }, "trial");
-  const first = parseProgestorTrial(await created.json().catch(() => { throw new Error("O ProGestor devolveu uma resposta inesperada. Confira no painel antes de gerar outro teste."); }));
+  const raw = await created.text();
+  let body: unknown = raw;
+  try { body = JSON.parse(raw); } catch { /* texto/HTML */ }
+  let first;
+  try { first = parseProgestorTrial(body); } catch (e) {
+    // Only shape, never values: the reply contains credentials.
+    console.error("ProGestor trial reply unreadable", { type: typeof body, keys: body && typeof body === "object" ? Object.keys(body) : [], length: raw.length });
+    throw e;
+  }
   if (first.username || !first.clientId) return first;
   // Read-only follow-up for the filled message of the client just created.
   const msg = await request(`${endpoint}?action=fast_message&type=iptv&client_id=${encodeURIComponent(first.clientId)}`, { method: "POST", headers }, "trial");
