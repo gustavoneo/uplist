@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2, RefreshCw, ChevronLeft, ChevronRight, Zap } from "lucide-react";
+import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -265,11 +265,8 @@ function ClientsPage() {
                     <div className="flex w-full items-center justify-between gap-2 sm:col-span-2">
                       <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Layers className="h-3.5 w-3.5 text-primary" /> {total} {total === 1 ? "lista" : "listas"} no total</span>
                     </div>
-                    <Button disabled={sending || preparing} onClick={() => void prepare(() => setPlaylistPerson(g))} className="bg-cta h-10 w-full min-w-0 max-w-full px-3 text-sm text-primary-foreground">
+                    <Button disabled={sending || preparing} onClick={() => void prepare(() => setPlaylistPerson(g))} className="bg-cta h-10 w-full min-w-0 max-w-full px-3 text-sm text-primary-foreground sm:col-span-2">
                       {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Nova playlist
-                    </Button>
-                    <Button asChild variant="outline" className="h-10 w-full min-w-0 rounded-xl px-3 text-sm">
-                      <Link to="/gerar-teste" search={{ cliente: g.name, ...(g.whatsapp ? { telefone: g.whatsapp } : {}) }}><Zap className="h-4 w-4" /> Gerar teste</Link>
                     </Button>
                     <Button disabled={preparing} variant="outline" className="h-9 flex-1 rounded-xl" onClick={() => void prepare(() => { setEditingPerson(g); setPersonName(g.name); setPersonPhone(formatPhone(g.whatsapp ?? "")); })}>
                       <Pencil className="h-4 w-4" /> Editar cliente
