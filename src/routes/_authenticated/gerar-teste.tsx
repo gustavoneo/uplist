@@ -202,12 +202,17 @@ function GenerateTrial() {
             <h3 className="text-sm font-semibold">Apps parceiros</h3>
             <div className="grid gap-2 sm:grid-cols-2">
               {apps.map((a, i) => <div key={i} className="min-w-0 space-y-2 rounded-lg border p-3">
-                <p className="truncate font-semibold text-primary">{a.name}</p>
-                <p className="text-sm">Código: <span className="font-mono">{a.code}</span></p>
-                <div className="flex flex-wrap gap-1">
-                  <Button size="sm" variant="outline" onClick={() => copy(a.code, "Código")}><Copy className="size-3.5" />Código</Button>
-                  <Button size="sm" variant="outline" onClick={() => copy(`Código: ${a.code}\nUsuário: ${result.username}\nSenha: ${result.password}`, "Acesso")}><Copy className="size-3.5" />Cód + usuário + senha</Button>
+                <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                  <p className="truncate font-semibold text-primary">{a.name}</p>
+                  <Button size="sm" variant="outline" onClick={() => copy(`${a.name}\nCódigo: ${a.code}\nUsuário: ${result.username}\nSenha: ${result.password}`, a.name)}><Copy className="size-3.5" />Copiar</Button>
                 </div>
+                <dl className="space-y-1 rounded-md bg-muted/50 p-2 font-mono text-sm">
+                  {([["Código", a.code], ["Usuário", result.username], ["Senha", result.password]] as const).map(([k, v]) => <div key={k} className="flex min-w-0 items-center gap-2">
+                    <dt className="w-16 shrink-0 font-sans text-xs text-muted-foreground">{k}</dt>
+                    <dd className="min-w-0 flex-1 truncate">{v}</dd>
+                    <button type="button" className="shrink-0 text-muted-foreground hover:text-primary" aria-label={`Copiar ${k} do ${a.name}`} onClick={() => copy(v, k)}><Copy className="size-3.5" /></button>
+                  </div>)}
+                </dl>
               </div>)}
             </div>
           </div>}
