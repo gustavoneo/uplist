@@ -16,7 +16,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const NEW = "__new__";
 
-/** Removes symbols/emoji many TV apps reject and fits their 30-character name limit. */
+/** Preserves the original server name within the playlist input's limit. */
 export function cleanListName(name: string) {
   return trialListName(name);
 }

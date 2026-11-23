@@ -15,10 +15,9 @@ const list = (j: unknown): Obj[] => {
 export type TrialPackage = { id: string; name: string; hours: number | null; connections: number; template: string };
 export type TrialServer = { id: string; name: string; packages: TrialPackage[] };
 
-/** Removes trailing panel annotations without discarding the server's name or emoji. */
+/** The selected panel server is the authoritative name; never rewrite its artwork or annotations. */
 export function trialServerName(name: string): string {
-  const original = name.trim();
-  return original.replace(/(?:\s*\([^()]*\))+\s*$/u, "").trim() || original;
+  return name;
 }
 
 /** Keeps server artwork in the playlist draft without exceeding the input's 30 UTF-16 units. */
@@ -28,12 +27,12 @@ export function trialDraftName(name: string): string {
     if (result.length + character.length > 30) break;
     result += character;
   }
-  return result.trim();
+  return result;
 }
 
-/** TV apps accept a restricted name of at most 30 characters. */
+/** Preserve the panel name in both trial entry points, subject only to the input limit. */
 export function trialListName(name: string): string {
-  return trialServerName(name).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ._-]/g, "").replace(/\s+/g, " ").trim().slice(0, 30).trim();
+  return trialDraftName(name);
 }
 
 /** Keeps only packages the panel marks as trials (is_trial YES). */

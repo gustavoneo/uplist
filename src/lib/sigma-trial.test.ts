@@ -2,21 +2,33 @@ import { describe, expect, it } from "vitest";
 import { parseTrialResult, parseTrialServers, trialMessage, trialServerName, trialListName, trialDraftName } from "./sigma-trial";
 
 describe("generated trial server names", () => {
-  it("keeps only the server identity and preserves its display artwork", () => {
-    expect(trialServerName("🛡️P2 Ultimate🛡️ (SERVIDOR NOVO)")).toBe("🛡️P2 Ultimate🛡️");
+  it("keeps the exact original server identity, including annotations", () => {
+    expect(trialServerName("🛡️P2 Ultimate🛡️ (SERVIDOR NOVO)")).toBe("🛡️P2 Ultimate🛡️ (SERVIDOR NOVO)");
     expect(trialServerName("CineHUB")).toBe("CineHUB");
   });
   it("preserves the server symbols in the customer playlist draft", () => {
     expect(trialDraftName("⚡TITAN PLAY⚡")).toBe("⚡TITAN PLAY⚡");
-    expect(trialDraftName("🛡️P2 Ultimate🛡️ (SERVIDOR NOVO)")).toBe("🛡️P2 Ultimate🛡️");
+    expect(trialDraftName("🛡️ P2 Ultimate 🛡️")).toBe("🛡️ P2 Ultimate 🛡️");
   });
   it("limits the draft to 30 units without splitting an emoji", () => {
     expect(trialDraftName("123456789012345678901234567890 extra")).toBe("123456789012345678901234567890");
     expect(trialDraftName("12345678901234567890123456789🛡️")).toBe("12345678901234567890123456789");
   });
-  it("adapts the server identity for TV apps without appending panel annotations", () => {
-    expect(trialListName("🛡️P2 Ultimate🛡️ (SERVIDOR NOVO)")).toBe("P2 Ultimate");
-    expect(trialListName("Servidor Á Premium com um nome muito comprido")).toBe("Servidor A Premium com um nome");
+  it.each([
+    "✈️ MACH 3 ✈️", "🛡️ P2 Ultimate 🛡️", "💢 Ryzeen 💢", "♦️ Aurex Play ♦️",
+    "⚡ TITAN PLAY ⚡", "🟠 SJ PLAY 🟠", "⚜️ Xplay ⚜️", "🥷 Ninety 🥷",
+    "🐎 Brasil + TV 🐎", "🔴 Live Stream 01 🔴", "🆕 Live Stream 02 NEW 🆕",
+    "🍷 PlayTv oficial 🍷", "🌑 Shadow 🌑", "🟣 Best Play 🟣", "🪒 Razor's 🪒",
+    "🔵 BR PRO VIP 🔵", "🌊 Rio Box 🌊", "💎 PRO TV 💎", "☁️ Nuvix ☁️",
+    "☕ AEX PLAY ☕", "♠️ Royale ♠️", "🌋 DRAGON TV +IA 🌋", "⛈️ PH Super ⛈️",
+    "🥃 Grupo BRTV 🥃", "🌶 PORN ON 🌶", "🟡 Yellow Box 🟡", "🧿 H2Max 🧿",
+    "♟️ ORION ♟️", "🎱 Village 🎱",
+  ])("preserves the exact supplied server name in both entry points: %s", (name) => {
+    expect(trialDraftName(name)).toBe(name);
+    expect(trialListName(name)).toBe(name);
+  });
+  it("preserves accents and punctuation rather than normalizing them", () => {
+    expect(trialListName("Áurex + TV's (NOVO)")).toBe("Áurex + TV's (NOVO)");
   });
 });
 
