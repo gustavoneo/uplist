@@ -58,6 +58,7 @@ import { DEFAULT_CREDIT_UNIT_CENTS } from "@/lib/reseller";
 import { formatCreditPrice } from "@/components/CreditPurchaseOptions";
 
 import { NetworkDashboard } from "@/components/NetworkDashboard";
+import { BillingReminderButton } from "@/components/BillingReminderButton";
 import {
   ACCOUNT_FILTERS,
   ORDER_FILTERS,
@@ -144,12 +145,12 @@ export function OwnerResellersPage({ user, tab, setTab }: { user: { id: string }
     value: m.balance,
   }));
   const accountsResult = accountsDirectory.apply(d.accounts, (a) => ({
-    text: `${a.email ?? ""} ${a.masterEmail ?? ""}`,
+    text: `${a.name ?? ""} ${a.email ?? ""} ${a.phone ?? ""} ${a.masterEmail ?? ""}`,
     status: effectiveStatus(a.status, a.validUntil),
-    plan: a.validUntil ? a.plan : "unassigned",
+    plan: a.validUntil && !a.trialOnly ? a.plan : "unassigned",
     master: a.masterEmail ?? "",
     date: a.validUntil,
-    due: expiresSoon(a.status, a.validUntil),
+    due: expiresSoon(effectiveStatus(a.status, a.validUntil), a.validUntil),
   }));
   const txResult = txDirectory.apply(d.transactions, (t) => ({
     text: `${t.masterEmail ?? ""} ${t.description ?? ""} ${OPERATION_LABEL[t.operation] ?? t.operation}`,
@@ -441,19 +442,20 @@ export function OwnerResellersPage({ user, tab, setTab }: { user: { id: string }
                   {accountsResult.rows.map((a) => (
                     <tr key={a.id} className="border-b">
                       <td data-label="Cliente" className="max-w-56 break-words py-3 pr-4">
-                        {a.email ?? "—"}
+                        {a.name && <p className="font-semibold">{a.name}</p>}{a.email ?? "—"}
                       </td>
                       <td data-label="Master" className="max-w-56 break-words py-3 pr-4">
                         {a.masterEmail ?? "—"}
                       </td>
                       <td data-label="Plano" className="py-3 pr-4">
-                        {a.validUntil ? planLabel(a.plan) : "—"}
+                        {a.trialOnly ? (a.status === "trial" ? "Em teste (3 dias)" : "Teste encerrado") : a.validUntil ? planLabel(a.plan) : "—"}
                       </td>
                       <td data-label="Status" className="py-3 pr-4">
                         <StatusBadge status={effectiveStatus(a.status, a.validUntil)} />
                       </td>
                       <td data-label="Vencimento" className="py-3">
                         {fmtDate(a.validUntil)}
+                        <div className="mt-1"><BillingReminderButton account={{ ...a, status: effectiveStatus(a.status, a.validUntil) }} compact /></div>
                       </td>
                     </tr>
                   ))}

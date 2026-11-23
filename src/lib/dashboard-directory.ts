@@ -33,7 +33,7 @@ export const normalizeSearch = (text: string) =>
     .trim();
 export function expiresSoon(status: string, expiry: string | null, now = Date.now()) {
   const date = expiry ? Date.parse(expiry) : NaN;
-  return status === "active" && date > now && date <= now + 7 * 86400000;
+  return (status === "active" || status === "trial") && date > now && date <= now + 7 * 86400000;
 }
 export function directoryRows<T>(
   rows: T[],

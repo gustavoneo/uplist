@@ -172,6 +172,7 @@ export function DirectoryPagination({
 }
 export const ACCOUNT_FILTERS = [
   { value: "active", label: "Ativos" },
+  { value: "trial", label: "Em teste" },
   { value: "pending", label: "Aguardando ativação" },
   { value: "expired", label: "Vencidos" },
   { value: "suspended", label: "Suspensos" },

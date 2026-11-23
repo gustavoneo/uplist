@@ -219,7 +219,7 @@ export const getOwnerResellers = createServerFn({ method: "GET" }).middleware([r
   const [masters, wallets, accounts, tx, orders, invites, pricing] = await Promise.all([
     context.supabase.from("reseller_masters").select("id,user_id,status,created_at,display_name,contact_phone,parent_master_id").order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_wallets").select("master_id,balance"),
-    context.supabase.from("reseller_accounts").select("id,reseller_id,master_id,plan,status,valid_until,trial_until,created_at").is("archived_at", null).order("created_at", { ascending: false }),
+    context.supabase.from("reseller_accounts").select("id,reseller_id,master_id,plan,status,valid_until,trial_until,created_at,display_name,contact_phone").is("archived_at", null).order("created_at", { ascending: false }),
     context.supabase.from("reseller_credit_transactions").select("id,master_id,amount,balance_after,operation,description,created_at").order("created_at", { ascending: false }).limit(300),
     context.supabase.from("reseller_credit_orders").select("id,master_id,credits_count,amount_cents,status,created_at,paid_at,payment_provider").order("created_at", { ascending: false }).limit(200),
     context.supabase.rpc("reseller_list_invites"),
@@ -235,7 +235,7 @@ export const getOwnerResellers = createServerFn({ method: "GET" }).middleware([r
   return {
     creditPricing,
     masters: (masters.data ?? []).map((m) => ({ customCreditUnitPriceCents: pricing.data?.find((p) => p.master_id === m.id)?.unit_price_cents ?? null, customCreditTiers: creditPriceTiersSchema.catch([]).parse(pricing.data?.find((p) => p.master_id === m.id)?.price_tiers ?? []), parentMasterId: m.parent_master_id ?? null, parentName: (masters.data ?? []).find((p) => p.id === m.parent_master_id)?.display_name ?? null, parentEmail: m.parent_master_id ? masterEmail[m.parent_master_id] ?? null : null, subCount: (masters.data ?? []).filter((x) => x.parent_master_id === m.id).length, id: m.id, email: emails[m.user_id] ?? null, name: m.display_name, phone: m.contact_phone, status: m.status, balance: balance[m.id] ?? 0, createdAt: m.created_at, resellers: (accounts.data ?? []).filter((a) => a.master_id === m.id).length })),
-    accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, masterEmail: masterEmail[a.master_id] ?? null, plan: a.plan, ...displayAccount(a) })),
+    accounts: (accounts.data ?? []).map((a) => ({ id: a.id, email: emails[a.reseller_id] ?? null, masterEmail: masterEmail[a.master_id] ?? null, name: a.display_name, phone: a.contact_phone, plan: a.plan, ...displayAccount(a) })),
     transactions: (tx.data ?? []).map((t) => ({ ...t, masterEmail: masterEmail[t.master_id] ?? null })),
     orders: (orders.data ?? []).map((o) => ({ ...o, masterEmail: masterEmail[o.master_id] ?? null })),
     invites: inviteListSchema.parse(invites.data).all,

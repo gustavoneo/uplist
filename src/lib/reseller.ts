@@ -13,8 +13,8 @@ export const planLabel = (plan: string) => RESELLER_PLANS.find((p) => p.id === p
 export type AccountStatus = "pending" | "trial" | "active" | "suspended" | "expired";
 /** Referral trials are stored as pending + trial_until; show them as trial, then expired. */
 export function displayAccount(a: { status: string; valid_until: string | null; trial_until?: string | null }, now = Date.now()) {
-  if (a.status === "pending" && a.trial_until) return { status: Date.parse(a.trial_until) > now ? "trial" : "expired", validUntil: a.trial_until };
-  return { status: a.status, validUntil: a.valid_until };
+  if (a.status === "pending" && a.trial_until) return { status: Date.parse(a.trial_until) > now ? "trial" : "expired", validUntil: a.trial_until, trialOnly: true };
+  return { status: a.status, validUntil: a.valid_until, trialOnly: false };
 }
 /** Active accounts past their validity are shown as expired. */
 export function effectiveStatus(status: string, validUntil: string | null, now = Date.now()): AccountStatus {

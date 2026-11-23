@@ -17,7 +17,7 @@ export function NetworkDashboard({ data, onSection, onAccounts }: { data: Networ
   return <div className="network-dashboard space-y-7">
     <div className="network-kpis grid grid-cols-2 gap-3 xl:grid-cols-4">
       <Stat label="Masters ativos" value={direct.filter((m) => m.status === "active").length} icon={ShieldCheck} hint={`${direct.length} Masters na rede`} />
-      <Stat label="Clientes da rede" value={data.accounts.length} icon={Users} hint={`${data.accounts.filter((a) => effectiveStatus(a.status, a.validUntil) === "active").length} ativos`} />
+      <Stat label="Clientes da rede" value={data.accounts.length} icon={Users} hint={`${data.accounts.filter((a) => effectiveStatus(a.status, a.validUntil) === "active").length} ativos · ${data.accounts.filter((a) => a.status === "trial").length} em teste`} />
       <Stat label="Sub-revendas" value={data.masters.filter((m) => m.parentMasterId).length} icon={Handshake} hint="Vinculadas aos Masters" />
       <Stat label="Créditos em circulação" value={data.masters.reduce((sum, m) => sum + m.balance, 0)} icon={Coins} hint="Saldo atual das carteiras" />
     </div>

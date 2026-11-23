@@ -102,6 +102,7 @@ export const Route = createFileRoute("/_authenticated/revenda")({
 });
 
 import { MasterOverview } from "@/components/MasterOverview";
+import { BillingReminderButton } from "@/components/BillingReminderButton";
 import { CreditPerformance } from "@/components/CreditPerformance";
 import {
   ACCOUNT_FILTERS,
@@ -216,9 +217,9 @@ function MasterPanel({ userId }: { userId: string }) {
   const accountsResult = accountsDirectory.apply(withStatus, (a) => ({
     text: `${a.name ?? ""} ${a.email ?? ""} ${a.phone ?? ""} ${a.responsibleName ?? ""}`,
     status: a.effective,
-    plan: a.validUntil ? a.plan : "unassigned",
+    plan: a.validUntil && !a.trialOnly ? a.plan : "unassigned",
     date: a.validUntil,
-    due: expiresSoon(a.status, a.validUntil),
+    due: expiresSoon(a.effective, a.validUntil),
   }));
   const txResult = txDirectory.apply(d.transactions, (t) => ({
     text: `${t.description ?? ""} ${OPERATION_LABEL[t.operation] ?? t.operation}`,
@@ -342,10 +343,11 @@ function MasterPanel({ userId }: { userId: string }) {
         </TabsList>
         <TabsContent value="overview" className="space-y-6 pt-4">
           <section className="master-welcome flex flex-wrap items-center justify-between gap-4"><div><p className="mb-2 text-xs font-semibold text-primary">Painel do Master</p><h2>Sua operação, em um só lugar</h2><p className="mt-2 text-sm text-muted-foreground">Clientes, ativações e créditos da sua rede UpLIST.</p></div><div className="flex flex-wrap gap-2"><Button disabled={suspended} onClick={() => setTab("invites")}><Link2 className="h-4 w-4" />Convidar cliente</Button><Button variant="outline" onClick={() => setTab("wallet")}><Coins className="h-4 w-4" />Comprar créditos</Button></div></section>
-          <div className="dashboard-metrics grid grid-cols-2 lg:grid-cols-5">
+          <div className="dashboard-metrics grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6">
             <Stat label="Saldo de créditos" value={d.balance} icon={Coins} />
             <Stat label="Clientes" value={d.accounts.length} icon={Users} />
             <Stat label="Ativos" value={count("active")} icon={ShieldCheck} />
+            <Stat label="Em teste" value={count("trial")} icon={Zap} hint="Teste de 3 dias" />
             <Stat label="Pendentes" value={count("pending")} icon={Clock} />
             <Stat label="Vencidos" value={count("expired")} icon={CalendarClock} />
           </div>
@@ -442,13 +444,15 @@ function MasterPanel({ userId }: { userId: string }) {
                         )}
                       </td>
                       <td data-label="Plano" className="py-3 pr-4">
-                        {a.validUntil ? planLabel(a.plan) : "A definir"}
+                        {a.trialOnly ? (a.effective === "trial" ? "Em teste (3 dias)" : "Teste encerrado") : a.validUntil ? planLabel(a.plan) : "A definir"}
                       </td>
                       <td data-label="Status" className="py-3 pr-4">
                         <StatusBadge status={a.effective} />
                       </td>
                       <td data-label="Vencimento" className="py-3 pr-4">
+                        {a.trialOnly && <span className="block text-xs text-muted-foreground">Fim do teste</span>}
                         {fmtDate(a.validUntil)}
+                        <div className="mt-1"><BillingReminderButton account={{ ...a, status: a.effective }} compact /></div>
                       </td>
                       <td data-label="Créditos" className="py-3 pr-4 text-right tabular-nums">
                         {planCredits(a.plan)}
@@ -477,7 +481,7 @@ function MasterPanel({ userId }: { userId: string }) {
                               })
                             }
                           >
-                            {a.validUntil ? (
+                            {a.validUntil && !a.trialOnly ? (
                               <>
                                 <RefreshCw className="mr-1 h-4 w-4" />
                                 Renovar
@@ -485,7 +489,7 @@ function MasterPanel({ userId }: { userId: string }) {
                             ) : (
                               <>
                                 <Zap className="mr-1 h-4 w-4" />
-                                Ativar
+                                Ativar plano
                               </>
                             )}
                           </Button>

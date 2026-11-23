@@ -4,7 +4,7 @@ import { Cell, Pie, PieChart, ResponsiveContainer } from "recharts";
 import { Button } from "@/components/ui/button";
 import { effectiveStatus, RESELLER_PLANS } from "@/lib/reseller";
 
-type Account = { plan: string; status: string; validUntil: string | null };
+type Account = { plan: string; status: string; validUntil: string | null; trialOnly?: boolean };
 
 export function ResaleCharts({ accounts, onAccounts, initialView = "bars" }: {
   initialView?: "bars" | "donut";
@@ -14,9 +14,11 @@ export function ResaleCharts({ accounts, onAccounts, initialView = "bars" }: {
   const [view, setView] = useState<"bars" | "donut">(initialView);
   const [group, setGroup] = useState<"plans" | "status">("plans");
   const rows = group === "plans"
-    ? [...RESELLER_PLANS.map((plan) => ({ id: plan.id, label: plan.label, value: accounts.filter((a) => a.plan === plan.id && !!a.validUntil).length })),
+    ? [...RESELLER_PLANS.map((plan) => ({ id: plan.id, label: plan.label, value: accounts.filter((a) => a.plan === plan.id && !!a.validUntil && !a.trialOnly).length })),
+      { id: "trial", label: "Em teste (3 dias)", value: accounts.filter((a) => a.trialOnly && a.status === "trial").length },
+      { id: "trial-ended", label: "Teste encerrado", value: accounts.filter((a) => a.trialOnly && a.status !== "trial").length },
       { id: "pending", label: "Sem plano ativado", value: accounts.filter((a) => !a.validUntil).length }]
-    : [{ id: "active", label: "Ativos" }, { id: "pending", label: "Aguardando ativação" }, { id: "expired", label: "Vencidos" }, { id: "suspended", label: "Suspensos" }]
+    : [{ id: "active", label: "Ativos" }, { id: "trial", label: "Em teste" }, { id: "pending", label: "Aguardando ativação" }, { id: "expired", label: "Vencidos" }, { id: "suspended", label: "Suspensos" }]
       .map((row) => ({ ...row, value: accounts.filter((a) => effectiveStatus(a.status, a.validUntil) === row.id).length }));
   const total = rows.reduce((sum, row) => sum + row.value, 0);
 

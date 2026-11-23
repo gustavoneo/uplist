@@ -5,7 +5,7 @@ it("opens each existing client filter without activating or renewing a client", 
   const onAccounts = vi.fn();
   render(<MasterOverview accounts={[]} orders={[]} onAccounts={onAccounts} onOrders={vi.fn()} />);
   screen.getAllByRole("button", { name: "Ver clientes" }).forEach(button => fireEvent.click(button));
-  expect(onAccounts.mock.calls).toEqual([["pending"], ["expired"], ["due"]]);
+  expect(onAccounts.mock.calls).toEqual([["trial"], ["pending"], ["expired"], ["due"]]);
 });
 it("opens existing pending orders without requesting a new payment", () => {
   const onOrders = vi.fn();
