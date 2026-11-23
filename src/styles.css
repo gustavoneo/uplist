@@ -993,15 +993,15 @@
   .network-workspace > header > div:last-child > button:not([aria-label]) { padding-inline: 10px; font-size: 12px; }
 }
 
-/* Readable destructive action (filled soft red) in both themes. */
+/* Solid red destructive action, same look in both themes. */
 @utility danger-soft {
-  border-color: color-mix(in oklab, var(--destructive) 55%, transparent) !important;
-  background-color: color-mix(in oklab, var(--destructive) 14%, transparent) !important;
-  color: color-mix(in oklab, var(--destructive) 55%, var(--foreground)) !important;
+  border-color: var(--destructive) !important;
+  background-color: var(--destructive) !important;
+  color: var(--destructive-foreground) !important;
   font-weight: 700 !important;
   &:hover {
-    background-color: var(--destructive) !important;
-    border-color: var(--destructive) !important;
+    background-color: color-mix(in oklab, var(--destructive) 85%, black) !important;
+    border-color: color-mix(in oklab, var(--destructive) 85%, black) !important;
     color: var(--destructive-foreground) !important;
   }
 }
