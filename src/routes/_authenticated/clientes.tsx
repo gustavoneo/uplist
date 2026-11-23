@@ -3,8 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
-import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2, RefreshCw, ChevronLeft, ChevronRight, MoreHorizontal } from "lucide-react";
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -265,18 +264,6 @@ function ClientsPage() {
                   <div className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-2 sm:grid-cols-2">
                     <div className="flex w-full items-center justify-between gap-2 sm:col-span-2">
                       <span className="flex items-center gap-1.5 text-xs text-muted-foreground"><Layers className="h-3.5 w-3.5 text-primary" /> {total} {total === 1 ? "lista" : "listas"} no total</span>
-                      {total > 0 && <DropdownMenu>
-                        <DropdownMenuTrigger asChild>
-                          <Button size="icon" variant="ghost" className="h-7 w-7 rounded-lg text-muted-foreground" aria-label="Mais opções" title="Mais opções" disabled={preparing || wiping || sending}>
-                            {wiping ? <Loader2 className="h-4 w-4 animate-spin" /> : <MoreHorizontal className="h-4 w-4" />}
-                          </Button>
-                        </DropdownMenuTrigger>
-                        <DropdownMenuContent align="end">
-                          <DropdownMenuItem className="text-destructive focus:text-destructive" onSelect={() => void prepare(() => setWipe({ group: g, step: 1 }))}>
-                            <Trash2 className="h-4 w-4" /> Apagar listas de todos os aparelhos
-                          </DropdownMenuItem>
-                        </DropdownMenuContent>
-                      </DropdownMenu>}
                     </div>
                     <Button disabled={sending || preparing} onClick={() => void prepare(() => setPlaylistPerson(g))} className="bg-cta h-10 w-full min-w-0 max-w-full px-3 text-sm text-primary-foreground sm:col-span-2">
                       {sending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Plus className="h-4 w-4" />} Nova playlist
@@ -319,6 +306,11 @@ function ClientsPage() {
           }} className="space-y-4">
             <Input aria-label="Nome do cliente" placeholder="Nome do cliente" value={personName} onChange={(e) => setPersonName(e.target.value)} />
             <Input aria-label="WhatsApp do cliente" placeholder="Telefone (21)99999-9999" inputMode="tel" value={personPhone} onChange={(e) => setPersonPhone(formatPhone(e.target.value))} />
+            {editingPerson && editingPerson.apps.some((c) => c.playlists.length > 0) && (
+              <button type="button" disabled={wiping || sending} className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive disabled:opacity-50" onClick={() => { const g = editingPerson; setEditingPerson(null); setWipe({ group: g, step: 1 }); }}>
+                <Trash2 className="h-3 w-3" /> Apagar listas de todos os aparelhos
+              </button>
+            )}
             <DialogFooter>
               <Button type="button" variant="secondary" onClick={() => setEditingPerson(null)}>Cancelar</Button>
               <Button type="submit">Salvar</Button>
