@@ -37,10 +37,14 @@ export function planLimitError(all: Client[], c: Client, plan: PlanLimits): stri
 export const dnsLimitError = (count: number, plan: PlanLimits) =>
   count >= plan.dns ? `O plano ${plan.label} permite até ${plan.dns} DNS próprias. Faça upgrade do plano para salvar mais.` : null;
 
-/** Max TVs per bulk DNS swap: same as the plan's MAC cap (Start 50, Pro 300, trial 10). */
-export const bulkDnsLimit = (plan: PlanLimits) => plan.macs;
+/** Safety cap per bulk DNS run so official portals are not flooded, even on unlimited plans. */
+export const BULK_DNS_SAFETY_CAP = 500;
+/** Max TVs per bulk DNS swap: plan MAC cap (Start 50, Pro 300, trial 10), never above the safety cap. */
+export const bulkDnsLimit = (plan: PlanLimits) => Math.min(plan.macs, BULK_DNS_SAFETY_CAP);
 
 export const bulkDnsLimitMsg = (plan: PlanLimits) =>
   plan.id === "trial"
     ? `No teste grátis a troca em massa vai até ${plan.macs} TVs. Ative sua assinatura para liberar mais.`
-    : `O plano ${plan.label} permite trocar o DNS de até ${plan.macs} TVs por vez. Faça upgrade para trocar mais.`;
+    : !Number.isFinite(plan.macs)
+      ? `Por segurança e para evitar bloqueio nos portais dos aplicativos, a troca é feita em lotes de até ${BULK_DNS_SAFETY_CAP} TVs por vez. Conclua este lote e depois dispare os próximos.`
+      : `O plano ${plan.label} permite trocar o DNS de até ${plan.macs} TVs por vez. Faça upgrade para trocar mais.`;

@@ -16,7 +16,7 @@ export function fixedPlanBenefits(plan: ResellerPlan): string[] {
   const limits = planCapabilities(plan);
   return [
     Number.isFinite(limits.devices) ? `Até ${limits.devices} aparelhos (TVs/MACs) cadastrados` : "Aparelhos (TVs/MACs) ilimitados",
-    Number.isFinite(limits.bulkDns) ? `Troca de DNS em massa para até ${limits.bulkDns} TVs` : "Troca de DNS em massa ilimitada",
+    Number.isFinite(limits.devices) ? `Troca de DNS em massa para até ${limits.bulkDns} TVs por vez` : `Troca de DNS em massa em lotes de até ${limits.bulkDns} TVs por vez (proteção contra bloqueio)`,
     "Suporte a todos os players integrados disponíveis",
   ];
 }

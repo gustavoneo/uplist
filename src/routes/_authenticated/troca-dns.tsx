@@ -42,7 +42,8 @@ function DnsPage() {
   const { commercial } = useCommercialAccount();
   const cap = bulkDnsLimit(plan);
   const capped = Number.isFinite(cap);
-  const warnCap = () => toast.warning(bulkDnsLimitMsg(plan), commercial ? { description: "Consulte Minha Assinatura e fale com seu Master para ajustar o plano." } : { action: { label: plan.id === "trial" ? "Assinar" : "Fazer upgrade", onClick: () => window.open(payUrl(licToken), "_blank") } });
+  const safetyOnly = !Number.isFinite(plan.macs);
+  const warnCap = () => toast.warning(bulkDnsLimitMsg(plan), safetyOnly ? undefined : commercial ? { description: "Consulte Minha Assinatura e fale com seu Master para ajustar o plano." } : { action: { label: plan.id === "trial" ? "Assinar" : "Fazer upgrade", onClick: () => window.open(payUrl(licToken), "_blank") } });
   const [oldDns, setOldDns] = useState("");
   const [newDns, setNewDns] = useState("");
   const [q, setQ] = useState("");
@@ -148,7 +149,7 @@ function DnsPage() {
         {capped && (
           <p className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-lg border bg-muted px-3 py-1.5 text-xs">
             <span>Plano <b>{plan.label}</b>: troca de até <b>{cap} TVs</b> por vez · {picked.size}/{cap} selecionadas</span>
-            {commercial ? <CommercialSubscriptionButton compact /> : <a className="font-semibold text-primary underline" href={payUrl(licToken)} target="_blank" rel="noreferrer">{plan.id === "trial" ? "Assinar" : "Fazer upgrade"}</a>}
+            {safetyOnly ? <span className="text-muted-foreground">Lotes seguros contra bloqueio nos portais</span> : commercial ? <CommercialSubscriptionButton compact /> : <a className="font-semibold text-primary underline" href={payUrl(licToken)} target="_blank" rel="noreferrer">{plan.id === "trial" ? "Assinar" : "Fazer upgrade"}</a>}
           </p>
         )}
       </div>

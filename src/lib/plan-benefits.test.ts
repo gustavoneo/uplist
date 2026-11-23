@@ -8,7 +8,7 @@ it("Pro retains 300 devices and 300 TVs for bulk DNS", () => {
   expect(planCapabilities("pro")).toEqual({ devices: 300, bulkDns: 300 });
 });
 it("Master retains unlimited devices and bulk DNS", () => {
-  expect(planCapabilities("master")).toEqual({ devices: Infinity, bulkDns: Infinity });
+  expect(planCapabilities("master")).toEqual({ devices: Infinity, bulkDns: 500 });
 });
 it("custom benefits never override the system limits", () => {
   expect(planBenefitsSchema.safeParse({ start: ["Grupo VIP"], devices: 999 }).success).toBe(false);

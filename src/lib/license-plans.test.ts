@@ -27,8 +27,8 @@ describe("troca de DNS em massa por plano", () => {
   it("Start troca até 50 TVs", () => expect(bulkDnsLimit(PLANS.start)).toBe(50));
   it("Pro troca até 300 TVs", () => expect(bulkDnsLimit(PLANS.pro)).toBe(300));
   it("Master e Mensal sem limite", () => {
-    expect(bulkDnsLimit(PLANS.master)).toBe(Infinity);
-    expect(bulkDnsLimit(PLANS.legacy)).toBe(Infinity);
+    expect(bulkDnsLimit(PLANS.master)).toBe(500);
+    expect(bulkDnsLimit(PLANS.legacy)).toBe(500);
   });
   it("teste grátis até 10 TVs", () => expect(bulkDnsLimit(PLANS.trial)).toBe(10));
 });
