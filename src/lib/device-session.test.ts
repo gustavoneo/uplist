@@ -6,18 +6,18 @@ import { autoLogin, deviceCall, readPlaylistsFrom, sendPlaylistTo, replaceMigrat
 beforeEach(() => vi.clearAllMocks());
 const smarters = { id: "tv", name: "Test", appId: "ibo-smarters", mac: "AA:BB:CC:DD:EE:FF", key: "sample-key", lastAccess: 0, playlists: [] };
 const funplay = { ...smarters, appId: "fun-play", mac: "SR:UN:NZ:QM:91:2J" };
-it("ORION sends through the shared flow without remote reads or deleting saved lists", async () => {
+it.each(["orion-play", "box-prime"])("%s sends through the shared flow without remote reads or deleting saved lists", async (appId) => {
   const existing = { id: "saved", name: "Atual", url: "https://example.com/old", status: "active" as const };
-  const client = { ...smarters, appId: "orion-play", playlists: [existing] };
+  const client = { ...smarters, appId, playlists: [existing] };
   m.call.mockResolvedValueOnce({ ok: true, token: "upload:sample-key" }).mockResolvedValueOnce({ ok: true });
   const result = await sendPlaylistTo(client, { id: "draft", name: "Nova", url: "https://example.com/new", status: "active" });
   expect(result.map((p) => p.url)).toEqual([existing.url, "https://example.com/new"]);
-  expect(m.call.mock.calls.map(([input]) => [input.data.appId, input.data.action])).toEqual([["orion-play", "login"], ["orion-play", "save"]]);
+  expect(m.call.mock.calls.map(([input]) => [input.data.appId, input.data.action])).toEqual([[appId, "login"], [appId, "save"]]);
   expect(await readPlaylistsFrom(client)).toBeNull();
   expect(client.playlists).toEqual([existing]);
 });
-it("ORION customer-wide cleanup is local only and reports manual TV removal", async () => {
-  const client = { ...smarters, appId: "orion-play", playlists: [{ id: "saved", name: "Atual", url: "https://example.com/old", status: "active" as const }] };
+it.each(["orion-play", "box-prime"])("%s customer-wide cleanup is local only and reports manual TV removal", async (appId) => {
+  const client = { ...smarters, appId, playlists: [{ id: "saved", name: "Atual", url: "https://example.com/old", status: "active" as const }] };
   expect(await wipeDevicePlaylists(client)).toEqual({ playlists: [], removed: 1, kept: 0, failed: 0, manual: true });
   expect(m.call).not.toHaveBeenCalled();
   expect(client.playlists).toHaveLength(1);

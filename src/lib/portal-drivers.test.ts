@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { friendlyPortalError as fpe, externalPortal as ext, getDriver, isUploadOnlyApp, isUploadSession, macFor, parseAbeList, parseAbeExpiry } from "./portal-drivers";
+import { friendlyPortalError as fpe, externalPortal as ext, getDriver, hasUplistIntegration, needsDeviceKey, isUploadOnlyApp, isUploadSession, macFor, parseAbeList, parseAbeExpiry } from "./portal-drivers";
 import { enabledApps, findManualApp } from "./app-catalog";
 describe("portal error and external portals", () => {
   it("keeps FUN PLAY PRO on the official human-verified portal, not the unrelated FUNPLAY adapter", () => {
@@ -25,6 +25,17 @@ describe("portal error and external portals", () => {
 });
 
 describe("upload-page session", () => {
+  it("BOX PRIME uses its fixed official MAC/Device Key upload host and is distinct from BOX PLAYER", () => {
+    const driver = getDriver("box-prime");
+    expect(driver).toEqual({ family: "quick", host: "https://api.boxprime.app", macCase: "lower", uploadPage: true });
+    if (!driver) throw new Error("BOX PRIME driver missing");
+    expect(macFor(driver, "AA:BB:CC:DD:EE:FF")).toBe("aa:bb:cc:dd:ee:ff");
+    expect(enabledApps().filter((app) => app.id === "box-prime")).toHaveLength(1);
+    expect(needsDeviceKey("box-prime")).toBe(true);
+    expect(isUploadOnlyApp("box-prime")).toBe(true);
+    expect(hasUplistIntegration("box-prime")).toBe(true);
+    expect(getDriver("box-player")?.host).toBe("https://api.boxplayer.io");
+  });
   it.each([
     "iptv-4k", "fast-player", "box-player", "core-player", "brasil-iptv",
     "hd-player", "prime-iptv", "assist-plus", "dream-tv", "iptv-duplex-play",
