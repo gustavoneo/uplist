@@ -17,6 +17,7 @@ import {
   RefreshCw,
   Handshake,
   Store,
+  Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
@@ -32,6 +33,7 @@ import { userFeatureInput } from "@/lib/admin";
 import {
   getMasterDashboard,
   saveAnnouncement,
+  deleteAnnouncement,
   saveAreaSetting,
   saveUserFeature,
   savePanelTypeSetting,
@@ -70,6 +72,7 @@ function MasterPage() {
   const { master } = useAdministrativeAccess();
   const read = useServerFn(getMasterDashboard);
   const saveNotice = useServerFn(saveAnnouncement);
+  const removeNotice = useServerFn(deleteAnnouncement);
   const saveArea = useServerFn(saveAreaSetting);
   const saveFeature = useServerFn(saveUserFeature);
   const savePanelType = useServerFn(savePanelTypeSetting);
@@ -478,6 +481,20 @@ function MasterPage() {
                   }
                 >
                   <Pencil className="h-4 w-4" />
+                </Button>
+                <Button
+                  aria-label={`Excluir ${notice.title}`}
+                  title="Excluir comunicado"
+                  size="icon"
+                  variant="ghost"
+                  className="text-destructive hover:bg-destructive/10"
+                  disabled={busy}
+                  onClick={() => {
+                    if (!window.confirm(`Excluir o comunicado "${notice.title}"? Ele será desativado e removido para todos.`)) return;
+                    void mutate(() => removeNotice({ data: { id: notice.id } }));
+                  }}
+                >
+                  <Trash2 className="h-4 w-4" />
                 </Button>
               </div>
               <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">

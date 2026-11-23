@@ -1,11 +1,12 @@
-import { createContext, useContext, useEffect, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { useLocation } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getAdminAccess, getPublishedAnnouncements, recordFeatureVisit } from "@/lib/admin.functions";
 import { ADMIN_AREAS, areaAvailable } from "@/lib/admin";
 import { Button } from "@/components/ui/button";
-import { X } from "lucide-react";
+import { Megaphone, CheckCheck } from "lucide-react";
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { PanelSessions } from "@/components/PanelSessions";
 import { PanelConnectionRecovery } from "@/components/PanelConnectionRecovery";
@@ -42,7 +43,27 @@ export function PublishedAnnouncements({ userId }: { userId: string }) {
   const read = useServerFn(getPublishedAnnouncements);
   const q = useQuery({ queryKey: ["published-announcements", userId], queryFn: () => read(), refetchInterval: 30000 });
   const [dismissed, setDismissed] = useCloudStore<string[]>("uplist.dismissed-announcements", []);
-  if (q.isError) return <p role="alert" className="mb-4 text-sm text-muted-foreground">Não foi possível carregar os comunicados. <Button variant="link" onClick={() => q.refetch()}>Tentar novamente</Button></p>;
+  const [closed, setClosed] = useState<string[]>([]);
   const list = Array.isArray(dismissed) ? dismissed : [];
-  return <>{q.data?.filter((n) => !list.includes(n.id)).map((notice) => <section key={notice.id} className="relative mb-4 border-l-4 border-primary bg-muted py-3 pl-4 pr-12"><h2 className="font-bold">{notice.title}</h2><p className="mt-1 whitespace-pre-wrap break-words text-sm">{notice.body}</p><Button type="button" variant="ghost" size="icon" aria-label="Fechar comunicado" className="absolute right-2 top-2" onClick={() => setDismissed([...list.filter((id) => id !== notice.id), notice.id].slice(-200))}><X className="h-4 w-4" /></Button></section>)}</>;
+  const pending = (q.data ?? []).filter((n) => !list.includes(n.id) && !closed.includes(n.id));
+  const notice = pending[0];
+  if (!notice) return null;
+  const close = () => setClosed((c) => [...c, notice.id]);
+  const markRead = () => { setDismissed([...list.filter((id) => id !== notice.id), notice.id].slice(-200)); close(); };
+  return (
+    <Dialog open onOpenChange={(o) => { if (!o) close(); }}>
+      <DialogContent className="max-w-md">
+        <DialogHeader>
+          <div className="mx-auto mb-2 flex h-12 w-12 items-center justify-center rounded-full bg-primary/15 text-primary"><Megaphone className="h-6 w-6" /></div>
+          <DialogTitle className="text-center break-words">{notice.title}</DialogTitle>
+          <DialogDescription className="text-center text-xs">{pending.length > 1 ? `Comunicado · mais ${pending.length - 1} não lido(s)` : "Comunicado"}</DialogDescription>
+        </DialogHeader>
+        <p className="max-h-[50vh] overflow-y-auto whitespace-pre-wrap break-words text-sm leading-relaxed">{notice.body}</p>
+        <DialogFooter className="gap-2 sm:gap-2">
+          <Button type="button" variant="outline" onClick={close}>Fechar</Button>
+          <Button type="button" onClick={markRead}><CheckCheck className="h-4 w-4" /> Marcar como lido</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  );
 }

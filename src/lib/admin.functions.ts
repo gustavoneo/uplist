@@ -1,3 +1,4 @@
+import { z } from "zod";
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { announcementInput, areaInput, assertMaster, userFeatureInput, featureVisitInput, usageReportSchema } from "./admin";
@@ -58,6 +59,16 @@ export const saveAnnouncement = createServerFn({ method: "POST" }).middleware([r
     ? await context.supabase.from("admin_announcements").update(payload).eq("id", data.id).select("id").single()
     : await context.supabase.from("admin_announcements").insert({ ...payload, created_by: context.userId }).select("id").single();
   if (result.error) throw new Error("Não foi possível salvar o comunicado.");
+  return { success: true };
+});
+
+export const deleteAnnouncement = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => z.object({ id: z.string().uuid() }).strict().parse(input)).handler(async ({ context, data }) => {
+  const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
+  assertMaster(role.data, role.error);
+  const off = await context.supabase.from("admin_announcements").update({ published: false }).eq("id", data.id);
+  if (off.error) throw new Error("Não foi possível desativar o comunicado.");
+  const result = await context.supabase.from("admin_announcements").delete().eq("id", data.id);
+  if (result.error) throw new Error("Não foi possível excluir o comunicado.");
   return { success: true };
 });
 
