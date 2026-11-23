@@ -22,3 +22,17 @@ describe("panel trials", () => {
   it("lists Warez packages", () => { expect(parseWarezPackages([{ id: 30, name: "1. Brasil" }])).toEqual([{ id: "30", name: "1. Brasil" }]); });
   it("decodes html entities", () => { expect(htmlToText("<p>a&amp;b</p>")).toBe("a&b"); });
 });
+
+describe("parseProgestorTrial", () => {
+  it("reads credentials, M3U, expiry and Downloader from the message", async () => {
+    const { parseProgestorTrial } = await import("./panel-trial");
+    const r = parseProgestorTrial({ result: "success", message: "✅ *Usuário:* DYBVqhv8\r\n✅ *Senha:* du7N1cRY\r\n⚠️ 23/11/2026 19:34\r\nvia *DOWNLOADER* COD:\u00a05601158\r\nhttp://hprodns.top:80/get.php?username=DYBVqhv8&password=du7N1cRY&type=m3u_plus&output=ts" });
+    expect(r.username).toBe("DYBVqhv8"); expect(r.password).toBe("du7N1cRY");
+    expect(r.dns).toBe("http://hprodns.top"); expect(r.expiresAt).toBe("2026-11-23T19:34:00-03:00");
+    expect(r.extra).toBe("Downloader: 5601158");
+  });
+  it("rejects a failed reply", async () => {
+    const { parseProgestorTrial } = await import("./panel-trial");
+    expect(() => parseProgestorTrial({ result: "error", message: "Sem créditos" })).toThrow("Sem créditos");
+  });
+});

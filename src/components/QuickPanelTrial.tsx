@@ -2,9 +2,9 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Clock, Loader2, Zap } from "lucide-react";
-import { createWarezTrial, listWarezTrialPackages, prepareKofficeTrial } from "@/lib/panels.functions";
+import { createProgestorTrial, createWarezTrial, listWarezTrialPackages, prepareKofficeTrial } from "@/lib/panels.functions";
 import { createKofficeTrial } from "@/lib/koffice-browser";
-import { KOFFICE_TRIAL_HOURS, WAREZ_TRIAL_HOURS } from "@/lib/panel-trial";
+import { PROGESTOR_FAST_TRIAL_HOURS, KOFFICE_TRIAL_HOURS, WAREZ_TRIAL_HOURS } from "@/lib/panel-trial";
 import type { TrialResult } from "@/lib/sigma-trial";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,6 +16,8 @@ type Props = { panel: { id: string; name: string; engine: string }; onDone: (r: 
 /** Quick test for K-Office (duration only) and Warez (IPTV package + duration). */
 export function QuickPanelTrial({ panel, onDone }: Props) {
   const warez = panel.engine === "warez";
+  const progestor = panel.engine === "progestor";
+  const createProgestor = useServerFn(createProgestorTrial);
   const listPackages = useServerFn(listWarezTrialPackages);
   const createWarez = useServerFn(createWarezTrial);
   const prepareOffice = useServerFn(prepareKofficeTrial);
@@ -39,9 +41,11 @@ export function QuickPanelTrial({ panel, onDone }: Props) {
     if (busy || (warez && !packageId)) return;
     setBusy(true);
     try {
-      const h = Number(hours), note = name.trim();
+      const h = progestor ? PROGESTOR_FAST_TRIAL_HOURS : Number(hours), note = name.trim();
       let r: TrialResult;
-      if (warez) {
+      if (progestor) {
+        r = await createProgestor({ data: { connectionId: panel.id } });
+      } else if (warez) {
         r = await createWarez({ data: { connectionId: panel.id, packageId, hours: h, notes: note } });
         r = { ...r, pkg: packages?.find((p) => p.id === packageId)?.name ?? r.pkg };
       } else {
@@ -58,7 +62,8 @@ export function QuickPanelTrial({ panel, onDone }: Props) {
 
   const options = warez ? WAREZ_TRIAL_HOURS : KOFFICE_TRIAL_HOURS;
   return <section className="max-w-xl space-y-4 rounded-xl border bg-card p-4">
-    <h2 className="flex items-center gap-2 font-semibold"><Zap className="size-4 text-primary" />Teste rápido · {warez ? "Warez" : "K-Office"}</h2>
+    <h2 className="flex items-center gap-2 font-semibold"><Zap className="size-4 text-primary" />Teste rápido · {warez ? "Warez" : progestor ? "ProGestor" : "K-Office"}</h2>
+    {progestor && <p className="text-sm text-muted-foreground">Teste de {PROGESTOR_FAST_TRIAL_HOURS} horas com o pacote padrão do seu ProGestor, em 1 clique.</p>}
     {warez && (loadError ? <p role="alert" className="text-sm text-destructive">{loadError}</p>
       : !packages ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Lendo pacotes…</p>
       : <div className="space-y-1"><Label>Pacote IPTV</Label>
@@ -66,11 +71,11 @@ export function QuickPanelTrial({ panel, onDone }: Props) {
           <SelectTrigger><SelectValue placeholder="Selecione o pacote" /></SelectTrigger>
           <SelectContent className="max-h-80">{packages.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
         </Select></div>)}
-    <div className="space-y-1"><Label className="flex items-center gap-1"><Clock className="size-3" />Duração do teste</Label>
+    {!progestor && <div className="space-y-1"><Label className="flex items-center gap-1"><Clock className="size-3" />Duração do teste</Label>
       <Select value={hours} onValueChange={setHours}>
         <SelectTrigger><SelectValue /></SelectTrigger>
         <SelectContent>{options.map((h) => <SelectItem key={h} value={String(h)}>{h} hora{h > 1 ? "s" : ""}</SelectItem>)}</SelectContent>
-      </Select></div>
+      </Select></div>}
     <div className="grid gap-3 sm:grid-cols-2">
       <div className="space-y-1"><Label>Nome do cliente (opcional)</Label><Input value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
       <div className="space-y-1"><Label>WhatsApp (opcional)</Label><Input value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} inputMode="tel" maxLength={30} /></div>

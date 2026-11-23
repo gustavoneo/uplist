@@ -288,7 +288,7 @@ export const importPanelMigration = createServerFn({ method: "POST" })
   );
 
 // Gerar Teste (K-Office / Warez): same painel-x3 permission as Sigma tests, owner-bound sessions only.
-async function trialServer(context: Context, id: string, engine: "warez" | "koffice") {
+async function trialServer(context: Context, id: string, engine: "warez" | "koffice" | "progestor") {
   await assertAnyFeature(context.supabase, ["paineis"]);
   await assertAnyFeature(context.supabase, ["painel-x3"]);
   const s = await progestorSession(context, id);
@@ -312,4 +312,13 @@ export const prepareKofficeTrial = createServerFn({ method: "POST" })
     const parsed = kofficeSessionSchema.safeParse((() => { try { return JSON.parse(session); } catch { return null; } })());
     if (!parsed.success) throw new Error("Conecte sua conta novamente.");
     return { session: JSON.stringify(parsed.data) };
+  });
+export const createProgestorTrial = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => panelConnectionInput.parse(data))
+  // Never retried: the panel may already have created the test.
+  .handler(async ({ context, data }) => {
+    const { createProgestorFastTrial } = await import("./progestor.server");
+    const { extra: _e, clientId: _c, ...r } = await createProgestorFastTrial(await trialServer(context, data.connectionId, "progestor"));
+    return r;
   });

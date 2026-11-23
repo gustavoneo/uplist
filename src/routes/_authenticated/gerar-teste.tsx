@@ -42,7 +42,7 @@ function GenerateTrial() {
   const query = useSuspenseQuery(queryOptions({ queryKey: ["panel-connection", user.id], queryFn: () => getPanelConnection() }));
   const { sessions } = usePanelSessions();
   const authorize = useServerFn(prepareSigmaServerChange);
-  const panels = query.data.filter((p) => (p.engine === "sigma" && panelCanTrySigma(p)) || ((p.engine === "koffice" || p.engine === "warez") && !!p.connected_at));
+  const panels = query.data.filter((p) => (p.engine === "sigma" && panelCanTrySigma(p)) || ((p.engine === "koffice" || p.engine === "warez" || p.engine === "progestor") && !!p.connected_at));
   const [panelId, setPanelId] = useState("");
   const [servers, setServers] = useState<TrialServer[] | null>(null);
   const [loadError, setLoadError] = useState("");
@@ -116,7 +116,7 @@ function GenerateTrial() {
         <Label>Painel</Label>
         <Select value={panelId} onValueChange={(v) => { setPanelId(v); setServerSearch(""); }}>
           <SelectTrigger><SelectValue placeholder="Selecione o painel" /></SelectTrigger>
-          <SelectContent>{panels.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}{p.engine === "koffice" ? " · K-Office" : p.engine === "warez" ? " · Warez" : !sessions[p.id] ? " (desconectado)" : ""}</SelectItem>)}</SelectContent>
+          <SelectContent>{panels.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}{p.engine === "koffice" ? " · K-Office" : p.engine === "warez" ? " · Warez" : p.engine === "progestor" ? " · ProGestor" : !sessions[p.id] ? " (desconectado)" : ""}</SelectItem>)}</SelectContent>
         </Select>
       </div>}
     </div>

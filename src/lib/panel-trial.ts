@@ -51,3 +51,30 @@ export function parseKofficeTrial(reply: unknown): TrialResult & { extra: string
   if (!dns && m3u) try { dns = new URL(m3u).origin; } catch { /* sem DNS */ }
   return { ...(d.id ? { id: s(d.id) } : {}), username, password, m3u, dns, expiresAt: s(d.exp_date), server: "K-Office", pkg: `Teste ${s(d.test_hours)}h`, extra: htmlToText(s(d.links_franchise)) };
 }
+
+export const PROGESTOR_FAST_TRIAL_HOURS = 3;
+
+/** Reads the ProGestor quick-test reply: explicit fields or the WhatsApp-style message text. */
+export function parseProgestorTrial(reply: unknown): TrialResult & { extra: string; clientId: string } {
+  const o = (reply ?? {}) as Obj;
+  if (o.result && o.result !== "success") throw new Error(s(o.message) || "O ProGestor recusou a criação do teste.");
+  const d = (o.data && typeof o.data === "object" ? o.data : o) as Obj;
+  const message = s(d.message ?? o.message).replace(/\r/g, "").replace(/\u00a0/g, " ");
+  const field = (re: RegExp) => message.match(re)?.[1]?.trim() ?? "";
+  const username = s(d.username) || field(/Usu[aá]rio:\*?\s*([^\s*]+)/i);
+  const password = s(d.password) || field(/Senha:\*?\s*([^\s*]+)/i);
+  const clientId = s(d.client_id ?? d.id ?? o.client_id);
+  if (!username || !password) {
+    if (clientId) return { username: "", password: "", m3u: "", dns: "", expiresAt: "", server: "ProGestor", pkg: "", extra: "", clientId };
+    throw new Error("O ProGestor não devolveu usuário e senha do teste.");
+  }
+  const links = message.match(/https?:\/\/\S+get\.php\?\S+/gi) ?? [];
+  const m3u = s(d.m3u) || links.find((l) => /output=(?:ts|mpegts)/i.test(l)) || links[0] || "";
+  let dns = "";
+  if (m3u) try { dns = new URL(m3u).origin; } catch { /* sem DNS */ }
+  const br = message.match(/(\d{2})\/(\d{2})\/(\d{4})\s+(\d{2}):(\d{2})/);
+  const expiresAt = s(d.exp_date) || (br ? `${br[3]}-${br[2]}-${br[1]}T${br[4]}:${br[5]}:00-03:00` : "");
+  const downloader = field(/DOWNLOADER\*?\s*COD:?\s*(\d+)/i);
+  return { username, password, m3u, dns, expiresAt, server: "ProGestor", pkg: `Teste rápido ${PROGESTOR_FAST_TRIAL_HOURS}h`,
+    extra: downloader ? `Downloader: ${downloader}` : "", clientId, ...(clientId ? { id: clientId } : {}) };
+}

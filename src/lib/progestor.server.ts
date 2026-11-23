@@ -9,7 +9,7 @@ export class ProgestorSessionExpiredError extends Error {}
 const scalar = z.union([z.string(), z.number(), z.null()]).optional().transform((value) => value == null ? "" : String(value));
 const directorySchema = z.object({ recordsFiltered: z.coerce.number().int().nonnegative(), data: z.array(z.object({ id: scalar, display_username: scalar, username: scalar, password: scalar, exp_date: scalar, max_connections: scalar, status: scalar }).passthrough()) });
 
-async function request(url: string, init: RequestInit, stage: "login" | "customers" | "account" | "stats" | "mig_verificar" | "mig_importar") {
+async function request(url: string, init: RequestInit, stage: "login" | "customers" | "account" | "stats" | "mig_verificar" | "mig_importar" | "trial") {
   let response: Response;
   try {
     // Cloudflare Workers reject redirect: "error"; use "manual" and refuse any redirect below.
@@ -113,4 +113,16 @@ export async function importProgestorMigration(session: string, url: string): Pr
   const r = await migrationCall(session, "mig_importar", url);
   const newUrl = findM3u(r);
   return { id: r.id, user: r.usuario, cost: r.custo ?? 0, balance: r.saldo ?? 0, message: r.msg, ...(newUrl ? { url: newUrl } : {}) };
+}
+
+/** One-click ProGestor quick test (fixed 3h package). Never retried: the panel may already have created it. */
+export async function createProgestorFastTrial(session: string) {
+  const { parseProgestorTrial } = await import("./panel-trial");
+  const headers = { Cookie: session, Accept: "application/json", "X-Requested-With": "XMLHttpRequest", Referer: "https://progestor.net/dashboard" };
+  const created = await request(`${endpoint}?action=fast_test&type=iptv&result_cb=json`, { headers }, "trial");
+  const first = parseProgestorTrial(await created.json().catch(() => { throw new Error("O ProGestor devolveu uma resposta inesperada. Confira no painel antes de gerar outro teste."); }));
+  if (first.username || !first.clientId) return first;
+  // Read-only follow-up for the filled message of the client just created.
+  const msg = await request(`${endpoint}?action=fast_message&type=iptv&client_id=${encodeURIComponent(first.clientId)}`, { method: "POST", headers }, "trial");
+  return parseProgestorTrial(await msg.json().catch(() => null));
 }
