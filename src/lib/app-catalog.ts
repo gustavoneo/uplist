@@ -9,6 +9,7 @@ import smartIptvPlayerLogo from "@/assets/smart-iptv-player-logo.jpg.asset.json"
 import boxPlayerLogo from "@/assets/box-player-logo.jpg.asset.json";
 import boxPrimeLogo from "@/assets/box-prime.jpg.asset.json";
 import boxLiteLogo from "@/assets/box-lite.jpg.asset.json";
+import iptvPlayLogo from "@/assets/iptv-play.png.asset.json";
 import bobPremiumLogo from "@/assets/bob-premium-logo.png.asset.json";
 import iptvPlayerLogo from "@/assets/iptv-player-logo.png.asset.json";
 import capPlayerLogo from "@/assets/cap-player-logo.png.asset.json";
@@ -400,8 +401,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "iptv-play",
   "name": "IPTV PLAY",
-  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052499607x726491151496184300/Play%20IPTV.png",
-  "direct": false
+  "logo": iptvPlayLogo.url,
+  "direct": true
  },
  {
   "id": "iptv-player",

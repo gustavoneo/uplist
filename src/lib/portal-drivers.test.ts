@@ -25,6 +25,18 @@ describe("portal error and external portals", () => {
 });
 
 describe("upload-page session", () => {
+  it("IPTV PLAY uses the fixed TiviPlayer MAC/Device Key upload API without remote management", () => {
+    const driver = getDriver("iptv-play");
+    expect(driver).toEqual({ family: "quick", host: "https://api.tiviplayer.io", macCase: "lower", uploadPage: true });
+    if (!driver) throw new Error("IPTV PLAY driver missing");
+    expect(macFor(driver, "AA:BB:CC:DD:EE:FF")).toBe("aa:bb:cc:dd:ee:ff");
+    expect(enabledApps().filter((app) => app.id === "iptv-play")).toHaveLength(1);
+    expect(needsDeviceKey("iptv-play")).toBe(true);
+    expect(isUploadOnlyApp("iptv-play")).toBe(true);
+    expect(hasUplistIntegration("iptv-play")).toBe(true);
+    expect(getDriver("iptv-player")?.host).toBe("https://api.iptvplayer.in");
+    expect(getDriver("iptv-playerio")?.host).toBe("https://api.iptvplayer.io");
+  });
   it("BOX LITE uses its own fixed MAC/Device Key upload host without remote playlist management", () => {
     const driver = getDriver("box-lite");
     expect(driver).toEqual({ family: "quick", host: "https://api.boxlite.app", macCase: "lower", uploadPage: true });
