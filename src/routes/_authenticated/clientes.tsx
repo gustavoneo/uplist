@@ -272,9 +272,9 @@ function ClientsPage() {
                     <Button disabled={preparing} variant="outline" className="h-9 rounded-xl" onClick={() => void prepare(() => { setEditing({ name: g.name, whatsapp: g.whatsapp }); setOpen(true); })}>
                       <Plus className="h-4 w-4" /> Adicionar app
                     </Button>
-                    {total > 0 && <Button disabled={preparing || wiping || sending} variant="outline" className="h-9 rounded-xl danger-soft sm:col-span-2" onClick={() => void prepare(() => setWipe({ group: g, step: 1 }))}>
-                      {wiping ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />} Apagar listas de todos os aparelhos
-                    </Button>}
+                    {total > 0 && <button type="button" disabled={preparing || wiping || sending} className="justify-self-end inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive disabled:opacity-50 sm:col-span-2" onClick={() => void prepare(() => setWipe({ group: g, step: 1 }))}>
+                      {wiping ? <Loader2 className="h-3 w-3 animate-spin" /> : <Trash2 className="h-3 w-3" />} Apagar listas
+                    </button>}
                   </div>
                 </div>
               );
