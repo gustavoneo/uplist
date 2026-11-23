@@ -46,8 +46,10 @@ export function parseKofficeTrial(reply: unknown): TrialResult & { extra: string
   const d = (reply ?? {}) as Obj;
   const username = s(d.username), password = s(d.password);
   if (!username || !password) throw new Error("O painel Office não devolveu usuário e senha do teste.");
-  const m3u = s(d.M3U8 || d.M3U8_2 || d.short_M3U8);
-  let dns = s(d.DNS_SMARTER);
+  let dns = s(d.DNS_SMARTER).replace(/\/+$/, "");
+  // When the panel sends no list, assemble it from its DNS so the test is still usable.
+  const m3u = s(d.M3U8 || d.M3U8_2 || d.short_M3U8)
+    || (dns ? `${dns}/get.php?${new URLSearchParams({ username, password, type: "m3u_plus", output: "ts" })}` : "");
   if (!dns && m3u) try { dns = new URL(m3u).origin; } catch { /* sem DNS */ }
   return { ...(d.id ? { id: s(d.id) } : {}), username, password, m3u, dns, expiresAt: s(d.exp_date), server: "K-Office", pkg: `Teste ${s(d.test_hours)}h`, extra: htmlToText(s(d.links_franchise)) };
 }

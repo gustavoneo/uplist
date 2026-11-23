@@ -37,8 +37,11 @@ export function parseTrialResult(reply: unknown): TrialResult {
   const d = (o.data && typeof o.data === "object" && !Array.isArray(o.data) ? o.data : o) as Obj;
   const username = s(d.username ?? d.login), password = s(d.password ?? d.senha);
   if (!username || !password) throw new Error("O painel não devolveu usuário e senha do teste.");
-  const m3u = s(d.m3u_url ?? d.m3u ?? d.url ?? d.playlist_url);
   let dns = s(d.dns ?? d.host);
+  // When the panel sends no list, assemble it from its DNS so the test is still usable.
+  const base = /^https?:\/\//i.test(dns) ? dns.replace(/\/+$/, "") : "";
+  const m3u = s(d.m3u_url ?? d.m3u ?? d.url ?? d.playlist_url)
+    || (base ? `${base}/get.php?${new URLSearchParams({ username, password, type: "m3u_plus", output: "ts" })}` : "");
   if (!dns && m3u) try { dns = new URL(m3u).origin; } catch { /* sem DNS */ }
   const srv = d.server, pkg = d.package;
   return {
