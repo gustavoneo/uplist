@@ -579,7 +579,7 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
   };
 
   return (
-    <div className="space-y-4">
+    <div ref={playlistsRef} className="space-y-4 scroll-mt-[calc(var(--license-banner-height,0px)+7.5rem)] md:scroll-mt-[calc(var(--license-banner-height,0px)+3rem)]">
       <div className="flex flex-wrap items-center gap-3 border-b pb-4 sm:gap-4 [&>a]:flex-1 [&>button]:flex-1 sm:[&>a]:flex-none sm:[&>button]:flex-none">
         <AppLogo app={app} size={56} />
         <div className="min-w-0 flex-1 basis-[calc(100%-5rem)] sm:basis-auto">
@@ -602,7 +602,7 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
         {remote && !uploadOnly && <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => run(remote.refresh)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Atualizar</Button>}
         <Button variant="outline" className="rounded-xl" onClick={onDisconnect}><LogOut className="h-4 w-4" /> Desconectar</Button>
       </div>
-      <div ref={playlistsRef} key={`arrive-${connectionRevision}`} className="playlist-arrive -mx-2 flex rounded-xl px-2 py-1 scroll-mt-[calc(var(--license-banner-height,0px)+6.5rem)] flex-col gap-2 md:scroll-mt-[calc(var(--license-banner-height,0px)+2rem)] sm:flex-row sm:items-center sm:justify-between">
+      <div key={`arrive-${connectionRevision}`} className="playlist-arrive -mx-2 flex rounded-xl px-2 py-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="font-extrabold">Playlists do aparelho ({client.playlists.length})</h3>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           {client.playlists.length > 0 && (

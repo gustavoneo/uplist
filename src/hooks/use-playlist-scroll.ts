@@ -1,6 +1,6 @@
 import { useEffect, useRef } from "react";
 
-/** Run only after a successful connection, never after playlist edits or refreshes. */
+/** Run only after a successful connection, never after playlist edits or refreshes; the target is the app card so app/MAC details stay visible above the list. */
 export function usePlaylistScroll(connection: number) {
   const ref = useRef<HTMLDivElement>(null);
 
