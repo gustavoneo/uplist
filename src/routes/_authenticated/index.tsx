@@ -5,7 +5,9 @@ import { toast } from "sonner";
 import {
   Eye, EyeOff, KeyRound, ListPlus, Monitor, Plus, Search, Trash2, Pencil, RefreshCw, Copy, LogOut,
   Lock, UserRound, History, UserPlus, Loader2, ExternalLink, Share2, Info,
+  MoreHorizontal as MoreDots,
 } from "lucide-react";
+import { DropdownMenu as WipeMenu, DropdownMenuContent as WipeMenuContent, DropdownMenuItem as WipeMenuItem, DropdownMenuTrigger as WipeMenuTrigger } from "@/components/ui/dropdown-menu";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -611,7 +613,14 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <Button className="bg-cta h-11 rounded-xl sm:h-9 text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
           {!uploadOnly && client.playlists.length > 0 && (
-            <button type="button" className="self-end inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-destructive disabled:opacity-50 sm:self-center" disabled={busy} onClick={() => setWipeStep(1)}><Trash2 className="h-3 w-3" /> Excluir todas</button>
+            <WipeMenu>
+              <WipeMenuTrigger asChild>
+                <Button size="icon" variant="ghost" className="h-9 w-9 self-end rounded-lg text-muted-foreground sm:self-center" aria-label="Mais opções" title="Mais opções" disabled={busy}><MoreDots className="h-4 w-4" /></Button>
+              </WipeMenuTrigger>
+              <WipeMenuContent align="end">
+                <WipeMenuItem className="text-destructive focus:text-destructive" onSelect={() => setWipeStep(1)}><Trash2 className="h-4 w-4" /> Excluir todas as playlists</WipeMenuItem>
+              </WipeMenuContent>
+            </WipeMenu>
           )}
         </div>
       </div>
