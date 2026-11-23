@@ -580,24 +580,24 @@
 .resale-workspace .dashboard-finance { background: var(--dashboard-blue-soft); }
 .resale-workspace .commercial-overview > .grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
 .resale-charts {
-  --resale-chart-1: oklch(0.58 0.2 255);
-  --resale-chart-2: oklch(0.65 0.13 205);
-  --resale-chart-3: oklch(0.65 0.19 295);
-  --resale-chart-4: oklch(0.75 0.16 70);
-  --resale-chart-5: oklch(0.68 0.17 150);
-  --resale-chart-6: oklch(0.62 0.2 25);
+  --resale-chart-1: oklch(0.55 0.22 250);
+  --resale-chart-2: oklch(0.72 0.15 195);
+  --resale-chart-3: oklch(0.56 0.25 320);
+  --resale-chart-4: oklch(0.8 0.17 85);
+  --resale-chart-5: oklch(0.64 0.2 150);
+  --resale-chart-6: oklch(0.6 0.23 15);
   --resale-chart-trial: oklch(0.72 0.19 45);
-  --resale-chart-trial-ended: oklch(0.6 0.08 45);
+  --resale-chart-trial-ended: oklch(0.55 0.06 45);
 }
 .dark .resale-charts {
-  --resale-chart-1: oklch(0.72 0.17 255);
-  --resale-chart-2: oklch(0.78 0.13 205);
-  --resale-chart-3: oklch(0.75 0.16 295);
-  --resale-chart-4: oklch(0.83 0.15 70);
-  --resale-chart-5: oklch(0.8 0.16 150);
-  --resale-chart-6: oklch(0.74 0.17 25);
-  --resale-chart-trial: oklch(0.82 0.17 55);
-  --resale-chart-trial-ended: oklch(0.68 0.07 55);
+  --resale-chart-1: oklch(0.68 0.2 250);
+  --resale-chart-2: oklch(0.84 0.13 195);
+  --resale-chart-3: oklch(0.68 0.23 320);
+  --resale-chart-4: oklch(0.88 0.16 85);
+  --resale-chart-5: oklch(0.76 0.19 150);
+  --resale-chart-6: oklch(0.7 0.21 15);
+  --resale-chart-trial: oklch(0.8 0.18 45);
+  --resale-chart-trial-ended: oklch(0.6 0.05 45);
 }
 .resale-chart-row { --chart-tone: var(--resale-chart-1); padding-block: 10px; }
 .resale-chart-row[data-color="2"] { --chart-tone: var(--resale-chart-2); }
