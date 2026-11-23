@@ -2,6 +2,11 @@ import { expect, it } from "vitest";
 import { activationDeviceAppId, matchingActivationDevices } from "./activation-customer-devices";
 import type { Client } from "./clients";
 const device = (id: string, appId: string, mac: string): Client => ({ id, appId, mac, name: "Gustavo", key: "", lastAccess: 0, playlists: [] });
+it("BOX PRIME activation matches only BOX PRIME applications, never BOX PLAYER", () => {
+  const devices = [device("prime", "box-prime", "AA:BB:CC:DD:EE:FF"), device("box", "box-player", "11:22:33:44:55:66")];
+  expect(activationDeviceAppId("box-prime")).toBe("box-prime");
+  expect(matchingActivationDevices(devices, "box-prime").map((row) => row.id)).toEqual(["prime"]);
+});
 it("matches Gustavo's IBO Smarters device without borrowing an IBO Player MAC", () => {
   const devices = [device("a", "ibo-smarters", "AA:BB:CC:DD:EE:FF"), device("b", "ibo-player", "11:22:33:44:55:66")];
   expect(matchingActivationDevices(devices, "ibo-smarters-player").map((row) => row.id)).toEqual(["a"]);

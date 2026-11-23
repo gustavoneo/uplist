@@ -1,4 +1,5 @@
 # BOX PRIME integration
+- [x] Source-reviewed selection, client storage/search, playlist sending/replication, cleanup, DNS, migration, activation mapping/database functions and backup exports/restores/jobs: no additional BOX PRIME gap found. Added activation identity and backup round-trip regressions; 134 targeted tests pass and preview build OK. Inventory: .lovable/reviews/box-prime-flow-sweep.md. External backup delivery/live activation/populated signed-in screens remain unverified; no settled records/settings changed.
 - [x] Add supplied logo and fixed-host MAC/Device Key upload driver; reuse shared sending and upload-only restrictions, with automatic store integration badge.
 - [x] 75 regressions pass; preview build OK and live catalog confirms logo loaded, fixed host and store badge eligibility. Reported executeAttachedConfig is absent from current source; actual entry redirects to auth.
 - [ ] Verify real authenticated BOX PRIME upload — blocked: no separately authorized test application; captured credentials are not reused and real TV playlists are not changed.
