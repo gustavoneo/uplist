@@ -62,6 +62,7 @@ function GenerateTrial() {
   const [history, setHistory] = useCloudStore<TrialEntry[]>("trial-history", []);
   const [serverSearch, setServerSearch] = useState("");
   const [renewUser, setRenewUser] = useState("");
+  const [renewPanelId, setRenewPanelId] = useState("");
   const [renewing, setRenewing] = useState<{ panelId: string } | null>(null);
   const panel = panels.find((p) => p.id === panelId);
   const quick = panel && panel.engine !== "sigma" ? panel : undefined;
@@ -115,7 +116,9 @@ function GenerateTrial() {
   const sigmaPanelOf = (h: TrialEntry) => panels.find((p) => p.engine === "sigma" && (h.panelId ? p.id === h.panelId : p.name === h.panel));
   const renewPanel = renewing ? panels.find((p) => p.id === renewing.panelId) : undefined;
   const renewSession = renewPanel ? sessions[renewPanel.id] : undefined;
-  const renewTarget = !canRenew ? undefined : (panel && !quick && session ? panel : undefined) ?? panels.find((p) => p.engine === "sigma" && sessions[p.id]);
+  const connectedSigmaPanels = panels.filter((p) => p.engine === "sigma" && sessions[p.id]);
+  const renewTarget = !canRenew ? undefined : connectedSigmaPanels.find((p) => p.id === (renewPanelId || panelId))
+    ?? (connectedSigmaPanels.length === 1 ? connectedSigmaPanels[0] : undefined);
   const shownServers = (servers ?? []).filter((s) => s.name.toLowerCase().includes(serverSearch.trim().toLowerCase()));
   const fmt = (v: string) => { const d = new Date(v); return v && !Number.isNaN(d.getTime()) ? d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"; };
 
@@ -135,7 +138,14 @@ function GenerateTrial() {
     </div>
 
     {canRenew && <div className="flex flex-wrap items-center justify-end gap-2">
-      {!renewTarget && <span className="text-xs text-muted-foreground">Para renovar, conecte um painel Sigma/X3 em <Link to="/paineis" className="text-primary underline">Painéis</Link>.</span>}
+      {!connectedSigmaPanels.length && <span className="text-xs text-muted-foreground">Para renovar, conecte seu painel Sigma em <Link to="/paineis" className="text-primary underline">Painéis</Link>.</span>}
+      {connectedSigmaPanels.length > 0 && <div className="w-full space-y-1 sm:w-64">
+        <Label>Painel para renovação</Label>
+        <Select value={renewTarget?.id ?? ""} onValueChange={setRenewPanelId}>
+          <SelectTrigger aria-label="Painel para renovação"><SelectValue placeholder="Selecione o painel Sigma" /></SelectTrigger>
+          <SelectContent>{connectedSigmaPanels.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
+        </Select>
+      </div>}
       <Button variant="outline" disabled={!renewTarget} onClick={() => { if (!renewTarget) return; setRenewUser(""); setRenewing({ panelId: renewTarget.id }); }}><RefreshCw className="size-4" />Renovar cliente{renewTarget ? ` · ${renewTarget.name}` : ""}</Button>
     </div>}
 

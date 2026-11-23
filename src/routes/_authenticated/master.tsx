@@ -596,7 +596,7 @@ function MasterPage() {
             <h2 className="text-lg font-bold">Renovação de clientes no painel</h2>
             <div className="flex items-center justify-between gap-4 border-b py-4">
               <div>
-                <label htmlFor="feature-renovacao" className="font-medium">Renovar cliente (Sigma/X3)</label>
+                <label htmlFor="feature-renovacao" className="font-medium">Renovar cliente (painéis Sigma)</label>
                 <p className="text-sm text-muted-foreground">
                   {data.settings.some((s) => s.area === "feature:renovacao" && s.enabled) ? "Liberado para todos os usuários" : "Visível só para você (Owner)"}
                 </p>

@@ -1,8 +1,34 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { loginSigma, readSigma, sigmaMigration, sigmaServerChange, readSigmaMigratedPlaylist, SigmaSessionExpiredError, syncSigmaMigrationContact } from "./sigma-browser";
+import { loginSigma, readSigma, sigmaMigration, sigmaServerChange, sigmaRenew, readSigmaMigratedPlaylist, SigmaSessionExpiredError, syncSigmaMigrationContact } from "./sigma-browser";
 import { panelCanTrySigma } from "./panels";
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 const json = (body: unknown) => new Response(JSON.stringify(body));
+it.each([
+  ["SlimPlus", "https://painelslimplus.com"],
+  ["Vellaris", "https://painelvellaris.top"],
+  ["CineHUB", "https://painelcinehub.top"],
+  ["X3", "https://painelx3.digital"],
+])("renews through the selected %s Sigma connection, not a fixed X3 host", async (_name, origin) => {
+  const customer = { id: "c1", username: "test-user", server_id: "s1", package_id: "trial", is_trial: "YES", expiry_date: "2026-11-23" };
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(json({ data: customer }))
+    .mockResolvedValueOnce(json({ data: [{ id: "s1", packages: [{ id: "trial", name: "Teste", is_trial: "YES" }, { id: "monthly", name: "Mensal", is_trial: "NO", connections: 1 }] }] }))
+    .mockResolvedValueOnce(json({ credits_required: 1, duration_in_days: 30, connections: 1 }))
+    .mockResolvedValueOnce(json({ data: { ...customer, package_id: "monthly", is_trial: "NO", expiry_date: "2026-12-23" } }));
+  vi.stubGlobal("fetch", fetcher);
+  const before = await sigmaRenew.customer(origin, "synthetic-connection-token", "c1");
+  expect(before.isTrial).toBe(true);
+  expect(await sigmaRenew.packages(origin, "synthetic-connection-token", before.serverId)).toEqual([{ id: "monthly", name: "Mensal", connections: 1 }]);
+  const request = { customerId: before.id, package_id: "monthly", connections: 1 };
+  expect(await sigmaRenew.quote(origin, "synthetic-connection-token", request)).toMatchObject({ credits: 1, days: 30 });
+  expect(await sigmaRenew.renew(origin, "synthetic-connection-token", request)).toMatchObject({ id: "c1", isTrial: false, expiresAt: "2026-12-23" });
+  expect(fetcher.mock.calls.map((args) => args[0])).toEqual([
+    `${origin}/api/customers/c1`, `${origin}/api/servers`,
+    `${origin}/api/customers/c1/calculate-renew-credits`, `${origin}/api/customers/c1/renew`,
+  ]);
+  expect(fetcher.mock.calls.every((args) => args[1].headers.Authorization === "Bearer synthetic-connection-token")).toBe(true);
+  expect(fetcher.mock.calls.filter((args) => args[0].endsWith("/renew"))).toHaveLength(1);
+});
 it("updates matched Sigma contact once while preserving the full destination record", async () => {
   const raw = { id: "c1", username: "one", password: "unchanged", package_id: "p1", expiry_date: "2026-12-20", name: "", whatsapp: "" };
   const fetcher = vi.fn().mockResolvedValueOnce(json({ data: [{ ...raw, server_id: "s1" }], last_page: 1 }))
