@@ -53,7 +53,7 @@ export function PlaylistDialog({ open, initial, siblings, chooseDevices = false,
           <TabsList className="grid w-full min-w-0 grid-cols-2"><TabsTrigger className="min-w-0" value="m3u">M3U completa</TabsTrigger><TabsTrigger className="min-w-0" value="xtream">Xtream Codes</TabsTrigger></TabsList>
         </Tabs>
         <div className="space-y-3">
-          {chooseDevices && !initial && mode === "m3u" && <TrialPlaylistBox key={String(wasOpen)} clientName={(contact ?? siblings[0])?.name ?? ""} clientPhone={(contact ?? siblings[0])?.whatsapp ?? ""} onGenerated={(u, n) => { setUrl(u); setName(n); setDnsId(""); }} />}
+          {!initial && mode === "m3u" && <TrialPlaylistBox key={String(wasOpen)} clientName={(contact ?? siblings[0])?.name ?? ""} clientPhone={(contact ?? siblings[0])?.whatsapp ?? ""} onGenerated={(u, n) => { setUrl(u); setName(n); setDnsId(""); }} />}
           <Input placeholder="Nome da lista (máx. 30)" maxLength={30} value={name} onChange={(e) => setName(e.target.value.slice(0, 30))} />
           {mode === "m3u" ? (
             <Input placeholder="http://servidor:8080/get.php?..." value={url} onChange={(e) => { const d = ownDns.find((x) => x.id === dnsId); setUrl(d ? swapDns(e.target.value, d.url) : e.target.value); }} className="font-mono" />
