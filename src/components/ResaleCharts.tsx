@@ -36,12 +36,12 @@ export function ResaleCharts({ accounts, onAccounts, initialView = "bars" }: {
     </div>
     {view === "donut" && <div className="resale-donut relative">
       {total > 0 ? <ResponsiveContainer width="100%" height="100%"><PieChart margin={{ top: 12, bottom: 12, left: 12, right: 12 }}><Pie data={rows.filter((r) => r.value > 0)} dataKey="value" nameKey="label" innerRadius="60%" outerRadius="85%" paddingAngle={3} stroke="var(--card)" isAnimationActive={false}>
-        {rows.filter((r) => r.value > 0).map((row) => <Cell key={row.id} fill={`var(--resale-chart-${rows.indexOf(row) + 1})`} />)}
+        {rows.filter((r) => r.value > 0).map((row) => <Cell key={row.id} fill={row.id === "trial" ? "var(--resale-chart-trial)" : row.id === "trial-ended" ? "var(--resale-chart-trial-ended)" : `var(--resale-chart-${rows.indexOf(row) + 1})`} />)}
       </Pie></PieChart></ResponsiveContainer> : <div className="flex h-full items-center justify-center text-muted-foreground"><Users className="h-10 w-10" /></div>}
       {total > 0 && <div className="resale-donut-total"><strong>{total}</strong><span>clientes</span></div>}
     </div>}
     <div className="resale-chart-legend mt-4 space-y-2">
-      {rows.map((row, index) => <div key={row.id} className="resale-chart-row" data-color={index + 1}>
+      {rows.map((row, index) => <div key={row.id} className="resale-chart-row" data-color={index + 1} {...(row.id === "trial" ? { "data-trial": true } : row.id === "trial-ended" ? { "data-trial-ended": true } : {})}>
         <div className="flex min-w-0 items-center justify-between gap-3">
           <span className="flex min-w-0 items-center gap-2 text-sm"><span className="resale-chart-swatch" />{row.label}</span>
           <span className="shrink-0 text-sm tabular-nums"><strong>{row.value}</strong><span className="ml-2 text-xs text-muted-foreground">{total ? Math.round(row.value / total * 100) : 0}%</span></span>

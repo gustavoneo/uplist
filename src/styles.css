@@ -586,6 +586,8 @@
   --resale-chart-4: oklch(0.75 0.16 70);
   --resale-chart-5: oklch(0.68 0.17 150);
   --resale-chart-6: oklch(0.62 0.2 25);
+  --resale-chart-trial: oklch(0.72 0.19 45);
+  --resale-chart-trial-ended: oklch(0.6 0.08 45);
 }
 .dark .resale-charts {
   --resale-chart-1: oklch(0.72 0.17 255);
@@ -594,6 +596,8 @@
   --resale-chart-4: oklch(0.83 0.15 70);
   --resale-chart-5: oklch(0.8 0.16 150);
   --resale-chart-6: oklch(0.74 0.17 25);
+  --resale-chart-trial: oklch(0.82 0.17 55);
+  --resale-chart-trial-ended: oklch(0.68 0.07 55);
 }
 .resale-chart-row { --chart-tone: var(--resale-chart-1); padding-block: 10px; }
 .resale-chart-row[data-color="2"] { --chart-tone: var(--resale-chart-2); }
@@ -601,6 +605,8 @@
 .resale-chart-row[data-color="4"] { --chart-tone: var(--resale-chart-4); }
 .resale-chart-row[data-color="5"] { --chart-tone: var(--resale-chart-5); }
 .resale-chart-row[data-color="6"] { --chart-tone: var(--resale-chart-6); }
+.resale-chart-row[data-trial] { --chart-tone: var(--resale-chart-trial); }
+.resale-chart-row[data-trial-ended] { --chart-tone: var(--resale-chart-trial-ended); }
 .resale-chart-swatch { background: var(--chart-tone); width: 10px; height: 10px; flex-shrink: 0; border-radius: 3px; }
 .resale-workspace .resale-charts progress { border-radius: 4px; overflow: hidden; }
 .resale-workspace .resale-charts progress::-webkit-progress-value { background: var(--chart-tone); border-radius: 4px; }
