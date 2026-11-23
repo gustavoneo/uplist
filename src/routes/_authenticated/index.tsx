@@ -605,10 +605,10 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
       <div key={`arrive-${connectionRevision}`} className="playlist-arrive -mx-2 flex rounded-xl px-2 py-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="font-extrabold">Playlists do aparelho ({client.playlists.length})</h3>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
+          <Button className="bg-cta h-11 rounded-xl sm:h-9 text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
           {client.playlists.length > 0 && (
             <Button variant="outline" className="h-11 rounded-xl danger-soft sm:h-9" disabled={busy} onClick={() => setWipeStep(1)}><Trash2 className="h-4 w-4" /> Excluir todas</Button>
           )}
-          <Button className="bg-cta h-11 rounded-xl sm:h-9 text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
         </div>
       </div>
 
