@@ -24,6 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
 import { ADMIN_AREAS, DEFAULT_OFF_AREAS } from "@/lib/admin";
@@ -95,6 +96,7 @@ function MasterPage() {
     published: boolean;
   } | null>(null);
   const [busy, setBusy] = useState(false);
+  const [deleting, setDeleting] = useState<{ id: string; title: string } | null>(null);
   const refresh = async () => {
     await Promise.all([
       cache.invalidateQueries({ queryKey: ["master-dashboard", user.id] }),
@@ -461,6 +463,29 @@ function MasterPage() {
             ]}
             dates={false}
           />
+          <AlertDialog open={!!deleting} onOpenChange={(o) => { if (!o) setDeleting(null); }}>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Excluir comunicado?</AlertDialogTitle>
+                <AlertDialogDescription className="break-words">
+                  "{deleting?.title}" será desativado e removido para todos.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction
+                  className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+                  onClick={() => {
+                    const target = deleting;
+                    setDeleting(null);
+                    if (target) void mutate(() => removeNotice({ data: { id: target.id } }));
+                  }}
+                >
+                  Excluir
+                </AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
           {noticeResult.rows.map((notice) => (
             <article key={notice.id} className="border-b py-4">
               <div className="flex items-start justify-between gap-3">
@@ -490,10 +515,7 @@ function MasterPage() {
                   variant="ghost"
                   className="text-destructive hover:bg-destructive/10"
                   disabled={busy}
-                  onClick={() => {
-                    if (!window.confirm(`Excluir o comunicado "${notice.title}"? Ele será desativado e removido para todos.`)) return;
-                    void mutate(() => removeNotice({ data: { id: notice.id } }));
-                  }}
+                  onClick={() => setDeleting({ id: notice.id, title: notice.title })}
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
