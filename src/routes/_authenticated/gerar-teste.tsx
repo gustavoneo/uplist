@@ -187,7 +187,7 @@ function GenerateTrial() {
     </section>
 
     <Dialog open={!!result} onOpenChange={(o) => { if (!o) resetResult(); }}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+      <DialogContent className="max-h-[90vh] overflow-y-auto pt-12 sm:max-w-2xl">
         <DialogHeader className="sr-only"><DialogTitle>Teste gerado</DialogTitle></DialogHeader>
         {result && <div className="space-y-4">
           <div className="relative overflow-hidden rounded-2xl bg-hero p-4 text-primary-foreground shadow-glow sm:p-5">
