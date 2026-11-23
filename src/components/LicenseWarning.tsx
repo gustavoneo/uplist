@@ -11,7 +11,8 @@ export function LicenseWarning({ license, userId }: { license: LicenseState; use
   const days = license.days_until_due ?? daysLeft(license.expires_at);
   const closable = !!warning && warning.tone !== "due" && days !== 0;
   const [dismissal, setDismissal] = useState<{ userId: string; value: string } | null>(null);
-  const dismissed = closable && dismissal?.userId === userId && isBannerDismissed(dismissal.value, days);
+  const [checkedFor, setCheckedFor] = useState<string | null>(null);
+  const dismissed = closable && (checkedFor !== userId || (dismissal?.userId === userId && isBannerDismissed(dismissal.value, days)));
   useEffect(() => {
     const refresh = () => {
       try {
@@ -19,6 +20,7 @@ export function LicenseWarning({ license, userId }: { license: LicenseState; use
         const owner = localStorage.getItem(BANNER_DISMISS_ACCOUNT_KEY);
         setDismissal(owner === userId && value && isBannerDismissed(value, days) ? { userId, value } : null);
       } catch { setDismissal(null); }
+      setCheckedFor(userId);
     };
     refresh();
     const timer = setInterval(refresh, LICENSE_POLL_MS);
