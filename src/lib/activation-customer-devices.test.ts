@@ -2,6 +2,11 @@ import { expect, it } from "vitest";
 import { activationDeviceAppId, matchingActivationDevices } from "./activation-customer-devices";
 import type { Client } from "./clients";
 const device = (id: string, appId: string, mac: string): Client => ({ id, appId, mac, name: "Gustavo", key: "", lastAccess: 0, playlists: [] });
+it("BOX LITE activation matches only BOX LITE, never BOX PRIME or BOX PLAYER", () => {
+  const devices = [device("lite", "box-lite", "AA:BB:CC:DD:EE:FF"), device("prime", "box-prime", "AA:BB:CC:DD:EE:FF"), device("box", "box-player", "AA:BB:CC:DD:EE:FF")];
+  expect(activationDeviceAppId("box-lite")).toBe("box-lite");
+  expect(matchingActivationDevices(devices, "box-lite").map((row) => row.id)).toEqual(["lite"]);
+});
 it("BOX PRIME activation matches only BOX PRIME applications, never BOX PLAYER", () => {
   const devices = [device("prime", "box-prime", "AA:BB:CC:DD:EE:FF"), device("box", "box-player", "11:22:33:44:55:66")];
   expect(activationDeviceAppId("box-prime")).toBe("box-prime");
