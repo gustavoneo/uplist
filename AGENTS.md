@@ -76,3 +76,4 @@ use the editor.
 - Resolve commercial entitlement before direct license provisioning; keep management-only access separate, and enforce commercial expiry/device caps through database guards and restrictive RLS so direct calls cannot bypass the screen.
 - Master removal uses an Owner-only row-locked RPC to clear commercial history at zero balance; linked resellers block deletion and login/client data stays intact.
 - OwnerTabs covers subscribers, apps and settings; /rede-revenda uses its own presentation shell and shared OwnerResellersPage under existing admission/server authorization, so separating navigation never changes commercial access or writes. Settings never expose secret values.
+- In-app notifications (NotificationCenter) merge published announcements and server-scoped recent signups (Owner: all; commercial Master: own referrals); read/deleted state lives in owner-scoped user_store keys so popups and the bell share one source.

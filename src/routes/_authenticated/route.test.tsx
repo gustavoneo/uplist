@@ -6,9 +6,12 @@ vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getUser: 
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: object) => ({ ...options, useRouteContext: () => ({ user: { id: "master" } }) }), useLocation: () => m.path, Navigate: ({ to, replace }: { to: string; replace: boolean }) => { m.navigate({ to, replace }); return null; }, Outlet: () => <div>Management content</div>, Link: ({ children }: { children: ReactNode }) => <span>{children}</span> }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: ({ queryKey }: { queryKey: string[] }) => ({ data: queryKey[0] === "license" ? m.license : { master: { id: "master" } }, isLoading: false, isPending: false, isError: false }) }));
 vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/components/NameGate", () => ({ NameGate: () => null }));
+vi.mock("@/components/ContactPhoneGate", () => ({ ContactPhoneGate: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/lib/license.functions", () => ({ checkLicense: vi.fn() }));
 vi.mock("@/lib/reseller.functions", () => ({ getResellerProfile: vi.fn(), claimReferral: m.claim }));
 vi.mock("@/components/NewAccountNotice", () => ({ NewAccountNotice: ({ children }: { children: ReactNode }) => children }));
+vi.mock("@/components/NotificationCenter", () => ({ NotificationProvider: ({ children }: { children: ReactNode }) => children, NotificationBell: () => null }));
 vi.mock("@/components/AdministrativeAccess", () => ({ AdministrativeAccess: ({ children }: { children: ReactNode }) => children, useAdministrativeAccess: () => ({ master: false, settings: [], permissions: [] }), AdmittedPanelRecovery: ({ children }: { children: ReactNode }) => children, CommonAreaContent: ({ children }: { children: ReactNode }) => children, PublishedAnnouncements: () => null }));
 vi.mock("@/hooks/use-login-backup", () => ({ useLoginBackup: vi.fn() }));
 vi.mock("@/components/AppShell", () => ({ AppShell: () => null }));

@@ -22,7 +22,7 @@ describe("client playlist destinations", () => {
   it("sends only to selected devices, without automatically including the first app", () => {
     const save = vi.fn();
     render(<PlaylistDialog open initial={null} chooseDevices siblings={devices} onClose={() => {}} onSave={save} />);
-    fireEvent.change(screen.getByPlaceholderText("Nome da lista"), { target: { value: "Lista" } });
+    fireEvent.change(screen.getByPlaceholderText(/Nome da lista/), { target: { value: "Lista" } });
     fireEvent.change(screen.getByPlaceholderText("http://servidor:8080/get.php?..."), { target: { value: "https://example.com/list.m3u" } });
     expect(screen.getByRole("button", { name: "Enviar para 0 aparelho(s)" })).toBeDisabled();
     const second = screen.getAllByRole("checkbox")[1];

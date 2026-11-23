@@ -81,7 +81,7 @@ export const saveAreaSetting = createServerFn({ method: "POST" }).middleware([re
 });
 
 export const getPublishedAnnouncements = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const result = await context.supabase.from("admin_announcements").select("id,title,body").eq("published", true).order("created_at", { ascending: false }).limit(50);
+  const result = await context.supabase.from("admin_announcements").select("id,title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(50);
   if (result.error) throw new Error("Não foi possível carregar os comunicados.");
   return result.data ?? [];
 });

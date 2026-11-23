@@ -15,6 +15,7 @@ import { ResaleNavLinks } from "@/components/ResaleNavLinks";
 import { OwnerTabs, OWNER_PATHS } from "@/components/OwnerTabs";
 import type { LicenseState } from "@/lib/license";
 import { ResaleNetworkShell } from "@/components/ResaleNetworkShell";
+import { NotificationBell } from "@/components/NotificationCenter";
 
 const NAV = [
   { to: "/clientes", label: "Clientes", hint: "Cadastro e dispositivos", icon: Users },
@@ -139,8 +140,9 @@ export function AppShell({ children, email, access, license = null }: { children
           <Menu className="h-5 w-5" />
         </Button>
         <span className="min-w-0 truncate text-center text-sm font-black text-sidebar-foreground">{NAV.find((n) => n.to === pathname)?.label ?? ({ "/owner/apps": "Ativar Apps", "/loja-apps": "Loja de Apps", "/owner/revendedores": "Rede de revenda", "/owner/configuracoes": "Configurações", "/master": "Painel Owner", "/revenda": "Revenda" } as Record<string, string>)[pathname] ?? "UpLIST"}</span>
-        <img src={logoSrc} alt="UpLIST" className="h-11 w-11 object-contain" />
+        <div className="flex items-center gap-1"><NotificationBell className="h-10 w-10 rounded-xl text-sidebar-foreground" /><img src={logoSrc} alt="UpLIST" className="h-11 w-11 object-contain" /></div>
       </header>
+      <div className="fixed right-4 top-[calc(var(--license-banner-height,0px)+0.75rem)] z-30 hidden md:block"><NotificationBell className="h-10 w-10 rounded-full border bg-card shadow-sm" /></div>
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
           <Button variant="ghost" aria-label="Fechar menu" className="absolute inset-0 h-full w-full rounded-none bg-background/70 backdrop-blur-sm" onClick={() => setOpen(false)} />

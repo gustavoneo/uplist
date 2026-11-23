@@ -13,7 +13,8 @@ import type { Access } from "@/lib/subscription";
 import { TrialContext } from "@/hooks/use-trial";
 import { planFor } from "@/lib/license-plans";
 import { NewAccountNotice } from "@/components/NewAccountNotice";
-import { AdministrativeAccess, AdmittedPanelRecovery, CommonAreaContent, PublishedAnnouncements, useAdministrativeAccess } from "@/components/AdministrativeAccess";
+import { AdministrativeAccess, AdmittedPanelRecovery, CommonAreaContent, useAdministrativeAccess } from "@/components/AdministrativeAccess";
+import { NotificationProvider } from "@/components/NotificationCenter";
 import { areaAvailable } from "@/lib/admin";
 import { useLoginBackup } from "@/hooks/use-login-backup";
 import { commercialManagementPath, isDirectLicense } from "@/lib/commercial-license";
@@ -113,10 +114,9 @@ function Gate() {
     <div>
       {lic && <LicenseWarning license={lic} userId={user.id} />}
       <TrialContext.Provider value={{ trial: !!lic?.trial, token: lic?.token ?? null, plan: planFor(lic?.plan_name, !!lic?.trial), model: lic?.model, masterContact: lic?.masterContact ?? null }}>
-        <AdmittedPanelRecovery userId={user.id}><AppShell email={user.email ?? ""} access={access} license={lic ?? null}>
-          <PublishedAnnouncements userId={user.id} />
+        <AdmittedPanelRecovery userId={user.id}><NotificationProvider userId={user.id}><AppShell email={user.email ?? ""} access={access} license={lic ?? null}>
           <CommonAreaContent><Outlet /></CommonAreaContent>
-        </AppShell></AdmittedPanelRecovery>
+        </AppShell></NotificationProvider></AdmittedPanelRecovery>
       </TrialContext.Provider>
     </div>
   );
