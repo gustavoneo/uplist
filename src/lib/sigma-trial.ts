@@ -1,0 +1,71 @@
+import { z } from "zod";
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type Obj = any;
+const s = (v: unknown) => (v == null ? "" : String(v));
+const yes = (v: unknown) => v === true || v === 1 || /^(yes|true|1|sim)$/i.test(s(v));
+const list = (j: unknown): Obj[] => {
+  if (Array.isArray(j)) return j;
+  const o = (j ?? {}) as Obj;
+  for (const k of ["data", "items", "servers", "packages"]) if (Array.isArray(o[k])) return o[k];
+  if (o.data && typeof o.data === "object") return list(o.data);
+  return [];
+};
+
+export type TrialPackage = { id: string; name: string; hours: number | null; connections: number };
+export type TrialServer = { id: string; name: string; packages: TrialPackage[] };
+
+/** Keeps only packages the panel marks as trials (is_trial YES). */
+export function parseTrialServers(reply: unknown): TrialServer[] {
+  return list(reply).map((server) => ({
+    id: s(server.id),
+    name: s(server.name ?? server.id),
+    packages: list({ data: server.packages ?? server.plans ?? [] })
+      .filter((p) => yes(p.is_trial ?? p.isTrial ?? p.trial))
+      .map((p) => {
+        const hours = Number(p.trial_hours ?? p.trial_duration ?? p.duration_hours ?? p.hours);
+        return { id: s(p.id), name: s(p.name ?? p.id), hours: Number.isFinite(hours) && hours > 0 ? hours : null, connections: Math.max(1, Number(p.connections ?? p.max_connections) || 1) };
+      }).filter((p) => p.id),
+  })).filter((server) => server.id && server.packages.length);
+}
+
+export type TrialResult = { username: string; password: string; m3u: string; expiresAt: string; server: string; pkg: string; dns: string };
+
+/** Extracts only the fields the customer needs from the panel's create reply. */
+export function parseTrialResult(reply: unknown): TrialResult {
+  const o = (reply ?? {}) as Obj;
+  const d = (o.data && typeof o.data === "object" && !Array.isArray(o.data) ? o.data : o) as Obj;
+  const username = s(d.username ?? d.login), password = s(d.password ?? d.senha);
+  if (!username || !password) throw new Error("O painel não devolveu usuário e senha do teste.");
+  const m3u = s(d.m3u_url ?? d.m3u ?? d.url ?? d.playlist_url);
+  let dns = s(d.dns ?? d.host);
+  if (!dns && m3u) try { dns = new URL(m3u).origin; } catch { /* sem DNS */ }
+  const srv = d.server, pkg = d.package;
+  return {
+    username, password, m3u, dns,
+    expiresAt: s(d.expires_at ?? d.expiry_date ?? d.exp_date),
+    server: s(typeof srv === "object" && srv ? srv.name : srv ?? d.server_name),
+    pkg: s(typeof pkg === "object" && pkg ? pkg.name : pkg ?? d.package_name),
+  };
+}
+
+export const trialRequest = z.object({
+  server_id: z.string().regex(/^[a-zA-Z0-9_-]{1,160}$/),
+  package_id: z.string().regex(/^[a-zA-Z0-9_-]{1,160}$/),
+  trial_hours: z.number().int().positive().max(720).optional(),
+  connections: z.number().int().min(1).max(10),
+  name: z.string().trim().max(120).optional(),
+  whatsapp: z.string().max(30).optional(),
+});
+
+export function trialMessage(r: TrialResult, name?: string) {
+  const exp = r.expiresAt ? new Date(r.expiresAt) : null;
+  const when = exp && !Number.isNaN(exp.getTime()) ? exp.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "";
+  return [
+    name?.trim() ? `Olá, ${name.trim()}! Seu teste está pronto ✅` : "Seu teste está pronto ✅",
+    "", `👤 Usuário: ${r.username}`, `🔑 Senha: ${r.password}`,
+    ...(r.dns ? [`🌐 DNS: ${r.dns}`] : []),
+    ...(r.m3u ? [`📺 Lista M3U: ${r.m3u}`] : []),
+    ...(when ? ["", `⏰ Válido até: ${when}`] : []),
+  ].join("\n");
+}

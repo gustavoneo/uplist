@@ -17,6 +17,7 @@ import { Route as AuthenticatedIndexRouteImport } from './routes/_authenticated/
 import { Route as AuthenticatedBackupsRouteImport } from './routes/_authenticated/backups'
 import { Route as AuthenticatedClientesRouteImport } from './routes/_authenticated/clientes'
 import { Route as AuthenticatedDnsPropriaRouteImport } from './routes/_authenticated/dns-propria'
+import { Route as AuthenticatedGerarTesteRouteImport } from './routes/_authenticated/gerar-teste'
 import { Route as AuthenticatedHistoricoAtivacoesRouteImport } from './routes/_authenticated/historico-ativacoes'
 import { Route as AuthenticatedHistoricoVendasRouteImport } from './routes/_authenticated/historico-vendas'
 import { Route as AuthenticatedLojaAppsRouteImport } from './routes/_authenticated/loja-apps'
@@ -85,6 +86,11 @@ const AuthenticatedClientesRoute = AuthenticatedClientesRouteImport.update({
 const AuthenticatedDnsPropriaRoute = AuthenticatedDnsPropriaRouteImport.update({
   id: '/dns-propria',
   path: '/dns-propria',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
+const AuthenticatedGerarTesteRoute = AuthenticatedGerarTesteRouteImport.update({
+  id: '/gerar-teste',
+  path: '/gerar-teste',
   getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedHistoricoAtivacoesRoute =
@@ -262,6 +268,7 @@ export interface FileRoutesByFullPath {
   '/backups': typeof AuthenticatedBackupsRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
+  '/gerar-teste': typeof AuthenticatedGerarTesteRoute
   '/historico-ativacoes': typeof AuthenticatedHistoricoAtivacoesRoute
   '/historico-vendas': typeof AuthenticatedHistoricoVendasRoute
   '/loja-apps': typeof AuthenticatedLojaAppsRoute
@@ -300,6 +307,7 @@ export interface FileRoutesByTo {
   '/backups': typeof AuthenticatedBackupsRoute
   '/clientes': typeof AuthenticatedClientesRoute
   '/dns-propria': typeof AuthenticatedDnsPropriaRoute
+  '/gerar-teste': typeof AuthenticatedGerarTesteRoute
   '/historico-ativacoes': typeof AuthenticatedHistoricoAtivacoesRoute
   '/historico-vendas': typeof AuthenticatedHistoricoVendasRoute
   '/loja-apps': typeof AuthenticatedLojaAppsRoute
@@ -339,6 +347,7 @@ export interface FileRoutesById {
   '/_authenticated/backups': typeof AuthenticatedBackupsRoute
   '/_authenticated/clientes': typeof AuthenticatedClientesRoute
   '/_authenticated/dns-propria': typeof AuthenticatedDnsPropriaRoute
+  '/_authenticated/gerar-teste': typeof AuthenticatedGerarTesteRoute
   '/_authenticated/historico-ativacoes': typeof AuthenticatedHistoricoAtivacoesRoute
   '/_authenticated/historico-vendas': typeof AuthenticatedHistoricoVendasRoute
   '/_authenticated/loja-apps': typeof AuthenticatedLojaAppsRoute
@@ -381,6 +390,7 @@ export interface FileRouteTypes {
     | '/backups'
     | '/clientes'
     | '/dns-propria'
+    | '/gerar-teste'
     | '/historico-ativacoes'
     | '/historico-vendas'
     | '/loja-apps'
@@ -419,6 +429,7 @@ export interface FileRouteTypes {
     | '/backups'
     | '/clientes'
     | '/dns-propria'
+    | '/gerar-teste'
     | '/historico-ativacoes'
     | '/historico-vendas'
     | '/loja-apps'
@@ -457,6 +468,7 @@ export interface FileRouteTypes {
     | '/_authenticated/backups'
     | '/_authenticated/clientes'
     | '/_authenticated/dns-propria'
+    | '/_authenticated/gerar-teste'
     | '/_authenticated/historico-ativacoes'
     | '/_authenticated/historico-vendas'
     | '/_authenticated/loja-apps'
@@ -556,6 +568,13 @@ declare module '@tanstack/react-router' {
       path: '/dns-propria'
       fullPath: '/dns-propria'
       preLoaderRoute: typeof AuthenticatedDnsPropriaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/gerar-teste': {
+      id: '/_authenticated/gerar-teste'
+      path: '/gerar-teste'
+      fullPath: '/gerar-teste'
+      preLoaderRoute: typeof AuthenticatedGerarTesteRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/historico-ativacoes': {
@@ -824,6 +843,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedBackupsRoute: typeof AuthenticatedBackupsRoute
   AuthenticatedClientesRoute: typeof AuthenticatedClientesRoute
   AuthenticatedDnsPropriaRoute: typeof AuthenticatedDnsPropriaRoute
+  AuthenticatedGerarTesteRoute: typeof AuthenticatedGerarTesteRoute
   AuthenticatedHistoricoAtivacoesRoute: typeof AuthenticatedHistoricoAtivacoesRoute
   AuthenticatedHistoricoVendasRoute: typeof AuthenticatedHistoricoVendasRoute
   AuthenticatedLojaAppsRoute: typeof AuthenticatedLojaAppsRoute
@@ -846,6 +866,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedBackupsRoute: AuthenticatedBackupsRoute,
   AuthenticatedClientesRoute: AuthenticatedClientesRoute,
   AuthenticatedDnsPropriaRoute: AuthenticatedDnsPropriaRoute,
+  AuthenticatedGerarTesteRoute: AuthenticatedGerarTesteRoute,
   AuthenticatedHistoricoAtivacoesRoute: AuthenticatedHistoricoAtivacoesRoute,
   AuthenticatedHistoricoVendasRoute: AuthenticatedHistoricoVendasRoute,
   AuthenticatedLojaAppsRoute: AuthenticatedLojaAppsRoute,

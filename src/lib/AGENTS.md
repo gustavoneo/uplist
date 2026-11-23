@@ -38,3 +38,4 @@
 - Sub-revendas use an Owner-set parent_master_id (one level); parent transfers conserve totals, while the existing Owner-only adjustment RPC permits manual recharge without debiting the parent. Direct Owner purchases remain blocked.
 - Parent Masters consult only their direct sub-revendas' projected commercial clients through reseller_sub_client_directory; inherited rows are read-only so visibility cannot change billing ownership or expose IPTV credentials.
 - M3U tests read only account and counts; full catalog content loads afterwards per section through authenticated loadM3uContent (same browser fallback rule), so content loading never delays or breaks the line test.
+- Trial generator (/gerar-teste) reuses Sigma browser sessions and the painel-x3 permission; reads only is_trial packages and sends one unretried POST /customers, exposing just login/password/DNS/M3U/expiry.

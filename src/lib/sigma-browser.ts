@@ -2,6 +2,7 @@ import { panelCanTrySigma, panelPageInput, panelCustomerName, PANEL_PAGE_SIZE, t
 import { z } from "zod";
 import { parseServers, parsePackages, parseMigrationItems, parseCustomers, findM3u, x3EditBody } from "./x3";
 import { canMoveCustomer } from "./panel-capabilities";
+import { parseTrialServers, parseTrialResult, trialRequest } from "./sigma-trial";
 import type { X3Customer, X3Server } from "./x3";
 
 const object = z.record(z.unknown());
@@ -214,3 +215,15 @@ export async function readSigma(origin: string, token: string, page: number, sea
     }).filter((customer) => customer["id"]),
   };
 }
+/** Trial generator: read trial packages, then one POST /customers (never retried; a repeat would create another test). */
+export const sigmaTrial = {
+  servers: async (origin: string, token: string) => parseTrialServers(await callRaw(origin, "/servers", token)),
+  create: async (origin: string, token: string, input: z.input<typeof trialRequest>) => {
+    const body = trialRequest.parse(input);
+    const clean: Record<string, unknown> = { server_id: body.server_id, package_id: body.package_id, connections: body.connections };
+    if (body.trial_hours) clean["trial_hours"] = body.trial_hours;
+    if (body.name) clean["name"] = body.name;
+    if (body.whatsapp?.replace(/\D/g, "")) clean["whatsapp"] = body.whatsapp.replace(/[^\d+]/g, "");
+    return parseTrialResult(await callRaw(origin, "/customers", token, clean));
+  },
+};
