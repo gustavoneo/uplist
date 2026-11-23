@@ -2,6 +2,11 @@ import { expect, it } from "vitest";
 import { activationDeviceAppId, matchingActivationDevices } from "./activation-customer-devices";
 import type { Client } from "./clients";
 const device = (id: string, appId: string, mac: string): Client => ({ id, appId, mac, name: "Gustavo", key: "", lastAccess: 0, playlists: [] });
+it("IPTV PLAY activation never borrows the MAC from IPTV PLAYER or IPTV PLAYERIO", () => {
+  const devices = [device("play", "iptv-play", "AA:BB:CC:DD:EE:FF"), device("player", "iptv-player", "AA:BB:CC:DD:EE:FF"), device("playerio", "iptv-playerio", "AA:BB:CC:DD:EE:FF")];
+  expect(activationDeviceAppId("iptv-play")).toBe("iptv-play");
+  expect(matchingActivationDevices(devices, "iptv-play").map((row) => row.id)).toEqual(["play"]);
+});
 it("BOX LITE activation matches only BOX LITE, never BOX PRIME or BOX PLAYER", () => {
   const devices = [device("lite", "box-lite", "AA:BB:CC:DD:EE:FF"), device("prime", "box-prime", "AA:BB:CC:DD:EE:FF"), device("box", "box-player", "AA:BB:CC:DD:EE:FF")];
   expect(activationDeviceAppId("box-lite")).toBe("box-lite");

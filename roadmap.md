@@ -1,4 +1,5 @@
 # IPTV PLAY integration
+- [x] Read selection, client storage, sending/replication, cleanup, DNS, migration, activation, database migration sources and backups: no additional IPTV PLAY gap found. Added activation identity/backup regressions; 129 tests pass. Inventory: .lovable/reviews/iptv-play-flow-sweep.md. Live activation/database execution, populated signed-in screens and external backup delivery remain unverified; settled records/settings/permissions unchanged.
 - [x] Enable the existing catalog identity with the original supplied logo and fixed TiviPlayer MAC/Device Key upload API; preserve shared sending, upload-only restrictions and store integration badge.
 - [x] 71 targeted regressions pass and preview build OK; live catalog confirms one IPTV PLAY entry, original logo loaded, fixed host, upload-only restrictions and store badge eligibility. Reported applyAttachedFileSpec is absent from current source; actual entry redirects to auth, so signed-in TV sending remains unverified.
 - [ ] Verify real authenticated IPTV PLAY upload — blocked: no separately authorized test application; captured credentials are not reused and real TV playlists are not changed.
