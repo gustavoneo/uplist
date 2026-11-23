@@ -512,6 +512,13 @@
       "when": 1795260649722,
       "tag": "0072_sub_reseller_registration_links",
       "breakpoints": true
+    },
+    {
+      "idx": 73,
+      "version": "7",
+      "when": 1795457213591,
+      "tag": "0073_grant_delete_announcements",
+      "breakpoints": true
     }
   ]
 }

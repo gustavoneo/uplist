@@ -1,0 +1,1 @@
+GRANT DELETE ON public.admin_announcements TO authenticated;
