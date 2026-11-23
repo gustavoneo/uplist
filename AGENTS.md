@@ -55,7 +55,7 @@ use the editor.
 - Background device logins (bulk DNS, multi-TV playlist send) go through `src/lib/device-session.ts` (`autoLogin`, `sendPlaylistTo`) so captcha auto-read and portal calls stay in one place.
 - Playlist creation uses the shared `PlaylistDialog` on Clientes and Carregar Playlists; Clientes sends via `sendPlaylistTo` without navigation so portal login and multi-TV sending stay centralized.
 - Mobile dialogs track VisualViewport height and offset in the shared DialogContent so the keyboard cannot cover forms; desktop dialog positioning stays unchanged.
-- Successful device connections trigger usePlaylistScroll at the connected app card (app/MAC above, playlists below); connection revisions keep scrolling separate from edits and refreshes and account for sticky headers and reduced motion.
+- Successful connections trigger usePlaylistScroll at the app card (details above, playlists below); connection revisions separate it from edits/refreshes.
 - Backups: per-account backup = all user_store rows; cloud sync via src/lib/backup.server.ts, restore merges lists by id and never deletes.
 - Authenticated app entry triggers one nonblocking owner-scoped Central backup after license and feature admission; keep deduplication in the mounted browser hook, not Worker state, so navigation/token refresh never replays uploads and account changes stay isolated.
 - All backup exports share the paginated owner-scoped collector in src/lib/backup-data.ts, overlaying relational Clients/DNS after cutover; authenticated restores add/update authoritative rows without pruning, then mirror merged data.
