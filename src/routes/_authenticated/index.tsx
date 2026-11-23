@@ -553,6 +553,7 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
 
   /** Deletes every unprotected playlist of this device after two confirmations. PIN-protected lists are skipped. */
   async function wipeAll() {
+    if (uploadOnly) return;
     const removable = client.playlists.filter((p) => !p.pin && !p.locked);
     const skipped = client.playlists.length - removable.length;
     let ok = 0; const fails: string[] = [];
@@ -603,17 +604,17 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
         <Button variant="outline" className="rounded-xl" onClick={onDisconnect}><LogOut className="h-4 w-4" /> Desconectar</Button>
       </div>
       <div key={`arrive-${connectionRevision}`} className="playlist-arrive -mx-2 flex rounded-xl px-2 py-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-        <h3 className="font-extrabold">Playlists do aparelho ({client.playlists.length})</h3>
+        <h3 className="font-extrabold">{uploadOnly ? "Playlists salvas no UpLIST" : "Playlists do aparelho"} ({client.playlists.length})</h3>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
           <Button className="bg-cta h-11 rounded-xl sm:h-9 text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
-          {client.playlists.length > 0 && (
+          {!uploadOnly && client.playlists.length > 0 && (
             <Button variant="outline" className="h-11 rounded-xl danger-soft sm:h-9" disabled={busy} onClick={() => setWipeStep(1)}><Trash2 className="h-4 w-4" /> Excluir todas</Button>
           )}
         </div>
       </div>
 
       {client.playlists.length === 0 ? (
-        <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">Nenhuma playlist neste aparelho.</p>
+        <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">{uploadOnly ? "Nenhuma playlist salva no UpLIST para este aplicativo." : "Nenhuma playlist neste aparelho."}</p>
       ) : (
         <div key={`rows-${connectionRevision}`} className="divide-y rounded-2xl border bg-card">
           {client.playlists.map((p, i) => (

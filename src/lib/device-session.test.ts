@@ -2,10 +2,26 @@ import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ call: vi.fn(), solve: vi.fn() }));
 vi.mock("@/lib/queued-portal", () => ({ queuedPortalAction: m.call }));
 vi.mock("@/lib/captcha.functions", () => ({ solveCaptcha: m.solve }));
-import { autoLogin, deviceCall, readPlaylistsFrom, sendPlaylistTo, replaceMigratedPlaylistTo } from "./device-session";
+import { autoLogin, deviceCall, readPlaylistsFrom, sendPlaylistTo, replaceMigratedPlaylistTo, wipeDevicePlaylists } from "./device-session";
 beforeEach(() => vi.clearAllMocks());
 const smarters = { id: "tv", name: "Test", appId: "ibo-smarters", mac: "AA:BB:CC:DD:EE:FF", key: "sample-key", lastAccess: 0, playlists: [] };
 const funplay = { ...smarters, appId: "fun-play", mac: "SR:UN:NZ:QM:91:2J" };
+it("ORION sends through the shared flow without remote reads or deleting saved lists", async () => {
+  const existing = { id: "saved", name: "Atual", url: "https://example.com/old", status: "active" as const };
+  const client = { ...smarters, appId: "orion-play", playlists: [existing] };
+  m.call.mockResolvedValueOnce({ ok: true, token: "upload:sample-key" }).mockResolvedValueOnce({ ok: true });
+  const result = await sendPlaylistTo(client, { id: "draft", name: "Nova", url: "https://example.com/new", status: "active" });
+  expect(result.map((p) => p.url)).toEqual([existing.url, "https://example.com/new"]);
+  expect(m.call.mock.calls.map(([input]) => [input.data.appId, input.data.action])).toEqual([["orion-play", "login"], ["orion-play", "save"]]);
+  expect(await readPlaylistsFrom(client)).toBeNull();
+  expect(client.playlists).toEqual([existing]);
+});
+it("ORION customer-wide cleanup is local only and reports manual TV removal", async () => {
+  const client = { ...smarters, appId: "orion-play", playlists: [{ id: "saved", name: "Atual", url: "https://example.com/old", status: "active" as const }] };
+  expect(await wipeDevicePlaylists(client)).toEqual({ playlists: [], removed: 1, kept: 0, failed: 0, manual: true });
+  expect(m.call).not.toHaveBeenCalled();
+  expect(client.playlists).toHaveLength(1);
+});
 it("preserves CAP Windows UUID during shared login, send and readback", async () => {
   const client = { ...smarters, appId: "cap-player", mac: "12345678-ABCD-1234-ABCD-123456789ABC" };
   m.call.mockResolvedValueOnce({ ok: true, token: "sample-session" }).mockResolvedValueOnce({ ok: true })

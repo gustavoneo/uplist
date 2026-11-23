@@ -9,7 +9,7 @@ import { AppLogo } from "@/components/AppLogo";
 import { findApp } from "@/lib/app-catalog";
 import { CLIENTS_KEY, type Client, type Playlist } from "@/lib/clients";
 import { dnsOf, swapDns } from "@/lib/dns";
-import { getDriver, isUploadSession } from "@/lib/portal-drivers";
+import { getDriver, isUploadOnlyApp, isUploadSession } from "@/lib/portal-drivers";
 import { autoLogin, deviceCall } from "@/lib/device-session";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { OWN_DNS_KEY, type OwnDns } from "@/lib/own-dns";
@@ -114,7 +114,7 @@ function DnsPage() {
       }
     }
     if (!changed) { set(c.id, { state: "skip", msg: "Nenhuma lista com o DNS antigo" }); return null; }
-    set(c.id, { state: "ok", msg: `${changed} lista(s) trocada(s)` });
+    set(c.id, { state: "ok", msg: isUploadSession(token) ? `${changed} lista(s) enviada(s); remova as antigas na TV` : `${changed} lista(s) trocada(s)` });
     return c.playlists.map((p) => { if (skipped.has(lk(c.id, p.id))) return p; const url = swapDns(p.url, oldDns, newDns); return url ? { ...p, url } : p; });
   }
 
@@ -219,6 +219,7 @@ function DnsPage() {
               <div className="min-w-0 flex-1">
                 <div className="truncate font-bold">{c.name || "Sem nome"}{c.notes ? <span className="font-normal text-muted-foreground"> · {c.notes}</span> : null}</div>
                 <div className="truncate text-xs text-muted-foreground">{app?.name} · {c.mac}{valid ? ` · ${hits} lista(s) no DNS antigo` : ""}</div>
+                {isUploadOnlyApp(c.appId) && <p className="mt-1 text-xs text-warning">Só envio: a nova lista será adicionada. Remova a antiga na TV.</p>}
               </div>
               {s && (
                 <span className={`flex max-w-[45%] items-center gap-1 text-right text-xs ${s.state === "fail" ? "text-destructive" : s.state === "ok" ? "text-primary" : "text-muted-foreground"}`}>

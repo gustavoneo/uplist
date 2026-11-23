@@ -1,4 +1,6 @@
 # ORION PLAY integration
+- [x] Sweep Clients, playlist connection/send/sync, replication, migration, bulk DNS, store badge/activation mapping, backup collection/restore/jobs and live client/activation SQL. Hide unsupported bulk deletion and label upload-only DNS as new sends requiring old-list removal on TV; settled records/settings/permissions unchanged.
+- [x] 110 targeted tests pass after the sweep, including ORION shared sending and local-only cleanup; preview build OK. Manual/cloud/Excel backup, first-entry hook and daily/Central job code preserve application identifiers; external backup delivery and authenticated ORION TV flow remain unverified.
 - [x] Add supplied original logo and fixed-host MAC/Device Key upload integration through the existing authenticated quick driver; retain upload-only capability restrictions.
 - [x] 103 portal/session regressions pass and preview build OK; live browser confirms catalog entry, fixed host, integration badge eligibility and loaded logo without runtime errors. Reported applyAttachedFileSpec is absent from current code; signed-out entry redirects to auth.
 - [ ] Verify real signed-in ORION send — blocked: no separately authorized test application was supplied; captured credentials are not reused and no real TV writes will be made.
