@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { PANEL_PAGE_SIZE, type PanelCustomer } from "./panels";
 import { officeBridgeLoginUrl } from "./office-bridge";
+import { parseKofficeTrial } from "./panel-trial";
 
 // All Office/Koffice panels (each on its own domain) share this API.
 const api = "https://gesapioffice.com/api";
@@ -12,7 +13,7 @@ export const kofficeSessionSchema = z.object({ token: z.string().min(10), crypt:
 const rowSchema = z.object({ id: scalar, username: scalar, password: scalar, nota: scalar, exp_date: scalar, max_connections: scalar, status: scalar }).passthrough();
 type Row = z.infer<typeof rowSchema>;
 
-async function request(origin: string, path: string, init: RequestInit, stage: "login" | "lines" | "account", bridgeUrl?: string) {
+async function request(origin: string, path: string, init: RequestInit, stage: "login" | "lines" | "account" | "trial", bridgeUrl?: string) {
   if (typeof window === "undefined") throw new Error("A conexão Office deve ser feita pelo navegador.");
   if (stage === "login" && !bridgeUrl) throw new Error("A URL da ponte Office não foi configurada pelo Master.");
   const url = stage === "login" && bridgeUrl ? officeBridgeLoginUrl(bridgeUrl) : `${api}${path}`;
@@ -101,4 +102,15 @@ export async function readKoffice(session: string, page: number, search: string)
   const filtered = term ? rows.filter((row) => [row.username, row.nota].some((v) => v.toLowerCase().includes(term))) : rows;
   const start = (page - 1) * PANEL_PAGE_SIZE;
   return { customers: filtered.slice(start, start + PANEL_PAGE_SIZE).map((r) => kofficeCustomer(r, origin)), total: filtered.length, page, pages: Math.max(1, Math.ceil(filtered.length / PANEL_PAGE_SIZE)) };
+}
+
+/** Quick test (Office "Teste rápido"): one POST, never retried because the line may already exist. */
+export async function createKofficeTrial(session: string, hours: number, note: string) {
+  const s = open(session);
+  const response = await request(s.origin, "/users-iptv", {
+    method: "POST",
+    headers: { ...auth(s.token), "Content-Type": "application/json" },
+    body: JSON.stringify({ isOficial: false, package: "1", credits: 1, isCustomPackage: false, nota: note || "Usuário gerado em teste rapido", test_hours: String(hours) }),
+  }, "trial");
+  return parseKofficeTrial(await response.json().catch(() => null));
 }

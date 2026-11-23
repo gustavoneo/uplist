@@ -21,7 +21,8 @@ import {
   readProgestor,
   readProgestorAccount,
 } from "./progestor.server";
-import { loginWarez, readWarez, readWarezAccount } from "./warez.server";
+import { createWarezTrialLine, loginWarez, readWarez, readWarezAccount, readWarezTrialPackages } from "./warez.server";
+import { warezTrialInput } from "./panel-trial";
 import { kofficeSessionSchema } from "./koffice-browser";
 import { DEFAULT_OFFICE_BRIDGE_URL, officeBridgeUrl } from "./office-bridge";
 import { z } from "zod";
@@ -285,3 +286,30 @@ export const importPanelMigration = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) =>
     importProgestorMigration(progestorOnly(await progestorSession(context, data.connectionId)), data.url),
   );
+
+// Gerar Teste (K-Office / Warez): same painel-x3 permission as Sigma tests, owner-bound sessions only.
+async function trialServer(context: Context, id: string, engine: "warez" | "koffice") {
+  await assertAnyFeature(context.supabase, ["paineis"]);
+  await assertAnyFeature(context.supabase, ["painel-x3"]);
+  const s = await progestorSession(context, id);
+  if (s.engine !== engine) throw new Error("Este painel não corresponde ao tipo escolhido.");
+  return s.session;
+}
+export const listWarezTrialPackages = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => panelConnectionInput.parse(data))
+  .handler(async ({ context, data }) => readWarezTrialPackages(await trialServer(context, data.connectionId, "warez")));
+export const createWarezTrial = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => warezTrialInput.parse(data))
+  // Never retried: the panel may already have created the test.
+  .handler(async ({ context, data }) => createWarezTrialLine(await trialServer(context, data.connectionId, "warez"), data.packageId, data.hours, data.notes));
+export const prepareKofficeTrial = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => panelConnectionInput.parse(data))
+  .handler(async ({ context, data }) => {
+    const session = await trialServer(context, data.connectionId, "koffice");
+    const parsed = kofficeSessionSchema.safeParse((() => { try { return JSON.parse(session); } catch { return null; } })());
+    if (!parsed.success) throw new Error("Conecte sua conta novamente.");
+    return { session: JSON.stringify(parsed.data) };
+  });

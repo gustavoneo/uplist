@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { TrialSendToDevice } from "@/components/TrialSendToDevice";
+import { QuickPanelTrial } from "@/components/QuickPanelTrial";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -41,7 +42,7 @@ function GenerateTrial() {
   const query = useSuspenseQuery(queryOptions({ queryKey: ["panel-connection", user.id], queryFn: () => getPanelConnection() }));
   const { sessions } = usePanelSessions();
   const authorize = useServerFn(prepareSigmaServerChange);
-  const panels = query.data.filter((p) => p.engine === "sigma" && panelCanTrySigma(p));
+  const panels = query.data.filter((p) => (p.engine === "sigma" && panelCanTrySigma(p)) || ((p.engine === "koffice" || p.engine === "warez") && !!p.connected_at));
   const [panelId, setPanelId] = useState("");
   const [servers, setServers] = useState<TrialServer[] | null>(null);
   const [loadError, setLoadError] = useState("");
@@ -54,11 +55,12 @@ function GenerateTrial() {
   const [history, setHistory] = useCloudStore<TrialEntry[]>("trial-history", []);
   const [serverSearch, setServerSearch] = useState("");
   const panel = panels.find((p) => p.id === panelId);
-  const session = panel ? sessions[panel.id] : undefined;
+  const quick = panel && panel.engine !== "sigma" ? panel : undefined;
+  const session = panel && !quick ? sessions[panel.id] : undefined;
 
   useEffect(() => {
     setServers(null); setServerId(""); setPackageId(""); setLoadError("");
-    if (!panel || !session) return;
+    if (!panel || !session || quick) return;
     let alive = true;
     authorize({ data: { connectionId: panel.id } })
       .then(({ origin }) => sigmaTrial.servers(origin, session.token))
@@ -114,14 +116,19 @@ function GenerateTrial() {
         <Label>Painel</Label>
         <Select value={panelId} onValueChange={(v) => { setPanelId(v); setServerSearch(""); }}>
           <SelectTrigger><SelectValue placeholder="Selecione o painel" /></SelectTrigger>
-          <SelectContent>{panels.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}{!sessions[p.id] ? " (desconectado)" : ""}</SelectItem>)}</SelectContent>
+          <SelectContent>{panels.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}{p.engine === "koffice" ? " · K-Office" : p.engine === "warez" ? " · Warez" : !sessions[p.id] ? " (desconectado)" : ""}</SelectItem>)}</SelectContent>
         </Select>
       </div>}
     </div>
 
-    {!panels.length && <p className="text-sm text-muted-foreground">Nenhum painel Sigma cadastrado. <Link to="/paineis" className="text-primary underline">Cadastre em Painéis</Link>.</p>}
-    {panel && !session && <p className="text-sm text-muted-foreground">Conecte este painel em <Link to="/paineis" className="text-primary underline">Painéis</Link> com usuário e senha.</p>}
+    {!panels.length && <p className="text-sm text-muted-foreground">Nenhum painel Sigma, K-Office ou Warez conectado. <Link to="/paineis" className="text-primary underline">Cadastre em Painéis</Link>.</p>}
+    {panel && !quick && !session && <p className="text-sm text-muted-foreground">Conecte este painel em <Link to="/paineis" className="text-primary underline">Painéis</Link> com usuário e senha.</p>}
     {panels.length > 0 && !panel && <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Selecione um painel para ver os servidores.</p>}
+
+    {quick && <QuickPanelTrial key={quick.id} panel={quick} onDone={(r, client, phone, hours) => {
+      const entry: TrialEntry = { ...r, id: crypto.randomUUID(), createdAt: new Date().toISOString(), panel: quick.name, client, whatsapp: phone, apps: [], hours, connections: 1 };
+      setResult(entry); setHistory((prev) => [entry, ...prev].slice(0, 20));
+    }} />}
 
     {panel && session && <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
       <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4">

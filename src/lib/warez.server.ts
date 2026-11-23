@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PANEL_PAGE_SIZE, type PanelCustomer } from "./panels";
+import { parseWarezPackages, parseWarezTrial, WAREZ_DEFAULT_KRATOR, WAREZ_DEFAULT_P2P } from "./panel-trial";
 
 const api = "https://mcapi.knewcms.com:2087";
 export const WAREZ_M3U_HOST = "http://jdwd121.top";
@@ -11,7 +12,7 @@ const linesSchema = z.object({
   pagesQuantity: z.coerce.number().int().nonnegative().optional(),
 });
 
-async function request(path: string, init: RequestInit, stage: "login" | "lines" | "account") {
+async function request(path: string, init: RequestInit, stage: "login" | "lines" | "account" | "trial") {
   let response: Response;
   try {
     // Workers reject redirect: "error"; refuse redirects explicitly below.
@@ -74,4 +75,22 @@ export async function readWarez(token: string, page: number, search: string) {
   const filtered = term ? items.filter((row) => [row.username, row.notes].some((v) => v.toLowerCase().includes(term))) : items;
   const start = (page - 1) * PANEL_PAGE_SIZE;
   return { customers: filtered.slice(start, start + PANEL_PAGE_SIZE).map(warezCustomer), total: filtered.length, page, pages: Math.max(1, Math.ceil(filtered.length / PANEL_PAGE_SIZE)) };
+}
+
+export async function readWarezTrialPackages(token: string) {
+  const response = await request("/iptv", { headers: { Authorization: `Bearer ${token}`, Accept: "application/json" } }, "lines");
+  const list = parseWarezPackages(await response.json().catch(() => null));
+  if (!list.length) throw new Error("A Warez não devolveu pacotes de teste.");
+  return list;
+}
+
+const digits = () => String(1000000 + Math.floor(Math.random() * 9000000));
+/** One POST, never retried: an uncertain reply may already have created the line. */
+export async function createWarezTrialLine(token: string, packageId: string, hours: number, notes: string) {
+  const response = await request("/lines/test", {
+    method: "POST",
+    headers: { Authorization: `Bearer ${token}`, Accept: "application/json", "Content-Type": "application/json" },
+    body: JSON.stringify({ notes, package_p2p: WAREZ_DEFAULT_P2P, package_iptv: packageId, krator_package: WAREZ_DEFAULT_KRATOR, password: digits(), testDuration: hours, username: digits() }),
+  }, "trial");
+  return parseWarezTrial(await response.json().catch(() => null), WAREZ_M3U_HOST);
 }
