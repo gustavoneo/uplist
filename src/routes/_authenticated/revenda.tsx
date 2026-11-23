@@ -31,6 +31,7 @@ import { SubMasterCredits, ParentMasterNotice, useParentMaster } from "@/compone
 import { CreditPurchaseOptions, formatCreditPrice } from "@/components/CreditPurchaseOptions";
 import { MasterPixSettings } from "@/components/MasterPixSettings";
 import { MasterWhatsappSettings } from "@/components/MasterWhatsappSettings";
+import { WhatsappMessageSettings } from "@/components/WhatsappMessageSettings";
 import { CreditPixDialog } from "@/components/CreditPixDialog";
 import { createCreditPix, resumeCreditPix } from "@/lib/mercado-pago.functions";
 import type { PixCheckout } from "@/lib/mercado-pago";
@@ -721,6 +722,7 @@ function MasterPanel({ userId }: { userId: string }) {
         <TabsContent value="settings" className="space-y-5 pt-4">
           <header><h2 className="text-lg font-bold">Configurações da revenda</h2></header>
           <MasterWhatsappSettings />
+          <WhatsappMessageSettings />
           <MasterPixSettings />
         </TabsContent>
       </Tabs>

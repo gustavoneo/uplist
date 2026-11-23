@@ -1,3 +1,8 @@
+# Custom WhatsApp messages
+- [x] Add account-private editable reminder/message options and a permanent client WhatsApp action; manual sending only, no payment or entitlement changes.
+- [x] 22 targeted message/storage/overview tests pass, including customized-message save/reopen and registered-number draft links; preview build OK. Desktop/mobile entry has no runtime errors and mobile has no overflow; reported implementAttachedRequirements is absent from current source.
+- [ ] Verify the actual management message chooser and live save/readback — blocked: requester has no matching app auth account; /revenda redirects to /auth. No live customer messages sent.
+
 # FLIXNET PLAYER integration
 - [x] Inspect official public MAC/Device Key login, reuse the Express-cookie adapter with required session confirmation, fixed host and documented save/delete forms; import the supplied logo without using attached credentials or cookies.
 - [x] 96 focused portal/session regressions pass; preview build OK, supplied logo returns PNG/200 and authenticated temporary entry has no runtime errors. Reported applyAttachedRequirements is absent from current source; no unrelated root changes made.

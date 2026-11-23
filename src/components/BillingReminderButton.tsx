@@ -1,16 +1,41 @@
 import { Button } from "@/components/ui/button";
 import { WhatsAppIcon } from "./WhatsAppIcon";
-import { REMINDER_LABEL, reminderKind, reminderLink } from "@/lib/billing-reminders";
+import { useState } from "react";
+import { REMINDER_LABEL, reminderKind } from "@/lib/billing-reminders";
+import { useCloudStore } from "@/hooks/use-cloud-store";
+import { DEFAULT_MESSAGES, MESSAGE_STORE_KEY, clientMessageLink, fillMessage, initialMessage, messageOptions, type MessageClient } from "@/lib/whatsapp-messages";
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@/components/ui/dialog";
+import { Textarea } from "@/components/ui/textarea";
+import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { toast } from "sonner";
 
 /** Opens the client's registered WhatsApp with a ready reminder (1 day left, due today, expired). */
-export function BillingReminderButton({ account, compact = false }: { account: { name?: string | null; phone?: string | null; validUntil: string | null; status: string }; compact?: boolean }) {
-  if (account.status === "pending" || account.status === "suspended") return null;
+export function BillingReminderButton({ account, compact = false }: { account: MessageClient; compact?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const [text, setText] = useState("");
+  const [selected, setSelected] = useState("general");
+  const [stored, , , load] = useCloudStore(MESSAGE_STORE_KEY, DEFAULT_MESSAGES, { loadOnMount: false });
   const kind = reminderKind(account.validUntil);
-  if (!kind) return null;
-  const href = reminderLink(account.phone, kind, account.name, account.status === "trial" || (account as { trialOnly?: boolean }).trialOnly === true);
-  const label = `Cobrar · ${REMINDER_LABEL[kind]}`;
-  if (!href) return <span className="text-xs text-muted-foreground" title="Cliente sem WhatsApp cadastrado">Sem WhatsApp</span>;
-  return <Button asChild size="sm" variant="outline" className="border-whatsapp/50 text-foreground hover:bg-whatsapp/10" title={label}>
-    <a href={href} target="_blank" rel="noopener noreferrer" aria-label={label}><WhatsAppIcon className="h-4 w-4 text-whatsapp" />{compact ? REMINDER_LABEL[kind] : label}</a>
-  </Button>;
+  const options = messageOptions(stored);
+  const href = clientMessageLink(account, text);
+  const validPhone = clientMessageLink(account, "");
+  const label = kind ? `Cobrar · ${REMINDER_LABEL[kind]}` : "WhatsApp";
+  const start = async () => {
+    try {
+      const saved = messageOptions(await load());
+      setText(initialMessage(account, kind, saved));
+      setSelected(saved.some((o) => o.id === (kind ?? "general")) ? kind ?? "general" : saved[0]?.id ?? "general");
+      setOpen(true);
+    } catch { toast.error("Não foi possível carregar suas mensagens. Tente novamente."); }
+  };
+  return <>
+    <Button size="sm" variant="outline" disabled={!validPhone} className="border-whatsapp/50 text-foreground hover:bg-whatsapp/10" title={validPhone ? label : "Cliente sem WhatsApp cadastrado"} onClick={() => void start()}><WhatsAppIcon className="h-4 w-4 text-whatsapp" />{compact && kind ? REMINDER_LABEL[kind] : "WhatsApp"}</Button>
+    <Dialog open={open} onOpenChange={setOpen}><DialogContent><DialogHeader><DialogTitle>Mensagem para {account.name || "cliente"}</DialogTitle></DialogHeader>
+      <div className="space-y-2"><Label>Mensagem</Label><Select value={selected} onValueChange={(id) => { setSelected(id); const option = options.find((o) => o.id === id); if (option) setText(fillMessage(option.text, account)); }}><SelectTrigger><SelectValue /></SelectTrigger><SelectContent>{options.map((o) => <SelectItem key={o.id} value={o.id}>{o.title}</SelectItem>)}</SelectContent></Select></div>
+      <Textarea aria-label="Texto da mensagem" className="min-h-40" value={text} onChange={(e) => setText(e.target.value)} />
+      <p className="text-xs font-medium text-muted-foreground">{account.phone}</p>
+      <DialogFooter>{href && text.trim() ? <Button asChild><a href={href} target="_blank" rel="noopener noreferrer"><WhatsAppIcon className="h-4 w-4" />Abrir WhatsApp</a></Button> : <Button disabled>Abrir WhatsApp</Button>}</DialogFooter>
+    </DialogContent></Dialog>
+  </>;
 }
