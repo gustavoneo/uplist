@@ -54,3 +54,15 @@ export function trialLimitError(all: Client[], c: Client): string | null {
 export function trialLimitReached(all: Client[]): boolean {
   return new Set(all.map(personKey)).size >= TRIAL_LIMITS.people || all.length >= TRIAL_LIMITS.macs;
 }
+
+/** Compares phones by national digits (drops a complete Brazilian +55) so pasted WhatsApp numbers match saved ones. */
+export function phoneDigits(phone?: string): string {
+  const d = (phone ?? "").replace(/\D/g, "");
+  return d.startsWith("55") && (d.length === 12 || d.length === 13) ? d.slice(2) : d;
+}
+
+/** Devices already saved for the customer with this phone (phone, not name, identifies the person). */
+export function findClientsByPhone(all: Client[], phone: string): Client[] {
+  const p = phoneDigits(phone);
+  return p.length >= 10 ? all.filter((c) => phoneDigits(c.whatsapp) === p) : [];
+}

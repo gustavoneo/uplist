@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCloudStore } from "@/hooks/use-cloud-store";
+import { TrialSendToDevice } from "@/components/TrialSendToDevice";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -196,6 +197,7 @@ function GenerateTrial() {
                 <dd className="flex items-center gap-1 font-mono break-all">{v}<Button size="icon" variant="ghost" className="size-7 shrink-0" aria-label={`Copiar ${k}`} onClick={() => copy(v, k)}><Copy className="size-3.5" /></Button></dd>
               </div>)}
           </dl>
+          <TrialSendToDevice key={result.id} listName={`${result.client || "Teste"} - ${result.server}`.slice(0, 80)} url={result.m3u} initialName={result.client} initialPhone={result.whatsapp} />
           {apps.length > 0 && <div className="space-y-2">
             <h3 className="text-sm font-semibold">Apps parceiros</h3>
             <div className="grid gap-2 sm:grid-cols-2">

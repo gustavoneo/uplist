@@ -39,3 +39,4 @@
 - Parent Masters consult only their direct sub-revendas' projected commercial clients through reseller_sub_client_directory; inherited rows are read-only so visibility cannot change billing ownership or expose IPTV credentials.
 - M3U tests read only account and counts; full catalog content loads afterwards per section through authenticated loadM3uContent (same browser fallback rule), so content loading never delays or breaks the line test.
 - Trial generator (/gerar-teste) reuses Sigma browser sessions and the painel-x3 permission; reads only is_trial packages, sends one unretried POST /customers, then a read-only GET /customers/{id}/playlist whose partner section supplies app codes; it exposes just login/password/DNS/M3U/expiry/partner apps.
+- Gerar Teste can push the generated M3U to a TV app via TrialSendToDevice: customer matched by phone digits (findClientsByPhone), existing device or new app appended through useCloudStore + sendPlaylistTo, never retried.
