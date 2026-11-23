@@ -4,7 +4,7 @@ import { AnimatePresence, motion } from "framer-motion";
 import { toast } from "sonner";
 import {
   Eye, EyeOff, KeyRound, ListPlus, Monitor, Plus, Search, Trash2, Pencil, RefreshCw, Copy, LogOut,
-  Lock, UserRound, History, UserPlus, Loader2, ExternalLink, Share2,
+  Lock, UserRound, History, UserPlus, Loader2, ExternalLink, Share2, Info,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -360,6 +360,8 @@ function PlaylistsPage() {
             </div>
           </div>
 
+          {isUploadOnlyApp(appId) && <UploadOnlyNotice />}
+
           <Field label={appId === "cap-player" ? "MAC / UUID do aparelho:" : "Endereço MAC da TV / Aparelho:"}>
             <DeviceIdentifierInput appId={appId} className="h-12 rounded-xl bg-field font-mono" value={mac} onChange={setMac} />
           </Field>
@@ -603,6 +605,7 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
         {remote && !uploadOnly && <Button variant="outline" className="rounded-xl" disabled={busy} onClick={() => run(remote.refresh)}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />} Atualizar</Button>}
         <Button variant="outline" className="rounded-xl" onClick={onDisconnect}><LogOut className="h-4 w-4" /> Desconectar</Button>
       </div>
+      {uploadOnly && <UploadOnlyNotice />}
       <div key={`arrive-${connectionRevision}`} className="playlist-arrive -mx-2 flex rounded-xl px-2 py-1 flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
         <h3 className="font-extrabold">{uploadOnly ? "Playlists salvas no UpLIST" : "Playlists do aparelho"} ({client.playlists.length})</h3>
         <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row">
@@ -691,6 +694,18 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
   );
 }
 
+
+function UploadOnlyNotice() {
+  return (
+    <div role="note" className="flex items-start gap-2.5 rounded-lg border border-warning/30 bg-warning/10 p-3 text-sm">
+      <Info aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0 text-warning" />
+      <p className="min-w-0 break-words text-foreground">
+        <strong className="text-warning">Somente envio de listas.</strong>{" "}
+        Para excluir as playlists, abra o próprio aplicativo na TV. A exclusão não está disponível pelo UpLIST.
+      </p>
+    </div>
+  );
+}
 
 function StatusBadge({ s }: { s: Playlist["status"] }) {
   const map = { active: ["Ativa", "bg-success/15 text-success"], protected: ["Protegida por PIN", "bg-warning/15 text-warning"], expired: ["Expirada", "bg-destructive/15 text-destructive"] } as const;
