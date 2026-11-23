@@ -464,7 +464,8 @@ function MasterPage() {
           {noticeResult.rows.map((notice) => (
             <article key={notice.id} className="border-b py-4">
               <div className="flex items-start justify-between gap-3">
-                <h2 className="break-words font-bold">{notice.title}</h2>
+                <h2 className="min-w-0 flex-1 break-words font-bold">{notice.title}</h2>
+                <div className="flex shrink-0 items-center gap-1">
                 <Button
                   aria-label={`Editar ${notice.title}`}
                   title="Editar comunicado"
@@ -496,6 +497,7 @@ function MasterPage() {
                 >
                   <Trash2 className="h-4 w-4" />
                 </Button>
+                </div>
               </div>
               <p className="whitespace-pre-wrap break-words text-sm text-muted-foreground">
                 {notice.body}
