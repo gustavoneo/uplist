@@ -608,7 +608,7 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
           {client.playlists.length > 0 && (
             <Button variant="outline" className="h-11 rounded-xl danger-soft sm:h-9" disabled={busy} onClick={() => setWipeStep(1)}><Trash2 className="h-4 w-4" /> Excluir todas</Button>
           )}
-          <Button className="bg-cta h-11 rounded-xl sm:h-9 text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
+          <Button className="bg-cta transition-[filter] hover:brightness-[0.85] active:brightness-75 h-11 rounded-xl sm:h-9 text-primary-foreground" disabled={busy} onClick={() => setAdding(true)}><Plus className="h-4 w-4" /> Nova playlist</Button>
         </div>
       </div>
 
