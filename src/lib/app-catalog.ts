@@ -19,11 +19,13 @@ import vuPlayerLogo from "@/assets/vu-player-pro.png.asset.json";
 import iptv4kLogo from "@/assets/iptv-4k-logo.png.asset.json";
 import flixProLogo from "@/assets/flix-pro-player.png.asset.json";
 import flixnetLogo from "@/assets/flixnet-player.png.asset.json";
+import orionPlayLogo from "@/assets/orion-play.png.asset.json";
 
 // App catalog supplied by the user (name + logo URL).
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
 
 export const APP_CATALOG: CatalogApp[] = [
+ { id: "orion-play", name: "ORION PLAY", logo: orionPlayLogo.url, direct: true },
  { id: "ib-player-pro", name: "IB PLAYER PRO", logo: ibPlayerProLogo.url, direct: true },
  {
   "id": "9xtream-4k-player",

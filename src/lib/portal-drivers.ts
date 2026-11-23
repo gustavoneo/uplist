@@ -21,6 +21,7 @@ export interface PortalDriver {
 }
 
 export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
+  "orion-play": { family: "quick", host: "https://api.orionplay.pro", macCase: "lower", uploadPage: true },
   "flix-pro-player": { family: "flix-pro", host: "https://api.flixproplayer.com", macCase: "lower" },
   "vu-player-pro": { family: "vu", host: "https://vuplayer.pro", macCase: "lower" },
   "ibo-smarters": { family: "ative", host: "https://ativeplay-production-production.up.railway.app", macCase: "upper" },

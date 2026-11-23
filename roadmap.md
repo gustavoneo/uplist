@@ -1,3 +1,8 @@
+# ORION PLAY integration
+- [x] Add supplied original logo and fixed-host MAC/Device Key upload integration through the existing authenticated quick driver; retain upload-only capability restrictions.
+- [x] 103 portal/session regressions pass and preview build OK; live browser confirms catalog entry, fixed host, integration badge eligibility and loaded logo without runtime errors. Reported applyAttachedFileSpec is absent from current code; signed-out entry redirects to auth.
+- [ ] Verify real signed-in ORION send — blocked: no separately authorized test application was supplied; captured credentials are not reused and no real TV writes will be made.
+
 # Custom WhatsApp messages
 - [x] Add account-private editable reminder/message options and a permanent client WhatsApp action; manual sending only, no payment or entitlement changes.
 - [x] 22 targeted message/storage/overview tests pass, including customized-message save/reopen and registered-number draft links; preview build OK. Desktop/mobile entry has no runtime errors and mobile has no overflow; reported implementAttachedRequirements is absent from current source.
