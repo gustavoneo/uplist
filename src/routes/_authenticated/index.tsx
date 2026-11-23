@@ -586,6 +586,7 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
           <div className="text-xs font-extrabold uppercase text-highlight">{app.name}</div>
           <div className="text-lg font-black">{client.name}</div>
           <div className="truncate font-mono text-sm text-muted-foreground">{client.mac}</div>
+          {client.notes && <p className="mt-1.5 w-fit max-w-full whitespace-pre-wrap break-words rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-primary [overflow-wrap:anywhere]">{client.notes}</p>}
           <div className="mt-1 flex flex-wrap items-center gap-2 text-xs">
             {remote
               ? <span className="rounded-full bg-success/15 px-2 py-0.5 font-bold text-success">Conectado ao portal oficial</span>
