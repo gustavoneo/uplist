@@ -83,7 +83,7 @@ function GenerateTrial() {
       const apps = pkg.template ? parsePartnerApps(fillTemplate(pkg.template, { ...base, connections: pkg.connections })) : [];
       const entry: TrialEntry = { ...base, id: crypto.randomUUID(), createdAt: new Date().toISOString(), panel: panel.name, client: name.trim(), whatsapp: whatsapp.trim(), apps, hours: pkg.hours, connections: pkg.connections };
       setResult(entry);
-      setHistory((prev) => [entry, ...prev].slice(0, 100));
+      setHistory((prev) => [entry, ...prev].slice(0, 20));
       toast.success("Teste gerado");
     } catch (e) {
       // Never retried automatically: the panel may already have created the test.
@@ -164,17 +164,20 @@ function GenerateTrial() {
     </div>}
 
     <section className="space-y-3 rounded-xl border bg-card p-4">
-      <h2 className="flex items-center gap-2 font-semibold"><History className="size-4 text-primary" />Histórico de testes ({history.length})</h2>
+      <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+        <h2 className="flex min-w-0 items-center gap-2 font-semibold"><History className="size-4 shrink-0 text-primary" /><span className="truncate">Últimos testes ({Math.min(history.length, 20)})</span></h2>
+        {history.length > 0 && <Button size="sm" variant="outline" onClick={() => { if (window.confirm("Apagar todo o histórico de testes?")) setHistory([]); }}><Trash2 className="size-4" />Limpar todos</Button>}
+      </div>
       {!history.length ? <p className="text-sm text-muted-foreground">Os testes gerados aparecem aqui.</p>
         : <div className="divide-y">
-          {history.map((h) => <div key={h.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2">
+          {history.slice(0, 20).map((h) => <div key={h.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2">
             <button type="button" className="min-w-0 text-left" onClick={() => setResult(h)}>
               <span className="block truncate text-sm font-medium">{h.client || "Sem nome"} · <span className="font-mono">{h.username}</span></span>
               <span className="block truncate text-xs text-muted-foreground">{h.server} · {h.pkg} · gerado {fmt(h.createdAt)} · vence {fmt(h.expiresAt)}{h.apps?.length ? ` · ${h.apps.length} apps` : ""}</span>
             </button>
             <div className="flex shrink-0 gap-1">
               <Button size="sm" variant="outline" onClick={() => setResult(h)}>Abrir</Button>
-              <Button size="icon" variant="ghost" aria-label="Remover do histórico" onClick={() => setHistory((prev) => prev.filter((x) => x.id !== h.id))}><Trash2 className="size-4" /></Button>
+              <Button size="icon" variant="ghost" aria-label="Apagar teste do histórico" onClick={() => setHistory((prev) => prev.filter((x) => x.id !== h.id))}><Trash2 className="size-4" /></Button>
             </div>
           </div>)}
         </div>}
