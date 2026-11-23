@@ -13,7 +13,7 @@ export function panelTypeEnabled(engine: string, settings: { area: string; enabl
   return settings.find((item) => item.area === `panel-type:${engine}`)?.enabled ?? engine !== "koffice";
 }
 export const panelTypeSettingInput = z.object({
-  area: z.enum(["panel-type:sigma", "panel-type:progestor", "panel-type:koffice", "panel-type:warez"]),
+  area: z.enum(["panel-type:sigma", "panel-type:progestor", "panel-type:koffice", "panel-type:warez", "feature:renovacao"]),
   enabled: z.boolean(),
 }).strict();
 export const panelLoginInput = z

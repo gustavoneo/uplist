@@ -29,7 +29,7 @@ export const Route = createFileRoute("/_authenticated/gerar-teste")({
   beforeLoad: async () => {
     const access = await getAdminAccess();
     if (!areaAvailable("/gerar-teste", access.settings, access.master, access.permissions)) throw redirect({ to: "/" });
-    return { canRenew: access.master };
+    return { canRenew: access.master || access.settings.some((s) => s.area === "feature:renovacao" && s.enabled) };
   },
   head: () => ({ meta: [
     { title: "Gerar Teste — UpLIST" },
