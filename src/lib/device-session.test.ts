@@ -6,7 +6,7 @@ import { autoLogin, deviceCall, readPlaylistsFrom, sendPlaylistTo, replaceMigrat
 beforeEach(() => vi.clearAllMocks());
 const smarters = { id: "tv", name: "Test", appId: "ibo-smarters", mac: "AA:BB:CC:DD:EE:FF", key: "sample-key", lastAccess: 0, playlists: [] };
 const funplay = { ...smarters, appId: "fun-play", mac: "SR:UN:NZ:QM:91:2J" };
-it.each(["orion-play", "box-prime"])("%s sends through the shared flow without remote reads or deleting saved lists", async (appId) => {
+it.each(["orion-play", "box-prime", "box-lite"])("%s sends through the shared flow without remote reads or deleting saved lists", async (appId) => {
   const existing = { id: "saved", name: "Atual", url: "https://example.com/old", status: "active" as const };
   const client = { ...smarters, appId, playlists: [existing] };
   m.call.mockResolvedValueOnce({ ok: true, token: "upload:sample-key" }).mockResolvedValueOnce({ ok: true });
@@ -16,7 +16,7 @@ it.each(["orion-play", "box-prime"])("%s sends through the shared flow without r
   expect(await readPlaylistsFrom(client)).toBeNull();
   expect(client.playlists).toEqual([existing]);
 });
-it.each(["orion-play", "box-prime"])("%s customer-wide cleanup is local only and reports manual TV removal", async (appId) => {
+it.each(["orion-play", "box-prime", "box-lite"])("%s customer-wide cleanup is local only and reports manual TV removal", async (appId) => {
   const client = { ...smarters, appId, playlists: [{ id: "saved", name: "Atual", url: "https://example.com/old", status: "active" as const }] };
   expect(await wipeDevicePlaylists(client)).toEqual({ playlists: [], removed: 1, kept: 0, failed: 0, manual: true });
   expect(m.call).not.toHaveBeenCalled();

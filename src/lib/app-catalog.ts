@@ -8,6 +8,7 @@ import epicPlayLogo from "@/assets/epic-play-logo.png.asset.json";
 import smartIptvPlayerLogo from "@/assets/smart-iptv-player-logo.jpg.asset.json";
 import boxPlayerLogo from "@/assets/box-player-logo.jpg.asset.json";
 import boxPrimeLogo from "@/assets/box-prime.jpg.asset.json";
+import boxLiteLogo from "@/assets/box-lite.jpg.asset.json";
 import bobPremiumLogo from "@/assets/bob-premium-logo.png.asset.json";
 import iptvPlayerLogo from "@/assets/iptv-player-logo.png.asset.json";
 import capPlayerLogo from "@/assets/cap-player-logo.png.asset.json";
@@ -26,6 +27,7 @@ import orionPlayLogo from "@/assets/orion-play.png.asset.json";
 export interface CatalogApp { id: string; name: string; logo: string; direct: boolean }
 
 export const APP_CATALOG: CatalogApp[] = [
+ { id: "box-lite", name: "BOX LITE", logo: boxLiteLogo.url, direct: true },
  { id: "box-prime", name: "BOX PRIME", logo: boxPrimeLogo.url, direct: true },
  { id: "orion-play", name: "ORION PLAY", logo: orionPlayLogo.url, direct: true },
  { id: "ib-player-pro", name: "IB PLAYER PRO", logo: ibPlayerProLogo.url, direct: true },

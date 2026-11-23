@@ -44,6 +44,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "brasil-iptv": { family: "quick", host: "https://api.brasiliptv.me", macCase: "lower", uploadPage: true },
   "box-player": { family: "quick", host: "https://api.boxplayer.io", macCase: "lower", uploadPage: true },
   "box-prime": { family: "quick", host: "https://api.boxprime.app", macCase: "lower", uploadPage: true },
+  "box-lite": { family: "quick", host: "https://api.boxlite.app", macCase: "lower", uploadPage: true },
   "core-player": { family: "quick", host: "https://api.coreplayer.io", macCase: "lower", uploadPage: true },
   "fast-player": { family: "quick", host: "https://api.fast-player.net", macCase: "lower", uploadPage: true },
   "iptv-4k": { family: "quick", host: "https://api.iptv-4k.live", macCase: "lower", uploadPage: true },

@@ -25,6 +25,18 @@ describe("portal error and external portals", () => {
 });
 
 describe("upload-page session", () => {
+  it("BOX LITE uses its own fixed MAC/Device Key upload host without remote playlist management", () => {
+    const driver = getDriver("box-lite");
+    expect(driver).toEqual({ family: "quick", host: "https://api.boxlite.app", macCase: "lower", uploadPage: true });
+    if (!driver) throw new Error("BOX LITE driver missing");
+    expect(macFor(driver, "AA:BB:CC:DD:EE:FF")).toBe("aa:bb:cc:dd:ee:ff");
+    expect(enabledApps().filter((app) => app.id === "box-lite")).toHaveLength(1);
+    expect(needsDeviceKey("box-lite")).toBe(true);
+    expect(isUploadOnlyApp("box-lite")).toBe(true);
+    expect(hasUplistIntegration("box-lite")).toBe(true);
+    expect(getDriver("box-prime")?.host).toBe("https://api.boxprime.app");
+    expect(getDriver("box-player")?.host).toBe("https://api.boxplayer.io");
+  });
   it("BOX PRIME uses its fixed official MAC/Device Key upload host and is distinct from BOX PLAYER", () => {
     const driver = getDriver("box-prime");
     expect(driver).toEqual({ family: "quick", host: "https://api.boxprime.app", macCase: "lower", uploadPage: true });

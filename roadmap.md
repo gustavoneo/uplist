@@ -1,3 +1,8 @@
+# BOX LITE integration
+- [x] Add the original logo and fixed-host MAC/Device Key upload driver, reusing shared sending, upload-only restrictions and automatic store badge.
+- [x] 68 targeted tests pass; preview build OK. Live catalog confirms original logo loaded, fixed host, upload-only restrictions and store badge eligibility; actual entry redirects to auth. Reported applyAttachedRequirements is absent from current source.
+- [ ] Verify real authenticated BOX LITE upload — blocked: no separately authorized test application; captured credentials are not reused and real TV playlists are not changed.
+
 # BOX PRIME integration
 - [x] Source-reviewed selection, client storage/search, playlist sending/replication, cleanup, DNS, migration, activation mapping/database functions and backup exports/restores/jobs: no additional BOX PRIME gap found. Added activation identity and backup round-trip regressions; 134 targeted tests pass and preview build OK. Inventory: .lovable/reviews/box-prime-flow-sweep.md. External backup delivery/live activation/populated signed-in screens remain unverified; no settled records/settings changed.
 - [x] Add supplied logo and fixed-host MAC/Device Key upload driver; reuse shared sending and upload-only restrictions, with automatic store integration badge.
