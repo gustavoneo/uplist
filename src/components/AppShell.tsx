@@ -118,7 +118,7 @@ export function AppShell({ children, email, access, license = null }: { children
   const account = (mini: boolean) => <div className="shrink-0 border-t border-sidebar-border pt-3 space-y-2">
     {!mini && <div className="px-3"><div className="flex min-w-0 items-center gap-2 text-xs font-bold text-sidebar-foreground"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" /><span className="min-w-0 truncate">{subscriptionVisible ? license?.plan_name || (access.kind === "trial" ? "Teste grátis" : "Minha Assinatura") : master ? "Owner" : "Master"}</span></div><p className="mt-1 truncate text-[11px] text-sidebar-foreground/50" title={email}>{email}</p></div>}
     {subscriptionVisible && <Button variant="ghost" title="Minha Assinatura" aria-label="Minha Assinatura" onClick={() => { setOpen(false); setSubscriptionOpen(true); }} className={`h-8 w-full text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Sparkles className="h-4 w-4 shrink-0" />{!mini && "Minha Assinatura"}</Button>}
-    <div className={mini ? "space-y-1" : "grid grid-cols-[minmax(0,1fr)_auto] gap-1"}><ThemeBtn mini={mini} /><Button variant="ghost" size="icon" onClick={signOut} aria-label="Sair" title="Sair" className={`text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "w-full" : ""}`}><LogOut className="h-4 w-4" /></Button></div>
+    <div className={mini ? "space-y-1" : "grid grid-cols-[minmax(0,1fr)_auto_auto] gap-1"}><ThemeBtn mini={mini} /><NotificationBell className={`h-9 text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "w-full" : "w-9"}`} /><Button variant="ghost" size="icon" onClick={signOut} aria-label="Sair" title="Sair" className={`text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "w-full" : ""}`}><LogOut className="h-4 w-4" /></Button></div>
   </div>;
 
   if (master && (pathname === "/rede-revenda" || pathname.startsWith("/rede-revenda/"))) return <ResaleNetworkShell email={email} onSignOut={signOut}>{children}</ResaleNetworkShell>;
@@ -142,7 +142,6 @@ export function AppShell({ children, email, access, license = null }: { children
         <span className="min-w-0 truncate text-center text-sm font-black text-sidebar-foreground">{NAV.find((n) => n.to === pathname)?.label ?? ({ "/owner/apps": "Ativar Apps", "/loja-apps": "Loja de Apps", "/owner/revendedores": "Rede de revenda", "/owner/configuracoes": "Configurações", "/master": "Painel Owner", "/revenda": "Revenda" } as Record<string, string>)[pathname] ?? "UpLIST"}</span>
         <div className="flex items-center gap-1"><NotificationBell className="h-10 w-10 rounded-xl text-sidebar-foreground" /><img src={logoSrc} alt="UpLIST" className="h-11 w-11 object-contain" /></div>
       </header>
-      <div className="fixed right-4 top-[calc(var(--license-banner-height,0px)+0.75rem)] z-30 hidden md:block"><NotificationBell className="h-10 w-10 rounded-full border bg-card shadow-sm" /></div>
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
           <Button variant="ghost" aria-label="Fechar menu" className="absolute inset-0 h-full w-full rounded-none bg-background/70 backdrop-blur-sm" onClick={() => setOpen(false)} />
