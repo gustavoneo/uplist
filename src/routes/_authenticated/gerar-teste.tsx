@@ -3,17 +3,18 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, Copy, Loader2, MessageCircle, Zap } from "lucide-react";
+import { CheckCircle2, Clock, Copy, History, Loader2, MessageCircle, Monitor, Search, Server, Trash2, Zap } from "lucide-react";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { areaAvailable } from "@/lib/admin";
 import { getPanelConnection, prepareSigmaServerChange } from "@/lib/panels.functions";
 import { panelCanTrySigma } from "@/lib/panels";
 import { sigmaTrial } from "@/lib/sigma-browser";
-import { fillTemplate, parsePartnerApps, trialMessage, type TrialResult, type TrialServer } from "@/lib/sigma-trial";
+import { fillTemplate, parsePartnerApps, trialMessage, type PartnerApp, type TrialResult, type TrialServer } from "@/lib/sigma-trial";
 import { usePanelSessions } from "@/components/PanelSessions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { useCloudStore } from "@/hooks/use-cloud-store";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
@@ -32,6 +33,8 @@ export const Route = createFileRoute("/_authenticated/gerar-teste")({
   component: GenerateTrial,
 });
 
+type TrialEntry = TrialResult & { id: string; createdAt: string; panel: string; client: string; whatsapp: string; apps: PartnerApp[]; hours: number | null; connections: number };
+
 function GenerateTrial() {
   const { user } = Route.useRouteContext();
   const query = useSuspenseQuery(queryOptions({ queryKey: ["panel-connection", user.id], queryFn: () => getPanelConnection() }));
@@ -46,12 +49,14 @@ function GenerateTrial() {
   const [name, setName] = useState("");
   const [whatsapp, setWhatsapp] = useState("");
   const [busy, setBusy] = useState(false);
-  const [result, setResult] = useState<TrialResult | null>(null);
+  const [result, setResult] = useState<TrialEntry | null>(null);
+  const [history, setHistory] = useCloudStore<TrialEntry[]>("trial-history", []);
+  const [serverSearch, setServerSearch] = useState("");
   const panel = panels.find((p) => p.id === panelId);
   const session = panel ? sessions[panel.id] : undefined;
 
   useEffect(() => {
-    setServers(null); setServerId(""); setPackageId(""); setLoadError(""); setResult(null);
+    setServers(null); setServerId(""); setPackageId(""); setLoadError("");
     if (!panel || !session) return;
     let alive = true;
     authorize({ data: { connectionId: panel.id } })
@@ -74,7 +79,11 @@ function GenerateTrial() {
         ...(pkg.hours ? { trial_hours: pkg.hours } : {}),
         ...(name.trim() ? { name: name.trim() } : {}), ...(whatsapp.trim() ? { whatsapp } : {}),
       });
-      setResult({ ...r, server: r.server || server.name, pkg: r.pkg || pkg.name });
+      const base = { ...r, server: r.server || server.name, pkg: r.pkg || pkg.name };
+      const apps = pkg.template ? parsePartnerApps(fillTemplate(pkg.template, { ...base, connections: pkg.connections })) : [];
+      const entry: TrialEntry = { ...base, id: crypto.randomUUID(), createdAt: new Date().toISOString(), panel: panel.name, client: name.trim(), whatsapp: whatsapp.trim(), apps, hours: pkg.hours, connections: pkg.connections };
+      setResult(entry);
+      setHistory((prev) => [entry, ...prev].slice(0, 100));
       toast.success("Teste gerado");
     } catch (e) {
       // Never retried automatically: the panel may already have created the test.
@@ -82,59 +91,94 @@ function GenerateTrial() {
     } finally { setBusy(false); }
   }
 
-  const message = result ? trialMessage(result, name) : "";
-  const phone = whatsapp.replace(/\D/g, "");
+  const message = result ? trialMessage(result, result.client) : "";
+  const phone = (result?.whatsapp ?? "").replace(/\D/g, "");
   const copy = (text: string, label: string) => navigator.clipboard.writeText(text).then(() => toast.success(`${label} copiado`), () => toast.error("Não foi possível copiar"));
 
-  const filled = result && pkg?.template ? fillTemplate(pkg.template, { ...result, connections: pkg.connections }) : "";
-  const apps = filled ? parsePartnerApps(filled) : [];
+  const apps = result?.apps ?? [];
   const fullMessage = apps.length ? `${message}\n\n📲 Apps parceiros:\n${apps.map((a) => `• ${a.name} — Código: ${a.code}`).join("\n")}` : message;
-  const resetResult = () => { setResult(null); setName(""); setWhatsapp(""); };
+  const resetResult = () => setResult(null);
+  const shownServers = (servers ?? []).filter((s) => s.name.toLowerCase().includes(serverSearch.trim().toLowerCase()));
+  const fmt = (v: string) => { const d = new Date(v); return v && !Number.isNaN(d.getTime()) ? d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"; };
 
-  return <div className="mx-auto max-w-2xl space-y-6">
-    <div>
-      <h1 className="flex items-center gap-2 text-2xl font-bold"><Zap className="size-6 text-primary" />Gerar Teste</h1>
-      <p className="text-sm text-muted-foreground">Escolha o painel, o servidor e o pacote de teste.</p>
-    </div>
-
-    {!panels.length ? <p className="text-sm text-muted-foreground">Nenhum painel Sigma cadastrado. <Link to="/paineis" className="text-primary underline">Cadastre em Painéis</Link>.</p>
-    : <div className="space-y-4 rounded-xl border bg-card p-4">
-      <div className="space-y-1">
+  return <div className="space-y-6">
+    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+      <div className="min-w-0">
+        <h1 className="flex items-center gap-2 text-2xl font-bold"><Zap className="size-6 shrink-0 text-primary" />Gerar Teste</h1>
+        <p className="text-sm text-muted-foreground">Escolha o painel e o servidor, confira o pacote e gere o teste.</p>
+      </div>
+      {panels.length > 0 && <div className="w-56 space-y-1">
         <Label>Painel</Label>
-        <Select value={panelId} onValueChange={setPanelId}>
+        <Select value={panelId} onValueChange={(v) => { setPanelId(v); setServerSearch(""); }}>
           <SelectTrigger><SelectValue placeholder="Selecione o painel" /></SelectTrigger>
           <SelectContent>{panels.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}{!sessions[p.id] ? " (desconectado)" : ""}</SelectItem>)}</SelectContent>
         </Select>
-        {panel && !session && <p className="text-sm text-muted-foreground">Conecte este painel em <Link to="/paineis" className="text-primary underline">Painéis</Link> com usuário e senha.</p>}
-      </div>
+      </div>}
+    </div>
 
-      {panel && session && <div className="space-y-1">
-        <Label>Servidor</Label>
+    {!panels.length && <p className="text-sm text-muted-foreground">Nenhum painel Sigma cadastrado. <Link to="/paineis" className="text-primary underline">Cadastre em Painéis</Link>.</p>}
+    {panel && !session && <p className="text-sm text-muted-foreground">Conecte este painel em <Link to="/paineis" className="text-primary underline">Painéis</Link> com usuário e senha.</p>}
+    {panels.length > 0 && !panel && <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Selecione um painel para ver os servidores.</p>}
+
+    {panel && session && <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
+      <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <h2 className="flex min-w-0 items-center gap-2 font-semibold"><Server className="size-4 shrink-0 text-primary" /><span className="truncate">Servidores {servers ? `(${servers.length})` : ""}</span></h2>
+          <div className="relative w-44 sm:w-60"><Search className="absolute left-2 top-2.5 size-4 text-muted-foreground" /><Input value={serverSearch} onChange={(e) => setServerSearch(e.target.value)} placeholder="Buscar servidor" className="pl-8" /></div>
+        </div>
         {loadError ? <p role="alert" className="text-sm text-destructive">{loadError}</p>
           : !servers ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Lendo servidores…</p>
           : !servers.length ? <p className="text-sm text-muted-foreground">Este painel não tem pacotes de teste disponíveis.</p>
-          : <Select value={serverId} onValueChange={(v) => { setServerId(v); setPackageId(""); }}>
-            <SelectTrigger><SelectValue placeholder={`Selecione o servidor (${servers.length})`} /></SelectTrigger>
-            <SelectContent className="max-h-80">{servers.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
-          </Select>}
-      </div>}
+          : <div className="grid max-h-[28rem] gap-2 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
+            {shownServers.map((s) => <button key={s.id} type="button" aria-pressed={serverId === s.id}
+              onClick={() => { setServerId(s.id); setPackageId(s.packages.length === 1 ? s.packages[0]!.id : ""); }}
+              className={`min-w-0 rounded-lg border p-3 text-left transition-colors hover:border-primary ${serverId === s.id ? "border-primary bg-primary/10" : "bg-background"}`}>
+              <span className="block truncate text-sm font-medium">{s.name}</span>
+              <span className="text-xs text-muted-foreground">{s.packages.length} pacote{s.packages.length > 1 ? "s" : ""} de teste</span>
+            </button>)}
+            {!shownServers.length && <p className="text-sm text-muted-foreground">Nenhum servidor encontrado.</p>}
+          </div>}
+      </section>
 
-      {server && <div className="space-y-1">
-        <Label>Pacote de teste</Label>
-        <Select value={packageId} onValueChange={setPackageId}>
-          <SelectTrigger><SelectValue placeholder="Selecione o pacote" /></SelectTrigger>
-          <SelectContent className="max-h-80">{server.packages.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
-        </Select>
-      </div>}
-
-      {pkg && <>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <div className="space-y-1"><Label htmlFor="trial-name">Nome (opcional)</Label><Input id="trial-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
+      <section className="space-y-4 rounded-xl border bg-card p-4">
+        <h2 className="font-semibold">Dados do teste</h2>
+        {!server ? <p className="text-sm text-muted-foreground">Escolha um servidor ao lado.</p> : <>
+          <div className="space-y-1">
+            <Label>Pacote de teste</Label>
+            <Select value={packageId} onValueChange={setPackageId}>
+              <SelectTrigger><SelectValue placeholder="Selecione o pacote" /></SelectTrigger>
+              <SelectContent className="max-h-80">{server.packages.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
+            </Select>
+          </div>
+          {pkg && <dl className="grid grid-cols-2 gap-2 rounded-lg border bg-background p-3 text-sm">
+            <div className="col-span-2 min-w-0"><dt className="text-xs text-muted-foreground">Servidor</dt><dd className="truncate font-medium">{server.name}</dd></div>
+            <div><dt className="flex items-center gap-1 text-xs text-muted-foreground"><Clock className="size-3" />Duração</dt><dd className="font-medium">{pkg.hours ? `${pkg.hours} hora${pkg.hours > 1 ? "s" : ""}` : "Do pacote"}</dd></div>
+            <div><dt className="flex items-center gap-1 text-xs text-muted-foreground"><Monitor className="size-3" />Telas</dt><dd className="font-medium">{pkg.connections}</dd></div>
+            <div className="col-span-2"><dt className="text-xs text-muted-foreground">Apps parceiros</dt><dd className="font-medium">{pkg.template ? "Mostrados após gerar" : "Não informados pelo painel"}</dd></div>
+          </dl>}
+          <div className="space-y-1"><Label htmlFor="trial-name">Nome do cliente (opcional)</Label><Input id="trial-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
           <div className="space-y-1"><Label htmlFor="trial-wa">WhatsApp (opcional)</Label><Input id="trial-wa" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} maxLength={30} /></div>
-        </div>
-        <Button className="w-full" onClick={generate} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Zap className="size-4" />}Gerar teste</Button>
-      </>}
+          <Button className="w-full" onClick={generate} disabled={busy || !pkg}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Zap className="size-4" />}Gerar teste</Button>
+        </>}
+      </section>
     </div>}
+
+    <section className="space-y-3 rounded-xl border bg-card p-4">
+      <h2 className="flex items-center gap-2 font-semibold"><History className="size-4 text-primary" />Histórico de testes ({history.length})</h2>
+      {!history.length ? <p className="text-sm text-muted-foreground">Os testes gerados aparecem aqui.</p>
+        : <div className="divide-y">
+          {history.map((h) => <div key={h.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2">
+            <button type="button" className="min-w-0 text-left" onClick={() => setResult(h)}>
+              <span className="block truncate text-sm font-medium">{h.client || "Sem nome"} · <span className="font-mono">{h.username}</span></span>
+              <span className="block truncate text-xs text-muted-foreground">{h.server} · {h.pkg} · gerado {fmt(h.createdAt)} · vence {fmt(h.expiresAt)}{h.apps?.length ? ` · ${h.apps.length} apps` : ""}</span>
+            </button>
+            <div className="flex shrink-0 gap-1">
+              <Button size="sm" variant="outline" onClick={() => setResult(h)}>Abrir</Button>
+              <Button size="icon" variant="ghost" aria-label="Remover do histórico" onClick={() => setHistory((prev) => prev.filter((x) => x.id !== h.id))}><Trash2 className="size-4" /></Button>
+            </div>
+          </div>)}
+        </div>}
+    </section>
 
     <Dialog open={!!result} onOpenChange={(o) => { if (!o) resetResult(); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
@@ -164,7 +208,7 @@ function GenerateTrial() {
         <DialogFooter className="flex-wrap gap-2">
           <Button variant="outline" onClick={() => copy(fullMessage, "Mensagem")}><Copy className="size-4" />Copiar mensagem</Button>
           <Button asChild><a href={`https://wa.me/${phone ? (phone.length <= 11 ? `55${phone}` : phone) : ""}?text=${encodeURIComponent(fullMessage)}`} target="_blank" rel="noreferrer"><MessageCircle className="size-4" />WhatsApp</a></Button>
-          <Button variant="ghost" onClick={resetResult}>Gerar outro</Button>
+          <Button variant="ghost" onClick={resetResult}>Fechar</Button>
         </DialogFooter>
       </DialogContent>
     </Dialog>
