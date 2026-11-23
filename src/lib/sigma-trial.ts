@@ -12,7 +12,7 @@ const list = (j: unknown): Obj[] => {
   return [];
 };
 
-export type TrialPackage = { id: string; name: string; hours: number | null; connections: number };
+export type TrialPackage = { id: string; name: string; hours: number | null; connections: number; template: string };
 export type TrialServer = { id: string; name: string; packages: TrialPackage[] };
 
 /** Keeps only packages the panel marks as trials (is_trial YES). */
@@ -24,7 +24,7 @@ export function parseTrialServers(reply: unknown): TrialServer[] {
       .filter((p) => yes(p.is_trial ?? p.isTrial ?? p.trial))
       .map((p) => {
         const hours = Number(p.trial_hours ?? p.trial_duration ?? p.duration_hours ?? p.hours);
-        return { id: s(p.id), name: s(p.name ?? p.id), hours: Number.isFinite(hours) && hours > 0 ? hours : null, connections: Math.max(1, Number(p.connections ?? p.max_connections) || 1) };
+        return { id: s(p.id), name: s(p.name ?? p.id), hours: Number.isFinite(hours) && hours > 0 ? hours : null, connections: Math.max(1, Number(p.connections ?? p.max_connections) || 1), template: typeof p.template === "string" ? p.template : "" };
       }).filter((p) => p.id),
   })).filter((server) => server.id && server.packages.length);
 }
@@ -68,4 +68,33 @@ export function trialMessage(r: TrialResult, name?: string) {
     ...(r.m3u ? [`📺 Lista M3U: ${r.m3u}`] : []),
     ...(when ? ["", `⏰ Válido até: ${when}`] : []),
   ].join("\n");
+}
+
+export type PartnerApp = { name: string; code: string; text: string };
+
+const fmtDate = (v: string) => { const d = new Date(v); return v && !Number.isNaN(d.getTime()) ? d.toLocaleString("pt-BR") : v; };
+
+/** Fills the panel's package template placeholders with the generated test data. */
+export function fillTemplate(template: string, r: TrialResult & { connections?: number; createdAt?: string }) {
+  const map: Record<string, string> = { username: r.username, password: r.password, m3u_url: r.m3u, dns: r.dns,
+    expires_at: fmtDate(r.expiresAt), created_at: fmtDate(r.createdAt ?? ""), connections: String(r.connections ?? ""), server: r.server, package: r.pkg };
+  return template.replace(/\{(\w+)\}/g, (m, k: string) => (k in map ? map[k] ?? "" : m));
+}
+
+const boxLine = /^\s*[├│╰╭└┣┗|]/;
+/** Extracts partner-app blocks (header line + tree lines with a "Código") from the filled template. */
+export function parsePartnerApps(text: string): PartnerApp[] {
+  const lines = text.split(/\r?\n/), apps: PartnerApp[] = [];
+  for (let i = 0; i < lines.length; i++) {
+    const head = lines[i]!.trim();
+    if (!head || boxLine.test(head) || /^[━─=]+$/.test(head) || !boxLine.test(lines[i + 1] ?? "")) continue;
+    const body: string[] = [];
+    let j = i + 1;
+    while (j < lines.length && (boxLine.test(lines[j]!) || (lines[j]!.trim() && /^https?:/.test(lines[j]!.trim())))) body.push(lines[j++]!);
+    const codeLine = body.find((l) => /c[oó]digo/i.test(l) && !/downloader|ntdown|nt down/i.test(l));
+    const code = codeLine?.match(/c[oó]digo[^:\n]*?(?::|\s)\s*\*?\s*([^\s*,)]+)/i)?.[1] ?? "";
+    if (code) apps.push({ name: head.replace(/^[^\p{L}\p{N}]+/u, "").replace(/[:*]+$/, "").trim() || head, code, text: [head, ...body].join("\n") });
+    i = j - 1;
+  }
+  return apps;
 }

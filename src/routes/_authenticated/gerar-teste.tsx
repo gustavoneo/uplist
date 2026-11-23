@@ -3,17 +3,19 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, Copy, Loader2, MessageCircle, Server, Zap } from "lucide-react";
+import { CheckCircle2, Copy, Loader2, MessageCircle, Zap } from "lucide-react";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { areaAvailable } from "@/lib/admin";
 import { getPanelConnection, prepareSigmaServerChange } from "@/lib/panels.functions";
 import { panelCanTrySigma } from "@/lib/panels";
 import { sigmaTrial } from "@/lib/sigma-browser";
-import { trialMessage, type TrialResult, type TrialServer } from "@/lib/sigma-trial";
+import { fillTemplate, parsePartnerApps, trialMessage, type TrialResult, type TrialServer } from "@/lib/sigma-trial";
 import { usePanelSessions } from "@/components/PanelSessions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
 export const Route = createFileRoute("/_authenticated/gerar-teste")({
   beforeLoad: async () => {
@@ -82,71 +84,89 @@ function GenerateTrial() {
 
   const message = result ? trialMessage(result, name) : "";
   const phone = whatsapp.replace(/\D/g, "");
-  const waLink = `https://wa.me/${phone ? (phone.length <= 11 ? `55${phone}` : phone) : ""}?text=${encodeURIComponent(message)}`;
   const copy = (text: string, label: string) => navigator.clipboard.writeText(text).then(() => toast.success(`${label} copiado`), () => toast.error("Não foi possível copiar"));
 
-  return <div className="space-y-6">
+  const filled = result && pkg?.template ? fillTemplate(pkg.template, { ...result, connections: pkg.connections }) : "";
+  const apps = filled ? parsePartnerApps(filled) : [];
+  const fullMessage = apps.length ? `${message}\n\n📲 Apps parceiros:\n${apps.map((a) => `• ${a.name} — Código: ${a.code}`).join("\n")}` : message;
+  const resetResult = () => { setResult(null); setName(""); setWhatsapp(""); };
+
+  return <div className="mx-auto max-w-2xl space-y-6">
     <div>
       <h1 className="flex items-center gap-2 text-2xl font-bold"><Zap className="size-6 text-primary" />Gerar Teste</h1>
-      <p className="text-sm text-muted-foreground">Escolha o painel, o servidor e o pacote. O UpLIST mostra só usuário, senha e lista — sem textos longos.</p>
+      <p className="text-sm text-muted-foreground">Escolha o painel, o servidor e o pacote de teste.</p>
     </div>
 
-    <section className="space-y-3">
-      <h2 className="font-semibold">1. Painel</h2>
-      {!panels.length && <p className="text-sm text-muted-foreground">Nenhum painel Sigma cadastrado. <Link to="/paineis" className="text-primary underline">Cadastre em Painéis</Link>.</p>}
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {panels.map((p) => <Button key={p.id} variant="outline" aria-pressed={panelId === p.id} className="h-auto justify-start gap-2 py-3" onClick={() => setPanelId(p.id)}>
-          <Server className="text-primary" /><span className="min-w-0 break-words text-left">{p.name}{!sessions[p.id] && <span className="block text-xs font-normal text-muted-foreground">Conecte em Painéis</span>}</span>
-          {panelId === p.id && <CheckCircle2 className="ml-auto" />}
-        </Button>)}
+    {!panels.length ? <p className="text-sm text-muted-foreground">Nenhum painel Sigma cadastrado. <Link to="/paineis" className="text-primary underline">Cadastre em Painéis</Link>.</p>
+    : <div className="space-y-4 rounded-xl border bg-card p-4">
+      <div className="space-y-1">
+        <Label>Painel</Label>
+        <Select value={panelId} onValueChange={setPanelId}>
+          <SelectTrigger><SelectValue placeholder="Selecione o painel" /></SelectTrigger>
+          <SelectContent>{panels.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}{!sessions[p.id] ? " (desconectado)" : ""}</SelectItem>)}</SelectContent>
+        </Select>
+        {panel && !session && <p className="text-sm text-muted-foreground">Conecte este painel em <Link to="/paineis" className="text-primary underline">Painéis</Link> com usuário e senha.</p>}
       </div>
-      {panel && !session && <p className="text-sm text-muted-foreground">Conecte este painel em <Link to="/paineis" className="text-primary underline">Painéis</Link> com usuário e senha.</p>}
-    </section>
 
-    {panel && session && <section className="space-y-3">
-      <h2 className="font-semibold">2. Servidor</h2>
-      {loadError ? <p role="alert" className="text-sm text-destructive">{loadError}</p>
-        : !servers ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Lendo servidores…</p>
-        : !servers.length ? <p className="text-sm text-muted-foreground">Este painel não tem pacotes de teste disponíveis.</p>
-        : <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {servers.map((s) => <Button key={s.id} variant="outline" aria-pressed={serverId === s.id} className="h-auto justify-start py-3" onClick={() => { setServerId(s.id); setPackageId(""); setResult(null); }}>
-            <span className="min-w-0 break-words text-left">{s.name}</span>{serverId === s.id && <CheckCircle2 className="ml-auto" />}
-          </Button>)}
+      {panel && session && <div className="space-y-1">
+        <Label>Servidor</Label>
+        {loadError ? <p role="alert" className="text-sm text-destructive">{loadError}</p>
+          : !servers ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Lendo servidores…</p>
+          : !servers.length ? <p className="text-sm text-muted-foreground">Este painel não tem pacotes de teste disponíveis.</p>
+          : <Select value={serverId} onValueChange={(v) => { setServerId(v); setPackageId(""); }}>
+            <SelectTrigger><SelectValue placeholder={`Selecione o servidor (${servers.length})`} /></SelectTrigger>
+            <SelectContent className="max-h-80">{servers.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
+          </Select>}
+      </div>}
+
+      {server && <div className="space-y-1">
+        <Label>Pacote de teste</Label>
+        <Select value={packageId} onValueChange={setPackageId}>
+          <SelectTrigger><SelectValue placeholder="Selecione o pacote" /></SelectTrigger>
+          <SelectContent className="max-h-80">{server.packages.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
+        </Select>
+      </div>}
+
+      {pkg && <>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div className="space-y-1"><Label htmlFor="trial-name">Nome (opcional)</Label><Input id="trial-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
+          <div className="space-y-1"><Label htmlFor="trial-wa">WhatsApp (opcional)</Label><Input id="trial-wa" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} maxLength={30} /></div>
+        </div>
+        <Button className="w-full" onClick={generate} disabled={busy}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Zap className="size-4" />}Gerar teste</Button>
+      </>}
+    </div>}
+
+    <Dialog open={!!result} onOpenChange={(o) => { if (!o) resetResult(); }}>
+      <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
+        <DialogHeader><DialogTitle className="flex items-center gap-2"><CheckCircle2 className="size-5 text-primary" />Teste gerado</DialogTitle></DialogHeader>
+        {result && <div className="space-y-4">
+          <dl className="grid gap-2 rounded-lg border p-3 text-sm sm:grid-cols-2">
+            {([["Usuário", result.username], ["Senha", result.password], ["Servidor", result.server], ["Validade", result.expiresAt ? new Date(result.expiresAt).toLocaleString("pt-BR") : ""], ["Lista M3U", result.m3u]] as const)
+              .filter(([, v]) => v).map(([k, v]) => <div key={k} className={`min-w-0 ${k === "Lista M3U" ? "sm:col-span-2" : ""}`}>
+                <dt className="text-xs text-muted-foreground">{k}</dt>
+                <dd className="flex items-center gap-1 font-mono break-all">{v}<Button size="icon" variant="ghost" className="size-7 shrink-0" aria-label={`Copiar ${k}`} onClick={() => copy(v, k)}><Copy className="size-3.5" /></Button></dd>
+              </div>)}
+          </dl>
+          {apps.length > 0 && <div className="space-y-2">
+            <h3 className="text-sm font-semibold">Apps parceiros</h3>
+            <div className="grid gap-2 sm:grid-cols-2">
+              {apps.map((a, i) => <div key={i} className="min-w-0 space-y-2 rounded-lg border p-3">
+                <p className="truncate font-semibold text-primary">{a.name}</p>
+                <p className="text-sm">Código: <span className="font-mono">{a.code}</span></p>
+                <div className="flex flex-wrap gap-1">
+                  <Button size="sm" variant="outline" onClick={() => copy(a.code, "Código")}><Copy className="size-3.5" />Código</Button>
+                  <Button size="sm" variant="outline" onClick={() => copy(`Código: ${a.code}\nUsuário: ${result.username}\nSenha: ${result.password}`, "Acesso")}><Copy className="size-3.5" />Cód + usuário + senha</Button>
+                </div>
+              </div>)}
+            </div>
+          </div>}
         </div>}
-    </section>}
-
-    {server && <section className="space-y-3">
-      <h2 className="font-semibold">3. Pacote de teste</h2>
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-        {server.packages.map((p) => <Button key={p.id} variant="outline" aria-pressed={packageId === p.id} className="h-auto justify-start py-3" onClick={() => { setPackageId(p.id); setResult(null); }}>
-          <span className="min-w-0 break-words text-left">{p.name}</span>{packageId === p.id && <CheckCircle2 className="ml-auto" />}
-        </Button>)}
-      </div>
-    </section>}
-
-    {pkg && <section className="space-y-3">
-      <h2 className="font-semibold">4. Cliente (opcional)</h2>
-      <div className="grid gap-3 sm:grid-cols-2">
-        <div className="space-y-1"><Label htmlFor="trial-name">Nome</Label><Input id="trial-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
-        <div className="space-y-1"><Label htmlFor="trial-wa">WhatsApp</Label><Input id="trial-wa" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} maxLength={30} /></div>
-      </div>
-      <Button onClick={generate} disabled={busy || !!result}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Zap className="size-4" />}Gerar teste</Button>
-    </section>}
-
-    {result && <section className="space-y-3 rounded-xl border bg-card p-4">
-      <h2 className="flex items-center gap-2 font-semibold"><CheckCircle2 className="size-5 text-primary" />Teste gerado</h2>
-      <dl className="grid gap-2 text-sm sm:grid-cols-2">
-        {([["Usuário", result.username], ["Senha", result.password], ["DNS", result.dns], ["Validade", result.expiresAt ? new Date(result.expiresAt).toLocaleString("pt-BR") : ""], ["Lista M3U", result.m3u]] as const)
-          .filter(([, v]) => v).map(([k, v]) => <div key={k} className={k === "Lista M3U" ? "sm:col-span-2" : ""}>
-            <dt className="text-muted-foreground">{k}</dt>
-            <dd className="flex items-center gap-2 font-mono break-all">{v}<Button size="icon" variant="ghost" className="size-7 shrink-0" aria-label={`Copiar ${k}`} onClick={() => copy(v, k)}><Copy className="size-3.5" /></Button></dd>
-          </div>)}
-      </dl>
-      <div className="flex flex-wrap gap-2">
-        <Button variant="outline" onClick={() => copy(message, "Mensagem")}><Copy className="size-4" />Copiar mensagem</Button>
-        <Button asChild><a href={waLink} target="_blank" rel="noreferrer"><MessageCircle className="size-4" />Enviar no WhatsApp</a></Button>
-        <Button variant="ghost" onClick={() => { setResult(null); setName(""); setWhatsapp(""); }}>Gerar outro</Button>
-      </div>
-    </section>}
+        <DialogFooter className="flex-wrap gap-2">
+          <Button variant="outline" onClick={() => copy(fullMessage, "Mensagem")}><Copy className="size-4" />Copiar mensagem</Button>
+          <Button asChild><a href={`https://wa.me/${phone ? (phone.length <= 11 ? `55${phone}` : phone) : ""}?text=${encodeURIComponent(fullMessage)}`} target="_blank" rel="noreferrer"><MessageCircle className="size-4" />WhatsApp</a></Button>
+          <Button variant="ghost" onClick={resetResult}>Gerar outro</Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   </div>;
 }

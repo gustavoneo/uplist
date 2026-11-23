@@ -7,7 +7,7 @@ describe("sigma trial", () => {
       { id: "s1", name: "BR PRO", packages: [{ id: "p1", name: "4 horas", is_trial: "YES", trial_hours: 4 }, { id: "p2", name: "Mensal", is_trial: "NO" }] },
       { id: "s2", name: "Sem teste", packages: [{ id: "p3", is_trial: "NO" }] },
     ] });
-    expect(servers).toEqual([{ id: "s1", name: "BR PRO", packages: [{ id: "p1", name: "4 horas", hours: 4, connections: 1 }] }]);
+    expect(servers).toEqual([{ id: "s1", name: "BR PRO", packages: [{ id: "p1", name: "4 horas", hours: 4, connections: 1, template: "" }] }]);
   });
   it("extracts only username, password, m3u and expiry", () => {
     const r = parseTrialResult({ username: "522889942", password: "671159496", m3u_url: "http://x3agencia.digital/get.php?username=522889942", expires_at: "2026-11-23T18:00:00Z", tutorials: ["..."] });
@@ -17,5 +17,16 @@ describe("sigma trial", () => {
   });
   it("rejects replies without credentials", () => {
     expect(() => parseTrialResult({ ok: true })).toThrow();
+  });
+});
+
+describe("partner apps", () => {
+  it("extracts app code from filled template and ignores downloader codes", async () => {
+    const { fillTemplate, parsePartnerApps } = await import("./sigma-trial");
+    const tpl = "📲 APPS\n\n⚫️ BOLT\n├─ Código: x37\n├─ Usuário: {username}\n╰─ Senha: {password}\n\n🤖 X3 PLAYER\n├─ Código Downloader: 7640258\n╰─ Link: https://a\n\n⚫️Classe Player:\n├─ Código br99\n╰─ ok";
+    const filled = fillTemplate(tpl, { username: "u1", password: "p1", m3u: "", dns: "", expiresAt: "", server: "", pkg: "" });
+    const apps = parsePartnerApps(filled);
+    expect(apps.map((a) => [a.name, a.code])).toEqual([["BOLT", "x37"], ["Classe Player", "br99"]]);
+    expect(apps[0]!.text).toContain("Usuário: u1");
   });
 });
