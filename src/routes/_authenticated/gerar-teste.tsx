@@ -190,27 +190,25 @@ function GenerateTrial() {
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
         <DialogHeader className="flex h-9 flex-row items-center pr-10"><DialogTitle className="flex items-center gap-2 text-base"><Zap className="size-4 text-primary" />Teste gerado</DialogTitle></DialogHeader>
         {result && <div className="space-y-4">
-          <div className="relative overflow-hidden rounded-2xl bg-hero p-4 text-primary-foreground shadow-glow sm:p-5">
-            <div className="pointer-events-none absolute inset-0 hero-grid" />
-            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-foreground/40 to-transparent" />
-            <div className="relative space-y-4">
+          <div className="rounded-2xl border border-success/30 bg-success/5 p-4 sm:p-5">
+            <div className="space-y-4">
               <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
-                <div className="grid size-11 place-items-center rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 ring-1 ring-inset ring-primary/40"><CheckCircle2 className="size-6 text-success" /></div>
+                <div className="grid size-11 place-items-center rounded-full bg-success/15"><CheckCircle2 className="size-6 text-success" /></div>
                 <div className="min-w-0">
                   <p className="text-lg font-black tracking-tight">Teste gerado com sucesso</p>
-                  <p className="truncate text-xs text-primary-foreground/70">{result.server}{result.pkg ? ` · ${result.pkg}` : ""}</p>
+                  <p className="truncate text-xs text-muted-foreground">{result.server}{result.pkg ? ` · ${result.pkg}` : ""}</p>
                 </div>
               </div>
               <div className="grid gap-3 sm:grid-cols-2">
                 {([["Usuário", result.username], ["Senha", result.password]] as const).map(([k, v]) => <button key={k} type="button" onClick={() => copy(v, k)}
-                  className="group min-w-0 rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 p-3 text-left backdrop-blur transition hover:border-primary-foreground/40 hover:bg-primary-foreground/15">
-                  <span className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-primary-foreground/60">{k}<Copy className="size-3.5 opacity-60 group-hover:opacity-100" /></span>
-                  <span className="mt-1 block truncate font-mono text-2xl font-bold tracking-wide">{v}</span>
+                  className="group min-w-0 rounded-xl border bg-card p-3 text-left shadow-sm transition hover:border-primary hover:shadow-md">
+                  <span className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">{k}<Copy className="size-3.5 opacity-60 group-hover:opacity-100" /></span>
+                  <span className="mt-1 block truncate font-mono text-2xl font-bold tracking-wide text-foreground">{v}</span>
                 </button>)}
               </div>
               <div className="flex flex-wrap gap-2 text-xs">
-                {result.expiresAt && <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/50 bg-warning/20 px-3 py-1 font-semibold"><Clock className="size-3.5" />Vence {new Date(result.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span>}
-                {result.client && <span className="inline-flex items-center rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 font-semibold">{result.client}</span>}
+                {result.expiresAt && <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/40 bg-warning/10 text-foreground px-3 py-1 font-semibold"><Clock className="size-3.5" />Vence {new Date(result.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span>}
+                {result.client && <span className="inline-flex items-center rounded-full border bg-card px-3 py-1 font-semibold">{result.client}</span>}
               </div>
             </div>
           </div>
