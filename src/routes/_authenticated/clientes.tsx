@@ -256,7 +256,7 @@ function ClientsPage() {
                             <Button disabled={preparing} size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10" aria-label={`Excluir ${app.name}`} title={`Excluir ${app.name}`} onClick={() => void prepare(() => setToDelete(c))}><Trash2 className="h-3.5 w-3.5" /></Button>
                             </div>
                           </div>
-                          {c.notes && <p className="mt-1.5 line-clamp-2 text-[11px] text-muted-foreground">{c.notes}</p>}
+                          {c.notes && <p className="mt-1.5 w-fit max-w-full whitespace-pre-wrap break-words rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-primary [overflow-wrap:anywhere]">{c.notes}</p>}
                         </div>
                       );
                     })}
