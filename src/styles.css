@@ -242,6 +242,9 @@
 }
 @utility bg-cta {
   background: var(--gradient-cta);
+  transition: filter 150ms ease;
+  &:hover:not(:disabled) { filter: brightness(0.85); }
+  &:active:not(:disabled) { filter: brightness(0.75); }
 }
 
 @utility bg-brand { background: var(--gradient-brand); }
