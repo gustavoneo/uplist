@@ -15,6 +15,11 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 
 const NEW = "__new__";
 
+/** Removes symbols/emoji many TV apps reject and fits their 30-character name limit. */
+export function cleanListName(name: string) {
+  return name.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ._-]/g, "").replace(/\s+/g, " ").trim().slice(0, 30).trim();
+}
+
 /** Sends a generated test list to a TV app, reusing the customer found by phone or creating one. */
 export function TrialSendToDevice({ listName, url, initialName, initialPhone }: { listName: string; url: string; initialName: string; initialPhone: string }) {
   const [clients, setClients, ready] = useCloudStore<Client[]>(CLIENTS_KEY, []);
@@ -24,6 +29,7 @@ export function TrialSendToDevice({ listName, url, initialName, initialPhone }: 
   const [appId, setAppId] = useState("");
   const [mac, setMac] = useState("");
   const [devKey, setDevKey] = useState("");
+  const [title, setTitle] = useState(() => cleanListName(listName));
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState<string[]>([]);
   const apps = useMemo(() => enabledApps(), []);
@@ -33,6 +39,8 @@ export function TrialSendToDevice({ listName, url, initialName, initialPhone }: 
 
   async function send() {
     if (busy || !url) return;
+    const finalName = title.trim();
+    if (!finalName) { toast.error("Informe o nome da lista"); return; }
     if (!phoneDone) { toast.error("Informe o telefone do cliente para verificar o cadastro"); return; }
     let c: Client;
     if (existing) c = existing;
@@ -46,7 +54,7 @@ export function TrialSendToDevice({ listName, url, initialName, initialPhone }: 
     setBusy(true);
     try {
       // Never retried automatically: the app may already have received the list.
-      const playlists = await sendPlaylistTo(c, { id: "", name: listName, url, status: "active" });
+      const playlists = await sendPlaylistTo(c, { id: "", name: finalName, url, status: "active" });
       const saved = { ...c, playlists, lastAccess: Date.now() };
       const ok = await setClients((all) => all.some((x) => x.id === c.id) ? all.map((x) => (x.id === c.id ? saved : x)) : [...all, saved]);
       if (!ok) throw new Error("Lista enviada, mas não foi salva no cadastro do cliente.");
@@ -65,6 +73,7 @@ export function TrialSendToDevice({ listName, url, initialName, initialPhone }: 
       <div className="space-y-1"><Label htmlFor="send-phone">Telefone do cliente</Label><Input id="send-phone" inputMode="tel" value={phone} onChange={(e) => { setPhone(formatPhone(e.target.value)); setTarget(NEW); }} /></div>
       <div className="space-y-1"><Label htmlFor="send-name">Nome</Label><Input id="send-name" value={found[0]?.name ?? name} disabled={!!found.length} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
     </div>
+    <div className="space-y-1"><Label htmlFor="send-title">Nome da lista no app</Label><Input id="send-title" value={title} onChange={(e) => setTitle(e.target.value.slice(0, 30))} maxLength={30} /><p className="text-xs text-muted-foreground">Edite se o app não aceitar algum caractere do nome do servidor ({title.length}/30).</p></div>
     {phoneDone && ready && <p className="flex items-center gap-2 text-xs text-muted-foreground">
       {found.length ? <><UserCheck className="size-4 shrink-0 text-primary" />Cliente já cadastrado: {found[0]!.name} · {found.length} app(s)</> : <><UserPlus className="size-4 shrink-0" />Cliente novo — será cadastrado em Clientes.</>}
     </p>}
