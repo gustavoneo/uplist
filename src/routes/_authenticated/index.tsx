@@ -579,7 +579,7 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
   };
 
   return (
-    <div ref={playlistsRef} className="space-y-4 scroll-mt-[calc(var(--license-banner-height,0px)+7.5rem)] md:scroll-mt-[calc(var(--license-banner-height,0px)+3rem)]">
+    <div ref={playlistsRef} className="space-y-4 scroll-mt-[calc(var(--license-banner-height,0px)+5.25rem)] md:scroll-mt-[calc(var(--license-banner-height,0px)+3rem)]">
       <div className="flex flex-wrap items-center gap-3 border-b pb-4 sm:gap-4 [&>a]:flex-1 [&>button]:flex-1 sm:[&>a]:flex-none sm:[&>button]:flex-none">
         <AppLogo app={app} size={56} />
         <div className="min-w-0 flex-1 basis-[calc(100%-5rem)] sm:basis-auto">
