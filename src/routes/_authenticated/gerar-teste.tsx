@@ -29,6 +29,7 @@ export const Route = createFileRoute("/_authenticated/gerar-teste")({
   beforeLoad: async () => {
     const access = await getAdminAccess();
     if (!areaAvailable("/gerar-teste", access.settings, access.master, access.permissions)) throw redirect({ to: "/" });
+    return { canRenew: access.master };
   },
   head: () => ({ meta: [
     { title: "Gerar Teste — UpLIST" },
@@ -43,7 +44,7 @@ export const Route = createFileRoute("/_authenticated/gerar-teste")({
 type TrialEntry = TrialResult & { id: string; createdAt: string; panel: string; panelId?: string; client: string; whatsapp: string; apps: PartnerApp[]; hours: number | null; connections: number };
 
 function GenerateTrial() {
-  const { user } = Route.useRouteContext();
+  const { user, canRenew } = Route.useRouteContext();
   const search = Route.useSearch();
   const query = useSuspenseQuery(queryOptions({ queryKey: ["panel-connection", user.id], queryFn: () => getPanelConnection() }));
   const { sessions } = usePanelSessions();
@@ -114,7 +115,7 @@ function GenerateTrial() {
   const sigmaPanelOf = (h: TrialEntry) => panels.find((p) => p.engine === "sigma" && (h.panelId ? p.id === h.panelId : p.name === h.panel));
   const renewPanel = renewing ? panels.find((p) => p.id === renewing.panelId) : undefined;
   const renewSession = renewPanel ? sessions[renewPanel.id] : undefined;
-  const renewTarget = (panel && !quick && session ? panel : undefined) ?? panels.find((p) => p.engine === "sigma" && sessions[p.id]);
+  const renewTarget = !canRenew ? undefined : (panel && !quick && session ? panel : undefined) ?? panels.find((p) => p.engine === "sigma" && sessions[p.id]);
   const shownServers = (servers ?? []).filter((s) => s.name.toLowerCase().includes(serverSearch.trim().toLowerCase()));
   const fmt = (v: string) => { const d = new Date(v); return v && !Number.isNaN(d.getTime()) ? d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"; };
 
@@ -133,10 +134,10 @@ function GenerateTrial() {
       </div>}
     </div>
 
-    <div className="flex flex-wrap items-center justify-end gap-2">
+    {canRenew && <div className="flex flex-wrap items-center justify-end gap-2">
       {!renewTarget && <span className="text-xs text-muted-foreground">Para renovar, conecte um painel Sigma/X3 em <Link to="/paineis" className="text-primary underline">Painéis</Link>.</span>}
       <Button variant="outline" disabled={!renewTarget} onClick={() => { if (!renewTarget) return; setRenewUser(""); setRenewing({ panelId: renewTarget.id }); }}><RefreshCw className="size-4" />Renovar cliente{renewTarget ? ` · ${renewTarget.name}` : ""}</Button>
-    </div>
+    </div>}
 
     {search.cliente && <p className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">Teste para <strong>{search.cliente}</strong>. Depois de gerar, escolha um app já cadastrado dele ou um app novo para subir a lista.</p>}
     {!panels.length && <p className="text-sm text-muted-foreground">Nenhum painel Sigma, K-Office ou Warez conectado. <Link to="/paineis" className="text-primary underline">Cadastre em Painéis</Link>.</p>}
@@ -204,7 +205,7 @@ function GenerateTrial() {
               <span className="block truncate text-xs text-muted-foreground">{h.server} · {h.pkg} · gerado {fmt(h.createdAt)} · vence {fmt(h.expiresAt)}{h.apps?.length ? ` · ${h.apps.length} apps` : ""}</span>
             </button>
             <div className="flex shrink-0 gap-1">
-              {sigmaPanelOf(h) && sessions[sigmaPanelOf(h)!.id] && h.username && <Button size="sm" variant="outline" onClick={() => {
+              {canRenew && sigmaPanelOf(h) && sessions[sigmaPanelOf(h)!.id] && h.username && <Button size="sm" variant="outline" onClick={() => {
                 // History keeps its own ID; the dialog resolves the panel customer by exact username.
                 setRenewUser(h.username); setRenewing({ panelId: sigmaPanelOf(h)!.id });
               }}><RefreshCw className="size-4" />Renovar</Button>}
