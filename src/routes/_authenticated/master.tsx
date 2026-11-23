@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   ShieldCheck,
   Users,
@@ -96,6 +96,14 @@ function MasterPage() {
     published: boolean;
   } | null>(null);
   const [busy, setBusy] = useState(false);
+  const noticeFormRef = useRef<HTMLFormElement>(null);
+  const editKey = edit ? edit.id ?? "new" : null;
+  useEffect(() => {
+    if (!editKey) return;
+    const form = noticeFormRef.current;
+    form?.scrollIntoView({ behavior: "smooth", block: "start" });
+    form?.querySelector("input")?.focus({ preventScroll: true });
+  }, [editKey]);
   const [deleting, setDeleting] = useState<{ id: string; title: string } | null>(null);
   const refresh = async () => {
     await Promise.all([
@@ -406,12 +414,14 @@ function MasterPage() {
           </Button>
           {edit && (
             <form
-              className="space-y-3 border-y py-5"
+              ref={noticeFormRef}
+              className="scroll-mt-24 space-y-3 border-y py-5"
               onSubmit={async (e) => {
                 e.preventDefault();
                 if (await mutate(() => saveNotice({ data: edit }))) setEdit(null);
               }}
             >
+              <p className="text-sm font-bold">{edit.id ? "Editando comunicado" : "Novo comunicado"}</p>
               <Input
                 aria-label="Título do comunicado"
                 placeholder="Título"
