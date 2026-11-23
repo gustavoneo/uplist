@@ -596,7 +596,6 @@
   --resale-chart-4: oklch(0.88 0.16 85);
   --resale-chart-5: oklch(0.76 0.19 150);
   --resale-chart-6: oklch(0.7 0.21 15);
-  --resale-chart-trial: oklch(0.8 0.18 45);
   --resale-chart-trial-ended: oklch(0.7 0 0);
 }
 .resale-chart-row { --chart-tone: var(--resale-chart-1); padding-block: 10px; }
