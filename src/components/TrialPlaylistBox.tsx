@@ -6,10 +6,9 @@ import { Loader2, Zap } from "lucide-react";
 import { getPanelConnection, prepareSigmaServerChange } from "@/lib/panels.functions";
 import { panelCanTrySigma } from "@/lib/panels";
 import { sigmaTrial } from "@/lib/sigma-browser";
-import { trialServerName, type TrialResult, type TrialServer } from "@/lib/sigma-trial";
+import { trialDraftName, trialServerName, type TrialResult, type TrialServer } from "@/lib/sigma-trial";
 import { usePanelSessions } from "@/components/PanelSessions";
 import { QuickPanelTrial } from "@/components/QuickPanelTrial";
-import { cleanListName } from "@/components/TrialSendToDevice";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { Button } from "@/components/ui/button";
 import { Label } from "@/components/ui/label";
@@ -55,7 +54,7 @@ function TrialPicker({ clientName, clientPhone, onGenerated }: Props) {
   function finish(r: TrialResult, panelName: string, hours: number | null, connections: number) {
     if (!r.m3u) { toast.error("O painel gerou o teste, mas não devolveu a lista. Confira no painel."); return; }
     setHistory((prev) => [{ ...r, id: crypto.randomUUID(), createdAt: new Date().toISOString(), panel: panelName, client: clientName, whatsapp: clientPhone, apps: [], hours, connections }, ...prev].slice(0, 20));
-    onGenerated(r.m3u, cleanListName(r.server || panelName) || "Teste");
+    onGenerated(r.m3u, trialDraftName(r.server || panelName) || "Teste");
     toast.success("Teste gerado — lista preenchida", { description: `Usuário ${r.username}` });
   }
 

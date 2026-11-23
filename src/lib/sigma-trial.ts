@@ -21,6 +21,16 @@ export function trialServerName(name: string): string {
   return original.replace(/(?:\s*\([^()]*\))+\s*$/u, "").trim() || original;
 }
 
+/** Keeps server artwork in the playlist draft without exceeding the input's 30 UTF-16 units. */
+export function trialDraftName(name: string): string {
+  let result = "";
+  for (const character of trialServerName(name)) {
+    if (result.length + character.length > 30) break;
+    result += character;
+  }
+  return result.trim();
+}
+
 /** TV apps accept a restricted name of at most 30 characters. */
 export function trialListName(name: string): string {
   return trialServerName(name).normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9 ._-]/g, "").replace(/\s+/g, " ").trim().slice(0, 30).trim();

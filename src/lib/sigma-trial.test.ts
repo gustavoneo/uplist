@@ -1,10 +1,18 @@
 import { describe, expect, it } from "vitest";
-import { parseTrialResult, parseTrialServers, trialMessage, trialServerName, trialListName } from "./sigma-trial";
+import { parseTrialResult, parseTrialServers, trialMessage, trialServerName, trialListName, trialDraftName } from "./sigma-trial";
 
 describe("generated trial server names", () => {
   it("keeps only the server identity and preserves its display artwork", () => {
     expect(trialServerName("🛡️P2 Ultimate🛡️ (SERVIDOR NOVO)")).toBe("🛡️P2 Ultimate🛡️");
     expect(trialServerName("CineHUB")).toBe("CineHUB");
+  });
+  it("preserves the server symbols in the customer playlist draft", () => {
+    expect(trialDraftName("⚡TITAN PLAY⚡")).toBe("⚡TITAN PLAY⚡");
+    expect(trialDraftName("🛡️P2 Ultimate🛡️ (SERVIDOR NOVO)")).toBe("🛡️P2 Ultimate🛡️");
+  });
+  it("limits the draft to 30 units without splitting an emoji", () => {
+    expect(trialDraftName("123456789012345678901234567890 extra")).toBe("123456789012345678901234567890");
+    expect(trialDraftName("12345678901234567890123456789🛡️")).toBe("12345678901234567890123456789");
   });
   it("adapts the server identity for TV apps without appending panel annotations", () => {
     expect(trialListName("🛡️P2 Ultimate🛡️ (SERVIDOR NOVO)")).toBe("P2 Ultimate");
