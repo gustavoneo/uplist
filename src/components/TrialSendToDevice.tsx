@@ -59,7 +59,7 @@ export function TrialSendToDevice({ listName, url, initialName, initialPhone }: 
   }
 
   if (!url) return null;
-  return <div className="space-y-3 rounded-lg border p-3">
+  return <div className="space-y-3 rounded-xl border bg-muted/30 p-3">
     <h3 className="flex items-center gap-2 text-sm font-semibold"><Send className="size-4 text-primary" />Subir lista em um app</h3>
     <div className="grid gap-2 sm:grid-cols-2">
       <div className="space-y-1"><Label htmlFor="send-phone">Telefone do cliente</Label><Input id="send-phone" inputMode="tel" value={phone} onChange={(e) => { setPhone(formatPhone(e.target.value)); setTarget(NEW); }} /></div>

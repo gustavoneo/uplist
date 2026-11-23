@@ -188,20 +188,44 @@ function GenerateTrial() {
 
     <Dialog open={!!result} onOpenChange={(o) => { if (!o) resetResult(); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
-        <DialogHeader><DialogTitle className="flex items-center gap-2"><CheckCircle2 className="size-5 text-primary" />Teste gerado</DialogTitle></DialogHeader>
+        <DialogHeader className="sr-only"><DialogTitle>Teste gerado</DialogTitle></DialogHeader>
         {result && <div className="space-y-4">
-          <dl className="grid gap-2 rounded-lg border p-3 text-sm sm:grid-cols-2">
-            {([["Usuário", result.username], ["Senha", result.password], ["Servidor", result.server], ["Validade", result.expiresAt ? new Date(result.expiresAt).toLocaleString("pt-BR") : ""], ["Lista M3U", result.m3u]] as const)
-              .filter(([, v]) => v).map(([k, v]) => <div key={k} className={`min-w-0 ${k === "Lista M3U" ? "sm:col-span-2" : ""}`}>
-                <dt className="text-xs text-muted-foreground">{k}</dt>
-                <dd className="flex items-center gap-1 font-mono break-all">{v}<Button size="icon" variant="ghost" className="size-7 shrink-0" aria-label={`Copiar ${k}`} onClick={() => copy(v, k)}><Copy className="size-3.5" /></Button></dd>
-              </div>)}
-          </dl>
+          <div className="relative overflow-hidden rounded-2xl bg-hero p-4 text-primary-foreground shadow-glow sm:p-5">
+            <div className="pointer-events-none absolute inset-0 hero-grid" />
+            <div className="pointer-events-none absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-primary-foreground/40 to-transparent" />
+            <div className="relative space-y-4">
+              <div className="grid grid-cols-[auto_minmax(0,1fr)] items-center gap-3">
+                <div className="grid size-11 place-items-center rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 ring-1 ring-inset ring-primary/40"><CheckCircle2 className="size-6 text-success" /></div>
+                <div className="min-w-0">
+                  <p className="text-lg font-black tracking-tight">Teste gerado com sucesso</p>
+                  <p className="truncate text-xs text-primary-foreground/70">{result.server}{result.pkg ? ` · ${result.pkg}` : ""}</p>
+                </div>
+              </div>
+              <div className="grid gap-3 sm:grid-cols-2">
+                {([["Usuário", result.username], ["Senha", result.password]] as const).map(([k, v]) => <button key={k} type="button" onClick={() => copy(v, k)}
+                  className="group min-w-0 rounded-xl border border-primary-foreground/15 bg-primary-foreground/10 p-3 text-left backdrop-blur transition hover:border-primary-foreground/40 hover:bg-primary-foreground/15">
+                  <span className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-primary-foreground/60">{k}<Copy className="size-3.5 opacity-60 group-hover:opacity-100" /></span>
+                  <span className="mt-1 block truncate font-mono text-2xl font-bold tracking-wide">{v}</span>
+                </button>)}
+              </div>
+              <div className="flex flex-wrap gap-2 text-xs">
+                {result.expiresAt && <span className="inline-flex items-center gap-1.5 rounded-full border border-warning/50 bg-warning/20 px-3 py-1 font-semibold"><Clock className="size-3.5" />Vence {new Date(result.expiresAt).toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" })}</span>}
+                {result.client && <span className="inline-flex items-center rounded-full border border-primary-foreground/20 bg-primary-foreground/10 px-3 py-1 font-semibold">{result.client}</span>}
+              </div>
+            </div>
+          </div>
+          {result.m3u && <div className="rounded-xl border-2 border-primary/40 bg-primary/5 p-3">
+            <div className="mb-2 grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+              <p className="flex items-center gap-2 text-sm font-bold text-primary"><Monitor className="size-4 shrink-0" />Lista M3U</p>
+              <Button size="sm" onClick={() => copy(result.m3u, "Lista M3U")}><Copy className="size-3.5" />Copiar lista</Button>
+            </div>
+            <p className="break-all rounded-lg bg-background p-2.5 font-mono text-xs leading-relaxed">{result.m3u}</p>
+          </div>}
           <TrialSendToDevice key={result.id} listName={`${result.client || "Teste"} - ${result.server}`.slice(0, 80)} url={result.m3u} initialName={result.client} initialPhone={result.whatsapp} />
           {apps.length > 0 && <div className="space-y-2">
-            <h3 className="text-sm font-semibold">Apps parceiros</h3>
+            <h3 className="flex items-center gap-2 text-sm font-bold"><span className="h-4 w-1 rounded-full bg-cta" />Apps parceiros <span className="rounded-full bg-primary/10 px-2 py-0.5 text-xs text-primary">{apps.length}</span></h3>
             <div className="grid gap-2 sm:grid-cols-2">
-              {apps.map((a, i) => <div key={i} className="min-w-0 space-y-2 rounded-lg border p-3">
+              {apps.map((a, i) => <div key={i} className="min-w-0 space-y-2 rounded-xl border border-l-4 border-l-primary bg-card p-3 shadow-sm">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                   <p className="truncate font-semibold text-primary">{a.name}</p>
                   <Button size="sm" variant="outline" onClick={() => copy(`${a.name}\nCódigo: ${a.code}\nUsuário: ${result.username}\nSenha: ${result.password}`, a.name)}><Copy className="size-3.5" />Copiar</Button>
