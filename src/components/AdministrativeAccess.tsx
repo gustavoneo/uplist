@@ -42,12 +42,12 @@ export function CommonAreaContent({ children }: { children: ReactNode }) {
 export function PublishedAnnouncements({ userId }: { userId: string }) {
   const read = useServerFn(getPublishedAnnouncements);
   const q = useQuery({ queryKey: ["published-announcements", userId], queryFn: () => read(), refetchInterval: 30000 });
-  const [dismissed, setDismissed] = useCloudStore<string[]>("uplist.dismissed-announcements", []);
+  const [dismissed, setDismissed, dismissedReady] = useCloudStore<string[]>("uplist.dismissed-announcements", []);
   const [closed, setClosed] = useState<string[]>([]);
   const list = Array.isArray(dismissed) ? dismissed : [];
   const pending = (q.data ?? []).filter((n) => !list.includes(n.id) && !closed.includes(n.id));
   const notice = pending[0];
-  if (!notice) return null;
+  if (!dismissedReady || !notice) return null;
   const close = () => setClosed((c) => [...c, notice.id]);
   const markRead = () => { setDismissed([...list.filter((id) => id !== notice.id), notice.id].slice(-200)); close(); };
   return (
