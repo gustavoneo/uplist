@@ -22,10 +22,10 @@ export function ClientMigrateButtons({ userId, name, urls }: { userId: string; n
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-3xl">
         <DialogHeader>
           <DialogTitle>{mode === "import" ? "Migrar de outro painel" : "Trocar servidor no mesmo painel"}</DialogTitle>
-          <DialogDescription>{name} · lista atual já preenchida.</DialogDescription>
+          <DialogDescription>{mode === "import" ? `${name} · escolha o painel e o servidor para onde a lista atual deste cliente vai.` : `${name} · lista atual já preenchida.`}</DialogDescription>
         </DialogHeader>
         {mode && <Suspense fallback={<p className="text-sm text-muted-foreground">Carregando conexões…</p>}>
-          <PanelWorkspace key={`${mode}:${url}`} userId={userId} mode={mode} initialUrl={url} />
+          <PanelWorkspace key={`${mode}:${url}`} userId={userId} mode={mode} initialUrl={url} playlistOnly={mode === "import"} />
         </Suspense>}
       </DialogContent>
     </Dialog>
