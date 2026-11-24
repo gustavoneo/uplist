@@ -75,6 +75,7 @@ function GenerateTrial() {
   const serversRef = usePlaylistScroll(serverReadRevision, !!panel && !!session && !quick && !!servers?.length);
   const formRef = useRef<HTMLElement>(null);
   const quickRef = useRef<HTMLDivElement>(null);
+  const detailsRef = useRef<HTMLDivElement>(null);
   const reveal = (el: HTMLElement | null) => window.setTimeout(() => {
     if (!el) return;
     el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -197,11 +198,12 @@ function GenerateTrial() {
         {!server ? <p className="text-sm text-muted-foreground">Escolha um servidor ao lado.</p> : <>
           <div className="space-y-1">
             <Label>Pacote de teste</Label>
-            <Select value={packageId} onValueChange={setPackageId}>
+            <Select value={packageId} onValueChange={(v) => { setPackageId(v); reveal(detailsRef.current); }}>
               <SelectTrigger><SelectValue placeholder="Selecione o pacote" /></SelectTrigger>
               <SelectContent className="max-h-80">{server.packages.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
             </Select>
           </div>
+          <div ref={detailsRef} className="min-w-0 space-y-4 scroll-mt-[calc(var(--license-banner-height,0px)+5.25rem)] md:scroll-mt-[calc(var(--license-banner-height,0px)+3rem)]">
           {pkg && <dl className="trial-summary grid grid-cols-2 gap-2 rounded-lg border p-3 text-sm">
             <div className="col-span-2 min-w-0"><dt className="text-xs text-muted-foreground">Servidor</dt><dd className="truncate font-medium">{server.name}</dd></div>
             <div data-tone="history" className="trial-tone trial-detail"><dt className="flex items-center gap-1 text-xs"><Clock className="size-3" />Duração</dt><dd className="font-semibold">{pkg.hours ? `${pkg.hours} hora${pkg.hours > 1 ? "s" : ""}` : "Do pacote"}</dd></div>
@@ -211,6 +213,7 @@ function GenerateTrial() {
           <div className="space-y-1"><Label htmlFor="trial-name">Nome do cliente (opcional)</Label><Input id="trial-name" value={name} onChange={(e) => setName(e.target.value)} maxLength={120} /></div>
           <div className="space-y-1"><Label htmlFor="trial-wa">WhatsApp (opcional)</Label><Input id="trial-wa" inputMode="tel" value={whatsapp} onChange={(e) => setWhatsapp(e.target.value)} maxLength={30} /></div>
           <Button className="w-full" onClick={generate} disabled={busy || !pkg}>{busy ? <Loader2 className="size-4 animate-spin" /> : <Zap className="size-4" />}Gerar teste</Button>
+          </div>
         </>}
       </section>
     </div>}
