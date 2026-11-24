@@ -1,2 +1,2 @@
 # Arrival effects
-- Server lists use useServerArrival after successful reads, with bounded per-item Web Animations delays and cleanup; ordinary filtering/selection never replays arrival, and reduced motion renders immediately.
+- Server lists use useServerArrival after successful reads, with bounded per-item Web Animations delays and cleanup; ordinary filtering/selection never replays arrival, and it runs even with system reduced motion (like playlist arrival) because many users' desktops have it on and the effect was explicitly requested.

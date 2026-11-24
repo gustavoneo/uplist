@@ -35,9 +35,9 @@ describe("server list arrival", () => {
     expect(animate).toHaveBeenCalledTimes(34);
   });
 
-  it("shows the list immediately when reduced motion is requested", () => {
+  it("still animates when the system reduce-animations setting is on", () => {
     const { animate } = setup(true);
-    render(<Grid revision={1} ready />);
-    expect(animate).not.toHaveBeenCalled();
+    render(<Grid revision={1} ready count={5} />);
+    expect(animate).toHaveBeenCalledTimes(5);
   });
 });
