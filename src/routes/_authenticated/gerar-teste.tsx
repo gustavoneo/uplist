@@ -140,17 +140,14 @@ function GenerateTrial() {
       </TabsList>
 
       <TabsContent value="generate" className="space-y-6">
-      <div className="grid items-center gap-4 border-b pb-5 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)]">
+      <div className="space-y-4 border-b pb-5">
         <div className="min-w-0">
           <h2 className="text-lg font-semibold">Novo teste</h2>
           {panel && <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground"><span className={`size-2 shrink-0 rounded-full ${quick || session ? "bg-success" : "bg-warning"}`} />{quick || session ? "Conectado" : "Desconectado"}<span aria-hidden="true">·</span><span className="truncate">{panel.name}</span></p>}
         </div>
       {panels.length > 0 && <div className="min-w-0 space-y-1.5">
-        <Label htmlFor="trial-panel">Painel do teste</Label>
-        <Select value={panelId} onValueChange={(v) => { setPanelId(v); setServerSearch(""); }}>
-          <SelectTrigger id="trial-panel" className="w-full"><SelectValue placeholder="Selecione o painel" /></SelectTrigger>
-          <SelectContent>{panels.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}{p.engine === "koffice" ? " · K-Office" : p.engine === "warez" ? " · Warez" : p.engine === "progestor" ? " · ProGestor" : !sessions[p.id] ? " (desconectado)" : ""}</SelectItem>)}</SelectContent>
-        </Select>
+        <Label>Painel do teste</Label>
+        <PanelChoices label="Painel do teste" value={panelId} onChange={(v) => { setPanelId(v); setServerSearch(""); }} panels={panels.map((p) => ({ id: p.id, name: p.name, type: p.engine === "koffice" ? "K-Office" : p.engine === "warez" ? "Warez" : p.engine === "progestor" ? "ProGestor" : "Sigma", connected: p.engine !== "sigma" || !!sessions[p.id] }))} />
       </div>}
     </div>
 
@@ -212,8 +209,8 @@ function GenerateTrial() {
 
       {canRenew && <TabsContent value="renew" className="space-y-5">
         <div className="border-b pb-4"><h2 className="flex items-center gap-2 text-lg font-semibold"><span data-tone="renewal" className="trial-tone trial-icon grid size-9 shrink-0 place-items-center rounded-lg"><RefreshCw className="size-5" /></span>Renovar cliente</h2><p className="mt-1 text-sm text-muted-foreground">Sigma · {connectedSigmaPanels.length} painel{connectedSigmaPanels.length === 1 ? " conectado" : "s conectados"}</p></div>
-        {!connectedSigmaPanels.length ? <div className="flex min-h-56 flex-col items-center justify-center gap-3 py-8 text-center"><Unplug className="size-8 text-muted-foreground" /><h3 className="font-semibold">Nenhum painel Sigma conectado</h3><Button asChild variant="outline"><Link to="/paineis">Conectar painel<ArrowRight className="size-4" /></Link></Button></div> : <div className="grid max-w-2xl items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
-          <div className="min-w-0 space-y-2"><Label>Painel para renovação</Label><Select value={renewTarget?.id ?? ""} onValueChange={setRenewPanelId}><SelectTrigger aria-label="Painel para renovação" className="w-full"><SelectValue placeholder="Selecione o painel Sigma" /></SelectTrigger><SelectContent>{connectedSigmaPanels.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select></div>
+        {!connectedSigmaPanels.length ? <div className="flex min-h-56 flex-col items-center justify-center gap-3 py-8 text-center"><Unplug className="size-8 text-muted-foreground" /><h3 className="font-semibold">Nenhum painel Sigma conectado</h3><Button asChild variant="outline"><Link to="/paineis">Conectar painel<ArrowRight className="size-4" /></Link></Button></div> : <div className="space-y-4">
+          <div className="min-w-0 space-y-2"><Label>Painel para renovação</Label><PanelChoices label="Painel para renovação" value={renewTarget?.id ?? ""} onChange={setRenewPanelId} panels={connectedSigmaPanels.map((p) => ({ id: p.id, name: p.name, type: "Sigma", connected: true }))} /></div>
           <Button disabled={!renewTarget} onClick={() => { if (!renewTarget) return; setRenewUser(""); setRenewing({ panelId: renewTarget.id }); }}><RefreshCw className="size-4" />Renovar cliente</Button>
         </div>}
       </TabsContent>}
@@ -309,5 +306,26 @@ function GenerateTrial() {
         </DialogFooter>
       </DialogContent>
     </Dialog>
+  </div>;
+}
+
+function PanelChoices({ panels, value, onChange, label }: {
+  panels: { id: string; name: string; type: string; connected: boolean }[];
+  value: string;
+  onChange: (id: string) => void;
+  label: string;
+}) {
+  return <div role="group" aria-label={label} className="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
+    {panels.map((p, i) => <Button key={p.id} type="button" variant="outline" aria-pressed={value === p.id}
+      data-tone={(["generation", "server", "renewal", "history"] as const)[i % 4]}
+      onClick={() => onChange(p.id)} className="trial-tone trial-panel-choice h-auto min-h-24 min-w-0 justify-start gap-3 whitespace-normal rounded-lg p-3 text-left">
+      <span className="trial-icon grid size-10 shrink-0 place-items-center rounded-lg"><Server /></span>
+      <span className="min-w-0 flex-1 space-y-1">
+        <span className="block break-words font-bold">{p.name}</span>
+        <span className="block text-xs font-normal text-muted-foreground">{p.type}</span>
+        <span className={`flex items-center gap-1.5 text-xs font-medium ${p.connected ? "text-success" : "text-muted-foreground"}`}><span className={`size-1.5 shrink-0 rounded-full ${p.connected ? "bg-success" : "bg-warning"}`} />{p.connected ? "Conectado" : "Desconectado"}</span>
+      </span>
+      <span className="trial-panel-check grid size-5 shrink-0 place-items-center rounded-full">{value === p.id && <CheckCircle2 />}</span>
+    </Button>)}
   </div>;
 }

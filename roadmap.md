@@ -1,4 +1,5 @@
 # Gerar Teste layout reconstruction
+- [x] Replace generation and renewal panel dropdowns with styled selection buttons and connection/selection indicators; 75 regressions pass and isolated 320/390/1280 light/dark selection and renewal-target checks pass without overflow. Screenshots inspected and preview build OK; actual entry redirects to auth (existing blocker below), no provider writes.
 - [x] Enrich generation, renewal, history and server colors with scoped blue/cyan/green/amber accents, preserving app themes and operations. 84 regressions pass; isolated 320/390/1280 light/dark selection, renewal and history checks pass without overflow; screenshots inspected and preview build OK. Actual signed-in presentation remains blocked below.
 - [x] Separate generation, renewal and history with compact tabs, aligned panel selection and server tiles; preserve all panel operations, account history, names and release controls.
 - [x] 84 targeted regressions pass and preview build OK. Isolated populated selection/disconnected/renewal/history checks pass at 320/390/1280 in both themes without overflow; screenshots inspected. No real test or renewal performed.
