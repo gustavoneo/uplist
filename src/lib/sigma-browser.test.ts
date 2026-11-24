@@ -257,3 +257,10 @@ it("falls back to a local scan when the username filter is empty in server chang
     .mockResolvedValueOnce(json({ data: rows, meta: { total: 2, last_page: 1 } })));
   expect((await readSigma("https://painelslimplus.com", "synthetic", 1, "742426956")).customers.map((c) => c.id)).toEqual(["b"]);
 });
+
+it("renewal lookup also finds a customer by name", async () => {
+  vi.stubGlobal("fetch", vi.fn()
+    .mockResolvedValueOnce(json({ data: [], meta: { last_page: 1 } }))
+    .mockResolvedValueOnce(json({ data: [{ id: "a", username: "838179998", name: "Alexandre" }, { id: "b", username: "742426956", name: "Ana Lúcia" }], meta: { last_page: 1 } })));
+  expect((await sigmaRenew.find("https://painelslimplus.com", "synthetic", "ana lucia")).customers.map((c) => c.id)).toEqual(["b"]);
+});

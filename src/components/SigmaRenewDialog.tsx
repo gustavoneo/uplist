@@ -114,12 +114,12 @@ export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId,
         <pre className="whitespace-pre-wrap rounded-lg bg-muted/50 p-3 text-xs">{message}</pre>
       </div> : <div className="space-y-4">
         {!customerId && <div className="space-y-1">
-          <Label htmlFor="renew-user">Usuário do cliente no painel</Label>
+          <Label htmlFor="renew-user">Usuário ou nome do cliente</Label>
           <div className="flex gap-2">
             <Input id="renew-user" value={username} onChange={(e) => setUsername(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void find(); }} maxLength={160} />
             <Button variant="outline" onClick={find} disabled={busy || !username.trim()}><Search className="size-4" />Buscar</Button>
           </div>
-          {matches && !matches.length && <p className="text-sm text-muted-foreground">Nenhum cliente encontrado. {scanned ? `Esta conexão enxergou ${scanned} cliente(s) no painel e nenhum tem esse usuário.` : "Esta conexão não enxergou nenhum cliente no painel — confira se ela usa a mesma conta de revenda onde o cliente está."}</p>}
+          {matches && !matches.length && <p className="text-sm text-muted-foreground">Nenhum cliente encontrado. {scanned ? `Esta conexão enxergou ${scanned} cliente(s) no painel e nenhum tem esse usuário ou nome.` : "Esta conexão não enxergou nenhum cliente no painel — confira se ela usa a mesma conta de revenda onde o cliente está."}</p>}
           {matches && matches.length > 1 && !selectedId && <div className="divide-y rounded-lg border">
             {matches.slice(0, 10).map((m) => <button key={m.id} type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-accent" onClick={() => setSelectedId(m.id)}>
               <span className="font-mono">{m.username}</span>{m.name ? ` · ${m.name}` : ""}<span className="block text-xs text-muted-foreground">{m.server} · vence {fmt(m.expiry)}</span>
