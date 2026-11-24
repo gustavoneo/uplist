@@ -66,8 +66,8 @@ function ManualAppsPage() {
         <p className="text-sm text-muted-foreground">Apps que não aceitam envio automático da lista.</p>
       </div>
 
-      <div className="flex gap-3 rounded-2xl border border-warning/40 bg-warning/10 p-4 text-sm">
-        <AlertTriangle className="h-5 w-5 shrink-0 text-warning" />
+      <div className="flex gap-3 rounded-2xl border border-destructive/40 bg-destructive/10 p-4 text-sm">
+        <AlertTriangle className="h-5 w-5 shrink-0 text-destructive" />
         <p>Estes sites exigem a confirmação "Não sou um robô". Toque em <b>Copiar MAC e abrir site</b>, cole o MAC, marque a caixa e envie a lista por lá.</p>
       </div>
 
