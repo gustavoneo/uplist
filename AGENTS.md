@@ -77,3 +77,5 @@ use the editor.
 - Master removal uses an Owner-only row-locked RPC to clear commercial history at zero balance; linked resellers block deletion and login/client data stays intact.
 - OwnerTabs covers subscribers, apps and settings; /rede-revenda uses its own presentation shell and shared OwnerResellersPage under existing admission/server authorization, so separating navigation never changes commercial access or writes. Settings never expose secret values.
 - Owner uses one menu/URL sections; charts split time/use.
+
+- Gerar Teste server buttons show icon (first emoji), clean name and short tag (NOVO, 2 TELAS) for display only; the original full name is still what gets saved/sent.

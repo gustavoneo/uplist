@@ -1169,3 +1169,10 @@
 :root:not(#x) .trial-server-chip[aria-pressed="true"] svg.trial-server-count:not(#x) { color: var(--primary); }
 :root:not(#x) .trial-panel-chip .trial-panel-icon:not(#x) { background: color-mix(in oklab, var(--primary) 15%, transparent); color: var(--primary); }
 :root:not(#x) .trial-panel-chip .trial-panel-check:not(#x) { color: var(--primary); border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); }
+
+/* Server rows in Gerar Teste: icon tile + clean name + small blue tag, uniform soft border (reference design). */
+:root:not(#x) .trial-server-chip:not(#x) { border-left-width: 1px; border-left-color: var(--border); box-shadow: none; }
+:root:not(#x) .trial-server-chip:not(#x):hover { border-left-color: color-mix(in oklab, var(--primary) 45%, var(--border)); }
+:root:not(#x) .trial-server-chip:not(#x)[aria-pressed="true"] { border-left-color: var(--primary); }
+.trial-server-icon { background: color-mix(in oklab, var(--primary) 14%, var(--card)); }
+.trial-server-tag { color: var(--primary); }

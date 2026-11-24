@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { ArrowRight, CheckCircle2, Clock, RefreshCw, Copy, History, Loader2, MessageCircle, Monitor, Search, Server, Trash2, Unplug, Zap } from "lucide-react";
+import { ArrowRight, CheckCircle2, ChevronRight, Clock, RefreshCw, Copy, History, Loader2, MessageCircle, Monitor, Search, Server, Trash2, Unplug, Zap } from "lucide-react";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { areaAvailable } from "@/lib/admin";
 import { getPanelConnection, prepareSigmaServerChange } from "@/lib/panels.functions";
@@ -17,6 +17,7 @@ import { Label } from "@/components/ui/label";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { usePlaylistScroll } from "@/hooks/use-playlist-scroll";
 import { useServerArrival } from "@/hooks/use-server-arrival";
+import { serverLabel } from "@/lib/server-label";
 import { TrialSendToDevice } from "@/components/TrialSendToDevice";
 import { QuickPanelTrial } from "@/components/QuickPanelTrial";
 import { SigmaRenewDialog } from "@/components/SigmaRenewDialog";
@@ -176,13 +177,14 @@ function GenerateTrial() {
         {loadError ? <p role="alert" className="text-sm text-destructive">{loadError}</p>
           : !servers ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Lendo servidores…</p>
           : !servers.length ? <p className="text-sm text-muted-foreground">Este painel não tem pacotes de teste disponíveis.</p>
-          : <div ref={serverGridRef} className="grid max-h-[28rem] grid-cols-2 gap-2 overflow-y-auto p-1.5 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[1800px]:grid-cols-6">
-            {shownServers.map((s, i) => <Button key={s.id} type="button" variant="outline" aria-pressed={serverId === s.id} data-hue={i % 8}
+          : <div ref={serverGridRef} className="grid max-h-[28rem] grid-cols-1 gap-2 overflow-y-auto p-1.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 min-[1800px]:grid-cols-5">
+            {shownServers.map((s, i) => { const label = serverLabel(s.name); return <Button key={s.id} type="button" variant="outline" aria-pressed={serverId === s.id} data-hue={i % 8} title={s.name} aria-label={s.name}
               onClick={() => { setServerId(s.id); setPackageId(s.packages.length === 1 ? s.packages[0]?.id ?? "" : ""); }}
-              className="trial-server-chip h-auto min-w-0 items-center justify-start gap-2 whitespace-normal rounded-lg px-3 py-1.5 text-left">
-              <span className="min-w-0 flex-1"><span className="block break-words text-sm font-bold leading-snug tracking-tight">{s.name}</span></span>
-              {serverId === s.id && <CheckCircle2 className="trial-server-count size-4 shrink-0" />}
-            </Button>)}
+              className="trial-server-chip h-auto min-w-0 items-center justify-start gap-3 whitespace-normal rounded-xl px-2.5 py-2 text-left">
+              <span aria-hidden className="trial-server-icon grid size-9 shrink-0 place-items-center rounded-lg text-lg leading-none">{label.icon || <Server className="size-4" />}</span>
+              <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold leading-tight">{label.title}</span>{label.tag && <span className="trial-server-tag mt-0.5 block truncate text-[11px] font-bold uppercase tracking-wide">{label.tag}</span>}</span>
+              {serverId === s.id ? <CheckCircle2 className="trial-server-tag size-4 shrink-0" /> : <ChevronRight className="size-4 shrink-0 text-muted-foreground" />}
+            </Button>; })}
             {!shownServers.length && <p className="text-sm text-muted-foreground">Nenhum servidor encontrado.</p>}
           </div>}
       </section>
