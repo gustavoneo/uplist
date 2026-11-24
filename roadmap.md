@@ -1,4 +1,5 @@
 # Owner single-workspace presentation
+- [x] Sweep all Owner entry/section shortcuts by reading settings, shared desktop/mobile navigation, overview actions, route selection, individual controls, general app entry, resale return and legacy redirect; no additional wrong section destinations found. Authenticated check remains blocked by missing matching requester account. Inventory: .lovable/reviews/owner-shortcut-sweep.md.
 - [x] Fix “Abrir controle de recursos” to select the app settings section instead of the default Owner overview; authorization and feature writes unchanged.
 - [x] Reorganize the lower settings cards: smaller resources card on the left, supplier on the right under credits; keep independent stacks and existing operations.
 - [x] Audit configuration-card spacing across Owner payment/store cards, app controls, Master settings and shared page shell; independent Owner columns eliminate shared-row gaps. Other connection/sale grids remain outside the configuration request; inventory and limitations in .lovable/reviews/settings-spacing-sweep.md. Isolated 1280/390/320 spacing verified; latest preview build OK.
