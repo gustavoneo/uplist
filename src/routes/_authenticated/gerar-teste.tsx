@@ -1,5 +1,5 @@
 import { createFileRoute, Link, redirect } from "@tanstack/react-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { toast } from "sonner";
@@ -73,6 +73,13 @@ function GenerateTrial() {
   const quick = panel && panel.engine !== "sigma" ? panel : undefined;
   const session = panel && !quick ? sessions[panel.id] : undefined;
   const serversRef = usePlaylistScroll(serverReadRevision, !!panel && !!session && !quick && !!servers?.length);
+  const formRef = useRef<HTMLElement>(null);
+  const quickRef = useRef<HTMLDivElement>(null);
+  const reveal = (el: HTMLElement | null) => window.setTimeout(() => {
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "start" });
+    el.animate?.([{ opacity: 0.4, transform: "translateY(16px)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "cubic-bezier(.2,.8,.2,1)" });
+  }, 60);
   const serverGridRef = useServerArrival(serverReadRevision, !!panel && !!session && !quick && !!servers?.length);
 
   useEffect(() => {
@@ -126,7 +133,7 @@ function GenerateTrial() {
   const shownServers = (servers ?? []).filter((s) => s.name.toLowerCase().includes(serverSearch.trim().toLowerCase()));
   const fmt = (v: string) => { const d = new Date(v); return v && !Number.isNaN(d.getTime()) ? d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"; };
 
-  return <div className="trial-workspace mx-auto w-full space-y-6">
+  return <div className="trial-workspace mx-auto w-full min-w-0 max-w-full space-y-6 overflow-x-clip">
     <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b pb-5">
       <div className="min-w-0">
         <h1 className="flex items-center gap-3 text-2xl font-bold"><span className="trial-tone trial-icon grid size-10 shrink-0 place-items-center rounded-lg"><Zap className="size-6" /></span>Gerar Teste</h1>
@@ -149,7 +156,7 @@ function GenerateTrial() {
         </div>
       {panels.length > 0 && <div className="min-w-0 space-y-1.5">
         <Label>Painel do teste</Label>
-        <PanelChoices label="Painel do teste" value={panelId} onChange={(v) => { setPanelId(v); setServerSearch(""); }} panels={panels.map((p) => ({ id: p.id, name: p.name, type: p.engine === "koffice" ? "K-Office" : p.engine === "warez" ? "Warez" : p.engine === "progestor" ? "ProGestor" : "Sigma", connected: p.engine !== "sigma" || !!sessions[p.id] }))} />
+        <PanelChoices label="Painel do teste" value={panelId} onChange={(v) => { setPanelId(v); setServerSearch(""); if (panels.find((p) => p.id === v)?.engine !== "sigma") reveal(quickRef.current); }} panels={panels.map((p) => ({ id: p.id, name: p.name, type: p.engine === "koffice" ? "K-Office" : p.engine === "warez" ? "Warez" : p.engine === "progestor" ? "ProGestor" : "Sigma", connected: p.engine !== "sigma" || !!sessions[p.id] }))} />
       </div>}
     </div>
 
@@ -159,10 +166,10 @@ function GenerateTrial() {
       {(!panels.length || panel) && <Button asChild variant="outline"><Link to="/paineis">{panel ? "Conectar painel" : "Cadastrar painel"}<ArrowRight className="size-4" /></Link></Button>}
     </div>}
 
-    {quick && <QuickPanelTrial key={quick.id} panel={quick} initialName={search.cliente ?? ""} initialPhone={search.telefone ?? ""} onDone={(r, client, phone, hours) => {
+    <div ref={quickRef} className="min-w-0 scroll-mt-[calc(var(--license-banner-height,0px)+5.25rem)] md:scroll-mt-[calc(var(--license-banner-height,0px)+3rem)]">{quick && <QuickPanelTrial key={quick.id} panel={quick} initialName={search.cliente ?? ""} initialPhone={search.telefone ?? ""} onDone={(r, client, phone, hours) => {
       const entry: TrialEntry = { ...r, id: crypto.randomUUID(), createdAt: new Date().toISOString(), panel: quick.name, client, whatsapp: phone, apps: [], hours, connections: 1 };
       setResult(entry); setHistory((prev) => [entry, ...prev].slice(0, 20));
-    }} />}
+    }} />}</div>
 
     {panel && session && <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
       <section className="min-w-0 space-y-4">
@@ -175,7 +182,7 @@ function GenerateTrial() {
           : !servers.length ? <p className="text-sm text-muted-foreground">Este painel não tem pacotes de teste disponíveis.</p>
           : <div ref={serverGridRef} className="grid max-h-[28rem] grid-cols-1 gap-2 overflow-y-auto p-1.5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4 min-[1800px]:grid-cols-5">
             {shownServers.map((s, i) => { const label = serverLabel(s.name); return <Button key={s.id} type="button" variant="outline" aria-pressed={serverId === s.id} data-hue={i % 8} title={s.name} aria-label={s.name}
-              onClick={() => { setServerId(s.id); setPackageId(s.packages.length === 1 ? s.packages[0]?.id ?? "" : ""); }}
+              onClick={() => { setServerId(s.id); setPackageId(s.packages.length === 1 ? s.packages[0]?.id ?? "" : ""); reveal(formRef.current); }}
               className="trial-server-chip h-auto min-w-0 items-center justify-start gap-3 whitespace-normal rounded-xl px-2.5 py-2 text-left">
               <span aria-hidden className="trial-server-icon grid size-9 shrink-0 place-items-center rounded-lg text-lg leading-none">{label.icon || <Server className="size-4" />}</span>
               <span className="min-w-0 flex-1"><span className="block truncate text-sm font-semibold leading-tight">{label.title}</span>{label.tag && <span className="trial-server-tag mt-0.5 block truncate text-[11px] font-bold uppercase tracking-wide">{label.tag}</span>}</span>
@@ -185,7 +192,7 @@ function GenerateTrial() {
           </div>}
       </section>
 
-      <section className="min-w-0 space-y-4 border-t pt-5 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0">
+      <section ref={formRef} className="min-w-0 scroll-mt-[calc(var(--license-banner-height,0px)+5.25rem)] md:scroll-mt-[calc(var(--license-banner-height,0px)+3rem)] space-y-4 border-t pt-5 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0">
         <h2 className="flex items-center gap-2 font-semibold"><span className="trial-tone trial-icon grid size-8 shrink-0 place-items-center rounded-lg"><Zap className="size-4" /></span>Dados do teste</h2>
         {!server ? <p className="text-sm text-muted-foreground">Escolha um servidor ao lado.</p> : <>
           <div className="space-y-1">

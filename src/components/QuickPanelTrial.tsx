@@ -61,7 +61,7 @@ export function QuickPanelTrial({ panel, onDone, initialName = "", initialPhone 
   }
 
   const options = warez ? WAREZ_TRIAL_HOURS : KOFFICE_TRIAL_HOURS;
-  return <section className="max-w-xl space-y-4 rounded-xl border bg-card p-4">
+  return <section className="w-full min-w-0 max-w-xl space-y-4 rounded-xl border bg-card p-4">
     <h2 className="flex items-center gap-2 font-semibold"><Zap className="size-4 text-primary" />Teste rápido · {warez ? "Warez" : progestor ? "ProGestor" : "K-Office"}</h2>
     {progestor && <p className="text-sm text-muted-foreground">Teste de {PROGESTOR_FAST_TRIAL_HOURS} horas com o pacote padrão do seu ProGestor, em 1 clique.</p>}
     {warez && (loadError ? <p role="alert" className="text-sm text-destructive">{loadError}</p>
