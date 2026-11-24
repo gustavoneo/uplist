@@ -1,4 +1,5 @@
 # Owner single-workspace presentation
+- [x] Fix “Abrir controle de recursos” to select the app settings section instead of the default Owner overview; authorization and feature writes unchanged.
 - [x] Reorganize the lower settings cards: smaller resources card on the left, supplier on the right under credits; keep independent stacks and existing operations.
 - [x] Audit configuration-card spacing across Owner payment/store cards, app controls, Master settings and shared page shell; independent Owner columns eliminate shared-row gaps. Other connection/sale grids remain outside the configuration request; inventory and limitations in .lovable/reviews/settings-spacing-sweep.md. Isolated 1280/390/320 spacing verified; latest preview build OK.
 - [ ] Verify actual signed-in Owner configuration spacing — blocked: actual settings entry redirects to /auth; no authorization bypass or live settings writes.
