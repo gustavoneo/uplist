@@ -30,6 +30,26 @@ export async function uploadToCentral(client: string, data: unknown) {
   throw new Error(`${last}. Tente novamente em alguns minutos.`);
 }
 
+/** Reads are safe to retry; returns the last response, or throws a friendly message on timeouts/connection loss. */
+export async function fetchLatestFromCentral(client: string): Promise<Response> {
+  const key = process.env["CENTRAL_API_KEY"];
+  if (!key) throw new Error("Chave da Central ausente");
+  let last = "";
+  for (let attempt = 1; attempt <= UPLOAD_ATTEMPTS; attempt++) {
+    try {
+      const r = await fetch(`${CENTRAL}/api/public/v1/backups/latest?client=${encodeURIComponent(client)}`,
+        { headers: { "x-api-key": key }, signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS) });
+      if (r.ok || !transient(r.status) || attempt === UPLOAD_ATTEMPTS) return r;
+      last = `Central respondeu ${r.status}`;
+    } catch (e) {
+      const name = (e as Error).name;
+      last = name === "TimeoutError" || name === "AbortError" ? "A Central demorou demais para responder" : "Falha de conexão com a Central";
+    }
+    if (attempt < UPLOAD_ATTEMPTS) await new Promise((r) => setTimeout(r, 1500 * attempt));
+  }
+  throw new Error(`${last}. Tente novamente em alguns minutos.`);
+}
+
 /** Back up every account to the Central, one upload per subscriber. */
 export async function backupAllAccounts() {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

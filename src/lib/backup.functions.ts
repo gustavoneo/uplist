@@ -1,10 +1,9 @@
 import { createServerFn } from "@tanstack/react-start";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAnyFeature } from "./feature-access";
-import { CENTRAL } from "./license";
 import { BACKUP_STATUS_KEY } from "./backup";
 import { collectAccountBackup, restoreAccountBackup, restoreBackupInput } from "./backup-data";
-import { uploadToCentral } from "./backup.server";
+import { fetchLatestFromCentral, uploadToCentral } from "./backup.server";
 
 const who = (claims: unknown, userId: string) => (claims as { email?: string }).email ?? userId;
 
@@ -42,10 +41,9 @@ export const fetchLatestBackup = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     await assertAnyFeature(context.supabase, ["backups"]);
-    const key = process.env["CENTRAL_API_KEY"];
-    if (!key) return { ok: false as const, error: "Chave da Central ausente" };
-    const r = await fetch(`${CENTRAL}/api/public/v1/backups/latest?client=${encodeURIComponent(who(context.claims, context.userId))}`,
-      { headers: { "x-api-key": key }, signal: AbortSignal.timeout(20000) });
+    let r: Response;
+    try { r = await fetchLatestFromCentral(who(context.claims, context.userId)); }
+    catch (e) { return { ok: false as const, error: (e as Error).message }; }
     if (!r.ok) return { ok: false as const, error: r.status === 404 ? "Nenhum backup na nuvem ainda" : `Central respondeu ${r.status}` };
     const j = (await r.json()) as { ok?: boolean; updated_at?: string; data?: unknown };
     if (!j.ok) return { ok: false as const, error: "Nenhum backup na nuvem ainda" };
