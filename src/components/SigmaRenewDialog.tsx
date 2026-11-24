@@ -12,13 +12,13 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-type Props = { open: boolean; onOpenChange: (open: boolean) => void; panel: { id: string; name: string }; token: string; customerId?: string; initialUsername?: string; inline?: boolean; onRenewed?: (r: RenewResult) => void };
+type Props = { open: boolean; onOpenChange: (open: boolean) => void; panel: { id: string; name: string }; token: string; customerId?: string; initialUsername?: string; inline?: boolean; quick?: boolean; onRenewed?: (r: RenewResult) => void };
 
 const fmt = (v: string) => { const d = new Date(v); return v && !Number.isNaN(d.getTime()) ? d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"; };
 const err = (e: unknown, f: string) => e instanceof Error ? e.message : f;
 
 /** Sigma/X3 renewal (also turns a test into a paid plan). The paid write is sent once and never retried. */
-export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId, initialUsername = "", inline = false, onRenewed }: Props) {
+export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId, initialUsername = "", inline = false, quick = false, onRenewed }: Props) {
   const authorize = useServerFn(prepareSigmaServerChange);
   const [username, setUsername] = useState(initialUsername);
   const [matches, setMatches] = useState<X3Customer[] | null>(null);
@@ -59,7 +59,7 @@ export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId,
     let alive = true;
     setQuote(null); setConfirming(false);
     origin().then((o) => sigmaRenew.quote(o, token, { customerId: customer.id, package_id: packageId, connections }))
-      .then((q) => { if (alive) setQuote(q); }, (e) => { if (alive) setError(err(e, "Não foi possível calcular os créditos.")); });
+      .then((q) => { if (alive) { setQuote(q); if (quick) setConfirming(true); } }, (e) => { if (alive) setError(err(e, "Não foi possível calcular os créditos.")); });
     return () => { alive = false; };
   }, [customer?.id, packageId, connections]);
 
@@ -145,7 +145,7 @@ export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId,
               : <span className="flex items-center gap-2 text-muted-foreground"><Loader2 className="size-4 animate-spin" />Calculando créditos…</span>}
           </div>}
           {confirming && quote && <div className="space-y-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
-            <p>Confirmar a renovação de <strong>{customer.username}</strong>? Serão descontados <strong>{quote.credits} crédito{quote.credits === 1 ? "" : "s"}</strong> do painel.</p>
+            <p>Confirmar a renovação de <strong>{customer.username}</strong> no servidor <strong>{customer.server || "—"}</strong>, plano <strong>{pkg?.name}</strong>? Serão descontados <strong>{quote.credits} crédito{quote.credits === 1 ? "" : "s"}</strong> do painel.</p>
             <div className="flex justify-end gap-2"><Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>Cancelar</Button>
               <Button size="sm" onClick={renew} disabled={busy}>{busy && <Loader2 className="size-4 animate-spin" />}Confirmar</Button></div>
           </div>}

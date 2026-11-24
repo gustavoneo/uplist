@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { ChevronRight, Loader2, UserRound } from "lucide-react";
+import { Loader2, RefreshCw, UserRound } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { prepareSigmaServerChange } from "@/lib/panels.functions";
 import { sigmaRenew } from "@/lib/sigma-browser";
 import type { X3Customer } from "@/lib/x3";
@@ -9,7 +10,7 @@ import { useServerArrival } from "@/hooks/use-server-arrival";
 const fmt = (v: string) => { const d = new Date(v); return v && !Number.isNaN(d.getTime()) ? d.toLocaleDateString("pt-BR") : "—"; };
 
 /** Read-only client list loaded as soon as a renewal panel is picked; rows drop in like the server list. */
-export function RenewClientList({ panel, token, onPick }: { panel: { id: string }; token: string; onPick: (customerId: string) => void }) {
+export function RenewClientList({ panel, token, onPick }: { panel: { id: string }; token: string; onPick: (customerId: string, quick?: boolean) => void }) {
   const authorize = useServerFn(prepareSigmaServerChange);
   const [rows, setRows] = useState<X3Customer[] | null>(null);
   const [error, setError] = useState("");
@@ -32,13 +33,13 @@ export function RenewClientList({ panel, token, onPick }: { panel: { id: string 
   return <div className="space-y-2">
     <p className="text-sm font-medium">Clientes do painel ({rows.length})</p>
     <div ref={ref} className="grid max-h-[28rem] grid-cols-1 gap-2 overflow-y-auto p-1.5 sm:grid-cols-2 xl:grid-cols-3">
-      {rows.map((c) => <button key={c.id} type="button" onClick={() => onPick(c.id)}
-        className="renew-client-row trial-server-chip grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border px-3 py-2 text-left">
+      {rows.map((c) => <div key={c.id} role="button" tabIndex={0} onClick={() => onPick(c.id)} onKeyDown={(e) => { if (e.key === "Enter") onPick(c.id); }}
+        className="renew-client-row trial-server-chip grid cursor-pointer grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border px-3 py-2 text-left">
         <span className="trial-server-icon grid size-9 shrink-0 place-items-center rounded-lg"><UserRound className="size-4" /></span>
         <span className="min-w-0"><span className="block truncate font-mono text-sm font-bold">{c.username}</span>
           <span className="block truncate text-xs text-muted-foreground">{c.name ? `${c.name} · ` : ""}vence {fmt(c.expiry)}</span></span>
-        <ChevronRight className="size-4 shrink-0 opacity-60" />
-      </button>)}
+        <Button size="sm" className="shrink-0" onClick={(e) => { e.stopPropagation(); onPick(c.id, true); }}><RefreshCw className="size-4" />Renovar</Button>
+      </div>)}
     </div>
   </div>;
 }

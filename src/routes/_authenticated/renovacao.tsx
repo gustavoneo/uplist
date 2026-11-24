@@ -32,7 +32,7 @@ function RenewPage() {
   const { sessions } = usePanelSessions();
   const sigma = query.data.filter((p) => p.engine === "sigma" && sessions[p.id]);
   const [panelId, setPanelId] = useState("");
-  const [picked, setPicked] = useState<{ customerId?: string; search?: boolean } | null>(null);
+  const [picked, setPicked] = useState<{ customerId?: string; search?: boolean; quick?: boolean } | null>(null);
   const target = sigma.find((p) => p.id === panelId) ?? (sigma.length === 1 ? sigma[0] : undefined);
   const session = target ? sessions[target.id] : undefined;
 
@@ -45,8 +45,8 @@ function RenewPage() {
       : <div className="space-y-4">
         <div className="min-w-0 space-y-2"><Label>Painel para renovação</Label><PanelChoices label="Painel para renovação" value={target?.id ?? ""} onChange={(id) => { setPanelId(id); setPicked(null); }} panels={sigma.map((p) => ({ id: p.id, name: p.name, type: "Sigma", connected: true }))} /></div>
         <Button variant="outline" disabled={!target} onClick={() => setPicked({ search: true })}><Search className="size-4" />Buscar outro cliente</Button>
-        {target && session && <RenewClientList key={target.id} panel={target} token={session.token} onPick={(customerId) => setPicked({ customerId })} />}
-        {target && session && picked?.customerId && <SigmaRenewDialog key={`inline:${target.id}:${picked.customerId}`} inline open onOpenChange={(o) => { if (!o) setPicked(null); }} panel={target} token={session.token} customerId={picked.customerId} />}
+        {target && session && <RenewClientList key={target.id} panel={target} token={session.token} onPick={(customerId, quick) => setPicked({ customerId, quick: !!quick })} />}
+        {target && session && picked?.customerId && <SigmaRenewDialog key={`inline:${target.id}:${picked.customerId}:${picked.quick}`} inline quick={!!picked.quick} open onOpenChange={(o) => { if (!o) setPicked(null); }} panel={target} token={session.token} customerId={picked.customerId} />}
       </div>}
     {target && session && picked?.search && <SigmaRenewDialog key={`search:${target.id}`} open onOpenChange={(o) => { if (!o) setPicked(null); }} panel={target} token={session.token} />}
   </div>;
