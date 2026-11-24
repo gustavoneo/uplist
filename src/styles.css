@@ -247,6 +247,13 @@
 :root:not(.dark) .trial-panel-chip[data-hue="2"] { --chip: oklch(0.82 0.11 65); }
 :root:not(.dark) .trial-panel-chip[data-hue="3"] { --chip: oklch(0.79 0.11 0); }
 :root:not(.dark) .trial-panel-chip, :root:not(.dark) .trial-panel-chip:hover { --chip-ink: oklch(0.18 0.02 260); }
+:root:not(.dark) .trial-panel-chip { --chip: oklch(0.6 0.17 255); --chip-ink: oklch(0.2 0.03 260); background: linear-gradient(135deg, color-mix(in oklab, var(--chip) 14%, white), color-mix(in oklab, var(--chip) 24%, white)); border: 1px solid color-mix(in oklab, var(--chip) 45%, white); box-shadow: 0 1px 2px color-mix(in oklab, var(--chip) 20%, transparent); }
+:root:not(.dark) .trial-panel-chip[data-hue="1"] { --chip: oklch(0.58 0.15 155); }
+:root:not(.dark) .trial-panel-chip[data-hue="2"] { --chip: oklch(0.66 0.17 55); }
+:root:not(.dark) .trial-panel-chip[data-hue="3"] { --chip: oklch(0.6 0.2 0); }
+:root:not(.dark) .trial-panel-chip:hover { background: linear-gradient(135deg, color-mix(in oklab, var(--chip) 20%, white), color-mix(in oklab, var(--chip) 32%, white)); border-color: var(--chip); }
+:root:not(.dark) .trial-panel-chip[aria-pressed="true"] { background: linear-gradient(135deg, color-mix(in oklab, var(--chip) 22%, white), color-mix(in oklab, var(--chip) 34%, white)); border-color: var(--chip); box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--chip); }
+:root:not(.dark) .trial-panel-chip .trial-panel-icon { background: var(--chip); color: white; }
 .trial-panel-chip:hover { color: var(--chip-ink); filter: brightness(1.1) saturate(1.1); transform: translateY(-1px); box-shadow: 0 8px 18px -6px color-mix(in oklab, var(--chip) 75%, transparent); }
 .trial-panel-chip[aria-pressed="true"] { color: var(--chip-ink); filter: brightness(1.12) saturate(1.15); transform: translateY(-1px); box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--chip), 0 10px 22px -8px color-mix(in oklab, var(--chip) 80%, transparent); }
 .trial-panel-icon { background: color-mix(in oklab, var(--chip-ink) 18%, transparent); color: var(--chip-ink); }
