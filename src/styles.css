@@ -238,14 +238,19 @@
   background: color-mix(in oklab, var(--trial-server) 10%, var(--background));
 }
 /* Gerar Teste: soft solid panel cards (4 gentle hues, no transparency) */
-.trial-panel-chip { --chip: oklch(0.84 0.07 250); --chip-ink: oklch(0.32 0.05 255); border: 1px solid color-mix(in oklab, var(--chip) 72%, black); background: var(--chip); color: var(--chip-ink); box-shadow: 0 2px 6px -2px color-mix(in oklab, var(--chip) 55%, transparent); transition: transform .15s, box-shadow .15s, filter .15s; }
-.trial-panel-chip[data-hue="1"] { --chip: oklch(0.84 0.07 160); --chip-ink: oklch(0.33 0.05 165); }
-.trial-panel-chip[data-hue="2"] { --chip: oklch(0.86 0.08 80); --chip-ink: oklch(0.36 0.06 70); }
-.trial-panel-chip[data-hue="3"] { --chip: oklch(0.84 0.07 355); --chip-ink: oklch(0.34 0.06 10); }
-.trial-panel-chip:hover { color: var(--chip-ink); filter: brightness(1.03) saturate(1.15); transform: translateY(-1px); box-shadow: 0 8px 18px -6px color-mix(in oklab, var(--chip) 70%, transparent); }
-.trial-panel-chip[aria-pressed="true"] { color: var(--chip-ink); filter: brightness(1.02) saturate(1.2); transform: translateY(-1px); box-shadow: 0 0 0 2px var(--background), 0 0 0 4px color-mix(in oklab, var(--chip) 55%, black), 0 10px 22px -8px color-mix(in oklab, var(--chip) 75%, transparent); }
-.trial-panel-icon { background: color-mix(in oklab, var(--chip-ink) 12%, transparent); color: var(--chip-ink); }
-.trial-panel-muted { color: color-mix(in oklab, var(--chip-ink) 72%, transparent); }
+.trial-panel-chip { --chip: oklch(0.55 0.2 255); --chip-ink: oklch(0.99 0 0); border: 1px solid transparent; background: linear-gradient(135deg, var(--chip), color-mix(in oklab, var(--chip) 80%, black)); color: var(--chip-ink); box-shadow: 0 2px 6px -2px color-mix(in oklab, var(--chip) 60%, transparent); transition: transform .15s, box-shadow .15s, filter .15s; }
+.trial-panel-chip[data-hue="1"] { --chip: oklch(0.56 0.16 155); }
+.trial-panel-chip[data-hue="2"] { --chip: oklch(0.64 0.17 55); }
+.trial-panel-chip[data-hue="3"] { --chip: oklch(0.56 0.22 0); }
+:root:not(.dark) .trial-panel-chip { --chip: oklch(0.68 0.13 255); }
+:root:not(.dark) .trial-panel-chip[data-hue="1"] { --chip: oklch(0.68 0.11 160); }
+:root:not(.dark) .trial-panel-chip[data-hue="2"] { --chip: oklch(0.74 0.12 60); }
+:root:not(.dark) .trial-panel-chip[data-hue="3"] { --chip: oklch(0.69 0.14 0); }
+:root:not(.dark) .trial-panel-chip, :root:not(.dark) .trial-panel-chip:hover { --chip-ink: oklch(0.99 0 0); }
+.trial-panel-chip:hover { color: var(--chip-ink); filter: brightness(1.1) saturate(1.1); transform: translateY(-1px); box-shadow: 0 8px 18px -6px color-mix(in oklab, var(--chip) 75%, transparent); }
+.trial-panel-chip[aria-pressed="true"] { color: var(--chip-ink); filter: brightness(1.12) saturate(1.15); transform: translateY(-1px); box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--chip), 0 10px 22px -8px color-mix(in oklab, var(--chip) 80%, transparent); }
+.trial-panel-icon { background: color-mix(in oklab, var(--chip-ink) 18%, transparent); color: var(--chip-ink); }
+.trial-panel-muted { color: color-mix(in oklab, var(--chip-ink) 85%, transparent); }
 .trial-panel-check { color: var(--chip-ink); border: 1px solid color-mix(in oklab, var(--chip-ink) 35%, transparent); }
 .trial-panel-chip[aria-pressed="true"] .trial-panel-check { border-color: transparent; }
 .trial-detail { color: var(--trial-tone); }
