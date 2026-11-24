@@ -123,6 +123,26 @@ export function AppShell({ children, email, access, license = null }: { children
 
   if (master && (pathname === "/rede-revenda" || pathname.startsWith("/rede-revenda/"))) return <ResaleNetworkShell email={email} onSignOut={signOut}>{children}</ResaleNetworkShell>;
 
+  if (master && OWNER_PATHS.includes(pathname)) return (
+    <div className="dashboard-workspace master-refresh owner-management min-h-screen min-w-0">
+      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
+        <div className="flex min-w-0 items-center gap-2">
+          <img src={iconAsset.url} alt="UpLIST" className="h-9 w-9 shrink-0 object-contain" />
+          <div className="min-w-0"><p className="text-sm font-bold">Área do Owner</p><p className="max-w-64 truncate text-xs text-muted-foreground" title={email}>{email}</p></div>
+        </div>
+        <div className="flex flex-wrap items-center gap-1">
+          <Button asChild variant="outline" size="sm"><Link to="/rede-revenda"><Users className="h-4 w-4" />Rede de revenda</Link></Button>
+          <Button asChild variant="outline" size="sm"><Link to="/clientes"><ExternalLink className="h-4 w-4" />Abrir UpLIST</Link></Button>
+          <Button variant="ghost" size="icon" onClick={toggle} aria-label={dark ? "Modo claro" : "Modo escuro"} title={dark ? "Modo claro" : "Modo escuro"}>{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</Button>
+          <NotificationBell />
+          <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sair" title="Sair"><LogOut className="h-4 w-4" /></Button>
+        </div>
+      </div>
+      <OwnerTabs />
+      <main className="min-w-0">{children}</main>
+    </div>
+  );
+
   return (
     <div className={`min-h-screen md:grid md:transition-[grid-template-columns] md:duration-300 motion-reduce:transition-none ${collapsed ? "md:grid-cols-[64px_minmax(0,1fr)]" : "md:grid-cols-[248px_minmax(0,1fr)]"}`}>
       <aside className="relative hidden bg-sidebar p-3 md:sticky md:top-[var(--license-banner-height,0px)] md:flex md:h-[calc(100dvh-var(--license-banner-height,0px))] md:flex-col md:gap-4 md:py-4">
@@ -155,7 +175,7 @@ export function AppShell({ children, email, access, license = null }: { children
           </aside>
         </div>
       )}
-      <main className="mx-auto w-full min-w-0 p-3 pb-10 sm:p-4 md:p-8">{master && OWNER_PATHS.includes(pathname) && <OwnerTabs />}{children}</main>
+      <main className="mx-auto w-full min-w-0 p-3 pb-10 sm:p-4 md:p-8">{children}</main>
       {subscriptionVisible && <MySubscription license={license} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} />}
     </div>
   );

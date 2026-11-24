@@ -1,3 +1,7 @@
+# Owner single-workspace presentation
+- [x] Remove the customer app rail around Owner management; keep subscribers/apps/settings navigation, notices, appearance, sign-out and links to the separate resale network and UpLIST. Preserve data, authorization and operations.
+- [x] Preview build OK and three shared indicator/permission tests pass; isolated Owner layout checked at 320/390/1280 in both themes. Actual Owner entry redirects to auth: requester has no matching account. Existing Owner resale suite cannot load because its server-function mock lacks createMiddleware; no live records changed.
+
 # Gerar Teste layout reconstruction
 - [x] Replace generation and renewal panel dropdowns with styled selection buttons and connection/selection indicators; 75 regressions pass and isolated 320/390/1280 light/dark selection and renewal-target checks pass without overflow. Screenshots inspected and preview build OK; actual entry redirects to auth (existing blocker below), no provider writes.
 - [x] Enrich generation, renewal, history and server colors with scoped blue/cyan/green/amber accents, preserving app themes and operations. 84 regressions pass; isolated 320/390/1280 light/dark selection, renewal and history checks pass without overflow; screenshots inspected and preview build OK. Actual signed-in presentation remains blocked below.
