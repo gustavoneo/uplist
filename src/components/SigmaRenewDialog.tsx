@@ -144,7 +144,7 @@ export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId,
             {quote ? <>Custo: <strong>{quote.credits} crédito{quote.credits === 1 ? "" : "s"}</strong>{quote.days ? ` · ${quote.days} dias` : ""} · {quote.connections || connections} tela{(quote.connections || connections) > 1 ? "s" : ""}</>
               : <span className="flex items-center gap-2 text-muted-foreground"><Loader2 className="size-4 animate-spin" />Calculando créditos…</span>}
           </div>}
-          {confirming && quote && <div className="space-y-2 rounded-lg border border-warning/40 bg-warning/10 p-3 text-sm">
+          {confirming && quote && <div className="space-y-2 rounded-lg border border-primary/40 bg-primary/10 p-3 text-sm">
             <p>Confirmar a renovação de <strong>{customer.username}</strong> no servidor <strong>{customer.server || "—"}</strong>, plano <strong>{pkg?.name}</strong>? Serão descontados <strong>{quote.credits} crédito{quote.credits === 1 ? "" : "s"}</strong> do painel.</p>
             <div className="flex justify-end gap-2"><Button size="sm" variant="ghost" onClick={() => setConfirming(false)}>Cancelar</Button>
               <Button size="sm" onClick={renew} disabled={busy}>{busy && <Loader2 className="size-4 animate-spin" />}Confirmar</Button></div>
