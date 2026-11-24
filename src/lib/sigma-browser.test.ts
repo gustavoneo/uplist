@@ -245,3 +245,15 @@ it("finds a renewal customer by scanning the list when the panel's username filt
   expect(found.scanned).toBe(3);
   expect(fetcher.mock.calls.every((args) => (args[1].method ?? "GET") === "GET")).toBe(true);
 });
+
+it("falls back to a local scan when the username filter is empty in server change and the Painéis directory", async () => {
+  const rows = [{ id: "a", username: "838179998" }, { id: "b", username: "742426956" }];
+  vi.stubGlobal("fetch", vi.fn()
+    .mockResolvedValueOnce(json({ data: [], meta: { last_page: 1 } }))
+    .mockResolvedValueOnce(json({ data: rows, meta: { last_page: 1 } })));
+  expect((await sigmaServerChange.customers("https://painelslimplus.com", "synthetic", 1, "742426956", "")).customers.map((c) => c.id)).toEqual(["b"]);
+  vi.stubGlobal("fetch", vi.fn()
+    .mockResolvedValueOnce(json({ data: [], meta: { total: 0, last_page: 1 } }))
+    .mockResolvedValueOnce(json({ data: rows, meta: { total: 2, last_page: 1 } })));
+  expect((await readSigma("https://painelslimplus.com", "synthetic", 1, "742426956")).customers.map((c) => c.id)).toEqual(["b"]);
+});

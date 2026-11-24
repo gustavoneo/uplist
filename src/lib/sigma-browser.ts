@@ -95,11 +95,35 @@ export const sigmaMigration = {
   },
 };
 
+async function filteredCustomers(origin: string, token: string, page: number, username: string, serverId: string) {
+  const input = panelPageInput.parse({ page, search: username });
+  const params = new URLSearchParams({ page: String(input.page), perPage: "25", username: input.search, serverId });
+  return parseCustomers(await callRaw(origin, `/customers?${params}`, token));
+}
+const USERNAME_SCAN_PAGES = 40;
+/** Read-only fallback for panels whose username filter returns nothing: scan the unfiltered list (bounded) and match locally, exact first. */
+async function scanByUsername(origin: string, token: string, username: string, serverId: string) {
+  const term = username.trim().toLowerCase();
+  const seen = new Map<string, X3Customer>();
+  let page = 1, last = 1;
+  do {
+    const result = await filteredCustomers(origin, token, page, "", serverId);
+    for (const row of result.customers) seen.set(row.id, row);
+    last = result.lastPage;
+    page++;
+  } while (page <= last && page <= USERNAME_SCAN_PAGES);
+  const all = [...seen.values()];
+  const exact = all.filter((row) => row.username.trim().toLowerCase() === term);
+  return { customers: exact.length ? exact : all.filter((row) => row.username.toLowerCase().includes(term)), scanned: all.length };
+}
+
 export const sigmaServerChange = {
+  /** Username searches fall back to a local scan when the panel filter returns an empty first page. */
   customers: async (origin: string, token: string, page: number, username: string, serverId: string) => {
-    const input = panelPageInput.parse({ page, search: username });
-    const params = new URLSearchParams({ page: String(input.page), perPage: "25", username: input.search, serverId });
-    return parseCustomers(await callRaw(origin, `/customers?${params}`, token));
+    const result = await filteredCustomers(origin, token, page, username, serverId);
+    if (!username.trim() || page !== 1 || result.customers.length) return result;
+    const scan = await scanByUsername(origin, token, username, serverId);
+    return { customers: scan.customers, lastPage: 1 };
   },
   move: async (origin: string, token: string, customer: X3Customer, serverId: string, packageId: string, servers: X3Server[]) => {
     if (!canMoveCustomer(customer, serverId, packageId, servers)) throw new Error("Este cliente não tem outro destino disponível.");
@@ -195,6 +219,23 @@ export async function readSigma(origin: string, token: string, page: number, sea
     } while (next <= pages);
     return { customers: matches.slice((page - 1) * PANEL_PAGE_SIZE, page * PANEL_PAGE_SIZE), total: matches.length, page, pages: Math.max(1, Math.ceil(matches.length / PANEL_PAGE_SIZE)) };
   }
+  const directory = await readSigmaPage(origin, token, input.page, input.search);
+  if (!input.search.trim() || input.page !== 1 || directory.customers.length) return directory;
+  // Some panels' username filter returns nothing for existing customers: scan unfiltered pages (read-only) and match locally.
+  const term = input.search.trim().toLowerCase();
+  const all: PanelCustomer[] = [];
+  let next = 1, pages = 1;
+  do {
+    const result = await readSigmaPage(origin, token, next, "");
+    pages = result.pages; all.push(...result.customers); next++;
+  } while (next <= pages && next <= USERNAME_SCAN_PAGES);
+  const exact = all.filter((row) => row.username.trim().toLowerCase() === term);
+  const found = exact.length ? exact : all.filter((row) => row.username.toLowerCase().includes(term));
+  return { customers: found.slice(0, PANEL_PAGE_SIZE), total: found.length, page: 1, pages: 1 };
+}
+
+async function readSigmaPage(origin: string, token: string, page: number, search: string): Promise<SigmaDirectory> {
+  const input = { page, search };
   const params = new URLSearchParams({ page: String(input.page), perPage: String(PANEL_PAGE_SIZE), username: input.search, serverId: "" });
   const reply = await call(origin, `/customers?${params}`, token);
   const inner = object.safeParse(reply["data"]);
@@ -236,26 +277,13 @@ export const sigmaTrial = {
 
 /** Renewal: reads plus a cost preview; the paid POST /renew runs once after explicit confirmation and is never retried. */
 export type RenewSearch = { customers: X3Customer[]; scanned: number; total: number };
-const RENEW_SCAN_PAGES = 40;
-const sameUser = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 export const sigmaRenew = {
-  /** Read-only lookup: the panel's username filter first; when it returns nothing, scan the unfiltered list (bounded) and match locally. */
+  /** Read-only lookup: the panel's username filter first, then the shared local scan. */
   find: async (origin: string, token: string, username: string): Promise<RenewSearch> => {
-    const term = username.trim();
-    const filtered = await sigmaServerChange.customers(origin, token, 1, term, "");
+    const filtered = await filteredCustomers(origin, token, 1, username.trim(), "");
     if (filtered.customers.length) return { customers: filtered.customers, scanned: filtered.customers.length, total: filtered.customers.length };
-    const seen = new Map<string, X3Customer>();
-    let page = 1, last = 1;
-    do {
-      const result = await sigmaServerChange.customers(origin, token, page, "", "");
-      for (const row of result.customers) seen.set(row.id, row);
-      last = result.lastPage;
-      page++;
-    } while (page <= last && page <= RENEW_SCAN_PAGES);
-    const all = [...seen.values()];
-    const exact = all.filter((row) => sameUser(row.username, term));
-    const partial = exact.length ? exact : all.filter((row) => row.username.toLowerCase().includes(term.toLowerCase()));
-    return { customers: partial, scanned: all.length, total: all.length };
+    const scan = await scanByUsername(origin, token, username, "");
+    return { customers: scan.customers, scanned: scan.scanned, total: scan.scanned };
   },
   customer: async (origin: string, token: string, customerId: string) =>
     parseRenewCustomer(await callRaw(origin, `/customers/${identifier.parse(customerId)}`, token)),
