@@ -171,7 +171,7 @@ function GenerateTrial() {
         {loadError ? <p role="alert" className="text-sm text-destructive">{loadError}</p>
           : !servers ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Lendo servidores…</p>
           : !servers.length ? <p className="text-sm text-muted-foreground">Este painel não tem pacotes de teste disponíveis.</p>
-          : <div className="grid max-h-[28rem] grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[1800px]:grid-cols-6">
+          : <div className="grid max-h-[28rem] grid-cols-2 gap-2 overflow-y-auto p-1.5 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[1800px]:grid-cols-6">
             {shownServers.map((s, i) => <Button key={s.id} type="button" variant="outline" aria-pressed={serverId === s.id} data-hue={i % 8}
               onClick={() => { setServerId(s.id); setPackageId(s.packages.length === 1 ? s.packages[0]?.id ?? "" : ""); }}
               className="trial-server-chip h-auto min-w-0 items-center justify-start gap-2 whitespace-normal rounded-lg px-2.5 py-2 text-left">
