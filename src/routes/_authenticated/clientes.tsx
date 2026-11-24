@@ -4,6 +4,7 @@ import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query"
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
+import { RenewDeviceButton } from "@/components/RenewDeviceButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
@@ -252,6 +253,7 @@ function ClientsPage() {
                             <Button asChild size="icon" className="bg-cta h-8 w-8 rounded-lg text-primary-foreground" aria-label="Abrir playlists" title="Abrir playlists">
                               <Link to="/" search={{ client: c.id }}><ListVideo className="h-4 w-4" /></Link>
                             </Button>
+                            <RenewDeviceButton userId={user.id} urls={c.playlists.map((p) => p.url)} />
                             <Button disabled={preparing} size="icon" variant="ghost" className="h-8 w-8 rounded-lg" aria-label="Editar aplicativo" title="Editar aplicativo" onClick={() => void prepare(() => { setEditing(c); setOpen(true); })}><Pencil className="h-3.5 w-3.5" /></Button>
                             <Button disabled={preparing} size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10" aria-label={`Excluir ${app.name}`} title={`Excluir ${app.name}`} onClick={() => void prepare(() => setToDelete(c))}><Trash2 className="h-3.5 w-3.5" /></Button>
                             </div>

@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
-import { Loader2, RefreshCw, UserRound } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronRight, Loader2, UserRound } from "lucide-react";
 import { prepareSigmaServerChange } from "@/lib/panels.functions";
 import { sigmaRenew } from "@/lib/sigma-browser";
 import type { X3Customer } from "@/lib/x3";
@@ -38,7 +37,7 @@ export function RenewClientList({ panel, token, onPick }: { panel: { id: string 
         <span className="trial-server-icon grid size-9 shrink-0 place-items-center rounded-lg"><UserRound className="size-4" /></span>
         <span className="min-w-0"><span className="block truncate font-mono text-sm font-bold">{c.username}</span>
           <span className="block truncate text-xs text-muted-foreground">{c.name ? `${c.name} · ` : ""}vence {fmt(c.expiry)}</span></span>
-        <Button size="sm" className="shrink-0" onClick={(e) => { e.stopPropagation(); onPick(c.id, true); }}><RefreshCw className="size-4" />Renovar</Button>
+        <ChevronRight className="size-4 shrink-0 opacity-60" />
       </div>)}
     </div>
   </div>;
