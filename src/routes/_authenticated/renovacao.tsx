@@ -39,7 +39,7 @@ function RenewPage() {
   return <div className="trial-workspace mx-auto w-full space-y-6">
     <header className="border-b pb-5">
       <h1 className="flex items-center gap-3 text-2xl font-bold"><span data-tone="renewal" className="trial-tone trial-icon grid size-10 shrink-0 place-items-center rounded-lg"><RefreshCw className="size-6" /></span>Renovação</h1>
-      <p className="mt-1 text-sm text-muted-foreground">Sigma · {sigma.length} painel{sigma.length === 1 ? " conectado" : "s conectados"} · também transforma um teste em plano pago.</p>
+      <p className="mt-1 text-sm text-muted-foreground">Sigma · {sigma.length} painel{sigma.length === 1 ? " conectado" : "s conectados"}</p>
     </header>
     {!sigma.length ? <div className="flex min-h-56 flex-col items-center justify-center gap-3 py-8 text-center"><Unplug className="size-8 text-muted-foreground" /><h3 className="font-semibold">Nenhum painel Sigma conectado</h3><Button asChild variant="outline"><Link to="/paineis">Conectar painel<ArrowRight className="size-4" /></Link></Button></div>
       : <div className="space-y-4">

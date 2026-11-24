@@ -97,7 +97,7 @@ export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId,
   const copy = () => navigator.clipboard.writeText(message).then(() => toast.success("Mensagem copiada"), () => toast.error("Não foi possível copiar"));
 
   const title = <><RefreshCw className="size-4 text-primary" />Renovar no painel</>;
-  const description = `${panel.name} · também transforma um teste em plano pago.`;
+  const description = panel.name;
   const body = <>
 
       {result ? <div className="space-y-3">
