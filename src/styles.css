@@ -30,6 +30,8 @@
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-success: var(--success);
+  --color-migrate: oklch(0.62 0.13 200);
+  --color-swap: oklch(0.6 0.15 255);
   --color-whatsapp: #25d366;
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
