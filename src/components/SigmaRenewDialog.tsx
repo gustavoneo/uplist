@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { CalendarCheck, CheckCircle2, Copy, Loader2, MessageCircle, RefreshCw, Search } from "lucide-react";
 import { prepareSigmaServerChange } from "@/lib/panels.functions";
-import { sigmaRenew, sigmaServerChange } from "@/lib/sigma-browser";
+import { sigmaRenew } from "@/lib/sigma-browser";
 import { renewMessage, type RenewCustomer, type RenewPackage, type RenewQuote, type RenewResult } from "@/lib/sigma-renew";
 import type { X3Customer } from "@/lib/x3";
 import { Button } from "@/components/ui/button";
@@ -22,6 +22,7 @@ export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId,
   const authorize = useServerFn(prepareSigmaServerChange);
   const [username, setUsername] = useState(initialUsername);
   const [matches, setMatches] = useState<X3Customer[] | null>(null);
+  const [scanned, setScanned] = useState(0);
   const [selectedId, setSelectedId] = useState(customerId ?? "");
   const [customer, setCustomer] = useState<RenewCustomer | null>(null);
   const [packages, setPackages] = useState<RenewPackage[] | null>(null);
@@ -69,10 +70,12 @@ export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId,
     if (!username.trim() || busy) return;
     setBusy(true); setError(""); setMatches(null);
     try {
-      const r = await sigmaServerChange.customers(await origin(), token, 1, username.trim(), "");
-      setMatches(r.customers);
-      const exact = r.customers.filter((c) => c.username === username.trim());
+      const r = await sigmaRenew.find(await origin(), token, username.trim());
+      setMatches(r.customers); setScanned(r.scanned);
+      const term = username.trim().toLowerCase();
+      const exact = r.customers.filter((c) => c.username.trim().toLowerCase() === term);
       if (exact.length === 1) setSelectedId(exact[0]!.id);
+      else if (r.customers.length === 1) setSelectedId(r.customers[0]!.id);
     } catch (e) { setError(err(e, "Não foi possível buscar o cliente.")); } finally { setBusy(false); }
   }
 
@@ -116,7 +119,7 @@ export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId,
             <Input id="renew-user" value={username} onChange={(e) => setUsername(e.target.value)} onKeyDown={(e) => { if (e.key === "Enter") void find(); }} maxLength={160} />
             <Button variant="outline" onClick={find} disabled={busy || !username.trim()}><Search className="size-4" />Buscar</Button>
           </div>
-          {matches && !matches.length && <p className="text-sm text-muted-foreground">Nenhum cliente encontrado.</p>}
+          {matches && !matches.length && <p className="text-sm text-muted-foreground">Nenhum cliente encontrado. {scanned ? `Esta conexão enxergou ${scanned} cliente(s) no painel e nenhum tem esse usuário.` : "Esta conexão não enxergou nenhum cliente no painel — confira se ela usa a mesma conta de revenda onde o cliente está."}</p>}
           {matches && matches.length > 1 && !selectedId && <div className="divide-y rounded-lg border">
             {matches.slice(0, 10).map((m) => <button key={m.id} type="button" className="block w-full px-3 py-2 text-left text-sm hover:bg-accent" onClick={() => setSelectedId(m.id)}>
               <span className="font-mono">{m.username}</span>{m.name ? ` · ${m.name}` : ""}<span className="block text-xs text-muted-foreground">{m.server} · vence {fmt(m.expiry)}</span>

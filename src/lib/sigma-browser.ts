@@ -235,7 +235,28 @@ export const sigmaTrial = {
 };
 
 /** Renewal: reads plus a cost preview; the paid POST /renew runs once after explicit confirmation and is never retried. */
+export type RenewSearch = { customers: X3Customer[]; scanned: number; total: number };
+const RENEW_SCAN_PAGES = 40;
+const sameUser = (a: string, b: string) => a.trim().toLowerCase() === b.trim().toLowerCase();
 export const sigmaRenew = {
+  /** Read-only lookup: the panel's username filter first; when it returns nothing, scan the unfiltered list (bounded) and match locally. */
+  find: async (origin: string, token: string, username: string): Promise<RenewSearch> => {
+    const term = username.trim();
+    const filtered = await sigmaServerChange.customers(origin, token, 1, term, "");
+    if (filtered.customers.length) return { customers: filtered.customers, scanned: filtered.customers.length, total: filtered.customers.length };
+    const seen = new Map<string, X3Customer>();
+    let page = 1, last = 1;
+    do {
+      const result = await sigmaServerChange.customers(origin, token, page, "", "");
+      for (const row of result.customers) seen.set(row.id, row);
+      last = result.lastPage;
+      page++;
+    } while (page <= last && page <= RENEW_SCAN_PAGES);
+    const all = [...seen.values()];
+    const exact = all.filter((row) => sameUser(row.username, term));
+    const partial = exact.length ? exact : all.filter((row) => row.username.toLowerCase().includes(term.toLowerCase()));
+    return { customers: partial, scanned: all.length, total: all.length };
+  },
   customer: async (origin: string, token: string, customerId: string) =>
     parseRenewCustomer(await callRaw(origin, `/customers/${identifier.parse(customerId)}`, token)),
   packages: async (origin: string, token: string, serverId: string) => parseRenewPackages(await callRaw(origin, "/servers", token), serverId),

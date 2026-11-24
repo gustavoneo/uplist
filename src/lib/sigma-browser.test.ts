@@ -234,3 +234,14 @@ it("never assigns the first approval link to a different customer's TV", async (
   await vi.runAllTimersAsync();
   expect(await result).toBeNull();
 });
+it("finds a renewal customer by scanning the list when the panel's username filter returns nothing, without renewing", async () => {
+  const rows = [{ id: "a", username: "838179998" }, { id: "b", username: "742426956" }, { id: "c", username: "541817761" }];
+  const fetcher = vi.fn()
+    .mockResolvedValueOnce(json({ data: [], meta: { last_page: 1 } }))
+    .mockResolvedValueOnce(json({ data: rows, meta: { last_page: 1 } }));
+  vi.stubGlobal("fetch", fetcher);
+  const found = await sigmaRenew.find("https://painelslimplus.com", "synthetic", " 742426956 ");
+  expect(found.customers.map((c) => c.id)).toEqual(["b"]);
+  expect(found.scanned).toBe(3);
+  expect(fetcher.mock.calls.every((args) => (args[1].method ?? "GET") === "GET")).toBe(true);
+});
