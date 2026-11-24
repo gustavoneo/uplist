@@ -85,7 +85,9 @@ export const getPublishedAnnouncements = createServerFn({ method: "GET" }).middl
   if (result.error) throw new Error("Não foi possível carregar os comunicados.");
   const rows = result.data ?? [];
   const paths = rows.map((r) => r.image_url).filter((p): p is string => !!p);
-  const signed = paths.length ? await context.supabase.storage.from("announcement-images").createSignedUrls(paths, 60 * 60 * 6) : { data: [] };
+  // Paths come only from published rows the caller can read; sign with the server client so storage needs no broad read rule.
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const signed = paths.length ? await supabaseAdmin.storage.from("announcement-images").createSignedUrls(paths, 60 * 60 * 6) : { data: [] };
   const urls = new Map((signed.data ?? []).map((s) => [s.path, s.signedUrl]));
   return rows.map(({ image_url, ...r }) => ({ ...r, imageUrl: image_url ? urls.get(image_url) ?? null : null }));
 });

@@ -547,6 +547,13 @@
       "when": 1795531226931,
       "tag": "0077_announcement_images_read_scoped",
       "breakpoints": true
+    },
+    {
+      "idx": 78,
+      "version": "7",
+      "when": 1795543333112,
+      "tag": "0078_announcement_images_owner_read",
+      "breakpoints": true
     }
   ]
 }
