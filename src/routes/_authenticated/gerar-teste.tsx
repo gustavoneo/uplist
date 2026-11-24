@@ -3,7 +3,7 @@ import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useSuspenseQuery, queryOptions } from "@tanstack/react-query";
 import { toast } from "sonner";
-import { CheckCircle2, Clock, RefreshCw, Copy, History, Loader2, MessageCircle, Monitor, Search, Server, Trash2, Zap } from "lucide-react";
+import { ArrowRight, CheckCircle2, Clock, RefreshCw, Copy, History, Loader2, MessageCircle, Monitor, Search, Server, Trash2, Unplug, Zap } from "lucide-react";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { areaAvailable } from "@/lib/admin";
 import { getPanelConnection, prepareSigmaServerChange } from "@/lib/panels.functions";
@@ -20,6 +20,7 @@ import { QuickPanelTrial } from "@/components/QuickPanelTrial";
 import { SigmaRenewDialog } from "@/components/SigmaRenewDialog";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/_authenticated/gerar-teste")({
   validateSearch: (s: Record<string, unknown>): { cliente?: string; telefone?: string } => ({
@@ -122,64 +123,69 @@ function GenerateTrial() {
   const shownServers = (servers ?? []).filter((s) => s.name.toLowerCase().includes(serverSearch.trim().toLowerCase()));
   const fmt = (v: string) => { const d = new Date(v); return v && !Number.isNaN(d.getTime()) ? d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"; };
 
-  return <div className="space-y-6">
-    <div className="grid grid-cols-[minmax(0,1fr)_auto] items-end gap-4">
+  return <div className="mx-auto w-full max-w-7xl space-y-6">
+    <header className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-4 border-b pb-5">
       <div className="min-w-0">
         <h1 className="flex items-center gap-2 text-2xl font-bold"><Zap className="size-6 shrink-0 text-primary" />Gerar Teste</h1>
-        <p className="text-sm text-muted-foreground">Escolha o painel e o servidor, confira o pacote e gere o teste.</p>
+        {search.cliente && <p className="mt-1 truncate text-sm text-muted-foreground">Cliente: <strong className="text-foreground">{search.cliente}</strong></p>}
       </div>
-      {panels.length > 0 && <div className="w-56 space-y-1">
-        <Label>Painel</Label>
+      <Button asChild variant="outline" size="sm" className="shrink-0"><Link to="/paineis"><Server className="size-4" />Painéis</Link></Button>
+    </header>
+
+    <Tabs defaultValue="generate" className="space-y-6">
+      <TabsList className={`grid h-auto w-full gap-1 p-1 sm:inline-grid sm:w-auto ${canRenew ? "grid-cols-3" : "grid-cols-2"}`}>
+        <TabsTrigger value="generate" className="min-w-0 flex-col gap-1.5 px-2 py-2.5 text-xs sm:flex-row sm:px-5 sm:text-sm"><Zap className="size-4 shrink-0" /><span>Novo teste</span></TabsTrigger>
+        {canRenew && <TabsTrigger value="renew" className="min-w-0 flex-col gap-1.5 px-2 py-2.5 text-xs sm:flex-row sm:px-5 sm:text-sm"><RefreshCw className="size-4 shrink-0" /><span>Renovação</span></TabsTrigger>}
+        <TabsTrigger value="history" className="min-w-0 flex-col gap-1.5 px-2 py-2.5 text-xs sm:flex-row sm:px-5 sm:text-sm"><History className="size-4 shrink-0" /><span>Histórico</span><span className="hidden rounded-md bg-muted px-1.5 text-xs tabular-nums sm:inline">{Math.min(history.length, 20)}</span></TabsTrigger>
+      </TabsList>
+
+      <TabsContent value="generate" className="space-y-6">
+      <div className="grid items-center gap-4 border-b pb-5 sm:grid-cols-[minmax(0,1fr)_minmax(16rem,22rem)]">
+        <div className="min-w-0">
+          <h2 className="text-lg font-semibold">Novo teste</h2>
+          {panel && <p className="mt-1 flex items-center gap-2 text-sm text-muted-foreground"><span className={`size-2 shrink-0 rounded-full ${quick || session ? "bg-success" : "bg-warning"}`} />{quick || session ? "Conectado" : "Desconectado"}<span aria-hidden="true">·</span><span className="truncate">{panel.name}</span></p>}
+        </div>
+      {panels.length > 0 && <div className="min-w-0 space-y-1.5">
+        <Label htmlFor="trial-panel">Painel do teste</Label>
         <Select value={panelId} onValueChange={(v) => { setPanelId(v); setServerSearch(""); }}>
-          <SelectTrigger><SelectValue placeholder="Selecione o painel" /></SelectTrigger>
+          <SelectTrigger id="trial-panel" className="w-full"><SelectValue placeholder="Selecione o painel" /></SelectTrigger>
           <SelectContent>{panels.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}{p.engine === "koffice" ? " · K-Office" : p.engine === "warez" ? " · Warez" : p.engine === "progestor" ? " · ProGestor" : !sessions[p.id] ? " (desconectado)" : ""}</SelectItem>)}</SelectContent>
         </Select>
       </div>}
     </div>
 
-    {canRenew && <div className="flex flex-wrap items-center justify-end gap-2">
-      {!connectedSigmaPanels.length && <span className="text-xs text-muted-foreground">Para renovar, conecte seu painel Sigma em <Link to="/paineis" className="text-primary underline">Painéis</Link>.</span>}
-      {connectedSigmaPanels.length > 0 && <div className="w-full space-y-1 sm:w-64">
-        <Label>Painel para renovação</Label>
-        <Select value={renewTarget?.id ?? ""} onValueChange={setRenewPanelId}>
-          <SelectTrigger aria-label="Painel para renovação"><SelectValue placeholder="Selecione o painel Sigma" /></SelectTrigger>
-          <SelectContent>{connectedSigmaPanels.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
-        </Select>
-      </div>}
-      <Button variant="outline" disabled={!renewTarget} onClick={() => { if (!renewTarget) return; setRenewUser(""); setRenewing({ panelId: renewTarget.id }); }}><RefreshCw className="size-4" />Renovar cliente{renewTarget ? ` · ${renewTarget.name}` : ""}</Button>
+    {(!panels.length || !panel || (panel && !quick && !session)) && <div className="flex min-h-56 flex-col items-center justify-center gap-3 py-8 text-center">
+      <div className="grid size-12 place-items-center rounded-full bg-muted text-muted-foreground">{panel ? <Unplug className="size-6" /> : <Server className="size-6" />}</div>
+      <h3 className="text-base font-semibold">{!panels.length ? "Nenhum painel disponível" : panel ? `${panel.name} está desconectado` : "Qual painel você vai usar?"}</h3>
+      {(!panels.length || panel) && <Button asChild variant="outline"><Link to="/paineis">{panel ? "Conectar painel" : "Cadastrar painel"}<ArrowRight className="size-4" /></Link></Button>}
     </div>}
-
-    {search.cliente && <p className="rounded-lg border border-primary/30 bg-primary/5 px-3 py-2 text-sm">Teste para <strong>{search.cliente}</strong>. Depois de gerar, escolha um app já cadastrado dele ou um app novo para subir a lista.</p>}
-    {!panels.length && <p className="text-sm text-muted-foreground">Nenhum painel Sigma, K-Office ou Warez conectado. <Link to="/paineis" className="text-primary underline">Cadastre em Painéis</Link>.</p>}
-    {panel && !quick && !session && <p className="text-sm text-muted-foreground">Conecte este painel em <Link to="/paineis" className="text-primary underline">Painéis</Link> com usuário e senha.</p>}
-    {panels.length > 0 && !panel && <p className="rounded-xl border border-dashed p-8 text-center text-sm text-muted-foreground">Selecione um painel para ver os servidores.</p>}
 
     {quick && <QuickPanelTrial key={quick.id} panel={quick} initialName={search.cliente ?? ""} initialPhone={search.telefone ?? ""} onDone={(r, client, phone, hours) => {
       const entry: TrialEntry = { ...r, id: crypto.randomUUID(), createdAt: new Date().toISOString(), panel: quick.name, client, whatsapp: phone, apps: [], hours, connections: 1 };
       setResult(entry); setHistory((prev) => [entry, ...prev].slice(0, 20));
     }} />}
 
-    {panel && session && <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_22rem]">
-      <section className="min-w-0 space-y-3 rounded-xl border bg-card p-4">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+    {panel && session && <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
+      <section className="min-w-0 space-y-4">
+        <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
           <h2 className="flex min-w-0 items-center gap-2 font-semibold"><Server className="size-4 shrink-0 text-primary" /><span className="truncate">Servidores {servers ? `(${servers.length})` : ""}</span></h2>
-          <div className="relative w-44 sm:w-60"><Search className="absolute left-2 top-2.5 size-4 text-muted-foreground" /><Input value={serverSearch} onChange={(e) => setServerSearch(e.target.value)} placeholder="Buscar servidor" className="pl-8" /></div>
+          <div className="relative w-full sm:w-60"><Search className="absolute left-2 top-2.5 size-4 text-muted-foreground" /><Input aria-label="Buscar servidor" value={serverSearch} onChange={(e) => setServerSearch(e.target.value)} placeholder="Buscar servidor" className="pl-8" /></div>
         </div>
         {loadError ? <p role="alert" className="text-sm text-destructive">{loadError}</p>
           : !servers ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Lendo servidores…</p>
           : !servers.length ? <p className="text-sm text-muted-foreground">Este painel não tem pacotes de teste disponíveis.</p>
           : <div className="grid max-h-[28rem] gap-2 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
-            {shownServers.map((s) => <button key={s.id} type="button" aria-pressed={serverId === s.id}
-              onClick={() => { setServerId(s.id); setPackageId(s.packages.length === 1 ? s.packages[0]!.id : ""); }}
-              className={`min-w-0 rounded-lg border p-3 text-left transition-colors hover:border-primary ${serverId === s.id ? "border-primary bg-primary/10" : "bg-background"}`}>
-              <span className="block truncate text-sm font-medium">{s.name}</span>
-              <span className="text-xs text-muted-foreground">{s.packages.length} pacote{s.packages.length > 1 ? "s" : ""} de teste</span>
-            </button>)}
+            {shownServers.map((s) => <Button key={s.id} type="button" variant="outline" aria-pressed={serverId === s.id}
+              onClick={() => { setServerId(s.id); setPackageId(s.packages.length === 1 ? s.packages[0]?.id ?? "" : ""); }}
+              className={`h-auto min-h-24 min-w-0 items-start justify-start whitespace-normal rounded-lg p-3 text-left ${serverId === s.id ? "border-primary bg-primary/10" : "bg-card"}`}>
+              <span className="min-w-0 flex-1 space-y-2"><span className="block break-words text-sm font-semibold">{s.name}</span><span className="block text-xs font-normal text-muted-foreground">{s.packages.length} pacote{s.packages.length > 1 ? "s" : ""} de teste</span></span>
+              {serverId === s.id && <CheckCircle2 className="size-4 shrink-0 text-primary" />}
+            </Button>)}
             {!shownServers.length && <p className="text-sm text-muted-foreground">Nenhum servidor encontrado.</p>}
           </div>}
       </section>
 
-      <section className="space-y-4 rounded-xl border bg-card p-4">
+      <section className="min-w-0 space-y-4 border-t pt-5 lg:border-t-0 lg:border-l lg:pl-6 lg:pt-0">
         <h2 className="font-semibold">Dados do teste</h2>
         {!server ? <p className="text-sm text-muted-foreground">Escolha um servidor ao lado.</p> : <>
           <div className="space-y-1">
@@ -202,29 +208,43 @@ function GenerateTrial() {
       </section>
     </div>}
 
-    <section className="space-y-3 rounded-xl border bg-card p-4">
+      </TabsContent>
+
+      {canRenew && <TabsContent value="renew" className="space-y-5">
+        <div className="border-b pb-4"><h2 className="text-lg font-semibold">Renovar cliente</h2><p className="mt-1 text-sm text-muted-foreground">Sigma · {connectedSigmaPanels.length} painel{connectedSigmaPanels.length === 1 ? " conectado" : "s conectados"}</p></div>
+        {!connectedSigmaPanels.length ? <div className="flex min-h-56 flex-col items-center justify-center gap-3 py-8 text-center"><Unplug className="size-8 text-muted-foreground" /><h3 className="font-semibold">Nenhum painel Sigma conectado</h3><Button asChild variant="outline"><Link to="/paineis">Conectar painel<ArrowRight className="size-4" /></Link></Button></div> : <div className="grid max-w-2xl items-end gap-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+          <div className="min-w-0 space-y-2"><Label>Painel para renovação</Label><Select value={renewTarget?.id ?? ""} onValueChange={setRenewPanelId}><SelectTrigger aria-label="Painel para renovação" className="w-full"><SelectValue placeholder="Selecione o painel Sigma" /></SelectTrigger><SelectContent>{connectedSigmaPanels.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent></Select></div>
+          <Button disabled={!renewTarget} onClick={() => { if (!renewTarget) return; setRenewUser(""); setRenewing({ panelId: renewTarget.id }); }}><RefreshCw className="size-4" />Renovar cliente</Button>
+        </div>}
+      </TabsContent>}
+
+    <TabsContent value="history">
+    <section className="space-y-4">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <h2 className="flex min-w-0 items-center gap-2 font-semibold"><History className="size-4 shrink-0 text-primary" /><span className="truncate">Últimos testes ({Math.min(history.length, 20)})</span></h2>
         {history.length > 0 && <Button size="sm" variant="outline" onClick={() => { if (window.confirm("Apagar todo o histórico de testes?")) setHistory([]); }}><Trash2 className="size-4" />Limpar todos</Button>}
       </div>
-      {!history.length ? <p className="text-sm text-muted-foreground">Os testes gerados aparecem aqui.</p>
+      {!history.length ? <div className="flex min-h-56 flex-col items-center justify-center gap-3 text-center"><History className="size-8 text-muted-foreground" /><p className="font-semibold">Nenhum teste no histórico</p></div>
         : <div className="divide-y">
-          {history.slice(0, 20).map((h) => <div key={h.id} className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3 py-2">
-            <button type="button" className="min-w-0 text-left" onClick={() => setResult(h)}>
+          {history.slice(0, 20).map((h) => { const historyPanel = sigmaPanelOf(h); return <div key={h.id} className="grid items-center gap-3 py-4 sm:grid-cols-[minmax(0,1fr)_auto]">
+            <Button variant="ghost" className="h-auto min-w-0 justify-start whitespace-normal px-0 text-left hover:bg-transparent" onClick={() => setResult(h)}><span className="min-w-0 space-y-1">
               <span className="block truncate text-sm font-medium">{h.client || "Sem nome"} · <span className="font-mono">{h.username}</span></span>
-              <span className="block truncate text-xs text-muted-foreground">{h.server} · {h.pkg} · gerado {fmt(h.createdAt)} · vence {fmt(h.expiresAt)}{h.apps?.length ? ` · ${h.apps.length} apps` : ""}</span>
-            </button>
+              <span className="block break-words text-xs font-normal text-muted-foreground">{h.server} · {h.pkg}</span>
+              <span className="block text-xs font-normal text-muted-foreground">Gerado {fmt(h.createdAt)} · Vence {fmt(h.expiresAt)}{h.apps?.length ? ` · ${h.apps.length} apps` : ""}</span>
+            </span></Button>
             <div className="flex shrink-0 gap-1">
-              {canRenew && sigmaPanelOf(h) && sessions[sigmaPanelOf(h)!.id] && h.username && <Button size="sm" variant="outline" onClick={() => {
+              {canRenew && historyPanel && sessions[historyPanel.id] && h.username && <Button size="sm" variant="outline" onClick={() => {
                 // History keeps its own ID; the dialog resolves the panel customer by exact username.
-                setRenewUser(h.username); setRenewing({ panelId: sigmaPanelOf(h)!.id });
+                setRenewUser(h.username); setRenewing({ panelId: historyPanel.id });
               }}><RefreshCw className="size-4" />Renovar</Button>}
               <Button size="sm" variant="outline" onClick={() => setResult(h)}>Abrir</Button>
               <Button size="icon" variant="ghost" aria-label="Apagar teste do histórico" onClick={() => setHistory((prev) => prev.filter((x) => x.id !== h.id))}><Trash2 className="size-4" /></Button>
             </div>
-          </div>)}
+          </div>; })}
         </div>}
     </section>
+    </TabsContent>
+    </Tabs>
 
     {renewPanel && renewSession && <SigmaRenewDialog key={`${renewPanel.id}:${renewUser}`} open onOpenChange={(o) => { if (!o) { setRenewing(null); setRenewUser(""); } }}
       panel={renewPanel} token={renewSession.token} initialUsername={renewUser} />}

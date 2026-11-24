@@ -1,3 +1,8 @@
+# Gerar Teste layout reconstruction
+- [x] Separate generation, renewal and history with compact tabs, aligned panel selection and server tiles; preserve all panel operations, account history, names and release controls.
+- [x] 84 targeted regressions pass and preview build OK. Isolated populated selection/disconnected/renewal/history checks pass at 320/390/1280 in both themes without overflow; screenshots inspected. No real test or renewal performed.
+- [ ] Verify actual signed-in presentation — blocked: requester has no matching auth account for self-session; actual entry redirects to /auth.
+
 # IPTV PLAY integration
 - [x] Read selection, client storage, sending/replication, cleanup, DNS, migration, activation, database migration sources and backups: no additional IPTV PLAY gap found. Added activation identity/backup regressions; 129 tests pass. Inventory: .lovable/reviews/iptv-play-flow-sweep.md. Live activation/database execution, populated signed-in screens and external backup delivery remain unverified; settled records/settings/permissions unchanged.
 - [x] Enable the existing catalog identity with the original supplied logo and fixed TiviPlayer MAC/Device Key upload API; preserve shared sending, upload-only restrictions and store integration badge.
