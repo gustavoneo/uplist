@@ -242,11 +242,11 @@
 .trial-panel-chip[data-hue="1"] { --chip: oklch(0.56 0.16 155); }
 .trial-panel-chip[data-hue="2"] { --chip: oklch(0.64 0.17 55); }
 .trial-panel-chip[data-hue="3"] { --chip: oklch(0.56 0.22 0); }
-:root:not(.dark) .trial-panel-chip { --chip: oklch(0.68 0.13 255); }
-:root:not(.dark) .trial-panel-chip[data-hue="1"] { --chip: oklch(0.68 0.11 160); }
-:root:not(.dark) .trial-panel-chip[data-hue="2"] { --chip: oklch(0.74 0.12 60); }
-:root:not(.dark) .trial-panel-chip[data-hue="3"] { --chip: oklch(0.69 0.14 0); }
-:root:not(.dark) .trial-panel-chip, :root:not(.dark) .trial-panel-chip:hover { --chip-ink: oklch(0.99 0 0); }
+:root:not(.dark) .trial-panel-chip { --chip: oklch(0.78 0.11 255); }
+:root:not(.dark) .trial-panel-chip[data-hue="1"] { --chip: oklch(0.79 0.11 160); }
+:root:not(.dark) .trial-panel-chip[data-hue="2"] { --chip: oklch(0.82 0.11 65); }
+:root:not(.dark) .trial-panel-chip[data-hue="3"] { --chip: oklch(0.79 0.11 0); }
+:root:not(.dark) .trial-panel-chip, :root:not(.dark) .trial-panel-chip:hover { --chip-ink: oklch(0.18 0.02 260); }
 .trial-panel-chip:hover { color: var(--chip-ink); filter: brightness(1.1) saturate(1.1); transform: translateY(-1px); box-shadow: 0 8px 18px -6px color-mix(in oklab, var(--chip) 75%, transparent); }
 .trial-panel-chip[aria-pressed="true"] { color: var(--chip-ink); filter: brightness(1.12) saturate(1.15); transform: translateY(-1px); box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--chip), 0 10px 22px -8px color-mix(in oklab, var(--chip) 80%, transparent); }
 .trial-panel-icon { background: color-mix(in oklab, var(--chip-ink) 18%, transparent); color: var(--chip-ink); }
