@@ -12,13 +12,13 @@ import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-type Props = { open: boolean; onOpenChange: (open: boolean) => void; panel: { id: string; name: string }; token: string; customerId?: string; initialUsername?: string; onRenewed?: (r: RenewResult) => void };
+type Props = { open: boolean; onOpenChange: (open: boolean) => void; panel: { id: string; name: string }; token: string; customerId?: string; initialUsername?: string; inline?: boolean; onRenewed?: (r: RenewResult) => void };
 
 const fmt = (v: string) => { const d = new Date(v); return v && !Number.isNaN(d.getTime()) ? d.toLocaleString("pt-BR", { dateStyle: "short", timeStyle: "short" }) : "—"; };
 const err = (e: unknown, f: string) => e instanceof Error ? e.message : f;
 
 /** Sigma/X3 renewal (also turns a test into a paid plan). The paid write is sent once and never retried. */
-export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId, initialUsername = "", onRenewed }: Props) {
+export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId, initialUsername = "", inline = false, onRenewed }: Props) {
   const authorize = useServerFn(prepareSigmaServerChange);
   const [username, setUsername] = useState(initialUsername);
   const [matches, setMatches] = useState<X3Customer[] | null>(null);
@@ -96,12 +96,9 @@ export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId,
   const phone = (result?.whatsapp ?? "").replace(/\D/g, "");
   const copy = () => navigator.clipboard.writeText(message).then(() => toast.success("Mensagem copiada"), () => toast.error("Não foi possível copiar"));
 
-  return <Dialog open={open} onOpenChange={onOpenChange}>
-    <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
-      <DialogHeader>
-        <DialogTitle className="flex items-center gap-2"><RefreshCw className="size-4 text-primary" />Renovar no painel</DialogTitle>
-        <DialogDescription>{panel.name} · também transforma um teste em plano pago.</DialogDescription>
-      </DialogHeader>
+  const title = <><RefreshCw className="size-4 text-primary" />Renovar no painel</>;
+  const description = `${panel.name} · também transforma um teste em plano pago.`;
+  const body = <>
 
       {result ? <div className="space-y-3">
         <div className="flex items-center gap-3 rounded-xl border border-success/30 bg-success/5 p-4">
@@ -163,6 +160,18 @@ export function SigmaRenewDialog({ open, onOpenChange, panel, token, customerId,
         </> : <Button onClick={() => setConfirming(true)} disabled={!quote || sent || confirming}><RefreshCw className="size-4" />Renovar</Button>}
         <Button variant="ghost" onClick={() => onOpenChange(false)}>Fechar</Button>
       </DialogFooter>
+  </>;
+  if (inline) return <section ref={(el) => { el?.scrollIntoView({ behavior: "smooth", block: "nearest" }); }} className="playlist-arrive space-y-4 rounded-xl border bg-card p-4 sm:p-5">
+    <div><h3 className="flex items-center gap-2 font-semibold">{title}</h3><p className="text-sm text-muted-foreground">{description}</p></div>
+    {body}
+  </section>;
+  return <Dialog open={open} onOpenChange={onOpenChange}>
+    <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-lg">
+      <DialogHeader>
+        <DialogTitle className="flex items-center gap-2">{title}</DialogTitle>
+        <DialogDescription>{description}</DialogDescription>
+      </DialogHeader>
+      {body}
     </DialogContent>
   </Dialog>;
 }

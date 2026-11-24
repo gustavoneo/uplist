@@ -221,6 +221,7 @@ function GenerateTrial() {
           <div className="min-w-0 space-y-2"><Label>Painel para renovação</Label><PanelChoices label="Painel para renovação" value={renewTarget?.id ?? ""} onChange={setRenewPanelId} panels={connectedSigmaPanels.map((p) => ({ id: p.id, name: p.name, type: "Sigma", connected: true }))} /></div>
           <Button disabled={!renewTarget} onClick={() => { if (!renewTarget) return; setRenewUser(""); setRenewing({ panelId: renewTarget.id }); }}><RefreshCw className="size-4" />Buscar outro cliente</Button>
           {renewTarget && sessions[renewTarget.id] && <RenewClientList key={renewTarget.id} panel={renewTarget} token={sessions[renewTarget.id]!.token} onPick={(customerId) => { setRenewUser(""); setRenewing({ panelId: renewTarget.id, customerId }); }} />}
+          {renewPanel && renewSession && renewing?.customerId && <SigmaRenewDialog key={`inline:${renewPanel.id}:${renewing.customerId}`} inline open onOpenChange={(o) => { if (!o) setRenewing(null); }} panel={renewPanel} token={renewSession.token} customerId={renewing.customerId} />}
         </div>}
       </TabsContent>}
 
@@ -252,8 +253,8 @@ function GenerateTrial() {
     </TabsContent>
     </Tabs>
 
-    {renewPanel && renewSession && <SigmaRenewDialog key={`${renewPanel.id}:${renewUser}:${renewing?.customerId ?? ""}`} open onOpenChange={(o) => { if (!o) { setRenewing(null); setRenewUser(""); } }}
-      panel={renewPanel} token={renewSession.token} initialUsername={renewUser} {...(renewing?.customerId ? { customerId: renewing.customerId } : {})} />}
+    {renewPanel && renewSession && !renewing?.customerId && <SigmaRenewDialog key={`${renewPanel.id}:${renewUser}:${renewing?.customerId ?? ""}`} open onOpenChange={(o) => { if (!o) { setRenewing(null); setRenewUser(""); } }}
+      panel={renewPanel} token={renewSession.token} initialUsername={renewUser} />}
 
     <Dialog open={!!result} onOpenChange={(o) => { if (!o) resetResult(); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
