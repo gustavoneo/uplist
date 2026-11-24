@@ -1124,15 +1124,15 @@
   }
 }
 
-/* Gerar Teste: compact, vivid server chips (8 distinct hues, readable in both themes) */
-.trial-server-chip { --chip: oklch(0.6 0.2 250); border: 1px solid color-mix(in oklab, var(--chip) 45%, var(--border)); background: color-mix(in oklab, var(--chip) 14%, var(--card)); color: var(--foreground); transition: background .15s, border-color .15s, box-shadow .15s; }
-.trial-server-chip[data-hue="1"] { --chip: oklch(0.65 0.2 155); }
-.trial-server-chip[data-hue="2"] { --chip: oklch(0.7 0.18 60); }
-.trial-server-chip[data-hue="3"] { --chip: oklch(0.62 0.24 355); }
-.trial-server-chip[data-hue="4"] { --chip: oklch(0.6 0.22 300); }
-.trial-server-chip[data-hue="5"] { --chip: oklch(0.7 0.15 200); }
-.trial-server-chip[data-hue="6"] { --chip: oklch(0.63 0.22 25); }
-.trial-server-chip[data-hue="7"] { --chip: oklch(0.75 0.17 110); }
-.trial-server-chip:hover { border-color: var(--chip); background: color-mix(in oklab, var(--chip) 24%, var(--card)); }
-.trial-server-chip[aria-pressed="true"] { border-color: var(--chip); background: color-mix(in oklab, var(--chip) 32%, var(--card)); box-shadow: 0 0 0 2px color-mix(in oklab, var(--chip) 55%, transparent); }
-.trial-server-count { color: color-mix(in oklab, var(--chip) 70%, var(--foreground)); }
+/* Gerar Teste: compact, solid-color server buttons (8 distinct hues, readable in both themes) */
+.trial-server-chip { --chip: oklch(0.55 0.2 255); --chip-ink: oklch(0.99 0 0); border: 1px solid transparent; background: linear-gradient(135deg, var(--chip), color-mix(in oklab, var(--chip) 78%, black)); color: var(--chip-ink); box-shadow: 0 2px 6px -2px color-mix(in oklab, var(--chip) 60%, transparent); transition: transform .15s, box-shadow .15s, filter .15s; }
+.trial-server-chip[data-hue="1"] { --chip: oklch(0.56 0.16 155); }
+.trial-server-chip[data-hue="2"] { --chip: oklch(0.64 0.17 55); }
+.trial-server-chip[data-hue="3"] { --chip: oklch(0.56 0.22 0); }
+.trial-server-chip[data-hue="4"] { --chip: oklch(0.52 0.22 300); }
+.trial-server-chip[data-hue="5"] { --chip: oklch(0.56 0.12 210); }
+.trial-server-chip[data-hue="6"] { --chip: oklch(0.56 0.21 28); }
+.trial-server-chip[data-hue="7"] { --chip: oklch(0.55 0.15 130); }
+.trial-server-chip:hover { color: var(--chip-ink); filter: brightness(1.12) saturate(1.1); transform: translateY(-1px); box-shadow: 0 8px 18px -6px color-mix(in oklab, var(--chip) 75%, transparent); }
+.trial-server-chip[aria-pressed="true"] { color: var(--chip-ink); filter: brightness(1.15) saturate(1.15); transform: translateY(-1px); box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--chip), 0 10px 22px -8px color-mix(in oklab, var(--chip) 80%, transparent); }
+.trial-server-count { color: color-mix(in oklab, var(--chip-ink) 82%, transparent); }
