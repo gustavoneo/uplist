@@ -4,6 +4,7 @@ import { keepPreviousData, queryOptions, useQuery } from "@tanstack/react-query"
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
 import { Pencil, Plus, Search, Trash2, Users, ListVideo, Wifi, Phone, Layers, Loader2, RefreshCw, ChevronLeft, ChevronRight } from "lucide-react";
+import { ClientMigrateButtons } from "@/components/ClientMigrateButtons";
 import { RenewDeviceButton } from "@/components/RenewDeviceButton";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -276,6 +277,7 @@ function ClientsPage() {
                     <Button disabled={preparing} variant="outline" className="h-9 rounded-xl" onClick={() => void prepare(() => { setEditing({ name: g.name, whatsapp: g.whatsapp }); setOpen(true); })}>
                       <Plus className="h-4 w-4" /> Adicionar app
                     </Button>
+                    <ClientMigrateButtons userId={user.id} name={g.name} urls={g.apps.flatMap((d) => d.playlists.map((p) => p.url))} />
                     
                   </div>
                 </div>
