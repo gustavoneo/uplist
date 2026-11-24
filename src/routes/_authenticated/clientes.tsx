@@ -242,7 +242,7 @@ function ClientsPage() {
                       const app = findApp(c.appId) ?? FALLBACK_APP;
                       return (
                         <div key={c.id} className="client-tile min-w-0 rounded-xl p-2.5">
-                          <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
+                          <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-center">
                             <div className="flex min-w-0 items-center gap-2">
                             <AppLogo app={app} size={28} />
                             <div className="min-w-0 flex-1">
@@ -250,7 +250,7 @@ function ClientsPage() {
                               <div className="flex items-center gap-1 truncate font-mono text-[11px] text-muted-foreground"><Wifi className="h-3 w-3 text-primary" /> {c.mac.toUpperCase()} · {c.playlists.length} {c.playlists.length === 1 ? "lista" : "listas"}</div>
                             </div>
                             </div>
-                            <div className="flex shrink-0 items-center gap-1">
+                            <div className="flex shrink-0 flex-wrap items-center justify-end gap-1.5 border-t border-border/60 pt-2 sm:border-0 sm:pt-0">
                             <Button asChild size="icon" className="bg-cta h-8 w-8 rounded-lg text-primary-foreground" aria-label="Abrir playlists" title="Abrir playlists">
                               <Link to="/" search={{ client: c.id }}><ListVideo className="h-4 w-4" /></Link>
                             </Button>
