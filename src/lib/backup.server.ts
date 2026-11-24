@@ -2,14 +2,32 @@ import { CENTRAL } from "./license";
 import { BACKUP_STATUS_KEY } from "./backup";
 import { collectAccountBackup, readBackupPages } from "./backup-data";
 
+const UPLOAD_TIMEOUT_MS = 45_000;
+const UPLOAD_ATTEMPTS = 3;
+const transient = (status: number) => status === 408 || status === 429 || status >= 500;
+
+/** Uploads replace the client's latest Central backup, so retrying a timed-out upload is safe. */
 export async function uploadToCentral(client: string, data: unknown) {
   const key = process.env["CENTRAL_API_KEY"];
   if (!key) throw new Error("CENTRAL_API_KEY ausente");
-  const r = await fetch(`${CENTRAL}/api/public/v1/backups/upload`, {
-    method: "POST", headers: { "Content-Type": "application/json", "x-api-key": key },
-    body: JSON.stringify({ client, data }), signal: AbortSignal.timeout(20000),
-  });
-  if (!r.ok) throw new Error(`Central respondeu ${r.status}`);
+  const body = JSON.stringify({ client, data });
+  let last = "";
+  for (let attempt = 1; attempt <= UPLOAD_ATTEMPTS; attempt++) {
+    try {
+      const r = await fetch(`${CENTRAL}/api/public/v1/backups/upload`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-api-key": key },
+        body, signal: AbortSignal.timeout(UPLOAD_TIMEOUT_MS),
+      });
+      if (r.ok) return;
+      last = `Central respondeu ${r.status}`;
+      if (!transient(r.status)) break;
+    } catch (e) {
+      const name = (e as Error).name;
+      last = name === "TimeoutError" || name === "AbortError" ? "A Central demorou demais para responder" : `Falha de conexão com a Central`;
+    }
+    if (attempt < UPLOAD_ATTEMPTS) await new Promise((r) => setTimeout(r, 1500 * attempt));
+  }
+  throw new Error(`${last}. Tente novamente em alguns minutos.`);
 }
 
 /** Back up every account to the Central, one upload per subscriber. */
