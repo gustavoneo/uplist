@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useMemo, useState } from "react";
 import { toast } from "sonner";
-import { AlertTriangle, Copy, ExternalLink, Plus, Trash2 } from "lucide-react";
+import { AlertTriangle, Copy, ExternalLink, Plus, Search, Trash2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -37,7 +37,17 @@ function ManualAppsPage() {
   const [whatsapp, setWhatsapp] = useState("");
   const [mac, setMac] = useState("");
   const [devKey, setDevKey] = useState("");
-  const list = useMemo(() => clients.filter((c) => c.appId === appId), [clients, appId]);
+  const [query, setQuery] = useState("");
+  const all = useMemo(() => clients.filter((c) => c.appId === appId), [clients, appId]);
+  const list = useMemo(() => {
+    const fold = (v: string) => v.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLowerCase();
+    const term = fold(query.trim()), digits = query.replace(/\D/g, ""), hex = query.replace(/[^0-9a-f]/gi, "").toLowerCase();
+    if (!term) return all;
+    return all.filter((c) => fold(c.name ?? "").includes(term) || fold(c.notes ?? "").includes(term)
+      || (digits.length >= 3 && (c.whatsapp ?? "").replace(/\D/g, "").includes(digits))
+      || (hex.length >= 2 && (c.mac ?? "").replace(/[^0-9a-f]/gi, "").toLowerCase().includes(hex))
+      || (!!c.key && c.key.toLowerCase().includes(term)));
+  }, [all, query]);
 
   const add = async () => {
     if (!name.trim() || !mac.trim()) { toast.error("Informe nome e MAC"); return; }
@@ -82,7 +92,11 @@ function ManualAppsPage() {
       </div>
 
       <div className="space-y-2">
-        {list.length === 0 && <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Nenhum cliente cadastrado no {app.name}.</p>}
+        {all.length > 0 && <div className="relative"><Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
+          <Input aria-label="Buscar cliente" placeholder="Buscar por nome, telefone, MAC ou Device Key" value={query} onChange={(e) => setQuery(e.target.value)} className="pl-9" /></div>}
+        {all.length > 0 && query.trim() && <p className="text-xs text-muted-foreground">{list.length} de {all.length} cliente{all.length === 1 ? "" : "s"}</p>}
+        {all.length === 0 && <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Nenhum cliente cadastrado no {app.name}.</p>}
+        {all.length > 0 && list.length === 0 && <p className="rounded-2xl border border-dashed p-6 text-center text-sm text-muted-foreground">Nenhum cliente encontrado para "{query.trim()}".</p>}
         {list.map((c) => (
           <div key={c.id} className="flex flex-wrap items-center gap-3 rounded-2xl border bg-card p-3">
             <img src={app.logo} alt={app.name} className="h-10 w-10 shrink-0 overflow-hidden rounded-lg bg-card object-contain ring-1 ring-border" />
