@@ -16,6 +16,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { usePlaylistScroll } from "@/hooks/use-playlist-scroll";
+import { useServerArrival } from "@/hooks/use-server-arrival";
 import { TrialSendToDevice } from "@/components/TrialSendToDevice";
 import { QuickPanelTrial } from "@/components/QuickPanelTrial";
 import { SigmaRenewDialog } from "@/components/SigmaRenewDialog";
@@ -71,6 +72,7 @@ function GenerateTrial() {
   const quick = panel && panel.engine !== "sigma" ? panel : undefined;
   const session = panel && !quick ? sessions[panel.id] : undefined;
   const serversRef = usePlaylistScroll(serverReadRevision, !!panel && !!session && !quick && !!servers?.length);
+  const serverGridRef = useServerArrival(serverReadRevision, !!panel && !!session && !quick && !!servers?.length);
 
   useEffect(() => {
     setServers(null); setServerId(""); setPackageId(""); setLoadError("");
@@ -166,15 +168,15 @@ function GenerateTrial() {
     }} />}
 
     {panel && session && <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <section ref={serversRef} className="min-w-0 space-y-4 scroll-mt-[calc(var(--license-banner-height,0px)+5.25rem)] md:scroll-mt-[calc(var(--license-banner-height,0px)+3rem)]">
-        <div key={`servers-arrive-${serverReadRevision}`} className={`${servers?.length ? "playlist-arrive " : ""}grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]`}>
+      <section className="min-w-0 space-y-4">
+        <div ref={serversRef} key={`servers-arrive-${serverReadRevision}`} className={`${servers?.length ? "playlist-arrive " : ""}grid items-center gap-3 scroll-mt-[calc(var(--license-banner-height,0px)+5.25rem)] md:scroll-mt-[calc(var(--license-banner-height,0px)+3rem)] sm:grid-cols-[minmax(0,1fr)_auto]`}>
           <h2 className="flex min-w-0 items-center gap-2 font-semibold"><span data-tone="server" className="trial-tone trial-icon grid size-8 shrink-0 place-items-center rounded-lg"><Server className="size-4" /></span><span className="truncate">Servidores {servers ? `(${servers.length})` : ""}</span></h2>
           <div className="relative w-full sm:w-60"><Search className="absolute left-2 top-2.5 size-4 text-muted-foreground" /><Input aria-label="Buscar servidor" value={serverSearch} onChange={(e) => setServerSearch(e.target.value)} placeholder="Buscar servidor" className="pl-8" /></div>
         </div>
         {loadError ? <p role="alert" className="text-sm text-destructive">{loadError}</p>
           : !servers ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Lendo servidores…</p>
           : !servers.length ? <p className="text-sm text-muted-foreground">Este painel não tem pacotes de teste disponíveis.</p>
-          : <div className="grid max-h-[28rem] grid-cols-2 gap-2 overflow-y-auto p-1.5 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[1800px]:grid-cols-6">
+          : <div ref={serverGridRef} className="grid max-h-[28rem] grid-cols-2 gap-2 overflow-y-auto p-1.5 sm:grid-cols-3 xl:grid-cols-4 2xl:grid-cols-5 min-[1800px]:grid-cols-6">
             {shownServers.map((s, i) => <Button key={s.id} type="button" variant="outline" aria-pressed={serverId === s.id} data-hue={i % 8}
               onClick={() => { setServerId(s.id); setPackageId(s.packages.length === 1 ? s.packages[0]?.id ?? "" : ""); }}
               className="trial-server-chip h-auto min-w-0 items-center justify-start gap-2 whitespace-normal rounded-lg px-3 py-2.5 text-left">
