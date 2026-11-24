@@ -264,3 +264,11 @@ it("renewal lookup also finds a customer by name", async () => {
     .mockResolvedValueOnce(json({ data: [{ id: "a", username: "838179998", name: "Alexandre" }, { id: "b", username: "742426956", name: "Ana Lúcia" }], meta: { last_page: 1 } })));
   expect((await sigmaRenew.find("https://painelslimplus.com", "synthetic", "ana lucia")).customers.map((c) => c.id)).toEqual(["b"]);
 });
+
+it("Painéis and server-change searches also find a customer by name", async () => {
+  const rows = [{ id: "a", username: "838179998", name: "Alexandre" }, { id: "b", username: "742426956", name: "Ana Lúcia" }];
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(json({ data: [], meta: { last_page: 1 } })).mockResolvedValueOnce(json({ data: rows, meta: { last_page: 1 } })));
+  expect((await sigmaServerChange.customers("https://painelslimplus.com", "synthetic", 1, "Ana Lucia", "")).customers.map((c) => c.id)).toEqual(["b"]);
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(json({ data: [], meta: { total: 0, last_page: 1 } })).mockResolvedValueOnce(json({ data: rows, meta: { total: 2, last_page: 1 } })));
+  expect((await readSigma("https://painelslimplus.com", "synthetic", 1, "ana lúcia")).customers.map((c) => c.id)).toEqual(["b"]);
+});

@@ -101,6 +101,12 @@ async function filteredCustomers(origin: string, token: string, page: number, us
   return parseCustomers(await callRaw(origin, `/customers?${params}`, token));
 }
 const USERNAME_SCAN_PAGES = 40;
+const foldText = (v: string) => v.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR").trim();
+/** Users often type the customer's name; match it accent/case-insensitively when no username matches. */
+function byCustomerName<T extends { name?: string }>(rows: T[], search: string): T[] {
+  const term = foldText(search);
+  return term ? rows.filter((row) => foldText(row.name ?? "").includes(term)) : [];
+}
 /** Read-only fallback for panels whose username filter returns nothing: scan the unfiltered list (bounded) and match locally, exact first. */
 async function scanByUsername(origin: string, token: string, username: string, serverId: string) {
   const term = username.trim().toLowerCase();
@@ -114,7 +120,8 @@ async function scanByUsername(origin: string, token: string, username: string, s
   } while (page <= last && page <= USERNAME_SCAN_PAGES);
   const all = [...seen.values()];
   const exact = all.filter((row) => row.username.trim().toLowerCase() === term);
-  return { customers: exact.length ? exact : all.filter((row) => row.username.toLowerCase().includes(term)), scanned: all.length, all };
+  const partial = exact.length ? exact : all.filter((row) => row.username.toLowerCase().includes(term));
+  return { customers: partial.length ? partial : byCustomerName(all, username), scanned: all.length, all };
 }
 
 export const sigmaServerChange = {
@@ -230,7 +237,8 @@ export async function readSigma(origin: string, token: string, page: number, sea
     pages = result.pages; all.push(...result.customers); next++;
   } while (next <= pages && next <= USERNAME_SCAN_PAGES);
   const exact = all.filter((row) => row.username.trim().toLowerCase() === term);
-  const found = exact.length ? exact : all.filter((row) => row.username.toLowerCase().includes(term));
+  const partial = exact.length ? exact : all.filter((row) => row.username.toLowerCase().includes(term));
+  const found = partial.length ? partial : byCustomerName(all, input.search);
   return { customers: found.slice(0, PANEL_PAGE_SIZE), total: found.length, page: 1, pages: 1 };
 }
 
@@ -283,12 +291,7 @@ export const sigmaRenew = {
     const filtered = await filteredCustomers(origin, token, 1, username.trim(), "");
     if (filtered.customers.length) return { customers: filtered.customers, scanned: filtered.customers.length, total: filtered.customers.length };
     const scan = await scanByUsername(origin, token, username, "");
-    if (scan.customers.length || !scan.all.length) return { customers: scan.customers, scanned: scan.scanned, total: scan.scanned };
-    // Not a username: match the customer's name (accent/case-insensitive).
-    const fold = (v: string) => v.normalize("NFD").replace(/\p{Diacritic}/gu, "").toLocaleLowerCase("pt-BR").trim();
-    const term = fold(username);
-    const byName = scan.all.filter((row) => fold(row.name ?? "").includes(term));
-    return { customers: byName, scanned: scan.scanned, total: scan.scanned };
+    return { customers: scan.customers, scanned: scan.scanned, total: scan.scanned };
   },
   customer: async (origin: string, token: string, customerId: string) =>
     parseRenewCustomer(await callRaw(origin, `/customers/${identifier.parse(customerId)}`, token)),

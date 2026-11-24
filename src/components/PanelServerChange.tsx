@@ -106,7 +106,7 @@ export function PanelServerChange({ connectionId, session, initialUrl = "", onMi
     <>
       <TransferSectionTitle number="01" detail={`${picked.length} selecionado(s)`}>Clientes do painel</TransferSectionTitle>
       <form className="flex flex-wrap gap-3" onSubmit={(e) => { e.preventDefault(); void run(() => search(1)); }}>
-        <Input className="min-w-0 flex-1" aria-label="Usuário no painel" placeholder="Buscar usuário" value={username} disabled={busy || !!initialUrl} onChange={(e) => setUsername(e.target.value)} />
+        <Input className="min-w-0 flex-1" aria-label="Usuário no painel" placeholder="Buscar usuário ou nome" value={username} disabled={busy || !!initialUrl} onChange={(e) => setUsername(e.target.value)} />
         <Select value={(initialUrl ? detectedSource : source) || "all"} disabled={busy || !!initialUrl} onValueChange={(id) => setSource(id === "all" ? "" : id)}>
           <SelectTrigger className="w-full sm:w-56" aria-label="Servidor atual"><SelectValue placeholder="Servidor atual" /></SelectTrigger>
           <SelectContent><SelectItem value="all">Todos os servidores</SelectItem>{servers.map((server) => <SelectItem key={server.id} value={server.id}>{server.name}</SelectItem>)}</SelectContent>

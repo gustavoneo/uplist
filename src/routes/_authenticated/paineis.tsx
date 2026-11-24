@@ -325,7 +325,7 @@ function Panels() {
                   >
                     <Input
                       aria-label="Buscar no servidor"
-                      placeholder="Buscar usuário"
+                      placeholder="Buscar usuário ou nome"
                       value={search}
                       onChange={(e) => setSearch(e.target.value)}
                     />
