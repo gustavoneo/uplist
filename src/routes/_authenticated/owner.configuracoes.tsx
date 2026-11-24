@@ -24,23 +24,27 @@ function Page() {
   return <div className="space-y-6">
     <header><h1 className="text-2xl font-extrabold">Configurações</h1><p className="mt-1 text-sm text-muted-foreground">Pagamentos, créditos e loja em um só lugar.</p></header>
     <div className="grid items-start gap-4 lg:grid-cols-2">
+      <div className="min-w-0 space-y-4">
       <Card title="Mercado Pago (Pix dos Masters)" icon={CreditCard}>
         <Status ok={data.mercadoPagoToken} label="Token de produção" /><Status ok={data.mercadoPagoWebhook} label="Assinatura do webhook" />
         <p className="text-xs text-muted-foreground">Por segurança, as chaves ficam guardadas protegidas e nunca aparecem nesta tela. Para trocar, peça a atualização das chaves no chat.</p>
-      </Card>
-      <Card title="Créditos para Masters" icon={Percent}>
-        <CreditPricingEditor pricing={data.creditPricing} />
       </Card>
       <Card title="Loja Ativar Apps" icon={Store}>
         <p className="text-sm">{ACTIVATION_RELEASED_SLUGS.length} apps disponíveis para seleção pelo Owner. Compras e ativações desativadas.</p>
         <Link to="/owner/apps" className="text-sm font-semibold text-primary underline">Gerenciar catálogo e preços</Link>
       </Card>
-      <GerenciaTokenCard status={data.gerencia} />
       <NtfyCard configured={data.ntfy} />
+      </div>
+      <div className="min-w-0 space-y-4">
+      <Card title="Créditos para Masters" icon={Percent}>
+        <CreditPricingEditor pricing={data.creditPricing} />
+      </Card>
+      <GerenciaTokenCard status={data.gerencia} />
       <Card title="Recursos do app e painéis" icon={SlidersHorizontal}>
         <p className="text-sm">Liberar ou bloquear áreas (Troca de DNS, Migração, Painéis…) para todos ou por usuário.</p>
         <Link to="/master" className="text-sm font-semibold text-primary underline">Abrir controle de recursos</Link>
       </Card>
+      </div>
     </div>
   </div>;
 }
