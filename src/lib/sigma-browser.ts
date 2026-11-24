@@ -300,6 +300,8 @@ export const sigmaRenew = {
     if (!scan.customers.length && filtered.customers.length) return { customers: filtered.customers, scanned: scan.scanned, total: scan.scanned };
     return { customers: scan.customers, scanned: scan.scanned, total: scan.scanned };
   },
+  /** Read-only: first page of the panel's customers, shown as soon as a panel is picked. */
+  recent: async (origin: string, token: string) => (await filteredCustomers(origin, token, 1, "", "")).customers,
   customer: async (origin: string, token: string, customerId: string) =>
     parseRenewCustomer(await callRaw(origin, `/customers/${identifier.parse(customerId)}`, token)),
   packages: async (origin: string, token: string, serverId: string) => parseRenewPackages(await callRaw(origin, "/servers", token), serverId),

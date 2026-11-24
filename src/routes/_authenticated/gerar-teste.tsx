@@ -21,6 +21,7 @@ import { serverLabel } from "@/lib/server-label";
 import { TrialSendToDevice } from "@/components/TrialSendToDevice";
 import { QuickPanelTrial } from "@/components/QuickPanelTrial";
 import { SigmaRenewDialog } from "@/components/SigmaRenewDialog";
+import { RenewClientList } from "@/components/RenewClientList";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -68,7 +69,7 @@ function GenerateTrial() {
   const [serverSearch, setServerSearch] = useState("");
   const [renewUser, setRenewUser] = useState("");
   const [renewPanelId, setRenewPanelId] = useState("");
-  const [renewing, setRenewing] = useState<{ panelId: string } | null>(null);
+  const [renewing, setRenewing] = useState<{ panelId: string; customerId?: string } | null>(null);
   const panel = panels.find((p) => p.id === panelId);
   const quick = panel && panel.engine !== "sigma" ? panel : undefined;
   const session = panel && !quick ? sessions[panel.id] : undefined;
@@ -218,7 +219,8 @@ function GenerateTrial() {
         <div className="border-b pb-4"><h2 className="flex items-center gap-2 text-lg font-semibold"><span data-tone="renewal" className="trial-tone trial-icon grid size-9 shrink-0 place-items-center rounded-lg"><RefreshCw className="size-5" /></span>Renovar cliente</h2><p className="mt-1 text-sm text-muted-foreground">Sigma · {connectedSigmaPanels.length} painel{connectedSigmaPanels.length === 1 ? " conectado" : "s conectados"}</p></div>
         {!connectedSigmaPanels.length ? <div className="flex min-h-56 flex-col items-center justify-center gap-3 py-8 text-center"><Unplug className="size-8 text-muted-foreground" /><h3 className="font-semibold">Nenhum painel Sigma conectado</h3><Button asChild variant="outline"><Link to="/paineis">Conectar painel<ArrowRight className="size-4" /></Link></Button></div> : <div className="space-y-4">
           <div className="min-w-0 space-y-2"><Label>Painel para renovação</Label><PanelChoices label="Painel para renovação" value={renewTarget?.id ?? ""} onChange={setRenewPanelId} panels={connectedSigmaPanels.map((p) => ({ id: p.id, name: p.name, type: "Sigma", connected: true }))} /></div>
-          <Button disabled={!renewTarget} onClick={() => { if (!renewTarget) return; setRenewUser(""); setRenewing({ panelId: renewTarget.id }); }}><RefreshCw className="size-4" />Renovar cliente</Button>
+          <Button disabled={!renewTarget} onClick={() => { if (!renewTarget) return; setRenewUser(""); setRenewing({ panelId: renewTarget.id }); }}><RefreshCw className="size-4" />Buscar outro cliente</Button>
+          {renewTarget && sessions[renewTarget.id] && <RenewClientList key={renewTarget.id} panel={renewTarget} token={sessions[renewTarget.id]!.token} onPick={(customerId) => { setRenewUser(""); setRenewing({ panelId: renewTarget.id, customerId }); }} />}
         </div>}
       </TabsContent>}
 
@@ -250,8 +252,8 @@ function GenerateTrial() {
     </TabsContent>
     </Tabs>
 
-    {renewPanel && renewSession && <SigmaRenewDialog key={`${renewPanel.id}:${renewUser}`} open onOpenChange={(o) => { if (!o) { setRenewing(null); setRenewUser(""); } }}
-      panel={renewPanel} token={renewSession.token} initialUsername={renewUser} />}
+    {renewPanel && renewSession && <SigmaRenewDialog key={`${renewPanel.id}:${renewUser}:${renewing?.customerId ?? ""}`} open onOpenChange={(o) => { if (!o) { setRenewing(null); setRenewUser(""); } }}
+      panel={renewPanel} token={renewSession.token} initialUsername={renewUser} customerId={renewing?.customerId} />}
 
     <Dialog open={!!result} onOpenChange={(o) => { if (!o) resetResult(); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">

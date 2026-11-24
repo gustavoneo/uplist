@@ -2,12 +2,12 @@ import { useEffect, useRef } from "react";
 
 /** Animate only a newly read server list, never ordinary filters or selection.
  *  Runs even with the system "reduce animations" setting, like the playlist arrival, because the effect is short and requested. */
-export function useServerArrival(revision: number, ready: boolean) {
+export function useServerArrival(revision: number, ready: boolean, selector = ".trial-server-chip") {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     if (!ready) return;
-    const buttons = Array.from(ref.current?.querySelectorAll<HTMLButtonElement>(".trial-server-chip") ?? []);
+    const buttons = Array.from(ref.current?.querySelectorAll<HTMLElement>(selector) ?? []);
     const step = Math.min(140, 4200 / Math.max(buttons.length - 1, 1));
     const animations = buttons.flatMap((button, index) => {
       if (typeof button.animate !== "function") return [];
@@ -25,7 +25,7 @@ export function useServerArrival(revision: number, ready: boolean) {
       return [animation];
     });
     return () => animations.forEach((animation) => animation.cancel());
-  }, [revision, ready]);
+  }, [revision, ready, selector]);
 
   return ref;
 }
