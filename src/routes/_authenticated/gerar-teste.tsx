@@ -322,8 +322,8 @@ function PanelChoices({ panels, value, onChange, label }: {
       <span className="trial-panel-icon grid size-10 shrink-0 place-items-center rounded-lg"><Server /></span>
       <span className="min-w-0 flex-1 space-y-1">
         <span className="block break-words font-bold">{p.name}</span>
-        <span className="trial-panel-muted block text-xs font-normal">{p.type}</span>
-        <span className={`flex items-center gap-1.5 text-xs font-medium ${p.connected ? "" : "trial-panel-muted"}`}><span className={`size-1.5 shrink-0 rounded-full ${p.connected ? "bg-success" : "bg-warning"}`} />{p.connected ? "Conectado" : "Desconectado"}</span>
+        <span className="trial-panel-muted block text-xs font-semibold">{p.type}</span>
+        <span className={`flex items-center gap-1.5 text-xs font-semibold ${p.connected ? "" : "trial-panel-muted"}`}><span className={`size-1.5 shrink-0 rounded-full ${p.connected ? "bg-success" : "bg-warning"}`} />{p.connected ? "Conectado" : "Desconectado"}</span>
       </span>
       <span className="trial-panel-check grid size-5 shrink-0 place-items-center rounded-full">{value === p.id && <CheckCircle2 />}</span>
     </Button>)}
