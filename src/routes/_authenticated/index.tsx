@@ -429,7 +429,7 @@ function PlaylistsPage() {
         {history.length === 0 ? (
           <p className="rounded-xl border border-dashed bg-card p-6 text-center text-sm text-muted-foreground">Nenhum acesso recente. Os clientes que você abrir aparecem aqui.</p>
         ) : (
-          <div className="grid max-h-[28rem] gap-3 overflow-y-auto pr-1 md:grid-cols-2">
+          <div className="grid max-h-[28rem] gap-3 overflow-y-auto p-1 md:grid-cols-2">
             {history.map((c) => {
               const a = findApp(c.appId) ?? DEFAULT_APP;
               return (
