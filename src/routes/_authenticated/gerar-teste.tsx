@@ -253,7 +253,7 @@ function GenerateTrial() {
     </Tabs>
 
     {renewPanel && renewSession && <SigmaRenewDialog key={`${renewPanel.id}:${renewUser}:${renewing?.customerId ?? ""}`} open onOpenChange={(o) => { if (!o) { setRenewing(null); setRenewUser(""); } }}
-      panel={renewPanel} token={renewSession.token} initialUsername={renewUser} customerId={renewing?.customerId} />}
+      panel={renewPanel} token={renewSession.token} initialUsername={renewUser} {...(renewing?.customerId ? { customerId: renewing.customerId } : {})} />}
 
     <Dialog open={!!result} onOpenChange={(o) => { if (!o) resetResult(); }}>
       <DialogContent className="max-h-[90vh] overflow-y-auto sm:max-w-2xl">
