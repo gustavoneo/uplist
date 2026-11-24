@@ -1123,3 +1123,16 @@
     color: var(--destructive-foreground) !important;
   }
 }
+
+/* Gerar Teste: compact, vivid server chips (8 distinct hues, readable in both themes) */
+.trial-server-chip { --chip: oklch(0.6 0.2 250); border: 1px solid color-mix(in oklab, var(--chip) 45%, var(--border)); background: color-mix(in oklab, var(--chip) 14%, var(--card)); color: var(--foreground); transition: background .15s, border-color .15s, box-shadow .15s; }
+.trial-server-chip[data-hue="1"] { --chip: oklch(0.65 0.2 155); }
+.trial-server-chip[data-hue="2"] { --chip: oklch(0.7 0.18 60); }
+.trial-server-chip[data-hue="3"] { --chip: oklch(0.62 0.24 355); }
+.trial-server-chip[data-hue="4"] { --chip: oklch(0.6 0.22 300); }
+.trial-server-chip[data-hue="5"] { --chip: oklch(0.7 0.15 200); }
+.trial-server-chip[data-hue="6"] { --chip: oklch(0.63 0.22 25); }
+.trial-server-chip[data-hue="7"] { --chip: oklch(0.75 0.17 110); }
+.trial-server-chip:hover { border-color: var(--chip); background: color-mix(in oklab, var(--chip) 24%, var(--card)); }
+.trial-server-chip[aria-pressed="true"] { border-color: var(--chip); background: color-mix(in oklab, var(--chip) 32%, var(--card)); box-shadow: 0 0 0 2px color-mix(in oklab, var(--chip) 55%, transparent); }
+.trial-server-count { color: color-mix(in oklab, var(--chip) 70%, var(--foreground)); }

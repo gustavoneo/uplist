@@ -171,12 +171,12 @@ function GenerateTrial() {
         {loadError ? <p role="alert" className="text-sm text-destructive">{loadError}</p>
           : !servers ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Lendo servidores…</p>
           : !servers.length ? <p className="text-sm text-muted-foreground">Este painel não tem pacotes de teste disponíveis.</p>
-          : <div className="grid max-h-[28rem] gap-2 overflow-y-auto pr-1 sm:grid-cols-2 xl:grid-cols-3">
-            {shownServers.map((s, i) => <Button key={s.id} type="button" variant="outline" aria-pressed={serverId === s.id} data-tone={(["generation", "server", "renewal", "history"] as const)[i % 4]}
+          : <div className="grid max-h-[28rem] grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3 xl:grid-cols-4">
+            {shownServers.map((s, i) => <Button key={s.id} type="button" variant="outline" aria-pressed={serverId === s.id} data-hue={i % 8}
               onClick={() => { setServerId(s.id); setPackageId(s.packages.length === 1 ? s.packages[0]?.id ?? "" : ""); }}
-              className="trial-tone trial-server-tile h-auto min-h-24 min-w-0 items-start justify-start whitespace-normal rounded-lg p-3 text-left">
-              <span className="min-w-0 flex-1 space-y-2"><span className="block break-words text-sm font-semibold">{s.name}</span><span className="block text-xs font-normal text-muted-foreground">{s.packages.length} pacote{s.packages.length > 1 ? "s" : ""} de teste</span></span>
-              {serverId === s.id && <CheckCircle2 className="size-4 shrink-0 text-primary" />}
+              className="trial-server-chip h-auto min-w-0 items-center justify-start gap-2 whitespace-normal rounded-lg px-2.5 py-2 text-left">
+              <span className="min-w-0 flex-1"><span className="block break-words text-xs font-semibold leading-snug sm:text-sm">{s.name}</span><span className="trial-server-count mt-0.5 block text-[11px] font-medium">{s.packages.length} pacote{s.packages.length > 1 ? "s" : ""} de teste</span></span>
+              {serverId === s.id && <CheckCircle2 className="trial-server-count size-4 shrink-0" />}
             </Button>)}
             {!shownServers.length && <p className="text-sm text-muted-foreground">Nenhum servidor encontrado.</p>}
           </div>}
