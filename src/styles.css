@@ -1136,3 +1136,7 @@
 .trial-server-chip:hover { color: var(--chip-ink); filter: brightness(1.12) saturate(1.1); transform: translateY(-1px); box-shadow: 0 8px 18px -6px color-mix(in oklab, var(--chip) 75%, transparent); }
 .trial-server-chip[aria-pressed="true"] { color: var(--chip-ink); filter: brightness(1.15) saturate(1.15); transform: translateY(-1px); box-shadow: 0 0 0 2px var(--background), 0 0 0 4px var(--chip), 0 10px 22px -8px color-mix(in oklab, var(--chip) 80%, transparent); }
 .trial-server-count { color: color-mix(in oklab, var(--chip-ink) 82%, transparent); }
+.trial-panel-chip, .trial-server-chip { -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; text-rendering: optimizeLegibility; letter-spacing: 0.005em; }
+.dark .trial-panel-chip, .dark .trial-server-chip, .trial-server-chip { text-shadow: 0 1px 1px color-mix(in oklab, black 35%, transparent); }
+.trial-panel-chip .trial-panel-muted, .trial-server-chip .trial-server-count { color: var(--chip-ink); opacity: 0.92; font-weight: 600; }
+:root:not(.dark) .trial-panel-chip { text-shadow: none; }
