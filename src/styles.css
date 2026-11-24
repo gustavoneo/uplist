@@ -236,23 +236,17 @@
   border-color: color-mix(in oklab, var(--trial-server) 40%, var(--border));
   background: color-mix(in oklab, var(--trial-server) 10%, var(--background));
 }
-.trial-panel-choice {
-  border-color: color-mix(in oklab, var(--trial-tone) 25%, var(--border));
-  background: color-mix(in oklab, var(--trial-tone) 5%, var(--card));
-}
-.trial-panel-choice:hover {
-  color: var(--foreground);
-  border-color: var(--trial-tone);
-  background: color-mix(in oklab, var(--trial-tone) 12%, var(--card));
-}
-.trial-panel-choice[aria-pressed="true"] {
-  color: var(--foreground);
-  border-color: var(--trial-tone);
-  background: color-mix(in oklab, var(--trial-tone) 16%, var(--card));
-  box-shadow: inset 0 0 0 1px var(--trial-tone);
-}
-.trial-panel-check { color: var(--trial-tone); border: 1px solid var(--border); }
-.trial-panel-choice[aria-pressed="true"] .trial-panel-check { border-color: transparent; }
+/* Gerar Teste: soft solid panel cards (4 gentle hues, no transparency) */
+.trial-panel-chip { --chip: oklch(0.84 0.07 250); --chip-ink: oklch(0.32 0.05 255); border: 1px solid color-mix(in oklab, var(--chip) 72%, black); background: var(--chip); color: var(--chip-ink); box-shadow: 0 2px 6px -2px color-mix(in oklab, var(--chip) 55%, transparent); transition: transform .15s, box-shadow .15s, filter .15s; }
+.trial-panel-chip[data-hue="1"] { --chip: oklch(0.84 0.07 160); --chip-ink: oklch(0.33 0.05 165); }
+.trial-panel-chip[data-hue="2"] { --chip: oklch(0.86 0.08 80); --chip-ink: oklch(0.36 0.06 70); }
+.trial-panel-chip[data-hue="3"] { --chip: oklch(0.84 0.07 355); --chip-ink: oklch(0.34 0.06 10); }
+.trial-panel-chip:hover { color: var(--chip-ink); filter: brightness(1.03) saturate(1.15); transform: translateY(-1px); box-shadow: 0 8px 18px -6px color-mix(in oklab, var(--chip) 70%, transparent); }
+.trial-panel-chip[aria-pressed="true"] { color: var(--chip-ink); filter: brightness(1.02) saturate(1.2); transform: translateY(-1px); box-shadow: 0 0 0 2px var(--background), 0 0 0 4px color-mix(in oklab, var(--chip) 55%, black), 0 10px 22px -8px color-mix(in oklab, var(--chip) 75%, transparent); }
+.trial-panel-icon { background: color-mix(in oklab, var(--chip-ink) 12%, transparent); color: var(--chip-ink); }
+.trial-panel-muted { color: color-mix(in oklab, var(--chip-ink) 72%, transparent); }
+.trial-panel-check { color: var(--chip-ink); border: 1px solid color-mix(in oklab, var(--chip-ink) 35%, transparent); }
+.trial-panel-chip[aria-pressed="true"] .trial-panel-check { border-color: transparent; }
 .trial-detail { color: var(--trial-tone); }
 .trial-history-row {
   border-left: 3px solid var(--trial-history);
