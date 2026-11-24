@@ -254,8 +254,8 @@ function ClientsPage() {
                               <Link to="/" search={{ client: c.id }}><ListVideo className="h-4 w-4" /></Link>
                             </Button>
                             <RenewDeviceButton userId={user.id} urls={c.playlists.map((p) => p.url)} />
-                            <Button disabled={preparing} size="icon" variant="ghost" className="h-8 w-8 rounded-lg" aria-label="Editar aplicativo" title="Editar aplicativo" onClick={() => void prepare(() => { setEditing(c); setOpen(true); })}><Pencil className="h-3.5 w-3.5" /></Button>
-                            <Button disabled={preparing} size="icon" variant="ghost" className="h-8 w-8 rounded-lg text-destructive hover:bg-destructive/10" aria-label={`Excluir ${app.name}`} title={`Excluir ${app.name}`} onClick={() => void prepare(() => setToDelete(c))}><Trash2 className="h-3.5 w-3.5" /></Button>
+                            <Button disabled={preparing} size="icon" className="h-8 w-8 rounded-lg bg-linear-to-br from-muted-foreground to-muted-foreground/80 text-background shadow-[0_4px_14px_-4px_var(--color-muted-foreground)] hover:brightness-110" aria-label="Editar aplicativo" title="Editar aplicativo" onClick={() => void prepare(() => { setEditing(c); setOpen(true); })}><Pencil className="h-3.5 w-3.5" /></Button>
+                            <Button disabled={preparing} size="icon" className="h-8 w-8 rounded-lg bg-linear-to-br from-destructive to-destructive/80 text-destructive-foreground shadow-[0_4px_14px_-4px_var(--color-destructive)] hover:brightness-110" aria-label={`Excluir ${app.name}`} title={`Excluir ${app.name}`} onClick={() => void prepare(() => setToDelete(c))}><Trash2 className="h-3.5 w-3.5" /></Button>
                             </div>
                           </div>
                           {c.notes && <p className="mt-1.5 w-fit max-w-full whitespace-pre-wrap break-words rounded-md bg-muted px-2 py-0.5 text-xs font-semibold text-primary [overflow-wrap:anywhere]">{c.notes}</p>}
