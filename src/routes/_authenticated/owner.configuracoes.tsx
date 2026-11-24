@@ -34,16 +34,16 @@ function Page() {
         <Link to="/owner/apps" className="text-sm font-semibold text-primary underline">Gerenciar catálogo e preços</Link>
       </Card>
       <NtfyCard configured={data.ntfy} />
+      <Card title="Recursos do app e painéis" icon={SlidersHorizontal}>
+        <p className="text-sm">Liberar ou bloquear áreas (Troca de DNS, Migração, Painéis…) para todos ou por usuário.</p>
+        <Link to="/master" className="text-sm font-semibold text-primary underline">Abrir controle de recursos</Link>
+      </Card>
       </div>
       <div className="min-w-0 space-y-4">
       <Card title="Créditos para Masters" icon={Percent}>
         <CreditPricingEditor pricing={data.creditPricing} />
       </Card>
       <GerenciaTokenCard status={data.gerencia} />
-      <Card title="Recursos do app e painéis" icon={SlidersHorizontal}>
-        <p className="text-sm">Liberar ou bloquear áreas (Troca de DNS, Migração, Painéis…) para todos ou por usuário.</p>
-        <Link to="/master" className="text-sm font-semibold text-primary underline">Abrir controle de recursos</Link>
-      </Card>
       </div>
     </div>
   </div>;
