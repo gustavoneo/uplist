@@ -1149,3 +1149,23 @@
 .trial-panel-chip[aria-pressed="true"], .trial-server-chip[aria-pressed="true"] { filter: none; transform: none; background: linear-gradient(135deg, color-mix(in oklab, var(--chip) 85%, white), var(--chip)); }
 .trial-panel-chip:active, .trial-server-chip:active { transform: none; }
 .trial-panel-chip .trial-panel-muted, .trial-server-chip .trial-server-count { color: var(--chip-ink); opacity: 1; font-weight: 600; }
+
+/* Gerar Teste chips follow the system palette (card surface + soft-blue primary accent), no per-item rainbow hues.
+   :not(#x) raises specificity above the older hue/theme rules above. */
+:root:not(#x) :is(.trial-panel-chip, .trial-server-chip):not(#x) {
+  --chip: var(--primary); --chip-ink: var(--foreground);
+  background: var(--card); color: var(--foreground);
+  border: 1px solid var(--border); border-left: 3px solid color-mix(in oklab, var(--primary) 55%, var(--border));
+  box-shadow: 0 1px 2px color-mix(in oklab, black 8%, transparent);
+}
+:root:not(#x) :is(.trial-panel-chip, .trial-server-chip):not(#x):hover {
+  background: color-mix(in oklab, var(--primary) 8%, var(--card)); border-color: color-mix(in oklab, var(--primary) 45%, var(--border)); border-left-color: var(--primary); color: var(--foreground);
+}
+:root:not(#x) :is(.trial-panel-chip, .trial-server-chip):not(#x)[aria-pressed="true"] {
+  background: color-mix(in oklab, var(--primary) 14%, var(--card)); border-color: var(--primary); color: var(--foreground);
+  box-shadow: 0 0 0 1px var(--primary), 0 6px 16px -8px color-mix(in oklab, var(--primary) 60%, transparent);
+}
+:root:not(#x) :is(.trial-panel-chip .trial-panel-muted, .trial-server-chip .trial-server-count):not(#x) { color: var(--muted-foreground); }
+:root:not(#x) .trial-server-chip[aria-pressed="true"] svg.trial-server-count:not(#x) { color: var(--primary); }
+:root:not(#x) .trial-panel-chip .trial-panel-icon:not(#x) { background: color-mix(in oklab, var(--primary) 15%, transparent); color: var(--primary); }
+:root:not(#x) .trial-panel-chip .trial-panel-check:not(#x) { color: var(--primary); border-color: color-mix(in oklab, var(--primary) 40%, var(--border)); }

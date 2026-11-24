@@ -26,7 +26,7 @@ describe("server list arrival", () => {
     expect(animate).toHaveBeenCalledTimes(31);
     const delays = animate.mock.calls.map((call) => (call as unknown as [Keyframe[], KeyframeAnimationOptions])[1].delay ?? 0);
     expect(delays[0]).toBe(650);
-    expect(delays[30]).toBe(2250);
+    expect(delays[30]).toBe(4850);
     expect(delays.every((delay, index) => index === 0 || delay > (delays[index - 1] ?? 0))).toBe(true);
     grid.rerender(<Grid revision={1} ready count={3} />);
     expect(animate).toHaveBeenCalledTimes(31);
