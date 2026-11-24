@@ -526,6 +526,20 @@
       "when": 1795465489150,
       "tag": "0074_migration",
       "breakpoints": true
+    },
+    {
+      "idx": 75,
+      "version": "7",
+      "when": 1795530854257,
+      "tag": "0075_announcement_images",
+      "breakpoints": true
+    },
+    {
+      "idx": 76,
+      "version": "7",
+      "when": 1795530870101,
+      "tag": "0076_announcement_images_read",
+      "breakpoints": true
     }
   ]
 }

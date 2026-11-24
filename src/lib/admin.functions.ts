@@ -24,7 +24,7 @@ export const getMasterDashboard = createServerFn({ method: "GET" }).middleware([
     supabaseAdmin.from("customers").select("id", { count: "exact", head: true }),
     supabaseAdmin.from("devices").select("id", { count: "exact", head: true }),
     supabaseAdmin.from("playlists").select("id", { count: "exact", head: true }),
-    context.supabase.from("admin_announcements").select("id,title,body,published,created_at,updated_at").order("created_at", { ascending: false }).limit(200),
+    context.supabase.from("admin_announcements").select("id,title,body,image_url,published,created_at,updated_at").order("created_at", { ascending: false }).limit(200),
     context.supabase.from("admin_area_settings").select("area,enabled"),
     context.supabase.from("admin_audit").select("id,actor_id,action,resource,resource_id,created_at").order("created_at", { ascending: false }).limit(100),
     context.supabase.from("admin_user_features").select("user_id,area,enabled"),
@@ -54,7 +54,7 @@ export const saveOfficeBridge = createServerFn({ method: "POST" }).middleware([r
 export const saveAnnouncement = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => announcementInput.parse(input)).handler(async ({ context, data }) => {
   const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
   assertMaster(role.data, role.error);
-  const payload = { title: data.title, body: data.body, published: data.published };
+  const payload = { title: data.title, body: data.body, published: data.published, ...(data.imagePath !== undefined ? { image_url: data.imagePath } : {}) };
   const result = data.id
     ? await context.supabase.from("admin_announcements").update(payload).eq("id", data.id).select("id").single()
     : await context.supabase.from("admin_announcements").insert({ ...payload, created_by: context.userId }).select("id").single();
@@ -81,9 +81,13 @@ export const saveAreaSetting = createServerFn({ method: "POST" }).middleware([re
 });
 
 export const getPublishedAnnouncements = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  const result = await context.supabase.from("admin_announcements").select("id,title,body,created_at").eq("published", true).order("created_at", { ascending: false }).limit(50);
+  const result = await context.supabase.from("admin_announcements").select("id,title,body,image_url,created_at").eq("published", true).order("created_at", { ascending: false }).limit(50);
   if (result.error) throw new Error("Não foi possível carregar os comunicados.");
-  return result.data ?? [];
+  const rows = result.data ?? [];
+  const paths = rows.map((r) => r.image_url).filter((p): p is string => !!p);
+  const signed = paths.length ? await context.supabase.storage.from("announcement-images").createSignedUrls(paths, 60 * 60 * 6) : { data: [] };
+  const urls = new Map((signed.data ?? []).map((s) => [s.path, s.signedUrl]));
+  return rows.map(({ image_url, ...r }) => ({ ...r, imageUrl: image_url ? urls.get(image_url) ?? null : null }));
 });
 
 export const savePanelTypeSetting = createServerFn({ method: "POST" })

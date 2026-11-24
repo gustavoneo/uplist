@@ -1,0 +1,1 @@
+CREATE POLICY "Signed-in users read announcement images" ON storage.objects FOR SELECT TO authenticated USING (bucket_id = 'announcement-images');

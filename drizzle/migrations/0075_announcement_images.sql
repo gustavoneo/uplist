@@ -1,0 +1,3 @@
+ALTER TABLE public.admin_announcements ADD COLUMN IF NOT EXISTS image_url text;
+CREATE POLICY "Owner uploads announcement images" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id = 'announcement-images' AND public.is_uplist_owner());
+CREATE POLICY "Owner deletes announcement images" ON storage.objects FOR DELETE TO authenticated USING (bucket_id = 'announcement-images' AND public.is_uplist_owner());

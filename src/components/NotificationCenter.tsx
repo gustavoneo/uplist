@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover";
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 
-type Item = { id: string; kind: "notice" | "signup"; title: string; body: string; at: string | null };
+type Item = { id: string; kind: "notice" | "signup"; title: string; body: string; at: string | null; imageUrl?: string | null };
 type Ctx = { items: Item[]; unread: number; isRead: (id: string) => boolean; markRead: (ids: string[]) => void; remove: (ids: string[]) => void; openNotice: (id: string) => void };
 const NotificationContext = createContext<Ctx | null>(null);
 
@@ -29,7 +29,7 @@ export function NotificationProvider({ userId, children }: { userId: string; chi
   const read = Array.isArray(readList) ? readList : [];
   const deleted = Array.isArray(deletedList) ? deletedList : [];
   const items = useMemo<Item[]>(() => [
-    ...(notices.data ?? []).map((n) => ({ id: n.id, kind: "notice" as const, title: n.title, body: n.body, at: (n as { created_at?: string }).created_at ?? null })),
+    ...(notices.data ?? []).map((n) => ({ id: n.id, kind: "notice" as const, title: n.title, body: n.body, imageUrl: (n as { imageUrl?: string | null }).imageUrl ?? null, at: (n as { created_at?: string }).created_at ?? null })),
     ...(signups.data ?? []).map((s) => ({ id: signupId(s.id), kind: "signup" as const, title: "Novo cadastro", body: [s.name, s.email !== s.name ? s.email : null, s.phone].filter(Boolean).join(" · "), at: s.created_at })),
   ].filter((i) => !deleted.includes(i.id)).sort((a, b) => (b.at ?? "").localeCompare(a.at ?? "")), [notices.data, signups.data, deleted]);
   const ready = readReady && deletedReady;
@@ -53,6 +53,7 @@ export function NotificationProvider({ userId, children }: { userId: string; chi
               <DialogTitle className="break-words text-center">{popup.title}</DialogTitle>
               <DialogDescription className="text-center text-xs">{!viewed && pending.length > 1 ? `Comunicado · mais ${pending.length - 1} não lido(s)` : "Comunicado"}</DialogDescription>
             </DialogHeader>
+            {popup.imageUrl && <img src={popup.imageUrl} alt={popup.title} className="max-h-[55vh] w-full rounded-lg border object-contain" />}
             <p className="max-h-[50vh] overflow-y-auto whitespace-pre-wrap break-words text-sm leading-relaxed">{popup.body}</p>
             <DialogFooter className="gap-2 sm:gap-2">
               <Button type="button" variant="outline" onClick={close}>Fechar</Button>

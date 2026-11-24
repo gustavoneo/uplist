@@ -184,6 +184,7 @@ export type Database = {
           created_at: string
           created_by: string
           id: string
+          image_url: string | null
           published: boolean
           title: string
           updated_at: string
@@ -193,6 +194,7 @@ export type Database = {
           created_at?: string
           created_by?: string
           id?: string
+          image_url?: string | null
           published?: boolean
           title: string
           updated_at?: string
@@ -202,6 +204,7 @@ export type Database = {
           created_at?: string
           created_by?: string
           id?: string
+          image_url?: string | null
           published?: boolean
           title?: string
           updated_at?: string

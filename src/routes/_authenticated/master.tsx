@@ -39,6 +39,7 @@ import {
 import { OwnerOverview } from "@/components/OwnerOverview";
 import { ownerSearchSchema, type OwnerSection } from "@/lib/owner-navigation";
 import { Stat } from "@/components/ResellerUI";
+import { AnnouncementImageField } from "@/components/AnnouncementImageField";
 import { PANEL_CATALOG, panelTypeEnabled, panelTypeSettingInput } from "@/lib/panels";
 
 import {
@@ -93,6 +94,7 @@ function MasterPage() {
     id?: string;
     title: string;
     body: string;
+    imagePath?: string | null;
     published: boolean;
   } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -291,6 +293,7 @@ function MasterPage() {
                 value={edit.body}
                 onChange={(e) => setEdit({ ...edit, body: e.target.value })}
               />
+              <AnnouncementImageField value={edit.imagePath ?? null} disabled={busy} onChange={(imagePath) => setEdit({ ...edit, imagePath })} />
               <label className="flex items-center gap-3 text-sm">
                 <Switch
                   checked={edit.published}
@@ -364,6 +367,7 @@ function MasterPage() {
                       id: notice.id,
                       title: notice.title,
                       body: notice.body,
+                      imagePath: (notice as { image_url?: string | null }).image_url ?? null,
                       published: notice.published,
                     })
                   }

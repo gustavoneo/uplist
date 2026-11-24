@@ -17,7 +17,7 @@ export const ADMIN_AREAS = [
 /** Areas that stay blocked until the Owner releases them globally or per account. */
 export const DEFAULT_OFF_AREAS: readonly string[] = ["migracao", "painel-x3", "loja-apps"];
 
-export const announcementInput = z.object({ id: z.string().uuid().optional(), title: z.string().trim().min(1).max(120), body: z.string().trim().min(1).max(4000), published: z.boolean() }).strict();
+export const announcementInput = z.object({ id: z.string().uuid().optional(), title: z.string().trim().min(1).max(120), body: z.string().trim().min(1).max(4000), imagePath: z.string().regex(/^[a-z0-9-]+\.(png|jpe?g|webp|gif)$/).nullable().optional(), published: z.boolean() }).strict();
 export const areaInput = z.object({ area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao", "paineis", "loja-apps"]), enabled: z.boolean() }).strict();
 export const userFeatureInput = z.object({ userId: z.string().uuid(), area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao", "paineis", "loja-apps"]), enabled: z.boolean().nullable() }).strict();
 export const featureVisitInput = z.object({ area: z.enum(["clientes", "playlists", "troca-dns", "dns-propria", "m3u", "manual-apps", "backups", "personalizacao", "painel-x3", "migracao", "paineis", "loja-apps"]) }).strict();
