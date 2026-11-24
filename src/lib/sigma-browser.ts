@@ -107,6 +107,11 @@ function byCustomerName<T extends { name?: string }>(rows: T[], search: string):
   const term = foldText(search);
   return term ? rows.filter((row) => foldText(row.name ?? "").includes(term)) : [];
 }
+/** True when the panel really applied the search: every row matches the typed username or name. Some Sigma servers ignore the filter and return everyone. */
+function panelFiltered(rows: { username: string; name?: string }[], search: string) {
+  const term = search.trim().toLowerCase(), folded = foldText(search);
+  return rows.length > 0 && rows.every((row) => row.username.toLowerCase().includes(term) || foldText(row.name ?? "").includes(folded));
+}
 /** Read-only fallback for panels whose username filter returns nothing: scan the unfiltered list (bounded) and match locally, exact first. */
 async function scanByUsername(origin: string, token: string, username: string, serverId: string) {
   const term = username.trim().toLowerCase();
@@ -128,9 +133,9 @@ export const sigmaServerChange = {
   /** Username searches fall back to a local scan when the panel filter returns an empty first page. */
   customers: async (origin: string, token: string, page: number, username: string, serverId: string) => {
     const result = await filteredCustomers(origin, token, page, username, serverId);
-    if (!username.trim() || page !== 1 || result.customers.length) return result;
+    if (!username.trim() || page !== 1 || panelFiltered(result.customers, username)) return result;
     const scan = await scanByUsername(origin, token, username, serverId);
-    return { customers: scan.customers, lastPage: 1 };
+    return scan.customers.length || !result.customers.length ? { customers: scan.customers, lastPage: 1 } : result;
   },
   move: async (origin: string, token: string, customer: X3Customer, serverId: string, packageId: string, servers: X3Server[]) => {
     if (!canMoveCustomer(customer, serverId, packageId, servers)) throw new Error("Este cliente não tem outro destino disponível.");
@@ -227,7 +232,7 @@ export async function readSigma(origin: string, token: string, page: number, sea
     return { customers: matches.slice((page - 1) * PANEL_PAGE_SIZE, page * PANEL_PAGE_SIZE), total: matches.length, page, pages: Math.max(1, Math.ceil(matches.length / PANEL_PAGE_SIZE)) };
   }
   const directory = await readSigmaPage(origin, token, input.page, input.search);
-  if (!input.search.trim() || input.page !== 1 || directory.customers.length) return directory;
+  if (!input.search.trim() || input.page !== 1 || panelFiltered(directory.customers, input.search)) return directory;
   // Some panels' username filter returns nothing for existing customers: scan unfiltered pages (read-only) and match locally.
   const term = input.search.trim().toLowerCase();
   const all: PanelCustomer[] = [];
@@ -239,6 +244,7 @@ export async function readSigma(origin: string, token: string, page: number, sea
   const exact = all.filter((row) => row.username.trim().toLowerCase() === term);
   const partial = exact.length ? exact : all.filter((row) => row.username.toLowerCase().includes(term));
   const found = partial.length ? partial : byCustomerName(all, input.search);
+  if (!found.length && directory.customers.length) return directory;
   return { customers: found.slice(0, PANEL_PAGE_SIZE), total: found.length, page: 1, pages: 1 };
 }
 
@@ -289,8 +295,9 @@ export const sigmaRenew = {
   /** Read-only lookup: the panel's username filter first, then the shared local scan. */
   find: async (origin: string, token: string, username: string): Promise<RenewSearch> => {
     const filtered = await filteredCustomers(origin, token, 1, username.trim(), "");
-    if (filtered.customers.length) return { customers: filtered.customers, scanned: filtered.customers.length, total: filtered.customers.length };
+    if (panelFiltered(filtered.customers, username)) return { customers: filtered.customers, scanned: filtered.customers.length, total: filtered.customers.length };
     const scan = await scanByUsername(origin, token, username, "");
+    if (!scan.customers.length && filtered.customers.length) return { customers: filtered.customers, scanned: scan.scanned, total: scan.scanned };
     return { customers: scan.customers, scanned: scan.scanned, total: scan.scanned };
   },
   customer: async (origin: string, token: string, customerId: string) =>

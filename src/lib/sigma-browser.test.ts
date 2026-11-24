@@ -272,3 +272,25 @@ it("Painéis and server-change searches also find a customer by name", async () 
   vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(json({ data: [], meta: { total: 0, last_page: 1 } })).mockResolvedValueOnce(json({ data: rows, meta: { total: 2, last_page: 1 } })));
   expect((await readSigma("https://painelslimplus.com", "synthetic", 1, "ana lúcia")).customers.map((c) => c.id)).toEqual(["b"]);
 });
+
+it("Sigma servers that ignore the search filter still find the customer on later pages (Vellaris/SlimPlus)", async () => {
+  const page1 = Array.from({ length: 3 }, (_, i) => ({ id: `p${i}`, username: `10${i}`, name: `Outro ${i}` }));
+  const page2 = [{ id: "b", username: "742426956", name: "Ana Lúcia" }];
+  const ignoring = () => vi.fn()
+    .mockResolvedValueOnce(json({ data: page1, meta: { total: 4, last_page: 2 } }))
+    .mockResolvedValueOnce(json({ data: page1, meta: { total: 4, last_page: 2 } }))
+    .mockResolvedValueOnce(json({ data: page2, meta: { total: 4, last_page: 2 } }));
+  vi.stubGlobal("fetch", ignoring());
+  expect((await sigmaRenew.find("https://painelvellaris.top", "synthetic", "ana lucia")).customers.map((c) => c.id)).toEqual(["b"]);
+  vi.stubGlobal("fetch", ignoring());
+  expect((await sigmaServerChange.customers("https://painelvellaris.top", "synthetic", 1, "742426956", "")).customers.map((c) => c.id)).toEqual(["b"]);
+  vi.stubGlobal("fetch", ignoring());
+  expect((await readSigma("https://painelvellaris.top", "synthetic", 1, "Ana Lúcia")).customers.map((c) => c.id)).toEqual(["b"]);
+});
+
+it("keeps the panel's own results when it filters correctly, without scanning", async () => {
+  const fetcher = vi.fn().mockResolvedValueOnce(json({ data: [{ id: "b", username: "742426956", name: "Ana" }], meta: { last_page: 1 } }));
+  vi.stubGlobal("fetch", fetcher);
+  expect((await sigmaRenew.find("https://painelx3.digital", "synthetic", "742426956")).customers.map((c) => c.id)).toEqual(["b"]);
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
