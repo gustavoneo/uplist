@@ -1,3 +1,8 @@
+# Partner app trial codes
+- [x] Reproduce numbered field hints being parsed as `(Campo`; fix shared parsing to retain Aurex/00460 and credential-only apps, normalize saved blocks on display without writing old records, and share clean per-app copying/WhatsApp formatting.
+- [x] Read generator result/history/copy/WhatsApp, embedded playlist generation, quick-panel generation, shared Sigma template read and non-Sigma parsers; only the dedicated generator displays partner codes. All 41 parser regressions pass.
+- [ ] Verify live generated partner-app results — blocked: requester has no matching app auth account and no authorized connected-panel session; no test line or customer data changed.
+
 # Owner single-workspace presentation
 - [x] Sweep all Owner entry/section shortcuts by reading settings, shared desktop/mobile navigation, overview actions, route selection, individual controls, general app entry, resale return and legacy redirect; no additional wrong section destinations found. Authenticated check remains blocked by missing matching requester account. Inventory: .lovable/reviews/owner-shortcut-sweep.md.
 - [x] Fix “Abrir controle de recursos” to select the app settings section instead of the default Owner overview; authorization and feature writes unchanged.

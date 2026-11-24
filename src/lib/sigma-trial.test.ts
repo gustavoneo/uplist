@@ -52,13 +52,27 @@ describe("sigma trial", () => {
 });
 
 describe("partner apps", () => {
+  it("reads real codes after numbered field hints and preserves leading zeros", async () => {
+    const { parsePartnerApps } = await import("./sigma-trial");
+    const blocks = ["RX PURPLE", "MAX PRO", "IBO Smarters"].map((name, i) => `⚫ ${name}\n├─ Código (Campo 1): ${i === 2 ? "00460" : "Aurex"}\n├─ Usuário (Campo 2): 269326482\n╰─ Senha (Campo 3): 973166196`).join("\n\n");
+    expect(parsePartnerApps(blocks).map((app) => [app.name, app.code])).toEqual([["RX PURPLE", "Aurex"], ["MAX PRO", "Aurex"], ["IBO Smarters", "00460"]]);
+  });
+  it("includes partner players that need credentials but no code", async () => {
+    const { parsePartnerApps } = await import("./sigma-trial");
+    const text = "⚫ AUREX PLAY 2.0 (TV ROKU)\n├─ Usuário (Campo 2): 269326482\n╰─ Senha (Campo 3): 973166196\n\n⚫ Aurex Player (Play Store)\n├─ Usuário (Campo 2): 269326482\n├─ Senha (Campo 3): 973166196\n╰─ Link Play Store: https://play.google.com/store/apps/details?id=com.aurexplay.br4pks";
+    expect(parsePartnerApps(text).map((app) => [app.name, app.code])).toEqual([["AUREX PLAY 2.0 (TV ROKU)", ""], ["Aurex Player (Play Store)", ""]]);
+  });
+  it("recovers the correct code from an existing saved raw block", async () => {
+    const { normalizePartnerApps } = await import("./sigma-trial");
+    expect(normalizePartnerApps([{ name: "IBO Smarters", code: "(Campo", text: "⚫ IBO Smarters\n├─ Código (Campo 1): 00460\n├─ Usuário (Campo 2): u\n╰─ Senha (Campo 3): p" }])[0]?.code).toBe("00460");
+  });
   it("extracts app code from filled template and ignores downloader codes", async () => {
     const { fillTemplate, parsePartnerApps } = await import("./sigma-trial");
     const tpl = "📲 APPS\n\n⚫️ BOLT\n├─ Código: x37\n├─ Usuário: {username}\n╰─ Senha: {password}\n\n🤖 X3 PLAYER\n├─ Código Downloader: 7640258\n╰─ Link: https://a\n\n⚫️Classe Player:\n├─ Código br99\n╰─ ok";
     const filled = fillTemplate(tpl, { username: "u1", password: "p1", m3u: "", dns: "", expiresAt: "", server: "", pkg: "" });
     const apps = parsePartnerApps(filled);
     expect(apps.map((a) => [a.name, a.code])).toEqual([["BOLT", "x37"], ["Classe Player", "br99"]]);
-    expect(apps[0]!.text).toContain("Usuário: u1");
+    expect(apps[0]?.text).toContain("Usuário: u1");
   });
 });
 

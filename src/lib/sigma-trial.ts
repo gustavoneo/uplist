@@ -105,21 +105,43 @@ export function fillTemplate(template: string, r: TrialResult & { connections?: 
 }
 
 const boxLine = /^\s*[├│╰╭└┣┗|]/;
-/** Extracts partner-app blocks (header line + tree lines with a "Código") from the filled template. */
+/** Reads values after the field label, never treating a panel's (Campo N) hint as data. */
+function partnerField(line: string, label: string): string {
+  const match = line.match(new RegExp(`${label}(?:\\s*\\(\\s*Campo\\s+\\d+\\s*\\))?(?:\\s*:\\s*|\\s+)(.+)$`, "i"));
+  return match?.[1]?.trim().replace(/^\*+|\*+$/g, "").trim() ?? "";
+}
+
+/** Extracts app codes and credential-only partner blocks, excluding downloader tools. */
 export function parsePartnerApps(text: string): PartnerApp[] {
   const lines = text.split(/\r?\n/), apps: PartnerApp[] = [];
   for (let i = 0; i < lines.length; i++) {
-    const head = lines[i]!.trim();
+    const head = (lines[i] ?? "").trim();
     if (!head || boxLine.test(head) || /^[━─=]+$/.test(head) || !boxLine.test(lines[i + 1] ?? "")) continue;
     const body: string[] = [];
     let j = i + 1;
-    while (j < lines.length && (boxLine.test(lines[j]!) || (lines[j]!.trim() && /^https?:/.test(lines[j]!.trim())))) body.push(lines[j++]!);
+    while (j < lines.length) {
+      const line = lines[j] ?? "";
+      if (!boxLine.test(line) && !/^https?:/.test(line.trim())) break;
+      body.push(line); j++;
+    }
     const codeLine = body.find((l) => /c[oó]digo/i.test(l) && !/downloader|ntdown|nt down/i.test(l));
-    const code = codeLine?.match(/c[oó]digo[^:\n]*?(?::|\s)\s*\*?\s*([^\s*,)]+)/i)?.[1] ?? "";
-    if (code) apps.push({ name: head.replace(/^[^\p{L}\p{N}]+/u, "").replace(/[:*]+$/, "").trim() || head, code, text: [head, ...body].join("\n") });
+    const code = codeLine ? partnerField(codeLine, "c[oó]digo") : "";
+    const hasCredentials = body.some((l) => partnerField(l, "usu[aá]rio")) && body.some((l) => partnerField(l, "senha"));
+    if (code || hasCredentials) apps.push({ name: head.replace(/^[^\p{L}\p{N}]+/u, "").replace(/[:*]+$/, "").trim() || head, code, text: [head, ...body].join("\n") });
     i = j - 1;
   }
   return apps;
+}
+
+/** One clean message for individual app copying and the complete WhatsApp test message. */
+export function partnerAppMessage(app: PartnerApp, credentials: Pick<TrialResult, "username" | "password">): string {
+  const icon = /RX PURPLE/i.test(app.name) ? "🟣" : /MAX PRO/i.test(app.name) ? "🔵" : /IBO SMARTERS/i.test(app.name) ? "📺" : /ROKU/i.test(app.name) ? "🟢" : /PLAY STORE/i.test(app.name) ? "🍿" : "📲";
+  return [`${icon} ${app.name}`, ...(app.code ? [`🔑 Código: ${app.code}`] : []), `👤 Usuário: ${credentials.username}`, `🔒 Senha: ${credentials.password}`].join("\n");
+}
+
+/** Reparse saved raw panel blocks so historical results also recover the actual app code. */
+export function normalizePartnerApps(apps: PartnerApp[]): PartnerApp[] {
+  return apps.map((app) => parsePartnerApps(app.text)[0] ?? app);
 }
 
 /** Picks the Portuguese filled template from GET /customers/{id}/playlist (falls back to any real one). */

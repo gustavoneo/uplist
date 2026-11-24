@@ -9,7 +9,7 @@ import { areaAvailable } from "@/lib/admin";
 import { getPanelConnection, prepareSigmaServerChange } from "@/lib/panels.functions";
 import { panelCanTrySigma } from "@/lib/panels";
 import { sigmaTrial } from "@/lib/sigma-browser";
-import { fillTemplate, parsePartnerApps, partnerSection, trialMessage, trialServerName, type PartnerApp, type TrialResult, type TrialServer } from "@/lib/sigma-trial";
+import { fillTemplate, normalizePartnerApps, partnerAppMessage, parsePartnerApps, partnerSection, trialMessage, trialServerName, type PartnerApp, type TrialResult, type TrialServer } from "@/lib/sigma-trial";
 import { usePanelSessions } from "@/components/PanelSessions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -125,8 +125,8 @@ function GenerateTrial() {
   const phone = (result?.whatsapp ?? "").replace(/\D/g, "");
   const copy = (text: string, label: string) => navigator.clipboard.writeText(text).then(() => toast.success(`${label} copiado`), () => toast.error("Não foi possível copiar"));
 
-  const apps = result?.apps ?? [];
-  const fullMessage = apps.length ? `${message}\n\n📲 Apps parceiros:\n${apps.map((a) => `• ${a.name} — Código: ${a.code}`).join("\n")}` : message;
+  const apps = normalizePartnerApps(result?.apps ?? []);
+  const fullMessage = apps.length && result ? `${message}\n\n📲 Apps parceiros:\n\n${apps.map((a) => partnerAppMessage(a, result)).join("\n\n")}\n\n━━━━━━━━━━━━━━━━━━\n\n💡 DICA: Confira atentamente os dados antes de realizar o acesso.\n\n✅ Tudo pronto! Escolha seu aplicativo e aproveite!` : message;
   const resetResult = () => setResult(null);
   const sigmaPanelOf = (h: TrialEntry) => panels.find((p) => p.engine === "sigma" && (h.panelId ? p.id === h.panelId : p.name === h.panel));
   const renewPanel = renewing ? panels.find((p) => p.id === renewing.panelId) : undefined;
@@ -292,13 +292,13 @@ function GenerateTrial() {
               {apps.map((a, i) => <div key={i} className="min-w-0 space-y-2 rounded-xl border border-l-4 border-l-primary bg-card p-3 shadow-sm">
                 <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">
                   <p className="truncate font-semibold text-primary">{a.name}</p>
-                  <Button size="sm" variant="outline" onClick={() => copy(`${a.name}\nCódigo: ${a.code}\nUsuário: ${result.username}\nSenha: ${result.password}`, a.name)}><Copy className="size-3.5" />Copiar</Button>
+                  <Button size="sm" variant="outline" onClick={() => copy(partnerAppMessage(a, result), a.name)}><Copy className="size-3.5" />Copiar</Button>
                 </div>
                 <dl className="space-y-1 rounded-md bg-muted/50 p-2 font-mono text-sm">
-                  {([["Código", a.code], ["Usuário", result.username], ["Senha", result.password]] as const).map(([k, v]) => <div key={k} className="flex min-w-0 items-center gap-2">
+                  {([["Código", a.code], ["Usuário", result.username], ["Senha", result.password]] as const).filter(([, v]) => v).map(([k, v]) => <div key={k} className="flex min-w-0 items-center gap-2">
                     <dt className="w-16 shrink-0 font-sans text-xs text-muted-foreground">{k}</dt>
                     <dd className="min-w-0 flex-1 truncate">{v}</dd>
-                    <button type="button" className="shrink-0 text-muted-foreground hover:text-primary" aria-label={`Copiar ${k} do ${a.name}`} onClick={() => copy(v, k)}><Copy className="size-3.5" /></button>
+                    <Button type="button" size="icon" variant="ghost" className="size-6 shrink-0 text-muted-foreground hover:text-primary" aria-label={`Copiar ${k} do ${a.name}`} onClick={() => copy(v, k)}><Copy className="size-3.5" /></Button>
                   </div>)}
                 </dl>
               </div>)}
