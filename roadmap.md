@@ -1,4 +1,6 @@
 # Owner single-workspace presentation
+- [x] Unify nine Owner options in one collapsible/mobile menu with URL-backed sections; redesign overview with access evolution, top-five function distribution, active-account directory and attention actions. Advanced filtered analytics remain separate; no data/permission/payment changes. 26 regressions pass, preview build OK; populated isolated 320/390/1280 light/dark chart/period/menu/action checks pass, screenshots inspected.
+- [ ] Verify actual signed-in Owner navigation and populated dashboard — blocked: self-session cannot be minted because requester has no matching app account; no admission bypass or real writes performed.
 - [x] Remove the customer app rail around Owner management; keep subscribers/apps/settings navigation, notices, appearance, sign-out and links to the separate resale network and UpLIST. Preserve data, authorization and operations.
 - [x] Preview build OK and three shared indicator/permission tests pass; isolated Owner layout checked at 320/390/1280 in both themes. Actual Owner entry redirects to auth: requester has no matching account. Existing Owner resale suite cannot load because its server-function mock lacks createMiddleware; no live records changed.
 

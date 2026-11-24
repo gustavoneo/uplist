@@ -123,23 +123,18 @@ export function AppShell({ children, email, access, license = null }: { children
 
   if (master && (pathname === "/rede-revenda" || pathname.startsWith("/rede-revenda/"))) return <ResaleNetworkShell email={email} onSignOut={signOut}>{children}</ResaleNetworkShell>;
 
+  const ownerBrand = (mini: boolean) => <div className="flex min-w-0 items-center gap-3 py-3"><img src={iconAsset.url} alt="UpLIST" className="h-10 w-10 shrink-0 object-contain" />{!mini && <div className="min-w-0"><strong className="text-lg font-bold">UpLIST</strong><p className="owner-eyebrow mt-0.5">Área do Owner</p></div>}</div>;
+  const ownerFooter = (mini: boolean) => <div className="space-y-3 border-t pt-4"><Button asChild variant="ghost" className={`owner-nav-item w-full ${mini ? "px-0" : "justify-start"}`}><Link to="/clientes" title="Abrir UpLIST" aria-label="Abrir UpLIST"><ExternalLink className="h-4 w-4 shrink-0" />{!mini && "Abrir UpLIST"}</Link></Button>{!mini && <div className="px-3"><p className="text-xs font-semibold">Administrador Owner</p><p className="mt-1 truncate text-xs text-muted-foreground" title={email}>{email}</p></div>}<div className="flex flex-wrap justify-center gap-1"><Button variant="ghost" size="icon" onClick={toggle} aria-label={dark ? "Modo claro" : "Modo escuro"} title={dark ? "Modo claro" : "Modo escuro"}>{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</Button><NotificationBell /><Button variant="ghost" size="icon" onClick={signOut} aria-label="Sair" title="Sair"><LogOut className="h-4 w-4" /></Button></div></div>;
   if (master && OWNER_PATHS.includes(pathname)) return (
-    <div className="dashboard-workspace master-refresh owner-management min-h-screen min-w-0">
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b pb-4">
-        <div className="flex min-w-0 items-center gap-2">
-          <img src={iconAsset.url} alt="UpLIST" className="h-9 w-9 shrink-0 object-contain" />
-          <div className="min-w-0"><p className="text-sm font-bold">Área do Owner</p><p className="max-w-64 truncate text-xs text-muted-foreground" title={email}>{email}</p></div>
-        </div>
-        <div className="flex flex-wrap items-center gap-1">
-          <Button asChild variant="outline" size="sm"><Link to="/rede-revenda"><Users className="h-4 w-4" />Rede de revenda</Link></Button>
-          <Button asChild variant="outline" size="sm"><Link to="/clientes"><ExternalLink className="h-4 w-4" />Abrir UpLIST</Link></Button>
-          <Button variant="ghost" size="icon" onClick={toggle} aria-label={dark ? "Modo claro" : "Modo escuro"} title={dark ? "Modo claro" : "Modo escuro"}>{dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}</Button>
-          <NotificationBell />
-          <Button variant="ghost" size="icon" onClick={signOut} aria-label="Sair" title="Sair"><LogOut className="h-4 w-4" /></Button>
-        </div>
+    <div className={`dashboard-workspace master-refresh owner-management ${collapsed ? "owner-management-mini" : ""}`}>
+      <aside className="owner-sidebar hidden md:flex">{ownerBrand(collapsed)}<OwnerTabs collapsed={collapsed} />{ownerFooter(collapsed)}</aside>
+      <div className="min-w-0">
+        <header className="owner-topbar grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
+          <div className="flex min-w-0 items-center gap-3"><Button variant="ghost" size="icon" className="hidden shrink-0 md:inline-flex" onClick={toggleCollapse} title={collapsed ? "Expandir menu" : "Recolher menu"} aria-label={collapsed ? "Expandir menu" : "Recolher menu"}>{collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}</Button><Button variant="ghost" size="icon" className="shrink-0 md:hidden" onClick={() => setOpen(true)} aria-label="Abrir menu Owner"><Menu className="h-4 w-4" /></Button><span className="truncate text-xs text-muted-foreground">Central de administração</span></div><span className="owner-access-label text-xs font-semibold"><span className="inline-block h-1.5 w-1.5 rounded-full bg-success" /> Acesso Owner</span>
+        </header>
+        <main className="owner-main min-w-0">{children}</main>
       </div>
-      <OwnerTabs />
-      <main className="min-w-0">{children}</main>
+      {open && <div className="fixed inset-0 z-50 md:hidden"><Button variant="ghost" className="absolute inset-0 h-full w-full rounded-none bg-scrim backdrop-blur-sm" onClick={() => setOpen(false)} aria-label="Fechar menu Owner" /><aside className="owner-sidebar relative flex h-full w-[min(280px,88vw)]"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">{ownerBrand(false)}<Button variant="ghost" size="icon" aria-label="Fechar menu" onClick={() => setOpen(false)}><X className="h-4 w-4" /></Button></div><OwnerTabs onNavigate={() => setOpen(false)} />{ownerFooter(false)}</aside></div>}
     </div>
   );
 

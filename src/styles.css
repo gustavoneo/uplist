@@ -575,10 +575,49 @@
 .dashboard-brand > img { width: 46px; height: 46px; object-fit: contain; }
 
 /* Owner management is a single workspace, not a dashboard inside the app rail. */
-.dashboard-workspace.owner-management { margin: 0; padding: 20px; }
-.owner-management > main > .dashboard-workspace { margin: 0; padding: 0; min-height: 0; background: transparent; }
+.dashboard-workspace.owner-management { margin: 0; padding: 0; min-height: 100dvh; }
+.owner-management .owner-main > .dashboard-workspace { margin: 0; padding: 0; min-height: 0; background: transparent; }
+.owner-sidebar { flex-direction: column; gap: 12px; padding: 20px 16px; border-inline-end: 1px solid var(--border); background: var(--card); }
+.owner-topbar { min-height: 64px; padding: 12px 24px; border-bottom: 1px solid var(--border); background: var(--card); }
+.owner-main { padding: 28px 32px 40px; }
+.owner-eyebrow { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted-foreground); }
+.owner-nav-item { font-size: 12px; font-weight: 600; color: var(--muted-foreground); border-radius: 6px; border: 1px solid transparent; }
+.owner-nav-item[data-selected="true"] { color: var(--primary); background: var(--dashboard-blue-soft); border-color: color-mix(in oklab, var(--primary) 20%, var(--border)); }
+.owner-nav-item[data-selected="true"]::after { content: ""; margin-inline-start: auto; width: 5px; height: 5px; border-radius: 50%; background: var(--primary); }
+.owner-management .owner-metrics .dashboard-stat { border-radius: 8px; padding: 18px; border-top: 2px solid var(--tile-blue); }
+.owner-management .owner-metrics .dashboard-stat:nth-child(2) { border-top-color: var(--tile-cyan); }
+.owner-management .owner-metrics .dashboard-stat:nth-child(3) { border-top-color: var(--tile-green); }
+.owner-management .owner-metrics .dashboard-stat:nth-child(4) { border-top-color: var(--tile-orange); }
+.owner-analysis-grid { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(250px,1fr); gap: 32px; }
+.owner-bottom-grid { display: grid; grid-template-columns: minmax(0,1.8fr) minmax(250px,1fr); gap: 32px; }
+.owner-function-ranking { border-inline-start: 1px solid var(--border); padding-inline-start: 28px; }
+.owner-evolution-chart { height: 290px; }
+.owner-chart-empty { min-height: 260px; display: grid; place-items: center; font-size: 12px; color: var(--muted-foreground); }
+.owner-ranked-function progress { height: 6px; border-radius: 3px; overflow: hidden; }
+.owner-ranked-function progress[data-tone="0"] { --dashboard-blue: var(--tile-blue); }
+.owner-ranked-function progress[data-tone="1"] { --dashboard-blue: var(--tile-green); }
+.owner-ranked-function progress[data-tone="2"] { --dashboard-blue: var(--tile-orange); }
+.owner-ranked-function progress[data-tone="3"] { --dashboard-blue: var(--tile-cyan); }
+.owner-ranked-function progress[data-tone="4"] { --dashboard-blue: var(--tile-red); }
+@media (min-width: 768px) {
+  .owner-management { display: grid; grid-template-columns: 232px minmax(0,1fr); }
+  .owner-management-mini { grid-template-columns: 76px minmax(0,1fr); }
+  .owner-management > .owner-sidebar { position: sticky; top: var(--license-banner-height,0px); height: calc(100dvh - var(--license-banner-height,0px)); }
+}
+@media (max-width: 1199px) {
+  .owner-analysis-grid, .owner-bottom-grid { grid-template-columns: minmax(0,1fr); gap: 24px; }
+  .owner-function-ranking { border-inline-start: 0; padding-inline-start: 0; border-top: 1px solid var(--border); padding-top: 24px; }
+}
 @media (max-width: 767px) {
-  .dashboard-workspace.owner-management { padding: 16px; }
+  .dashboard-workspace.owner-management { padding: 0; }
+  .owner-main { padding: 20px 16px 32px; }
+  .owner-topbar { padding: 8px 12px; }
+  .owner-access-label { font-size: 10px; }
+  .owner-management .owner-metrics .dashboard-stat { padding: 12px 10px; }
+  .owner-pulse { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 12px; }
+  .owner-pulse strong { font-size: 24px; }
+  .owner-pulse svg { display: none; }
+  .owner-evolution-chart { height: 240px; }
 }
 .dashboard-kicker { font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: 0; color: var(--muted-foreground); margin-bottom: 8px; }
 .dashboard-metrics { gap: 0; border-block: 1px solid var(--border); }

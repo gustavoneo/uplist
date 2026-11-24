@@ -1,22 +1,18 @@
-import { createFileRoute, Link } from "@tanstack/react-router";
+import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { useEffect, useRef, useState } from "react";
 import {
-  ShieldCheck,
   Users,
   Monitor,
   ListVideo,
   Megaphone,
-  Settings,
   History,
   ExternalLink,
   Pencil,
   Plus,
   Save,
   RefreshCw,
-  Handshake,
-  Store,
   Trash2,
 } from "lucide-react";
 import { toast } from "sonner";
@@ -25,7 +21,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
+import { Tabs, TabsContent } from "@/components/ui/tabs";
 import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
 import { ADMIN_AREAS, DEFAULT_OFF_AREAS } from "@/lib/admin";
 import { PendingSalesCard } from "@/components/PendingSalesAlert";
@@ -40,7 +36,8 @@ import {
   savePanelTypeSetting,
   saveOfficeBridge,
 } from "@/lib/admin.functions";
-import iconAsset from "@/assets/uplist_mark.png.asset.json";
+import { OwnerOverview } from "@/components/OwnerOverview";
+import { ownerSearchSchema, type OwnerSection } from "@/lib/owner-navigation";
 import { Stat } from "@/components/ResellerUI";
 import { PANEL_CATALOG, panelTypeEnabled, panelTypeSettingInput } from "@/lib/panels";
 
@@ -51,6 +48,7 @@ import {
 } from "@/components/DashboardDirectory";
 
 export const Route = createFileRoute("/_authenticated/master")({
+  validateSearch: ownerSearchSchema,
   head: () => ({
     meta: [
       { title: "Painel Owner — UpList" },
@@ -88,7 +86,9 @@ function MasterPage() {
   const accountsDirectory = useDashboardDirectory();
   const auditDirectory = useDashboardDirectory();
   const noticesDirectory = useDashboardDirectory();
-  const [tab, setTab] = useState("overview");
+  const { section: tab } = Route.useSearch();
+  const navigate = useNavigate();
+  const setTab = (section: OwnerSection) => { void navigate({ to: "/master", search: { section } }); };
   const [edit, setEdit] = useState<{
     id?: string;
     title: string;
@@ -154,19 +154,13 @@ function MasterPage() {
   }));
   return (
     <div className="dashboard-workspace master-refresh space-y-7">
-      <header className="flex flex-wrap items-center justify-between gap-3">
-        <div className="dashboard-brand">
-          <img src={iconAsset.url} alt="UpLIST" />
-          <div>
-            <p className="dashboard-kicker">UpLIST · Central de controle</p>
-            <h1 className="flex items-center gap-2 text-2xl font-bold">
-              <ShieldCheck className="h-6 w-6 text-primary" />
-              Painel Owner
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">Administração da plataforma</p>
-          </div>
+      <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 sm:flex sm:justify-between">
+        <div className="min-w-0">
+          <p className="owner-eyebrow">UpLIST / Plataforma</p>
+          <h1 className="mt-2 text-2xl font-bold">{({ overview: "Visão geral", accounts: "Contas e permissões", notices: "Comunicados", settings: "Configurações do app", audit: "Histórico", usage: "Análises de uso" })[tab]}</h1>
+          <p className="mt-2 text-sm text-muted-foreground">{tab === "overview" ? "O pulso da sua plataforma, em tempo real." : "Central de administração UpLIST"}</p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex shrink-0 gap-2">
           <Button
             size="icon"
             variant="outline"
@@ -179,7 +173,7 @@ function MasterPage() {
               className={`h-4 w-4 ${q.isFetching ? "animate-spin motion-reduce:animate-none" : ""}`}
             />
           </Button>
-          <Button variant="outline" asChild>
+          <Button variant="outline" asChild className="hidden sm:inline-flex">
             <a href="https://painel.forgent.pro" target="_blank" rel="noreferrer">
               <ExternalLink className="mr-2 h-4 w-4" />
               Forgent · Assinaturas
@@ -187,157 +181,15 @@ function MasterPage() {
           </Button>
         </div>
       </header>
-      <div className="dashboard-metrics grid grid-cols-2 lg:grid-cols-4">
-        {[
-          { name: "Contas", count: data.counts.accounts, icon: Users },
-          { name: "Clientes", count: data.counts.customers, icon: Users },
-          { name: "TVs", count: data.counts.devices, icon: Monitor },
-          { name: "Playlists", count: data.counts.playlists, icon: ListVideo },
-        ].map((stat) => (
-          <Stat key={stat.name} label={stat.name} value={stat.count} icon={stat.icon} />
-        ))}
-      </div>
-      <Tabs value={tab} onValueChange={setTab} className="dashboard-tabs">
-        <TabsList className="master-tabs grid h-auto w-full grid-cols-2 gap-1 sm:grid-cols-5 [&>button]:min-w-0 [&>button]:whitespace-normal [&>button]:px-2 [&>button]:text-xs sm:[&>button]:text-sm">
-          <TabsTrigger value="overview">
-            <Monitor className="mr-2 h-4 w-4" />
-            Visão geral
-          </TabsTrigger>
-          <TabsTrigger value="accounts">
-            <Users className="mr-2 h-4 w-4" />
-            Contas
-          </TabsTrigger>
-          <TabsTrigger value="notices">
-            <Megaphone className="mr-2 h-4 w-4" />
-            Comunicados
-          </TabsTrigger>
-          <TabsTrigger value="settings">
-            <Settings className="mr-2 h-4 w-4" />
-            Configurações
-          </TabsTrigger>
-          <TabsTrigger value="audit">
-            <History className="mr-2 h-4 w-4" />
-            Histórico
-          </TabsTrigger>
-        </TabsList>
-        <TabsContent value="overview" className="space-y-6 pt-5">
-          <section className="master-welcome flex flex-wrap items-center justify-between gap-4"><div><p className="mb-2 text-xs font-semibold text-primary">Central de controle</p><h2>Visão da plataforma UpLIST</h2><p className="mt-2 text-sm text-muted-foreground">Contas, uso, comunicados e configurações em um só lugar.</p></div><div className="flex flex-wrap gap-2"><Button onClick={() => setTab("accounts")}><Users className="h-4 w-4" />Ver contas</Button><Button variant="outline" onClick={() => setTab("notices")}><Megaphone className="h-4 w-4" />Comunicados</Button></div></section>
-          <div className="dashboard-finance-layout">
-            <section className="dashboard-finance">
-              <p className="dashboard-kicker">Presença na plataforma</p>
-              <h2>Atividade dos usuários</h2>
-              <p className="dashboard-finance-value">
-                {data.usage.activeToday}
-                <span className="ml-3 text-sm font-semibold text-muted-foreground">
-                  ativos hoje
-                </span>
-              </p>
-              <div className="dashboard-finance-details">
-                <div>
-                  <span>Ativos em 30 dias</span>
-                  <strong>{data.usage.active30Days}</strong>
-                </div>
-                <div>
-                  <span>Acessos em 30 dias</span>
-                  <strong>{data.usage.visits30Days.toLocaleString("pt-BR")}</strong>
-                </div>
-              </div>
-            </section>
-            <section className="dashboard-activity">
-              <div className="dashboard-section-heading">
-                <div>
-                  <p className="dashboard-kicker">Últimos 30 dias</p>
-                  <h2>Funções mais usadas</h2>
-                </div>
-              </div>
-              {data.usage.ranking.length === 0 ? (
-                <p className="text-sm text-muted-foreground">Nenhum acesso registrado ainda.</p>
-              ) : (
-                <ol className="space-y-3">
-                  {(() => {
-                    const top = Math.max(1, ...data.usage.ranking.map((r) => r.visits));
-                    return [...data.usage.ranking]
-                      .sort((a, b) => b.visits - a.visits)
-                      .map((row, index) => (
-                        <li key={row.area} className="space-y-1">
-                          <div className="flex items-center justify-between gap-3 text-sm">
-                            <span className="font-semibold">
-                              {index + 1}º {ADMIN_AREAS.find((a) => a.id === row.area)?.label ?? row.area}
-                            </span>
-                            <span className="tabular-nums text-muted-foreground">
-                              {row.visits.toLocaleString("pt-BR")} acessos · {row.users} {row.users === 1 ? "usuário" : "usuários"}
-                            </span>
-                          </div>
-                          <div className="h-2 rounded-full bg-muted">
-                            <div className="h-2 rounded-full" style={{ width: `${(row.visits / top) * 100}%`, background: `var(--rank-${(index % 11) + 1})` }} />
-                          </div>
-                        </li>
-                      ));
-                  })()}
-                </ol>
-              )}
-            </section>
+      <Tabs value={tab} onValueChange={(value) => setTab(ownerSearchSchema.parse({ section: value }).section)} className="owner-content-tabs min-w-0">
+        <TabsContent value="overview" className="space-y-7">
+          <div className="dashboard-metrics owner-metrics grid grid-cols-2 gap-3 xl:grid-cols-4">
+            {[{ name: "Contas cadastradas", count: data.counts.accounts, icon: Users }, { name: "Clientes gerenciados", count: data.counts.customers, icon: Users }, { name: "Aparelhos conectados", count: data.counts.devices, icon: Monitor }, { name: "Playlists salvas", count: data.counts.playlists, icon: ListVideo }].map((stat) => <Stat key={stat.name} label={stat.name} value={stat.count} icon={stat.icon} />)}
           </div>
-          <section className="border-y py-5">
-            <h2 className="mb-4 text-lg font-bold">Central de administração</h2>
-            <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-              <Button
-                variant="outline"
-                className="h-auto justify-start whitespace-normal py-4"
-                asChild
-              >
-                <Link to="/owner/revendedores">
-                  <Handshake className="h-5 w-5 shrink-0" />
-                  Rede de revendedores
-                </Link>
-              </Button>
-              <Button
-                variant="outline"
-                className="h-auto justify-start whitespace-normal py-4"
-                asChild
-              >
-                <Link to="/owner/apps">
-                  <Store className="h-5 w-5 shrink-0" />
-                  Catálogo de ativações
-                </Link>
-              </Button>
-              <Button
-                variant="outline"
-                className="h-auto justify-start whitespace-normal py-4"
-                onClick={() => setTab("accounts")}
-              >
-                <Users className="h-5 w-5 shrink-0" />
-                Contas e permissões
-              </Button>
-              <Button
-                variant="outline"
-                className="h-auto justify-start whitespace-normal py-4"
-                onClick={() => setTab("settings")}
-              >
-                <Settings className="h-5 w-5 shrink-0" />
-                Áreas e integrações
-              </Button>
-            </div>
-          </section>
-          <div className="grid gap-4 sm:grid-cols-3">
-            <div className="border-l-2 border-warning pl-4">
-              <p className="text-2xl font-bold">
-                {data.accounts.filter((a) => !a.phoneVerified).length}
-              </p>
-              <p className="text-sm text-muted-foreground">WhatsApp não confirmado</p>
-            </div>
-            <div className="border-l-2 border-success pl-4">
-              <p className="text-2xl font-bold">{data.notices.filter((n) => n.published).length}</p>
-              <p className="text-sm text-muted-foreground">Comunicados publicados</p>
-            </div>
-            <div className="border-l-2 border-primary pl-4">
-              <p className="text-2xl font-bold">{data.permissions.length}</p>
-              <p className="text-sm text-muted-foreground">Permissões individuais definidas</p>
-            </div>
-          </div>
+          <OwnerOverview data={data} onSection={setTab} />
           <PendingSalesCard />
-          <MasterOverview usage={data.usage} accounts={data.accounts} compact />
         </TabsContent>
+        <TabsContent value="usage" className="min-w-0"><MasterOverview usage={data.usage} accounts={data.accounts} compact /></TabsContent>
         <TabsContent value="accounts" className="space-y-4 pt-4">
           <MasterAccountControls
             accounts={data.accounts}
