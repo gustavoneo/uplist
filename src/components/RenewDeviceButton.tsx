@@ -43,7 +43,7 @@ export function RenewDeviceButton({ userId, urls }: { userId: string; urls: stri
   }
 
   return <>
-    <Button size="icon" variant="ghost" disabled={busy} className="h-8 w-8 rounded-lg text-success hover:bg-success/10" aria-label="Renovar no painel" title="Renovar no painel" onClick={() => void start()}>
+    <Button size="icon" disabled={busy} className="h-8 w-8 rounded-lg bg-linear-to-br from-success to-success/80 text-success-foreground shadow-[0_4px_14px_-4px_var(--color-success)] hover:brightness-110" aria-label="Renovar no painel" title="Renovar no painel" onClick={() => void start()}>
       {busy ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <DollarSign className="h-4 w-4" />}
     </Button>
     {target && <SigmaRenewDialog open quick onOpenChange={(o) => { if (!o) setTarget(null); }} panel={target.panel} token={target.token} customerId={target.customerId} />}
