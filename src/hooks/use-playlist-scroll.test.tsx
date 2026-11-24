@@ -2,8 +2,8 @@ import { act, cleanup, render } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { usePlaylistScroll } from "./use-playlist-scroll";
 
-function Panel({ connection }: { connection: number }) {
-  const ref = usePlaylistScroll(connection);
+function Panel({ connection, enabled = true }: { connection: number; enabled?: boolean }) {
+  const ref = usePlaylistScroll(connection, enabled);
   return <div ref={ref} />;
 }
 
@@ -23,6 +23,25 @@ function setup(reducedMotion = false) {
 }
 
 describe("playlist navigation after connection", () => {
+  it("waits for successful server reading and does not repeat on filtering or selection", () => {
+    const { scroll, flush } = setup();
+    const panel = render(<Panel connection={0} enabled={false} />);
+    flush();
+    expect(scroll).not.toHaveBeenCalled();
+    panel.rerender(<Panel connection={1} enabled />);
+    flush();
+    expect(scroll).toHaveBeenCalledTimes(1);
+    panel.rerender(<Panel connection={1} enabled />);
+    flush();
+    expect(scroll).toHaveBeenCalledTimes(1);
+    panel.rerender(<Panel connection={1} enabled={false} />);
+    flush();
+    expect(scroll).toHaveBeenCalledTimes(1);
+    panel.rerender(<Panel connection={2} enabled />);
+    flush();
+    expect(scroll).toHaveBeenCalledTimes(2);
+  });
+
   it("scrolls on mount and reconnect, not ordinary playlist updates", () => {
     const { scroll, flush } = setup();
     const panel = render(<Panel connection={1} />);

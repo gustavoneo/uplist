@@ -15,6 +15,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { useCloudStore } from "@/hooks/use-cloud-store";
+import { usePlaylistScroll } from "@/hooks/use-playlist-scroll";
 import { TrialSendToDevice } from "@/components/TrialSendToDevice";
 import { QuickPanelTrial } from "@/components/QuickPanelTrial";
 import { SigmaRenewDialog } from "@/components/SigmaRenewDialog";
@@ -53,6 +54,7 @@ function GenerateTrial() {
   const panels = query.data.filter((p) => (p.engine === "sigma" && panelCanTrySigma(p)) || ((p.engine === "koffice" || p.engine === "warez" || p.engine === "progestor") && !!p.connected_at));
   const [panelId, setPanelId] = useState("");
   const [servers, setServers] = useState<TrialServer[] | null>(null);
+  const [serverReadRevision, setServerReadRevision] = useState(0);
   const [loadError, setLoadError] = useState("");
   const [serverId, setServerId] = useState("");
   const [packageId, setPackageId] = useState("");
@@ -68,6 +70,7 @@ function GenerateTrial() {
   const panel = panels.find((p) => p.id === panelId);
   const quick = panel && panel.engine !== "sigma" ? panel : undefined;
   const session = panel && !quick ? sessions[panel.id] : undefined;
+  const serversRef = usePlaylistScroll(serverReadRevision, !!panel && !!session && !quick && !!servers?.length);
 
   useEffect(() => {
     setServers(null); setServerId(""); setPackageId(""); setLoadError("");
@@ -75,7 +78,7 @@ function GenerateTrial() {
     let alive = true;
     authorize({ data: { connectionId: panel.id } })
       .then(({ origin }) => sigmaTrial.servers(origin, session.token))
-      .then((list) => { if (alive) setServers(list); },
+      .then((list) => { if (alive) { setServers(list); setServerReadRevision((revision) => revision + 1); } },
         (e) => { if (alive) setLoadError(e instanceof Error ? e.message : "Não foi possível ler os servidores."); });
     return () => { alive = false; };
   }, [panel?.id, session?.token, authorize]);
@@ -163,8 +166,8 @@ function GenerateTrial() {
     }} />}
 
     {panel && session && <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_20rem]">
-      <section className="min-w-0 space-y-4">
-        <div className="grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]">
+      <section ref={serversRef} className="min-w-0 space-y-4 scroll-mt-[calc(var(--license-banner-height,0px)+5.25rem)] md:scroll-mt-[calc(var(--license-banner-height,0px)+3rem)]">
+        <div key={`servers-arrive-${serverReadRevision}`} className={`${servers?.length ? "playlist-arrive " : ""}grid items-center gap-3 sm:grid-cols-[minmax(0,1fr)_auto]`}>
           <h2 className="flex min-w-0 items-center gap-2 font-semibold"><span data-tone="server" className="trial-tone trial-icon grid size-8 shrink-0 place-items-center rounded-lg"><Server className="size-4" /></span><span className="truncate">Servidores {servers ? `(${servers.length})` : ""}</span></h2>
           <div className="relative w-full sm:w-60"><Search className="absolute left-2 top-2.5 size-4 text-muted-foreground" /><Input aria-label="Buscar servidor" value={serverSearch} onChange={(e) => setServerSearch(e.target.value)} placeholder="Buscar servidor" className="pl-8" /></div>
         </div>

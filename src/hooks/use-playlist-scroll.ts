@@ -1,10 +1,11 @@
 import { useEffect, useRef } from "react";
 
 /** Run only after a successful connection, never after playlist edits or refreshes; the target is the app card so app/MAC details stay visible above the list. */
-export function usePlaylistScroll(connection: number) {
+export function usePlaylistScroll(connection: number, enabled = true) {
   const ref = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
+    if (!enabled) return;
     const behavior = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth";
     const scroll = () => ref.current?.scrollIntoView({ behavior, block: "start" });
     let frame = requestAnimationFrame(() => {
@@ -21,7 +22,7 @@ export function usePlaylistScroll(connection: number) {
       ref.current?.getAnimations?.({ subtree: true }).forEach((a) => { a.currentTime = 0; a.play(); });
     }, 600);
     return () => { cancelAnimationFrame(frame); window.clearTimeout(retry); };
-  }, [connection]);
+  }, [connection, enabled]);
 
   return ref;
 }

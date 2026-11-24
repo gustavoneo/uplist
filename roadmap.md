@@ -10,6 +10,7 @@
 - [x] Preview build OK and three shared indicator/permission tests pass; isolated Owner layout checked at 320/390/1280 in both themes. Actual Owner entry redirects to auth: requester has no matching account. Existing Owner resale suite cannot load because its server-function mock lacks createMiddleware; no live records changed.
 
 # Gerar Teste layout reconstruction
+- [x] Reuse playlist scrolling and arrival animation after a successful nonempty Sigma server read; no auto-scroll during loading/errors or ordinary server filtering/selection, and no panel writes.
 - [x] Replace generation and renewal panel dropdowns with styled selection buttons and connection/selection indicators; 75 regressions pass and isolated 320/390/1280 light/dark selection and renewal-target checks pass without overflow. Screenshots inspected and preview build OK; actual entry redirects to auth (existing blocker below), no provider writes.
 - [x] Enrich generation, renewal, history and server colors with scoped blue/cyan/green/amber accents, preserving app themes and operations. 84 regressions pass; isolated 320/390/1280 light/dark selection, renewal and history checks pass without overflow; screenshots inspected and preview build OK. Actual signed-in presentation remains blocked below.
 - [x] Separate generation, renewal and history with compact tabs, aligned panel selection and server tiles; preserve all panel operations, account history, names and release controls.
