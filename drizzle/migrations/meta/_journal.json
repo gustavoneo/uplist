@@ -540,6 +540,13 @@
       "when": 1795530870101,
       "tag": "0076_announcement_images_read",
       "breakpoints": true
+    },
+    {
+      "idx": 77,
+      "version": "7",
+      "when": 1795531226931,
+      "tag": "0077_announcement_images_read_scoped",
+      "breakpoints": true
     }
   ]
 }
