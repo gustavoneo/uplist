@@ -175,7 +175,7 @@ function GenerateTrial() {
             {shownServers.map((s, i) => <Button key={s.id} type="button" variant="outline" aria-pressed={serverId === s.id} data-hue={i % 8}
               onClick={() => { setServerId(s.id); setPackageId(s.packages.length === 1 ? s.packages[0]?.id ?? "" : ""); }}
               className="trial-server-chip h-auto min-w-0 items-center justify-start gap-2 whitespace-normal rounded-lg px-3 py-2.5 text-left">
-              <span className="min-w-0 flex-1"><span className="block break-words text-sm font-bold leading-snug tracking-tight">{s.name}</span><span className="trial-server-count mt-0.5 block text-xs font-semibold">{s.packages.length} pacote{s.packages.length > 1 ? "s" : ""} de teste</span></span>
+              <span className="min-w-0 flex-1"><span className="block break-words text-sm font-bold leading-snug tracking-tight">{s.name}</span><span className="trial-server-count mt-0.5 block text-[13px] font-semibold">{s.packages.length} pacote{s.packages.length > 1 ? "s" : ""} de teste</span></span>
               {serverId === s.id && <CheckCircle2 className="trial-server-count size-4 shrink-0" />}
             </Button>)}
             {!shownServers.length && <p className="text-sm text-muted-foreground">Nenhum servidor encontrado.</p>}
