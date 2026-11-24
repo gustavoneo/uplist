@@ -30,6 +30,7 @@ import { Route as AuthenticatedPaineisRouteImport } from './routes/_authenticate
 import { Route as AuthenticatedPainelX3RouteImport } from './routes/_authenticated/painel-x3'
 import { Route as AuthenticatedPersonalizacaoRouteImport } from './routes/_authenticated/personalizacao'
 import { Route as AuthenticatedRedeRevendaRouteImport } from './routes/_authenticated/rede-revenda'
+import { Route as AuthenticatedRenovacaoRouteImport } from './routes/_authenticated/renovacao'
 import { Route as AuthenticatedRevendaRouteImport } from './routes/_authenticated/revenda'
 import { Route as AuthenticatedTrocaDnsRouteImport } from './routes/_authenticated/troca-dns'
 import { Route as AuthenticatedTrocaServidorRouteImport } from './routes/_authenticated/troca-servidor'
@@ -157,6 +158,11 @@ const AuthenticatedRedeRevendaRoute =
     path: '/rede-revenda',
     getParentRoute: () => AuthenticatedRouteRoute,
   } as any)
+const AuthenticatedRenovacaoRoute = AuthenticatedRenovacaoRouteImport.update({
+  id: '/renovacao',
+  path: '/renovacao',
+  getParentRoute: () => AuthenticatedRouteRoute,
+} as any)
 const AuthenticatedRevendaRoute = AuthenticatedRevendaRouteImport.update({
   id: '/revenda',
   path: '/revenda',
@@ -281,6 +287,7 @@ export interface FileRoutesByFullPath {
   '/painel-x3': typeof AuthenticatedPainelX3Route
   '/personalizacao': typeof AuthenticatedPersonalizacaoRoute
   '/rede-revenda': typeof AuthenticatedRedeRevendaRouteWithChildren
+  '/renovacao': typeof AuthenticatedRenovacaoRoute
   '/revenda': typeof AuthenticatedRevendaRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/troca-servidor': typeof AuthenticatedTrocaServidorRoute
@@ -318,6 +325,7 @@ export interface FileRoutesByTo {
   '/paineis': typeof AuthenticatedPaineisRoute
   '/painel-x3': typeof AuthenticatedPainelX3Route
   '/personalizacao': typeof AuthenticatedPersonalizacaoRoute
+  '/renovacao': typeof AuthenticatedRenovacaoRoute
   '/revenda': typeof AuthenticatedRevendaRoute
   '/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/troca-servidor': typeof AuthenticatedTrocaServidorRoute
@@ -360,6 +368,7 @@ export interface FileRoutesById {
   '/_authenticated/painel-x3': typeof AuthenticatedPainelX3Route
   '/_authenticated/personalizacao': typeof AuthenticatedPersonalizacaoRoute
   '/_authenticated/rede-revenda': typeof AuthenticatedRedeRevendaRouteWithChildren
+  '/_authenticated/renovacao': typeof AuthenticatedRenovacaoRoute
   '/_authenticated/revenda': typeof AuthenticatedRevendaRoute
   '/_authenticated/troca-dns': typeof AuthenticatedTrocaDnsRoute
   '/_authenticated/troca-servidor': typeof AuthenticatedTrocaServidorRoute
@@ -403,6 +412,7 @@ export interface FileRouteTypes {
     | '/painel-x3'
     | '/personalizacao'
     | '/rede-revenda'
+    | '/renovacao'
     | '/revenda'
     | '/troca-dns'
     | '/troca-servidor'
@@ -440,6 +450,7 @@ export interface FileRouteTypes {
     | '/paineis'
     | '/painel-x3'
     | '/personalizacao'
+    | '/renovacao'
     | '/revenda'
     | '/troca-dns'
     | '/troca-servidor'
@@ -481,6 +492,7 @@ export interface FileRouteTypes {
     | '/_authenticated/painel-x3'
     | '/_authenticated/personalizacao'
     | '/_authenticated/rede-revenda'
+    | '/_authenticated/renovacao'
     | '/_authenticated/revenda'
     | '/_authenticated/troca-dns'
     | '/_authenticated/troca-servidor'
@@ -659,6 +671,13 @@ declare module '@tanstack/react-router' {
       path: '/rede-revenda'
       fullPath: '/rede-revenda'
       preLoaderRoute: typeof AuthenticatedRedeRevendaRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
+    }
+    '/_authenticated/renovacao': {
+      id: '/_authenticated/renovacao'
+      path: '/renovacao'
+      fullPath: '/renovacao'
+      preLoaderRoute: typeof AuthenticatedRenovacaoRouteImport
       parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/revenda': {
@@ -856,6 +875,7 @@ interface AuthenticatedRouteRouteChildren {
   AuthenticatedPainelX3Route: typeof AuthenticatedPainelX3Route
   AuthenticatedPersonalizacaoRoute: typeof AuthenticatedPersonalizacaoRoute
   AuthenticatedRedeRevendaRoute: typeof AuthenticatedRedeRevendaRouteWithChildren
+  AuthenticatedRenovacaoRoute: typeof AuthenticatedRenovacaoRoute
   AuthenticatedRevendaRoute: typeof AuthenticatedRevendaRoute
   AuthenticatedTrocaDnsRoute: typeof AuthenticatedTrocaDnsRoute
   AuthenticatedTrocaServidorRoute: typeof AuthenticatedTrocaServidorRoute
@@ -879,6 +899,7 @@ const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
   AuthenticatedPainelX3Route: AuthenticatedPainelX3Route,
   AuthenticatedPersonalizacaoRoute: AuthenticatedPersonalizacaoRoute,
   AuthenticatedRedeRevendaRoute: AuthenticatedRedeRevendaRouteWithChildren,
+  AuthenticatedRenovacaoRoute: AuthenticatedRenovacaoRoute,
   AuthenticatedRevendaRoute: AuthenticatedRevendaRoute,
   AuthenticatedTrocaDnsRoute: AuthenticatedTrocaDnsRoute,
   AuthenticatedTrocaServidorRoute: AuthenticatedTrocaServidorRoute,

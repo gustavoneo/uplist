@@ -1,5 +1,5 @@
 import { Link, useLocation, useNavigate } from "@tanstack/react-router";
-import { ListVideo, Radar, Menu, X, Users, Sparkles, Repeat, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut, ExternalLink, Globe, DatabaseBackup, Palette, ArrowRightLeft, Store, Zap } from "lucide-react";
+import { ListVideo, Radar, Menu, X, Users, Sparkles, Repeat, Moon, Sun, PanelLeftClose, PanelLeftOpen, LogOut, ExternalLink, Globe, DatabaseBackup, Palette, ArrowRightLeft, Store, Zap, RefreshCw } from "lucide-react";
 import { supabase } from "@/integrations/supabase/client";
 import type { Access } from "@/lib/subscription";
 import { useEffect, useState, type ReactNode } from "react";
@@ -27,6 +27,7 @@ const NAV = [
   { to: "/backups", label: "Backups", hint: "Nuvem e restauração", icon: DatabaseBackup },
   { to: "/personalizacao", label: "Personalização", hint: "Logo, nome e cores", icon: Palette },
   { to: "/gerar-teste", label: "Gerar Teste", hint: "Testes dos seus painéis", icon: Zap },
+  { to: "/renovacao", label: "Renovação", hint: "Renovar clientes do painel", icon: RefreshCw },
   { to: "/troca-servidor", label: "Troca de Servidor", hint: "Clientes do seu painel", icon: ArrowRightLeft },
   { to: "/migracao", label: "Migração (M3U)", hint: "Importar listas de outro painel", icon: ArrowRightLeft },
   { to: "/paineis", label: "Painéis", hint: "Conexões de servidores", icon: DatabaseBackup },
@@ -82,7 +83,7 @@ export function AppShell({ children, email, access, license = null }: { children
 
   const groups = [
     { label: "Clientes e listas", paths: ["/clientes", "/", "/troca-dns", "/dns-propria"] },
-    { label: "Servidores", paths: ["/paineis", "/gerar-teste", "/troca-servidor", "/migracao"] },
+    { label: "Servidores", paths: ["/paineis", "/gerar-teste", "/renovacao", "/troca-servidor", "/migracao"] },
     { label: "Ferramentas", paths: ["/m3u", "/manual-apps", "/loja-apps", "/backups", "/personalizacao"] },
   ];
   const nav = (mini: boolean) => (

@@ -34,6 +34,7 @@ export function assertMaster(role: { role: string } | null, error?: unknown) {
 
 export function areaAvailable(path: string, settings: { area: string; enabled: boolean }[], master: boolean, permissions: { area: string; enabled: boolean }[] = []): boolean {
   if (master) return true;
+  if (path === "/renovacao") return settings.some((item) => item.area === "feature:renovacao" && item.enabled) && areaAvailable("/painel-x3", settings, false, permissions);
   if (path === "/troca-servidor" || path === "/painel-x3" || path === "/gerar-teste") {
     const enabled = permissions.find((item) => item.area === "painel-x3")?.enabled ?? settings.find((item) => item.area === "painel-x3")?.enabled ?? false;
     return enabled && areaAvailable("/paineis", settings, false, permissions);
