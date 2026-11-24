@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { toast } from "sonner";
@@ -75,12 +75,15 @@ function TrialPicker({ clientName, clientPhone, onGenerated }: Props) {
     } finally { setBusy(false); }
   }
 
-  return <div className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
+  const boxRef = useRef<HTMLDivElement>(null);
+  // Explicit choices reveal the next field (mobile dialogs scroll inside themselves).
+  const revealNext = () => window.setTimeout(() => boxRef.current?.scrollIntoView({ behavior: "smooth", block: "end" }), 80);
+  return <div ref={boxRef} className="space-y-3 rounded-xl border border-primary/30 bg-primary/5 p-3">
     <p className="flex items-center gap-2 text-sm font-bold"><Zap className="size-4 text-primary" />Gerar teste no painel</p>
     {query.isLoading ? <p className="flex items-center gap-2 text-sm text-muted-foreground"><Loader2 className="size-4 animate-spin" />Lendo painéis…</p>
       : !panels.length ? <p className="text-sm text-muted-foreground">Nenhum painel conectado. Conecte em Painéis.</p>
       : <div className="space-y-1"><Label>Painel</Label>
-        <Select value={panelId} onValueChange={setPanelId}>
+        <Select value={panelId} onValueChange={(v) => { setPanelId(v); revealNext(); }}>
           <SelectTrigger><SelectValue placeholder="Selecione o painel" /></SelectTrigger>
           <SelectContent>{panels.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}{p.engine === "sigma" && !sessions[p.id] ? " (desconectado)" : ""}</SelectItem>)}</SelectContent>
         </Select></div>}
@@ -91,12 +94,12 @@ function TrialPicker({ clientName, clientPhone, onGenerated }: Props) {
       : !servers.length ? <p className="text-sm text-muted-foreground">Este painel não tem pacotes de teste.</p>
       : <>
         <div className="space-y-1"><Label>Servidor</Label>
-          <Select value={serverId} onValueChange={(v) => { setServerId(v); const s = servers.find((x) => x.id === v); setPackageId(s?.packages.length === 1 ? s.packages[0]?.id ?? "" : ""); }}>
+          <Select value={serverId} onValueChange={(v) => { setServerId(v); const s = servers.find((x) => x.id === v); setPackageId(s?.packages.length === 1 ? s.packages[0]?.id ?? "" : ""); revealNext(); }}>
             <SelectTrigger><SelectValue placeholder="Selecione o servidor" /></SelectTrigger>
             <SelectContent className="max-h-72">{servers.map((s) => <SelectItem key={s.id} value={s.id}>{s.name}</SelectItem>)}</SelectContent>
           </Select></div>
         {server && <div className="space-y-1"><Label>Pacote de teste</Label>
-          <Select value={packageId} onValueChange={setPackageId}>
+          <Select value={packageId} onValueChange={(v) => { setPackageId(v); revealNext(); }}>
             <SelectTrigger><SelectValue placeholder="Selecione o pacote" /></SelectTrigger>
             <SelectContent className="max-h-72">{server.packages.map((p) => <SelectItem key={p.id} value={p.id}>{p.name}</SelectItem>)}</SelectContent>
           </Select></div>}
