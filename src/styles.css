@@ -190,6 +190,58 @@
   color-scheme: dark;
 }
 
+.trial-workspace {
+  --trial-generation: var(--primary);
+  --trial-renewal: oklch(0.46 0.13 160);
+  --trial-history: oklch(0.48 0.12 65);
+  --trial-server: oklch(0.46 0.11 215);
+}
+.dark .trial-workspace {
+  --trial-renewal: oklch(0.77 0.16 160);
+  --trial-history: oklch(0.81 0.15 75);
+  --trial-server: oklch(0.77 0.12 215);
+}
+.trial-tone {
+  --trial-tone: var(--trial-generation);
+}
+.trial-tone[data-tone="renewal"] { --trial-tone: var(--trial-renewal); }
+.trial-tone[data-tone="history"] { --trial-tone: var(--trial-history); }
+.trial-tone[data-tone="server"] { --trial-tone: var(--trial-server); }
+.trial-icon {
+  color: var(--trial-tone);
+  background: color-mix(in oklab, var(--trial-tone) 14%, var(--background));
+}
+.trial-tab {
+  color: var(--trial-tone);
+  border: 1px solid transparent;
+}
+.trial-tab:hover {
+  background: color-mix(in oklab, var(--trial-tone) 10%, var(--background));
+}
+.trial-tab[data-state="active"] {
+  color: var(--trial-tone);
+  background: color-mix(in oklab, var(--trial-tone) 18%, var(--background));
+  border-color: color-mix(in oklab, var(--trial-tone) 45%, var(--border));
+}
+.trial-server-tile {
+  border-left: 3px solid var(--trial-tone);
+  background: color-mix(in oklab, var(--trial-tone) 7%, var(--card));
+}
+.trial-server-tile:hover, .trial-server-tile[aria-pressed="true"] {
+  color: var(--foreground);
+  border-color: var(--trial-tone);
+  background: color-mix(in oklab, var(--trial-tone) 18%, var(--card));
+}
+.trial-summary {
+  border-color: color-mix(in oklab, var(--trial-server) 40%, var(--border));
+  background: color-mix(in oklab, var(--trial-server) 10%, var(--background));
+}
+.trial-detail { color: var(--trial-tone); }
+.trial-history-row {
+  border-left: 3px solid var(--trial-history);
+  background: color-mix(in oklab, var(--trial-history) 5%, var(--background));
+}
+
 @layer base {
   * { border-color: var(--color-border); }
   body {

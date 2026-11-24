@@ -1,4 +1,5 @@
 # Gerar Teste layout reconstruction
+- [x] Enrich generation, renewal, history and server colors with scoped blue/cyan/green/amber accents, preserving app themes and operations. 84 regressions pass; isolated 320/390/1280 light/dark selection, renewal and history checks pass without overflow; screenshots inspected and preview build OK. Actual signed-in presentation remains blocked below.
 - [x] Separate generation, renewal and history with compact tabs, aligned panel selection and server tiles; preserve all panel operations, account history, names and release controls.
 - [x] 84 targeted regressions pass and preview build OK. Isolated populated selection/disconnected/renewal/history checks pass at 320/390/1280 in both themes without overflow; screenshots inspected. No real test or renewal performed.
 - [ ] Verify actual signed-in presentation — blocked: requester has no matching auth account for self-session; actual entry redirects to /auth.
