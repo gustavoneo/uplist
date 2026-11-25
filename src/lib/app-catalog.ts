@@ -21,6 +21,7 @@ import ibPlayerProLogo from "@/assets/ib-player-pro.jpg.asset.json";
 import iboSmartersLogo from "@/assets/ibo-smarters-player-logo.jpg.asset.json";
 import vuPlayerLogo from "@/assets/vu-player-pro.png.asset.json";
 import iptv4kLogo from "@/assets/iptv-4k-logo.png.asset.json";
+import iptvPlusLogo from "@/assets/iptv-plus.png.asset.json";
 import flixProLogo from "@/assets/flix-pro-player.png.asset.json";
 import flixnetLogo from "@/assets/flixnet-player.png.asset.json";
 import orionPlayLogo from "@/assets/orion-play.png.asset.json";
@@ -414,8 +415,8 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "iptv-plus",
   "name": "IPTV PLUS",
-  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051982309x964228250515495300/IPTV%20PLUS.png",
-  "direct": false
+  "logo": iptvPlusLogo.url,
+  "direct": true
  },
  {
   "id": "iptv-pro",
