@@ -11,6 +11,7 @@ import boxPrimeLogo from "@/assets/box-prime.jpg.asset.json";
 import boxLiteLogo from "@/assets/box-lite.jpg.asset.json";
 import iptvPlayLogo from "@/assets/iptv-play.png.asset.json";
 import bobPremiumLogo from "@/assets/bob-premium-logo.png.asset.json";
+import bobProLogo from "@/assets/activation-logos/bob-pro.asset.json";
 import iptvPlayerLogo from "@/assets/iptv-player-logo.png.asset.json";
 import capPlayerLogo from "@/assets/cap-player-logo.png.asset.json";
 import fastPlayerLogo from "@/assets/fast-player-logo.png.asset.json";
@@ -161,7 +162,7 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "bob-pro",
   "name": "BOB PRO",
-  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051222103x583936875275090800/BOB%20PRO.png",
+  "logo": bobProLogo.url,
   "direct": false
  },
  {
