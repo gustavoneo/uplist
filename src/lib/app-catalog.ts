@@ -163,7 +163,7 @@ export const APP_CATALOG: CatalogApp[] = [
   "id": "bob-pro",
   "name": "BOB PRO",
   "logo": bobProLogo.url,
-  "direct": false
+  "direct": true
  },
  {
   "id": "box-player",

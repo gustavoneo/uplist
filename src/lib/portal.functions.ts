@@ -249,7 +249,10 @@ async function abe(d: PortalDriver, data: Input, mac: string) {
       if (!p) return { ok: false as const, error: "Dados da playlist ausentes." };
       const pinError = p.id ? await checkPin(p.id) : null;
       if (pinError) return pinError;
-      const r = await call(`${h}/savePlaylist`, { method: "POST", headers: sess(), manual: true, urlencoded: { current_playlist_url_id: p.id || "-1", playlist_name: p.name.trim(), playlist_url: p.url.trim(), protect: p.pin ? "1" : "0", pin: p.pin ?? "", ...(d.generalPlaylist ? { playlist_type: "general", user_name: "", password: "" } : {}) } });
+      const send = (path: string) => call(`${h}${path}`, { method: "POST", headers: sess(), manual: true, urlencoded: { current_playlist_url_id: p.id || "-1", playlist_name: p.name.trim(), playlist_url: p.url.trim(), protect: p.pin ? "1" : "0", pin: p.pin ?? "", ...(d.generalPlaylist ? { playlist_type: "general", user_name: "", password: "" } : {}) } });
+      // Some portals of this family serve the save route under /device; a 404 means nothing was delivered, so trying that path is safe.
+      let r = await send("/savePlaylist");
+      if (r.status === 404) r = await send("/device/savePlaylist");
       const b = r.body as Record<string, unknown> | null;
       if (!r.ok || !b || typeof b !== "object" || b["status"] !== "success") return fail(r, "Não foi possível salvar");
       return { ok: true as const };
