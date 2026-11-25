@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { APP_CATALOG, findApp } from "./app-catalog";
+import { APP_CATALOG, MANUAL_APPS, findApp } from "./app-catalog";
 import { groupClients, type Client } from "./clients";
 
 export const directoryInput = z.object({
@@ -18,7 +18,7 @@ export const directoryResult = z.object({
 
 export function directoryAppIds(query: string) {
   const term = query.trim().toLowerCase();
-  return term ? APP_CATALOG.filter((app) => app.name.toLowerCase().includes(term)).map((app) => app.id) : [];
+  return term ? [...APP_CATALOG, ...MANUAL_APPS].filter((app) => app.name.toLowerCase().includes(term)).map((app) => app.id) : [];
 }
 
 /** Compatibility for accounts explicitly returned to the legacy store. */
