@@ -15,10 +15,9 @@ export const solveCaptcha = createServerFn({ method: "POST" })
       method: "POST",
       headers: { "Lovable-API-Key": key, Authorization: `Bearer ${key}`, "Content-Type": "application/json", "X-Lovable-AIG-SDK": "fetch" },
       body: JSON.stringify({
-        model: "openai/gpt-6-astra",
+        model: "openai/gpt-5-mini",
         stream: true,
         store: false,
-        reasoning: { effort: "low" },
         input: [{ role: "user", content: [
           { type: "input_text", text: "This image is a captcha with distorted characters (letters and/or digits), usually 2 to 6. Ignore noise lines. Reply with only the characters, no spaces or other text." },
           { type: "input_image", image_url: data.image },
