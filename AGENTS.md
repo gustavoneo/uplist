@@ -51,7 +51,7 @@ use the editor.
 - Official player portals are reached only through `portalAction` in `src/lib/portal.functions.ts`, with per-app hosts in `src/lib/portal-drivers.ts`; the browser cannot call these portals directly, and the fixed host list keeps the server from being used as an open relay.
 - Central response parsing and warning urgency live in `src/lib/license.ts`; `LicenseWarning` measures its height for the shell's sticky offsets so multiline reminders never overlap navigation.
 - Renewal dismissals retain the date/day value and a separate account owner in browser storage; legacy ownerless dismissals are ignored so switching accounts never hides another user's warning.
-- Portal verification codes (IBO/Bob captcha) are read automatically by rendering the SVG to PNG in the browser (`src/lib/captcha-image.ts`) and sending it to the authenticated `solveCaptcha` server function; the AI key stays server-side.
+- Portal verification codes (IBO/Bob captcha) are read automatically by rendering the SVG to PNG in the browser (`src/lib/captcha-image.ts`) and sending it to the authenticated `solveCaptcha` server function. Use the AI Gateway SDK and log its errors server-side so failures are never silent.
 - Background device logins (bulk DNS, multi-TV playlist send) go through `src/lib/device-session.ts` (`autoLogin`, `sendPlaylistTo`) so captcha auto-read and portal calls stay in one place.
 - Playlist creation uses the shared `PlaylistDialog` on Clientes and Carregar Playlists; Clientes sends via `sendPlaylistTo` without navigation so portal login and multi-TV sending stay centralized.
 - Mobile dialogs track VisualViewport height and offset in the shared DialogContent so the keyboard cannot cover forms; desktop dialog positioning stays unchanged.
