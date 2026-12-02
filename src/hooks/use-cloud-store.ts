@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { toast } from "sonner";
 import { supabase } from "@/integrations/supabase/client";
-import type { Json } from "@/integrations/supabase/types";
+import type { Database } from "@/integrations/supabase/types";
 import { CLIENTS_KEY, type Client } from "@/lib/clients";
 import { loadClientsRelational } from "@/lib/relational-sync";
 import { diffClients } from "@/lib/client-changes";
@@ -89,14 +89,14 @@ export function useCloudStore<T>(key: string, initial: T, options: { loadOnMount
         // Serialize snapshots so a slower earlier save cannot undo a newer deletion.
         dnsWrites.current = dnsWrites.current.catch(() => {}).then(async () => {
           if (dnsRelational.current) await syncOwnDnsRelational(uid, v as unknown as OwnDns[]);
-          const { error } = await supabase.from("user_store").upsert({ user_id: uid, key, value: v as unknown as Json, updated_at: new Date().toISOString() });
+          const { error } = await supabase.from("user_store").upsert({ user_id: uid, key, value: v as unknown as NonNullable<Database["public"]["Tables"]["user_store"]["Insert"]["value"]>, updated_at: new Date().toISOString() });
           if (error) throw error;
         }).catch((error: unknown) => {
           toast.error("Não foi possível salvar suas DNS", { description: error instanceof Error ? error.message : "Recarregue a página e tente novamente." });
         });
         return;
       }
-      void supabase.from("user_store").upsert({ user_id: uid, key, value: v as unknown as Json, updated_at: new Date().toISOString() })
+      void supabase.from("user_store").upsert({ user_id: uid, key, value: v as unknown as NonNullable<Database["public"]["Tables"]["user_store"]["Insert"]["value"]>, updated_at: new Date().toISOString() })
         .then(({ error }) => { if (error) { toast.error("Não foi possível salvar na sua conta", { description: error.message }); return; }
         });
     }, 400);

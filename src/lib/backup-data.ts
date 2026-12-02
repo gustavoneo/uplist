@@ -1,5 +1,5 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
-import type { Database, Json } from "@/integrations/supabase/types";
+import type { Database } from "@/integrations/supabase/types";
 import { z } from "zod";
 import { BACKUP_STATUS_KEY, buildBackup, mergeValue, type BackupData } from "./backup";
 import { CLIENTS_KEY, personKey, type Client } from "./clients";
@@ -100,7 +100,7 @@ export async function restoreAccountBackup(client: AccountClient, uid: string, i
       if (error) throw new Error(error.message);
     }
   }
-  const rows = [...merged].map(([key, value]) => ({ user_id: uid, key, value: value as Json, updated_at: new Date().toISOString() }));
+  const rows = [...merged].map(([key, value]) => ({ user_id: uid, key, value: value as NonNullable<Database["public"]["Tables"]["user_store"]["Insert"]["value"]>, updated_at: new Date().toISOString() }));
   for (let i = 0; i < rows.length; i += BACKUP_PAGE_SIZE) {
     const { error } = await client.from("user_store").upsert(rows.slice(i, i + BACKUP_PAGE_SIZE));
     if (error) throw new Error(error.message);
