@@ -20,6 +20,7 @@ export type Database = {
           entry_id: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           entry_id: string
@@ -54,6 +55,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           app_name: string
@@ -130,6 +132,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           activated_at?: string | null
           activation_expires_at?: string | null
@@ -189,6 +192,7 @@ export type Database = {
           title: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           body: string
           created_at?: string
@@ -218,6 +222,7 @@ export type Database = {
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           area: string
           enabled?: boolean
@@ -241,6 +246,7 @@ export type Database = {
           resource: string
           resource_id: string
         }
+        ComputedFields: never
         Insert: {
           action: string
           actor_id: string
@@ -266,6 +272,7 @@ export type Database = {
           updated_by: string
           value: string
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
@@ -288,6 +295,7 @@ export type Database = {
           updated_by: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           area: string
           enabled: boolean
@@ -323,6 +331,7 @@ export type Database = {
           updated_at: string
           whatsapp: string | null
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -359,6 +368,7 @@ export type Database = {
           reseller_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           app_id: string
           created_at?: string
@@ -403,6 +413,7 @@ export type Database = {
           user_id: string
           visits: number
         }
+        ComputedFields: never
         Insert: {
           area: string
           day?: string
@@ -436,6 +447,7 @@ export type Database = {
           reseller_id: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -462,6 +474,7 @@ export type Database = {
           updated_at: string
           updated_by: string
         }
+        ComputedFields: never
         Insert: {
           provider: string
           token_ciphertext: string
@@ -486,6 +499,7 @@ export type Database = {
           session_ciphertext: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           connected_at?: string
           id?: string
@@ -518,6 +532,7 @@ export type Database = {
           user_id: string
           username: string
         }
+        ComputedFields: never
         Insert: {
           connection_id: string
           password_ciphertext: string
@@ -554,6 +569,7 @@ export type Database = {
           session_ciphertext: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           connected_at?: string | null
           created_at?: string
@@ -595,6 +611,7 @@ export type Database = {
           recovery_after: string | null
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           claim_id?: string | null
           connection_id: string
@@ -635,6 +652,7 @@ export type Database = {
           updated_at: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           device_id: string
@@ -688,6 +706,7 @@ export type Database = {
           plan_status: string
           trial_ends_at: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           email?: string | null
@@ -737,7 +756,9 @@ export type Database = {
           trial_until: string | null
           updated_at: string
           valid_until: string | null
+          reseller_in_trial: boolean | null
         }
+        ComputedFields: "reseller_in_trial"
         Insert: {
           archived_at?: string | null
           contact_phone?: string | null
@@ -795,6 +816,7 @@ export type Database = {
           result: Json | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           account_id: string
           amount_cents: number
@@ -859,6 +881,7 @@ export type Database = {
           request_id: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           amount_cents: number
           created_at?: string
@@ -899,19 +922,20 @@ export type Database = {
       }
       reseller_credit_pricing_settings: {
         Row: {
-          discount_tiers: Json
+          discount_tiers: NonNullable<Json>
           id: boolean
           unit_price_cents: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
-          discount_tiers?: Json
+          discount_tiers?: NonNullable<Json>
           id?: boolean
           unit_price_cents?: number
           updated_at?: string
         }
         Update: {
-          discount_tiers?: Json
+          discount_tiers?: NonNullable<Json>
           id?: boolean
           unit_price_cents?: number
           updated_at?: string
@@ -932,6 +956,7 @@ export type Database = {
           requested_plan: string | null
           resulting_valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           amount: number
           balance_after: number
@@ -976,6 +1001,7 @@ export type Database = {
           master_id: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           balance?: number
           created_at?: string
@@ -1010,6 +1036,7 @@ export type Database = {
           responded_at: string | null
           status: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           expires_at?: string
@@ -1041,19 +1068,20 @@ export type Database = {
       reseller_master_credit_prices: {
         Row: {
           master_id: string
-          price_tiers: Json
+          price_tiers: NonNullable<Json>
           unit_price_cents: number
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           master_id: string
-          price_tiers?: Json
+          price_tiers?: NonNullable<Json>
           unit_price_cents: number
           updated_at?: string
         }
         Update: {
           master_id?: string
-          price_tiers?: Json
+          price_tiers?: NonNullable<Json>
           unit_price_cents?: number
           updated_at?: string
         }
@@ -1080,6 +1108,7 @@ export type Database = {
           status: string
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -1110,7 +1139,7 @@ export type Database = {
         Row: {
           enabled: boolean
           master_id: string
-          plan_benefits: Json
+          plan_benefits: NonNullable<Json>
           price_master_cents: number | null
           price_pro_cents: number | null
           price_start_cents: number | null
@@ -1118,10 +1147,11 @@ export type Database = {
           token_hint: string | null
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           enabled?: boolean
           master_id: string
-          plan_benefits?: Json
+          plan_benefits?: NonNullable<Json>
           price_master_cents?: number | null
           price_pro_cents?: number | null
           price_start_cents?: number | null
@@ -1132,7 +1162,7 @@ export type Database = {
         Update: {
           enabled?: boolean
           master_id?: string
-          plan_benefits?: Json
+          plan_benefits?: NonNullable<Json>
           price_master_cents?: number | null
           price_pro_cents?: number | null
           price_start_cents?: number | null
@@ -1164,6 +1194,7 @@ export type Database = {
           updated_at: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           app_device_limit?: number
           contact_phone?: string | null
@@ -1206,6 +1237,7 @@ export type Database = {
           created_at: string
           master_id: string
         }
+        ComputedFields: never
         Insert: {
           client_id: string
           created_at?: string
@@ -1240,6 +1272,7 @@ export type Database = {
           status: string
           token_hash: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           created_at?: string
@@ -1282,17 +1315,18 @@ export type Database = {
           former_master_id: string
           id: string
           plan: string
-          record: Json
+          record: NonNullable<Json>
           reseller_id: string
           status: string
           valid_until: string | null
         }
+        ComputedFields: never
         Insert: {
           archived_at: string
           former_master_id: string
           id: string
           plan: string
-          record: Json
+          record: NonNullable<Json>
           reseller_id: string
           status?: string
           valid_until?: string | null
@@ -1302,7 +1336,7 @@ export type Database = {
           former_master_id?: string
           id?: string
           plan?: string
-          record?: Json
+          record?: NonNullable<Json>
           reseller_id?: string
           status?: string
           valid_until?: string | null
@@ -1316,6 +1350,7 @@ export type Database = {
           role: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           id?: string
@@ -1335,19 +1370,20 @@ export type Database = {
           key: string
           updated_at: string
           user_id: string
-          value: Json
+          value: NonNullable<Json>
         }
+        ComputedFields: never
         Insert: {
           key: string
           updated_at?: string
           user_id: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Update: {
           key?: string
           updated_at?: string
           user_id?: string
-          value?: Json
+          value?: NonNullable<Json>
         }
         Relationships: []
       }
@@ -1384,9 +1420,9 @@ export type Database = {
         }
         Returns: Json
       }
-      is_uplist_master: { Args: never; Returns: boolean }
-      is_uplist_owner: { Args: never; Returns: boolean }
-      master_usage_report: { Args: never; Returns: Json }
+      is_uplist_master: { Args: Record<PropertyKey, never>; Returns: boolean }
+      is_uplist_owner: { Args: Record<PropertyKey, never>; Returns: boolean }
+      master_usage_report: { Args: Record<PropertyKey, never>; Returns: Json }
       record_feature_visit: { Args: { _area: string }; Returns: undefined }
       register_confirmed_activation_customer: {
         Args: { _app_id: string; _order_id: string }
@@ -1413,7 +1449,10 @@ export type Database = {
         }
         Returns: Json
       }
-      reseller_active_master_id: { Args: never; Returns: string }
+      reseller_active_master_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       reseller_adjust_credits: {
         Args: {
           _amount: number
@@ -1436,8 +1475,14 @@ export type Database = {
         Returns: undefined
       }
       reseller_claim_referral: { Args: { _code: string }; Returns: boolean }
-      reseller_client_pix_options: { Args: never; Returns: Json }
-      reseller_client_plan_benefits: { Args: never; Returns: Json }
+      reseller_client_pix_options: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      reseller_client_plan_benefits: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       reseller_client_record_payment: {
         Args: {
           _amount_cents: number
@@ -1485,7 +1530,10 @@ export type Database = {
         Args: { _credits: number }
         Returns: number
       }
-      reseller_credit_pricing: { Args: never; Returns: Json }
+      reseller_credit_pricing: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       reseller_delete_master: {
         Args: { _master_id: string }
         Returns: undefined
@@ -1495,21 +1543,38 @@ export type Database = {
         Returns: undefined
       }
       reseller_in_trial: {
-        Args: { a: Database["public"]["Tables"]["reseller_accounts"]["Row"] }
+        Args: {
+          a: Omit<
+            Database["public"]["Tables"]["reseller_accounts"]["Row"],
+            Database["public"]["Tables"]["reseller_accounts"]["ComputedFields"]
+          >
+        }
         Returns: boolean
       }
       reseller_link_referral: {
         Args: { _code: string; _user: string }
         Returns: boolean
       }
-      reseller_list_invites: { Args: never; Returns: Json }
-      reseller_my_parent: { Args: never; Returns: Json }
-      reseller_my_submasters: { Args: never; Returns: Json }
-      reseller_own_contact_missing: { Args: never; Returns: boolean }
-      reseller_own_master_id: { Args: never; Returns: string }
+      reseller_list_invites: { Args: Record<PropertyKey, never>; Returns: Json }
+      reseller_my_parent: { Args: Record<PropertyKey, never>; Returns: Json }
+      reseller_my_submasters: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
+      reseller_own_contact_missing: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      reseller_own_master_id: {
+        Args: Record<PropertyKey, never>
+        Returns: string
+      }
       reseller_plan_charge: {
         Args: {
-          _acc: Database["public"]["Tables"]["reseller_accounts"]["Row"]
+          _acc: Omit<
+            Database["public"]["Tables"]["reseller_accounts"]["Row"],
+            Database["public"]["Tables"]["reseller_accounts"]["ComputedFields"]
+          >
           _plan: string
         }
         Returns: number
@@ -1578,7 +1643,10 @@ export type Database = {
         Args: { _phone: string }
         Returns: boolean
       }
-      reseller_sub_client_directory: { Args: never; Returns: Json }
+      reseller_sub_client_directory: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       reseller_tier_unit_price: {
         Args: { _credits: number; _tiers: Json }
         Returns: number
@@ -1595,8 +1663,14 @@ export type Database = {
         Args: { _connection: string; _owner: string; _recovery?: boolean }
         Returns: Json
       }
-      uplist_commercial_app_allowed: { Args: never; Returns: boolean }
-      uplist_commercial_license: { Args: never; Returns: Json }
+      uplist_commercial_app_allowed: {
+        Args: Record<PropertyKey, never>
+        Returns: boolean
+      }
+      uplist_commercial_license: {
+        Args: Record<PropertyKey, never>
+        Returns: Json
+      }
       uplist_commercial_store_allowed: {
         Args: { _key: string }
         Returns: boolean
