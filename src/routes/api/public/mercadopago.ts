@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { z } from "zod";
-import { verifyMpSignature } from "@/lib/mercado-pago";
+import { mpNotificationId, verifyMpSignature } from "@/lib/mercado-pago";
 
 export const Route = createFileRoute("/api/public/mercadopago")({
   server: { handlers: {
@@ -13,13 +13,20 @@ export const Route = createFileRoute("/api/public/mercadopago")({
       if (raw.length > 16000) return new Response("Invalid payload", { status: 413 });
       let json: unknown;
       try { json = JSON.parse(raw); } catch { return new Response("Invalid payload", { status: 400 }); }
-      const parsed = z.object({ type: z.literal("payment"), data: z.object({ id: z.union([z.string().regex(/^\d{1,30}$/), z.number().int().positive()]).transform(String) }) }).safeParse(json);
-      if (!parsed.success || parsed.data.data.id !== new URL(request.url).searchParams.get("data.id")) return new Response("Invalid payload", { status: 400 });
+      const paymentId = z.union([z.string().regex(/^\d{1,30}$/), z.number().int().positive().safe()]).transform(String);
+      const modern = z.object({ type: z.literal("payment"), data: z.object({ id: paymentId }) }).safeParse(json);
+      const legacy = z.object({ topic: z.literal("payment"), id: paymentId }).safeParse(json);
+      const id = mpNotificationId(request);
+      const bodyId = modern.success ? modern.data.data.id : legacy.success ? legacy.data.id : null;
+      if (!id || bodyId !== id || (modern.success && legacy.success && modern.data.data.id !== legacy.data.id)) return new Response("Invalid payload", { status: 400 });
       try {
         const { mpRequest, recordMpPayment } = await import("@/lib/mercado-pago.server");
-        await recordMpPayment(await mpRequest(`/${parsed.data.data.id}`));
+        await recordMpPayment(await mpRequest(`/${id}`));
         return new Response("ok");
-      } catch { return new Response("Unable to process payment", { status: 503 }); }
+      } catch {
+        console.error("Mercado Pago webhook: payment processing failed");
+        return new Response("Unable to process payment", { status: 503 });
+      }
     },
   } },
 });

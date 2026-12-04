@@ -24,4 +24,10 @@ it("verifies signed notifications and rejects tampering, stale events and unsign
   expect(await verifyMpSignature(new Request("https://example.test/?data.id=456", { headers }), fixture, now)).toBe(false);
   expect(await verifyMpSignature(new Request("https://example.test/?data.id=123", { headers }), fixture, now + 660000)).toBe(false);
   expect(await verifyMpSignature(new Request("https://example.test/?data.id=123"), fixture, now)).toBe(false);
+  expect(await verifyMpSignature(new Request("https://example.test/?id=123&topic=payment", { headers }), fixture, now)).toBe(true);
+  expect(await verifyMpSignature(new Request("https://example.test/?id=123&topic=payment"), fixture, now)).toBe(false);
+  expect(await verifyMpSignature(new Request("https://example.test/?id=456&topic=payment", { headers }), fixture, now)).toBe(false);
+  expect(await verifyMpSignature(new Request("https://example.test/?data.id=123&id=456&topic=payment", { headers }), fixture, now)).toBe(false);
+  expect(await verifyMpSignature(new Request("https://example.test/?data.id=123&data.id=456", { headers }), fixture, now)).toBe(false);
+  expect(await verifyMpSignature(new Request("https://example.test/?id=123&topic=merchant_order", { headers }), fixture, now)).toBe(false);
 });

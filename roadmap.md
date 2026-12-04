@@ -1,3 +1,8 @@
+# Mercado Pago notification compatibility
+- [x] Accept signed modern data.id and legacy id/topic=payment notifications, rejecting ambiguous IDs and body mismatches; preserve provider reads and locked settlement.
+- [x] 22 targeted regressions pass and preview build OK; local endpoint rejects unsigned legacy notifications with 401 without real payment writes.
+- [ ] Verify real automatic payment notification — blocked: requires publishing and a fresh provider-signed payment event; unsigned legacy IPN remains rejected for security.
+
 # Partner app trial codes
 - [x] Reproduce numbered field hints being parsed as `(Campo`; fix shared parsing to retain Aurex/00460 and credential-only apps, normalize saved blocks on display without writing old records, and share clean per-app copying/WhatsApp formatting.
 - [x] Read generator result/history/copy/WhatsApp, embedded playlist generation, quick-panel generation, shared Sigma template read and non-Sigma parsers; only the dedicated generator displays partner codes. All 41 parser regressions pass.

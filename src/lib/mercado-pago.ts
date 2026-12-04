@@ -18,8 +18,20 @@ export function paymentMatches(p: MpPayment, o: { id: string; master_id: string;
   return p.external_reference === o.id && p.metadata.master_id === o.master_id && p.metadata.request_id === o.request_id && Math.round(p.transaction_amount * 100) === o.amount_cents && (!o.external_id || o.external_id === p.id);
 }
 
+/** Resolve one unambiguous payment ID; legacy IDs require an explicit payment topic. */
+export function mpNotificationId(request: Request): string | null {
+  const params = new URL(request.url).searchParams;
+  const modern = params.getAll("data.id"), legacy = params.getAll("id");
+  if (modern.length > 1 || legacy.length > 1) return null;
+  const id = modern[0] ?? (params.get("topic") === "payment" ? legacy[0] : null);
+  if (!id || !/^\d{1,30}$/.test(id)) return null;
+  if (modern[0] && legacy[0] && modern[0] !== legacy[0]) return null;
+  if ([...params.getAll("type"), ...params.getAll("topic")].some((kind) => kind !== "payment")) return null;
+  return id;
+}
+
 export async function verifyMpSignature(request: Request, secret: string, now = Date.now()) {
-  const id = new URL(request.url).searchParams.get("data.id");
+  const id = mpNotificationId(request);
   const requestId = request.headers.get("x-request-id");
   const signature = request.headers.get("x-signature") ?? "";
   const parts = Object.fromEntries(signature.split(",").map((part) => part.trim().split("=")));
