@@ -21,6 +21,7 @@ export function ResaleNetworkShell({ children, email, onSignOut }: { children: R
   </nav>;
   const brand = (mini: boolean) => <Link to="/rede-revenda" className="flex min-w-0 items-center gap-3 py-5" onClick={() => setOpen(false)}><img src={logo.url} alt="UpLIST" className={mini ? "h-9 w-9 object-contain" : "h-12 w-12 object-contain"} />{!mini && <div><strong className="block text-lg font-extrabold">UpLIST</strong><span className="text-xs font-semibold text-primary">Rede de revenda</span></div>}</Link>;
   const footer = (mini: boolean) => <div className="space-y-3 border-t pt-4">
+    <SupportWhatsApp variant="menu" />
     <Button asChild variant="ghost" className={`w-full ${mini ? "px-0" : "justify-start"}`}><Link to="/master" title="Voltar ao Painel Owner" aria-label="Voltar ao Painel Owner"><ArrowLeft className="h-4 w-4" />{!mini && "Painel Owner"}</Link></Button>
     {!mini && <div className="px-3"><p className="flex items-center gap-2 text-xs font-bold"><span className="h-1.5 w-1.5 rounded-full bg-success" />Owner</p><p className="mt-1 truncate text-xs text-muted-foreground" title={email}>{email}</p></div>}
     <div className="flex flex-wrap justify-center gap-2"><AppearanceToggle /><Button size="icon" variant="ghost" aria-label="Sair" title="Sair" onClick={async () => { await cache.cancelQueries(); cache.clear(); await onSignOut(); }}><LogOut className="h-4 w-4" /></Button></div>

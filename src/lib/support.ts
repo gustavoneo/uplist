@@ -1,1 +1,1 @@
-export const SUPPORT_WHATSAPP_URL = "https://wa.me/5521964216394";
+export const SUPPORT_WHATSAPP_URL = `https://wa.me/5521964216394?text=${encodeURIComponent("Olá! Uso o UpLIST e preciso de suporte ou ajuda com uma dúvida.")}`;

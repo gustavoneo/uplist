@@ -118,6 +118,7 @@ export function AppShell({ children, email, access, license = null }: { children
     </Button>
   );
   const account = (mini: boolean) => <div className="shrink-0 border-t border-sidebar-border pt-3 space-y-2">
+    <SupportWhatsApp variant="menu" />
     {!mini && <div className="px-3"><div className="flex min-w-0 items-center gap-2 text-xs font-bold text-sidebar-foreground"><span className="h-1.5 w-1.5 shrink-0 rounded-full bg-success" /><span className="min-w-0 truncate">{subscriptionVisible ? license?.plan_name || (access.kind === "trial" ? "Teste grátis" : "Minha Assinatura") : master ? "Owner" : "Master"}</span></div><p className="mt-1 truncate text-[11px] text-sidebar-foreground/50" title={email}>{email}</p></div>}
     {subscriptionVisible && <Button variant="ghost" title="Minha Assinatura" aria-label="Minha Assinatura" onClick={() => { setOpen(false); setSubscriptionOpen(true); }} className={`h-8 w-full text-sidebar-foreground hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "px-0" : "justify-start px-3"}`}><Sparkles className="h-4 w-4 shrink-0" />{!mini && "Minha Assinatura"}</Button>}
     <div className={mini ? "space-y-1" : "grid grid-cols-[minmax(0,1fr)_auto_auto] gap-1"}><ThemeBtn mini={mini} /><NotificationBell className={`h-9 text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "w-full" : "w-9"}`} /><Button variant="ghost" size="icon" onClick={signOut} aria-label="Sair" title="Sair" className={`text-sidebar-foreground/75 hover:bg-sidebar-accent hover:text-sidebar-foreground ${mini ? "w-full" : ""}`}><LogOut className="h-4 w-4" /></Button></div>
@@ -137,7 +138,7 @@ export function AppShell({ children, email, access, license = null }: { children
         <main className="owner-main min-w-0">{children}</main>
         <SupportWhatsApp />
       </div>
-      {open && <div className="fixed inset-0 z-50 md:hidden"><Button variant="ghost" className="absolute inset-0 h-full w-full rounded-none bg-scrim backdrop-blur-sm" onClick={() => setOpen(false)} aria-label="Fechar menu Owner" /><aside className="owner-sidebar relative flex h-full w-[min(280px,88vw)]"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">{ownerBrand(false)}<Button variant="ghost" size="icon" aria-label="Fechar menu" onClick={() => setOpen(false)}><X className="h-4 w-4" /></Button></div><OwnerTabs onNavigate={() => setOpen(false)} />{ownerFooter(false)}</aside></div>}
+      {open && <div className="fixed inset-0 z-50 md:hidden"><Button variant="ghost" className="absolute inset-0 h-full w-full rounded-none bg-scrim backdrop-blur-sm" onClick={() => setOpen(false)} aria-label="Fechar menu Owner" /><aside className="owner-sidebar relative flex h-full w-[min(280px,88vw)]"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">{ownerBrand(false)}<Button variant="ghost" size="icon" aria-label="Fechar menu" onClick={() => setOpen(false)}><X className="h-4 w-4" /></Button></div><OwnerTabs onNavigate={() => setOpen(false)} /><SupportWhatsApp variant="menu" />{ownerFooter(false)}</aside></div>}
     </div>
   );
 
@@ -173,7 +174,7 @@ export function AppShell({ children, email, access, license = null }: { children
           </aside>
         </div>
       )}
-      <main className="mx-auto w-full min-w-0 p-3 pb-20 sm:p-4 sm:pb-20 md:p-8 md:pb-20">{children}</main>
+      <main className="mx-auto w-full min-w-0 p-3 pb-10 sm:p-4 md:p-8 md:pb-20">{children}</main>
       <SupportWhatsApp />
       {subscriptionVisible && <MySubscription license={license} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} />}
     </div>
