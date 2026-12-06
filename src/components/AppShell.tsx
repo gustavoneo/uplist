@@ -16,6 +16,7 @@ import { OwnerTabs, OWNER_PATHS } from "@/components/OwnerTabs";
 import type { LicenseState } from "@/lib/license";
 import { ResaleNetworkShell } from "@/components/ResaleNetworkShell";
 import { NotificationBell } from "@/components/NotificationCenter";
+import { SupportWhatsApp } from "@/components/SupportWhatsApp";
 
 const NAV = [
   { to: "/clientes", label: "Clientes", hint: "Cadastro e dispositivos", icon: Users },
@@ -134,6 +135,7 @@ export function AppShell({ children, email, access, license = null }: { children
           <div className="flex min-w-0 items-center gap-3"><Button variant="ghost" size="icon" className="hidden shrink-0 md:inline-flex" onClick={toggleCollapse} title={collapsed ? "Expandir menu" : "Recolher menu"} aria-label={collapsed ? "Expandir menu" : "Recolher menu"}>{collapsed ? <PanelLeftOpen className="h-4 w-4" /> : <PanelLeftClose className="h-4 w-4" />}</Button><Button variant="ghost" size="icon" className="shrink-0 md:hidden" onClick={() => setOpen(true)} aria-label="Abrir menu Owner"><Menu className="h-4 w-4" /></Button><span className="truncate text-xs text-muted-foreground">Central de administração</span></div><span className="owner-access-label text-xs font-semibold"><span className="inline-block h-1.5 w-1.5 rounded-full bg-success" /> Acesso Owner</span>
         </header>
         <main className="owner-main min-w-0">{children}</main>
+        <SupportWhatsApp />
       </div>
       {open && <div className="fixed inset-0 z-50 md:hidden"><Button variant="ghost" className="absolute inset-0 h-full w-full rounded-none bg-scrim backdrop-blur-sm" onClick={() => setOpen(false)} aria-label="Fechar menu Owner" /><aside className="owner-sidebar relative flex h-full w-[min(280px,88vw)]"><div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2">{ownerBrand(false)}<Button variant="ghost" size="icon" aria-label="Fechar menu" onClick={() => setOpen(false)}><X className="h-4 w-4" /></Button></div><OwnerTabs onNavigate={() => setOpen(false)} />{ownerFooter(false)}</aside></div>}
     </div>
@@ -171,7 +173,8 @@ export function AppShell({ children, email, access, license = null }: { children
           </aside>
         </div>
       )}
-      <main className="mx-auto w-full min-w-0 p-3 pb-10 sm:p-4 md:p-8">{children}</main>
+      <main className="mx-auto w-full min-w-0 p-3 pb-20 sm:p-4 sm:pb-20 md:p-8 md:pb-20">{children}</main>
+      <SupportWhatsApp />
       {subscriptionVisible && <MySubscription license={license} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} />}
     </div>
   );

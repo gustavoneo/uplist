@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { AppearanceToggle } from "@/components/AppearanceToggle";
 import { RESALE_SECTIONS, resaleSection } from "@/lib/resale-workspace";
 import logo from "@/assets/uplist_mark.png.asset.json";
+import { SupportWhatsApp } from "@/components/SupportWhatsApp";
 
 const icons = { overview: LayoutDashboard, masters: ShieldCheck, subs: Handshake, accounts: Users, tx: ReceiptText, orders: Coins, invites: Link2, pricing: BadgePercent };
 export function ResaleNetworkShell({ children, email, onSignOut }: { children: ReactNode; email: string; onSignOut: () => Promise<void> }) {
@@ -33,6 +34,7 @@ export function ResaleNetworkShell({ children, email, onSignOut }: { children: R
         <Button asChild variant="outline" size="sm"><Link to="/clientes"><span className="hidden sm:inline">Abrir </span>UpLIST<ArrowUpRight className="h-4 w-4" /></Link></Button>
       </header>
       <main className="network-main min-w-0">{children}</main>
+      <SupportWhatsApp />
     </div>
   </div>;
 }
