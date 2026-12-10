@@ -51,6 +51,7 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "iptv-plus": { family: "quick", host: "https://api.iptvpluseplayer.live", macCase: "lower", uploadPage: true },
   "iptv-pro": { family: "quick", host: "https://api.iptvproplayer.live", macCase: "lower", uploadPage: true },
   "iptv-play": { family: "quick", host: "https://api.tiviplayer.io", macCase: "lower", uploadPage: true },
+  "focox-play": { family: "quick", host: "https://api.appacesso.com", macCase: "lower", uploadPage: true, macOnly: true },
   "iptv-player": { family: "quick", host: "https://api.iptvplayer.in", macCase: "lower", uploadPage: true, macOnly: true },
   "bob-pro": { family: "abe", host: "https://bobprotv.com", macCase: "lower", confirmPlaylistSession: true },
   "abe-player": { family: "abe", host: "https://abeplayertv.com", macCase: "lower" },

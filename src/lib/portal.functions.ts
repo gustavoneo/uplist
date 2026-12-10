@@ -373,7 +373,7 @@ async function quick(d: PortalDriver, data: Input, mac: string) {
         const vb = (v?.body ?? null) as { error?: unknown; message?: unknown } | null;
         const info = vb && typeof vb.message === "object" && vb.message ? vb.message as Record<string, unknown> : null;
         if (!v || failed(v) || !info) return { ok: false as const, error: "MAC não encontrado neste app. Confira o app escolhido e o MAC." };
-        if (d.macOnly && (typeof info["mac"] !== "string" || info["mac"].toLowerCase() !== mac.toLowerCase())) return { ok: false as const, error: "O portal não confirmou o MAC informado." };
+        if (d.macOnly && info["exists"] !== true && (typeof info["mac"] !== "string" || info["mac"].toLowerCase() !== mac.toLowerCase())) return { ok: false as const, error: "O portal não confirmou o MAC informado." };
         if (!d.macOnly && !(data.key ?? "").trim()) return { ok: false as const, error: "Informe a Device Key mostrada na tela \"Add Playlist\" do app." };
         const expires = info["payed"] ? "Licença paga" : info["free_trial"] != null ? `Teste: ${String(info["free_trial"])} dia(s)` : null;
         return { ok: true as const, token: `${UPLOAD_SESSION}${d.macOnly ? "mac" : (data.key ?? "").trim()}`, cookie: "", expires };

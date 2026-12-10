@@ -1,3 +1,4 @@
+import focoxPlayLogo from "@/assets/focox-play.jpg.asset.json";
 import king4kLogo from "@/assets/activation-logos/king-4k.asset.json";
 import funPlayProLogo from "@/assets/fun-play-pro-logo.jpg.asset.json";
 import iboXPlayerLogo from "@/assets/ibo-xplayer-logo.png.asset.json";
@@ -285,6 +286,12 @@ export const APP_CATALOG: CatalogApp[] = [
   "id": "flixnet-player",
   "name": "FLIXNET PLAYER",
   "logo": flixnetLogo.url,
+  "direct": true
+ },
+ {
+  "id": "focox-play",
+  "name": "FOCOX PLAY",
+  "logo": focoxPlayLogo.url,
   "direct": true
  },
  {
