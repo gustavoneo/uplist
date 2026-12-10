@@ -1,4 +1,5 @@
 # Sigma token connection
+- [x] Consolidate Sigma copying instructions into one initially collapsed guide above the server grid; remove repeated guides and notices from individual cards without changing connection behavior.
 - [x] Show only token access for Sigma and prominent always-expanded copying instructions; preserve other engines and saved sessions. 57 regressions pass; isolated 390/1422 layouts have visible instructions and no horizontal overflow. Signed-in verification remains blocked below.
 - [x] Add manual token connection with copying instructions, direct account validation and account-scoped browser persistence; preserve password login and sync locks.
 - [x] 73 connection, reload and recovery regressions pass; preview build OK and protected entry redirects to /auth without runtime errors.

@@ -154,6 +154,25 @@ function Panels() {
           Adicionar servidor
         </Button>
       </header>
+      {connection.data.some((server) => server.engine === "sigma") && (
+        <details className="group border-y border-primary/30 bg-primary/5">
+          <summary className="cursor-pointer px-4 py-4 font-bold text-primary focus-visible:outline focus-visible:outline-2 focus-visible:outline-ring">Como conseguir o token dos painéis Sigma</summary>
+          <div className="space-y-3 border-t px-4 py-4 text-sm leading-relaxed">
+            <ol className="list-decimal space-y-3 pl-5 text-foreground marker:font-bold marker:text-primary">
+              <li><strong>Entre no site do painel que deseja conectar.</strong> Use o ícone de abrir painel no card correspondente, faça login e conclua a verificação humana.</li>
+              <li><strong>Já conectado, pressione F12 no computador.</strong> Se não abrir, use Ctrl + Shift + I (no Mac: ⌘ + ⌥ + I).</li>
+              <li><strong>Abra Application (Aplicativo).</strong> Na lateral, abra Local Storage (Armazenamento local) e clique no endereço do seu painel. Se a aba não aparecer, procure no menu ».</li>
+              <li><strong>Procure a linha token ou auth_token.</strong> Dê dois cliques no valor e copie com Ctrl + C. Copie somente o valor, sem aspas nem a palavra Bearer.</li>
+              <li><strong>Volte ao UpLIST e cole em Token da sessão no card desse painel.</strong> Clique em Conectar conta e confira o usuário da conexão. Repita para cada painel Sigma que quiser conectar.</li>
+            </ol>
+            <p className="border-t pt-3 font-semibold text-warning">Não copie cap-token: esse código é da verificação humana, não é o token da sua conta.</p>
+            <p className="text-muted-foreground"><strong>Não encontrou a linha?</strong> Abra Network (Rede), entre novamente no painel e clique na requisição auth/login. Em Response (Resposta), copie o valor de token ou data.token.</p>
+            <p className="text-muted-foreground"><strong>Está no celular?</strong> Obtenha o token em um computador e transfira-o de forma privada para o aparelho onde usará o UpLIST.</p>
+            <p className="text-muted-foreground">A conexão fica salva nesta conta e neste navegador enquanto o painel aceitar a sessão. Ao expirar, ser revogada ou limpar os dados do navegador, será necessário copiar outro token. Não compartilhe: ele dá acesso ao painel.</p>
+            <p className="text-muted-foreground">O token não remove bloqueios de rede ou da Cloudflare. Se o painel recusar a consulta, solicite ao administrador um endereço autorizado para integração.</p>
+          </div>
+        </details>
+      )}
       {!connection.data.length && (
         <p className="py-8 text-muted-foreground">Nenhum servidor cadastrado.</p>
       )}

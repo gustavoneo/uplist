@@ -66,27 +66,10 @@ export function PanelServerCard({ server, session, health, busy, syncPaused = fa
         finally { setToken(""); setPassword(""); setShowPassword(false); setConnecting(false); }
       }}>
         {tokenMode ? <div className="space-y-3">
-          <section aria-labelledby={`panel-token-help-${server.id}`} className="space-y-3 border-l-4 border-primary bg-primary/5 px-4 py-4 text-sm leading-relaxed">
-            <h3 id={`panel-token-help-${server.id}`} className="flex items-center gap-2 font-bold text-primary"><LockKeyhole className="size-5 shrink-0" />Como conseguir seu token</h3>
-            <ol className="list-decimal space-y-3 pl-5 text-foreground marker:font-bold marker:text-primary">
-              <li><strong>Entre no site do seu painel.</strong> Use seu usuário e senha e conclua a verificação humana.
-                <Button type="button" variant="outline" className="mt-2 h-auto min-h-9 w-full whitespace-normal" asChild><a href={server.panel_url} target="_blank" rel="noopener noreferrer"><ExternalLink className="size-4 shrink-0" />Abrir {server.name}</a></Button>
-              </li>
-              <li><strong>Já conectado, pressione F12 no computador.</strong> Se não abrir, use Ctrl + Shift + I (no Mac: ⌘ + ⌥ + I).</li>
-              <li><strong>Abra Application (Aplicativo).</strong> Na lateral, abra Local Storage (Armazenamento local) e clique no endereço do seu painel. Se a aba não aparecer, procure no menu ».</li>
-              <li><strong>Procure a linha token ou auth_token.</strong> Dê dois cliques no valor e copie com Ctrl + C. Copie somente o valor, sem aspas nem a palavra Bearer.</li>
-              <li><strong>Volte ao UpLIST e cole no campo abaixo.</strong> Clique em Conectar conta e confira o usuário da conexão.</li>
-            </ol>
-            <p className="border-t pt-3 font-semibold text-warning">Não copie cap-token: esse código é da verificação humana, não é o token da sua conta.</p>
-            <p className="text-muted-foreground"><strong>Não encontrou a linha?</strong> Abra Network (Rede), entre novamente no painel e clique na requisição auth/login. Em Response (Resposta), copie o valor de token ou data.token.</p>
-            <p className="text-muted-foreground"><strong>Está no celular?</strong> Obtenha o token em um computador e transfira-o de forma privada para o aparelho onde usará o UpLIST.</p>
-          </section>
           <div className="space-y-2">
             <Label htmlFor={`panel-token-${server.id}`}>Token da sessão</Label>
             <Input id={`panel-token-${server.id}`} type="password" value={token} onChange={(event) => setToken(event.target.value)} maxLength={16000} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={busy || connecting || checking || !onConnectToken} required />
           </div>
-          <p className="text-xs leading-relaxed text-muted-foreground">A conexão fica salva nesta conta e neste navegador enquanto o painel aceitar a sessão. Ao expirar, ser revogada ou limpar os dados do navegador, será necessário copiar outro token. Não compartilhe: ele dá acesso ao painel.</p>
-          <p className="text-xs leading-relaxed text-muted-foreground">O token não remove bloqueios de rede ou da Cloudflare. Se o painel recusar a consulta, solicite ao administrador um endereço autorizado para integração.</p>
         </div> : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="min-w-0 space-y-2"><Label className="text-xs font-semibold uppercase text-muted-foreground" htmlFor={`panel-user-${server.id}`}>Usuário</Label><Input id={`panel-user-${server.id}`} value={currentUsername} onChange={(event) => setUsername(event.target.value)} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={busy || connecting || checking || !ready} required /></div>
           <div className="min-w-0 space-y-2"><Label className="text-xs font-semibold uppercase text-muted-foreground" htmlFor={`panel-password-${server.id}`}>Senha</Label><div className="relative"><Input className="pr-10" id={`panel-password-${server.id}`} type={showPassword ? "text" : "password"} value={password} onChange={(event) => setPassword(event.target.value)} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={busy || connecting || checking || !ready} required /><Button type="button" variant="ghost" size="icon" className="absolute right-0 top-0 size-9 text-muted-foreground" aria-label={`${showPassword ? "Ocultar" : "Mostrar"} senha de ${server.name}`} title={showPassword ? "Ocultar senha" : "Mostrar senha"} disabled={busy || connecting || !ready} onClick={() => setShowPassword((shown) => !shown)}>{showPassword ? <EyeOff /> : <Eye />}</Button></div></div>
