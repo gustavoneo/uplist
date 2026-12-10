@@ -4,6 +4,7 @@ import { parseServers, parsePackages, parseMigrationItems, parseCustomers, findM
 import { canMoveCustomer } from "./panel-capabilities";
 import { parseTrialServers, pickPlaylistTemplate, parseTrialResult, trialRequest } from "./sigma-trial";
 import type { X3Customer, X3Server } from "./x3";
+import { SIGMA_RELAY_SECRET, SIGMA_RELAY_URL } from "./sigma-relay";
 import { parseRenewCustomer, parseRenewPackages, parseRenewQuote, parseRenewResult, renewRequest } from "./sigma-renew";
 
 const object = z.record(z.unknown());
@@ -15,18 +16,18 @@ class SigmaHttpError extends Error {
   constructor(message: string, readonly status: number) { super(message); }
 }
 
-async function callRaw(origin: string, path: string, token?: string, body?: Record<string, unknown>, method = body ? "POST" : "GET") {
+async function callRaw(origin: string, path: string, token?: string, body?: Record<string, unknown>, method = body ? "POST" : "GET", relay = false) {
   if (!panelCanTrySigma({ engine: "sigma", panel_url: origin }))
     throw new Error("Este endereço Sigma ainda não foi habilitado para tentativa de conexão.");
   let response: Response;
   try {
-    response = await fetch(`${origin}/api${path}`, {
+    response = await fetch(relay ? `${SIGMA_RELAY_URL}/api${path}` : `${origin}/api${path}`, {
       method,
       mode: "cors",
       credentials: "omit",
       redirect: "error",
       signal: AbortSignal.timeout(20000),
-      headers: { Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}) },
+      headers: { Accept: "application/json", ...(body ? { "Content-Type": "application/json" } : {}), ...(token ? { Authorization: `Bearer ${token}` } : {}), ...(relay ? { "X-Target-Origin": origin, "X-Relay-Secret": SIGMA_RELAY_SECRET } : {}) },
       ...(body ? { body: JSON.stringify(body) } : {}),
     });
   } catch {
@@ -199,12 +200,22 @@ export async function readSigmaMigratedPlaylist(origin: string, token: string, u
 }
 
 export async function loginSigma(origin: string, username: string, password: string): Promise<SigmaSession> {
-  const reply = await call(origin, "/auth/login", undefined, { username: username.trim(), password, "cap-token": "" });
+  const login = { username: username.trim(), password, "cap-token": "" };
+  let reply: Record<string, unknown>;
+  try { reply = object.parse(await callRaw(origin, "/auth/login", undefined, login, "POST", true)); }
+  catch (error) {
+    if (error instanceof Error && /navegador não conseguiu/.test(error.message))
+      throw new Error("A ponte de login Sigma não respondeu. Confira se o computador da ponte e o túnel estão ligados.");
+    throw error;
+  }
   const nested = object.safeParse(reply["data"]);
   const token = reply["token"] ?? (nested.success ? nested.data["token"] : undefined);
   if (typeof token !== "string" || !token.trim() || /[\r\n]/.test(token))
     throw new Error("Login não confirmado pelo Sigma. O servidor pode exigir verificação de segurança.");
   const account = await readSigmaAccount(origin, token);
+  // The relay may reuse a cached panel session; never accept a session belonging to another account.
+  if (account.username && account.username.toLowerCase() !== login.username.toLowerCase())
+    throw new Error("A ponte devolveu a sessão de outra conta do painel. A conexão não foi salva.");
   return { token, balance: account.balance };
 }
 

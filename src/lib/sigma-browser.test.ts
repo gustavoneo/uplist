@@ -96,7 +96,8 @@ it("CineHUB logs in through the shared Sigma path and confirms the account", asy
   const fetcher = vi.fn().mockResolvedValueOnce(json({ token: "synthetic" })).mockResolvedValueOnce(json({ id: 1, username: "test", credits: 3 }));
   vi.stubGlobal("fetch", fetcher);
   expect(await loginSigma("https://painelcinehub.top", "test", "synthetic-password")).toEqual({ token: "synthetic", balance: "3" });
-  expect(fetcher.mock.calls.map((args) => args[0])).toEqual(["https://painelcinehub.top/api/auth/login", "https://painelcinehub.top/api/auth/me"]);
+  expect(fetcher.mock.calls.map((args) => args[0])).toEqual(["https://sigma.uplist.site/api/auth/login", "https://painelcinehub.top/api/auth/me"]);
+  expect(fetcher.mock.calls[0]?.[1].headers["X-Target-Origin"]).toBe("https://painelcinehub.top");
   expect(JSON.parse(fetcher.mock.calls[0]?.[1].body)).toEqual({ username: "test", password: "synthetic-password", "cap-token": "" });
 });
 it("logs in once and confirms the profile before returning a tab-only session", async () => {
@@ -158,7 +159,7 @@ it("reads 25-row owner-token pages without returning customer passwords", async 
 it("reports cross-origin or network failure without a second login attempt", async () => {
   const fetcher = vi.fn().mockRejectedValue(new TypeError("Failed to fetch"));
   vi.stubGlobal("fetch", fetcher);
-  await expect(loginSigma("https://painelplus.site", "test", "test")).rejects.toThrow("não transfere a sessão");
+  await expect(loginSigma("https://painelplus.site", "test", "test")).rejects.toThrow("ponte de login Sigma não respondeu");
   expect(fetcher).toHaveBeenCalledTimes(1);
 });
 it("finds a supplied customer name on later pages without sending it as a username", async () => {
@@ -293,4 +294,9 @@ it("keeps the panel's own results when it filters correctly, without scanning", 
   vi.stubGlobal("fetch", fetcher);
   expect((await sigmaRenew.find("https://painelx3.digital", "synthetic", "742426956")).customers.map((c) => c.id)).toEqual(["b"]);
   expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it("rejects a relay session that belongs to another panel account", async () => {
+  const fetcher = vi.fn().mockResolvedValueOnce(json({ token: "synthetic" })).mockResolvedValueOnce(json({ id: 1, username: "someone-else", credits: 3 }));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(loginSigma("https://painelx3.digital", "test", "test")).rejects.toThrow("sessão de outra conta");
 });
