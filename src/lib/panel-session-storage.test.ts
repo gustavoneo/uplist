@@ -6,6 +6,13 @@ function storage() {
   return { getItem: (key: string) => data.get(key) ?? null, setItem: (key: string, value: string) => { data.set(key, value); }, removeItem: (key: string) => { data.delete(key); } };
 }
 describe("saved panel connections", () => {
+  it("keeps a validated manual token and its account identity after reload", () => {
+    const store = storage();
+    const sessions = { x3: { token: "1|synthetic-manual", balance: "12", username: "test-master" } };
+    writePanelSessions(store, "owner-a", sessions);
+    expect(readPanelSessions(store, "owner-a")).toEqual(sessions);
+    expect(readPanelSessions(store, "owner-b")).toEqual({});
+  });
   it("restores multiple independently connected servers after reload", () => {
     const store = storage();
     const sessions = { slimplus: { token: "synthetic-slim", balance: "10" }, x3: { token: "synthetic-x3", balance: "20" } };

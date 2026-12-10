@@ -4,6 +4,7 @@ import type { SigmaSession } from "./sigma-browser";
 const session = z.object({
   token: z.string().min(1).max(16000).refine((value) => !/[\r\n]/.test(value)),
   balance: z.string().max(100),
+  username: z.string().max(160).optional(),
 });
 export const panelSessionStorageKey = (userId: string) => `uplist.panel-sessions.v1:${userId}`;
 

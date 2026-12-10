@@ -23,7 +23,7 @@ import {
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { useAdministrativeAccess } from "@/components/AdministrativeAccess";
 import { PANEL_CATALOG, panelServerInput, panelTypeEnabled, panelConnectionUnavailable, type PanelServer } from "@/lib/panels";
-import { loginSigma, readSigma, SigmaSessionExpiredError } from "@/lib/sigma-browser";
+import { connectSigmaWithToken, loginSigma, readSigma, SigmaSessionExpiredError } from "@/lib/sigma-browser";
 import {
   addPanelServer,
   connectPanel,
@@ -161,6 +161,16 @@ function Panels() {
         {connection.data.map((server) => (
           <PanelServerCard key={server.id} server={server} session={sigmaSessions[server.id]} health={health[server.id]} busy={busy}
             syncPaused={paused[server.id] ?? false} syncRemaining={remaining[server.id] ?? 0} onToggleSync={() => togglePause(server.id)}
+            onConnectToken={async (token) => {
+              setBusy(true); setError("");
+              try {
+                await prepareLogin({ data: { connectionId: server.id } });
+                const authorized = await prepareSigma({ data: { connectionId: server.id } });
+                const session = await connectSigmaWithToken(authorized.origin, token);
+                setSigmaSessions((previous) => ({ ...previous, [server.id]: session }));
+              } finally { setBusy(false); }
+              await refresh(server.id);
+            }}
             onConnect={async (username, password) => {
               setBusy(true); setError("");
               try {

@@ -1,3 +1,8 @@
+# Sigma token connection
+- [x] Add manual token connection with copying instructions, direct account validation and account-scoped browser persistence; preserve password login and sync locks.
+- [x] 73 connection, reload and recovery regressions pass; preview build OK and protected entry redirects to /auth without runtime errors.
+- [ ] Verify actual signed-in token connection — blocked: user-managed Supabase cannot mint a requester session; no shared credentials reused or real panel changes made.
+
 # Mercado Pago notification compatibility
 - [x] Accept signed modern data.id and legacy id/topic=payment notifications, rejecting ambiguous IDs and body mismatches; preserve provider reads and locked settlement.
 - [x] 22 targeted regressions pass and preview build OK; local endpoint rejects unsigned legacy notifications with 401 without real payment writes.

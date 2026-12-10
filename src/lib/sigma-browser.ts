@@ -9,7 +9,7 @@ import { parseRenewCustomer, parseRenewPackages, parseRenewQuote, parseRenewResu
 
 const object = z.record(z.unknown());
 const text = (value: unknown) => value == null ? "" : String(value);
-export type SigmaSession = { token: string; balance: string };
+export type SigmaSession = { token: string; balance: string; username?: string | undefined };
 export type SigmaDirectory = { customers: PanelCustomer[]; total: number; page: number; pages: number };
 export class SigmaSessionExpiredError extends Error {}
 class SigmaHttpError extends Error {
@@ -217,6 +217,16 @@ export async function loginSigma(origin: string, username: string, password: str
   if (account.username && account.username.toLowerCase() !== login.username.toLowerCase())
     throw new Error("A ponte devolveu a sessão de outra conta do painel. A conexão não foi salva.");
   return { token, balance: account.balance };
+}
+
+/** Validate a manually supplied session without sending it to the shared relay. */
+export async function connectSigmaWithToken(origin: string, input: string): Promise<SigmaSession> {
+  const token = input.trim();
+  if (!token || token.length > 16000 || /\s/.test(token))
+    throw new Error("Cole apenas o token da sessão, sem aspas, espaços ou o prefixo Bearer.");
+  const account = await readSigmaAccount(origin, token);
+  if (!account.username) throw new Error("O Sigma não confirmou o usuário desta sessão.");
+  return { token, balance: account.balance, username: account.username };
 }
 
 export async function readSigmaAccount(origin: string, token: string): Promise<{ username: string; balance: string }> {

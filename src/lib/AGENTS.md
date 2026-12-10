@@ -1,4 +1,5 @@
 # Connected panels
+- Manual Sigma tokens are validated directly after owner/connection preflight and persisted only in account-keyed browser sessions; never send them to the shared relay or claim immunity to expiry/CORS/WAF restrictions.
 - Migration contact sync uses a unique source person and exact paginated Sigma destination with one full-record contact PUT plus readback; unverified ProGestor contact writes remain unavailable to avoid changing credentials or plans.
 - Migration/internal-change TV sends use replaceMigratedPlaylistTo: confirm the new list before deleting only source-bound IDs, preserve unrelated lists, never replay uncertain writes, and report upload-only manual cleanup while updating the account mirror.
 - Activation Device Key stays in private sale drafts; confirmed supplier refresh invokes the owner-locked registration RPC using apply_client_changes, skipping existing app/MAC devices to preserve saved records and prevent duplicates.

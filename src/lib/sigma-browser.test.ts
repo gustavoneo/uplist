@@ -1,8 +1,30 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { loginSigma, readSigma, sigmaMigration, sigmaServerChange, sigmaRenew, readSigmaMigratedPlaylist, SigmaSessionExpiredError, syncSigmaMigrationContact } from "./sigma-browser";
+import { connectSigmaWithToken, loginSigma, readSigma, sigmaMigration, sigmaServerChange, sigmaRenew, readSigmaMigratedPlaylist, SigmaSessionExpiredError, syncSigmaMigrationContact } from "./sigma-browser";
 import { panelCanTrySigma } from "./panels";
 afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
 const json = (body: unknown) => new Response(JSON.stringify(body));
+it("validates a pasted token directly against its named panel without relay or password login", async () => {
+  const fetcher = vi.fn().mockResolvedValue(json({ id: "a", username: "test-master", credits: 12 }));
+  vi.stubGlobal("fetch", fetcher);
+  expect(await connectSigmaWithToken("https://painelx3.digital", " 1|synthetic-session ")).toEqual({ token: "1|synthetic-session", username: "test-master", balance: "12" });
+  expect(fetcher).toHaveBeenCalledTimes(1);
+  expect(fetcher).toHaveBeenCalledWith("https://painelx3.digital/api/auth/me", expect.objectContaining({ method: "GET", headers: { Accept: "application/json", Authorization: "Bearer 1|synthetic-session" } }));
+});
+it("rejects an expired pasted token without retry", async () => {
+  const fetcher = vi.fn().mockResolvedValue(new Response("", { status: 401 }));
+  vi.stubGlobal("fetch", fetcher);
+  await expect(connectSigmaWithToken("https://painelx3.digital", "1|synthetic")).rejects.toBeInstanceOf(SigmaSessionExpiredError);
+  expect(fetcher).toHaveBeenCalledTimes(1);
+});
+it("does not accept a profile without a confirmed username", async () => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(json({ id: "a" })));
+  await expect(connectSigmaWithToken("https://painelx3.digital", "1|synthetic")).rejects.toThrow("não confirmou o usuário");
+});
+it.each(["", "Bearer synthetic", "1|synthetic\nother", "x".repeat(16001)])("rejects malformed pasted token before any request", async (input) => {
+  const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+  await expect(connectSigmaWithToken("https://painelx3.digital", input)).rejects.toThrow("Cole apenas");
+  expect(fetcher).not.toHaveBeenCalled();
+});
 it.each([
   ["SlimPlus", "https://painelslimplus.com"],
   ["Vellaris", "https://painelvellaris.top"],
