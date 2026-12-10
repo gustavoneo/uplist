@@ -18,9 +18,8 @@ export function PanelServerCard({ server, session, health, busy, syncPaused = fa
 }) {
   const [username, setUsername] = useState<string | null>(null);
   const [password, setPassword] = useState("");
-  const [accessMode, setAccessMode] = useState<"password" | "token">("password");
   const [token, setToken] = useState("");
-  const tokenMode = server.engine === "sigma" && accessMode === "token" && !!onConnectToken;
+  const tokenMode = server.engine === "sigma";
   const [showPassword, setShowPassword] = useState(false);
   const [connecting, setConnecting] = useState(false);
   const [error, setError] = useState("");
@@ -53,34 +52,39 @@ export function PanelServerCard({ server, session, health, busy, syncPaused = fa
       <div className="flex min-w-0 items-center gap-3"><Globe className="size-4 shrink-0 text-muted-foreground" /><div className="min-w-0 flex-1"><p className="mb-1 text-xs text-muted-foreground">URL principal</p><a className="break-all font-mono text-xs font-medium text-foreground transition-colors hover:text-primary" href={server.panel_url} target="_blank" rel="noopener noreferrer">{server.panel_url}</a></div><ArrowUpRight className="size-4 shrink-0 text-muted-foreground" /></div>
       {unavailable ? <p role="status" className="border-b pb-4 text-sm text-muted-foreground">{unavailable}</p> : saved && !editing ? <div className="grid grid-cols-2 gap-4 border-b pb-5"><div><p className="mb-2 text-xs text-muted-foreground">Usuário</p><p className="break-all text-sm font-semibold">{currentUsername || "—"}</p></div><div><p className="mb-2 flex items-center gap-1.5 text-xs text-muted-foreground"><LockKeyhole className="size-3" />Senha</p><p className="break-words text-sm font-semibold">{server.has_credentials ? "••••••••" : "Não armazenada"}</p></div></div> : <form className="space-y-3 border-b pb-4" onSubmit={async (event) => {
         event.preventDefault();
-        if (busy || connecting || checking || syncRemaining > 0 || !ready || (tokenMode ? !token.trim() : !currentUsername.trim() || !password)) return;
+        if (busy || connecting || checking || syncRemaining > 0 || !ready || (tokenMode ? !onConnectToken || !token.trim() : !currentUsername.trim() || !password)) return;
         setConnecting(true); setError("");
         try {
-          if (tokenMode && onConnectToken) { await onConnectToken(token); setUsername(null); }
+          if (tokenMode) {
+            if (!onConnectToken) return;
+            await onConnectToken(token); setUsername(null);
+          }
           else await onConnect(currentUsername.trim(), password);
           setEditing(false);
         }
         catch (cause) { setError(cause instanceof Error ? cause.message : "Não foi possível conectar."); }
         finally { setToken(""); setPassword(""); setShowPassword(false); setConnecting(false); }
       }}>
-        {server.engine === "sigma" && onConnectToken && <div role="group" aria-label="Forma de acesso" className="flex gap-2">
-          <Button type="button" className="min-w-0 flex-1 whitespace-normal" variant={accessMode === "password" ? "secondary" : "ghost"} disabled={busy || connecting} onClick={() => { setAccessMode("password"); setToken(""); setError(""); }}>Usuário e senha</Button>
-          <Button type="button" className="min-w-0 flex-1 whitespace-normal" variant={accessMode === "token" ? "secondary" : "ghost"} disabled={busy || connecting} onClick={() => { setAccessMode("token"); setPassword(""); setError(""); }}><LockKeyhole className="size-4 shrink-0" />Conectar com token</Button>
-        </div>}
         {tokenMode ? <div className="space-y-3">
-          <Label htmlFor={`panel-token-${server.id}`}>Token da sessão</Label>
-          <Input id={`panel-token-${server.id}`} type="password" value={token} onChange={(event) => setToken(event.target.value)} maxLength={16000} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={busy || connecting || checking} required />
-          <details className="text-xs text-muted-foreground">
-            <summary className="cursor-pointer py-2 font-semibold text-foreground">Como copiar o token do painel</summary>
-            <ol className="list-decimal space-y-2 pl-5 leading-relaxed">
-              <li>Em um computador, abra o painel pelo ícone de abrir e entre normalmente, concluindo a verificação humana.</li>
-              <li>Pressione F12 (ou Ctrl + Shift + I). Abra Application / Aplicativo → Local Storage e selecione o endereço do painel.</li>
-              <li>Procure token ou auth_token. Copie somente o valor, sem aspas nem Bearer. Não copie cap-token: ele é apenas da verificação humana.</li>
-              <li>Se não encontrar, abra Network / Rede antes de entrar. Após o login, selecione a requisição auth/login → Response / Resposta e copie o valor de token ou data.token.</li>
-              <li>Cole acima e escolha Conectar conta. Confira o usuário confirmado antes de usar o painel.</li>
+          <section aria-labelledby={`panel-token-help-${server.id}`} className="space-y-3 border-l-4 border-primary bg-primary/5 px-4 py-4 text-sm leading-relaxed">
+            <h3 id={`panel-token-help-${server.id}`} className="flex items-center gap-2 font-bold text-primary"><LockKeyhole className="size-5 shrink-0" />Como conseguir seu token</h3>
+            <ol className="list-decimal space-y-3 pl-5 text-foreground marker:font-bold marker:text-primary">
+              <li><strong>Entre no site do seu painel.</strong> Use seu usuário e senha e conclua a verificação humana.
+                <Button type="button" variant="outline" className="mt-2 h-auto min-h-9 w-full whitespace-normal" asChild><a href={server.panel_url} target="_blank" rel="noopener noreferrer"><ExternalLink className="size-4 shrink-0" />Abrir {server.name}</a></Button>
+              </li>
+              <li><strong>Já conectado, pressione F12 no computador.</strong> Se não abrir, use Ctrl + Shift + I (no Mac: ⌘ + ⌥ + I).</li>
+              <li><strong>Abra Application (Aplicativo).</strong> Na lateral, abra Local Storage (Armazenamento local) e clique no endereço do seu painel. Se a aba não aparecer, procure no menu ».</li>
+              <li><strong>Procure a linha token ou auth_token.</strong> Dê dois cliques no valor e copie com Ctrl + C. Copie somente o valor, sem aspas nem a palavra Bearer.</li>
+              <li><strong>Volte ao UpLIST e cole no campo abaixo.</strong> Clique em Conectar conta e confira o usuário da conexão.</li>
             </ol>
-            <p className="mt-3">No celular, use um computador para obter o token e transfira-o de forma privada para o aparelho onde usará o UpLIST.</p>
-          </details>
+            <p className="border-t pt-3 font-semibold text-warning">Não copie cap-token: esse código é da verificação humana, não é o token da sua conta.</p>
+            <p className="text-muted-foreground"><strong>Não encontrou a linha?</strong> Abra Network (Rede), entre novamente no painel e clique na requisição auth/login. Em Response (Resposta), copie o valor de token ou data.token.</p>
+            <p className="text-muted-foreground"><strong>Está no celular?</strong> Obtenha o token em um computador e transfira-o de forma privada para o aparelho onde usará o UpLIST.</p>
+          </section>
+          <div className="space-y-2">
+            <Label htmlFor={`panel-token-${server.id}`}>Token da sessão</Label>
+            <Input id={`panel-token-${server.id}`} type="password" value={token} onChange={(event) => setToken(event.target.value)} maxLength={16000} autoComplete="off" autoCapitalize="none" autoCorrect="off" spellCheck={false} disabled={busy || connecting || checking || !onConnectToken} required />
+          </div>
           <p className="text-xs leading-relaxed text-muted-foreground">A conexão fica salva nesta conta e neste navegador enquanto o painel aceitar a sessão. Ao expirar, ser revogada ou limpar os dados do navegador, será necessário copiar outro token. Não compartilhe: ele dá acesso ao painel.</p>
           <p className="text-xs leading-relaxed text-muted-foreground">O token não remove bloqueios de rede ou da Cloudflare. Se o painel recusar a consulta, solicite ao administrador um endereço autorizado para integração.</p>
         </div> : <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
@@ -89,7 +93,7 @@ export function PanelServerCard({ server, session, health, busy, syncPaused = fa
         </div>}
         {server.has_credentials && !tokenMode && <p className="text-xs text-success">Senha salva com proteção</p>}
         {error && <p role="alert" className="break-words text-xs text-destructive">{error}</p>}
-        <Button type="submit" variant="outline" className="w-full" disabled={busy || connecting || checking || syncRemaining > 0 || !ready || (tokenMode ? !token.trim() : !currentUsername.trim() || !password)}><Cable />{connecting ? "Conectando…" : saved ? "Conectar novamente" : "Conectar conta"}</Button>
+        <Button type="submit" variant="outline" className="w-full" disabled={busy || connecting || checking || syncRemaining > 0 || !ready || (tokenMode ? !onConnectToken || !token.trim() : !currentUsername.trim() || !password)}><Cable />{connecting ? "Conectando…" : saved ? "Conectar novamente" : "Conectar conta"}</Button>
       </form>}
       <dl className="panel-server-metrics grid grid-cols-3 gap-3 py-1">
         <div className="min-w-0"><dt className="flex flex-wrap items-center gap-1.5 text-xs text-muted-foreground"><Users className="size-3.5" />Clientes</dt><dd className="mt-2 break-all text-2xl font-extrabold tabular-nums text-primary">{health?.total ?? "—"}</dd></div>

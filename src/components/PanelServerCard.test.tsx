@@ -8,18 +8,15 @@ afterEach(cleanup);
 it("submits a manual token only through the token callback and clears the draft", async () => {
   const onConnect = vi.fn(); const onConnectToken = vi.fn().mockResolvedValue(undefined);
   render(<PanelServerCard server={server} busy={false} onConnect={onConnect} onConnectToken={onConnectToken} onOpen={vi.fn()} onRefresh={vi.fn()} onDisconnect={vi.fn()} onRemove={vi.fn()} />);
-  fireEvent.click(screen.getByRole("button", { name: "Conectar com token" }));
   fireEvent.change(screen.getByLabelText("Token da sessão"), { target: { value: "1|synthetic-manual" } });
   fireEvent.click(screen.getByRole("button", { name: "Conectar conta" }));
   await waitFor(() => expect(onConnectToken).toHaveBeenCalledWith("1|synthetic-manual"));
   await waitFor(() => expect(screen.getByLabelText("Token da sessão")).toHaveValue(""));
   expect(onConnect).not.toHaveBeenCalled();
 });
-it("discards a password username draft after connecting another account by token", async () => {
-  const props = { server, busy: false, onConnect: vi.fn(), onConnectToken: vi.fn().mockResolvedValue(undefined), onOpen: vi.fn(), onRefresh: vi.fn(), onDisconnect: vi.fn(), onRemove: vi.fn() };
+it("replaces the displayed saved username after connecting another account by token", async () => {
+  const props = { server: { ...server, saved_username: "old-account" }, busy: false, onConnect: vi.fn(), onConnectToken: vi.fn().mockResolvedValue(undefined), onOpen: vi.fn(), onRefresh: vi.fn(), onDisconnect: vi.fn(), onRemove: vi.fn() };
   const view = render(<PanelServerCard {...props} />);
-  fireEvent.change(screen.getByLabelText("Usuário"), { target: { value: "old-account" } });
-  fireEvent.click(screen.getByRole("button", { name: "Conectar com token" }));
   fireEvent.change(screen.getByLabelText("Token da sessão"), { target: { value: "1|synthetic-new" } });
   fireEvent.click(screen.getByRole("button", { name: "Conectar conta" }));
   await waitFor(() => expect(screen.getByLabelText("Token da sessão")).toHaveValue(""));
@@ -29,7 +26,7 @@ it("discards a password username draft after connecting another account by token
 });
 function setup(onConnect = vi.fn().mockResolvedValue(undefined)) {
   const onOpen = vi.fn();
-  render(<PanelServerCard server={server} busy={false} onConnect={onConnect} onOpen={onOpen} onRefresh={vi.fn()} onDisconnect={vi.fn()} onRemove={vi.fn()} />);
+  render(<PanelServerCard server={{ ...server, engine: "koffice" }} busy={false} onConnect={onConnect} onOpen={onOpen} onRefresh={vi.fn()} onDisconnect={vi.fn()} onRemove={vi.fn()} />);
   fireEvent.change(screen.getByLabelText("Usuário"), { target: { value: " recargaspro " } });
   fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "synthetic-password" } });
   return { onConnect, onOpen };
@@ -49,14 +46,10 @@ it("clears the password even after a rejected connection without replaying login
   await waitFor(() => expect(screen.getByLabelText("Senha")).toHaveValue(""));
   expect(onConnect).toHaveBeenCalledTimes(1);
 });
-it("CineHUB accepts credentials through the shared named-card login", async () => {
+it("Sigma never falls back to credentials when the token callback is absent", async () => {
   const onConnect = vi.fn().mockResolvedValue(undefined);
   render(<PanelServerCard server={{ ...server, name: "CineHUB", panel_url: "https://painelcinehub.top" }} busy={false} onConnect={onConnect} onOpen={vi.fn()} onRefresh={vi.fn()} onDisconnect={vi.fn()} onRemove={vi.fn()} />);
-  expect(screen.getByLabelText("Usuário")).toBeEnabled();
-  expect(screen.getByLabelText("Senha")).toBeEnabled();
-  fireEvent.change(screen.getByLabelText("Usuário"), { target: { value: "test" } });
-  fireEvent.change(screen.getByLabelText("Senha"), { target: { value: "synthetic-password" } });
-  fireEvent.click(screen.getByRole("button", { name: "Conectar conta" }));
-  await waitFor(() => expect(onConnect).toHaveBeenCalledWith("test", "synthetic-password"));
-  expect(onConnect).toHaveBeenCalledTimes(1);
+  expect(screen.getByLabelText("Token da sessão")).toBeDisabled();
+  expect(screen.getByRole("button", { name: "Conectar conta" })).toBeDisabled();
+  expect(onConnect).not.toHaveBeenCalled();
 });
