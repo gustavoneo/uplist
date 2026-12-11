@@ -1,3 +1,8 @@
+# Sigma account session synchronization
+- [x] Save validated Sigma sessions encrypted by owner and connection in existing fields; restore on entry/focus on a second device without shared relay use. Preserve legacy browser sessions and use explicit disconnect markers.
+- [x] 115 targeted regressions pass, including real encryption, two-device restore, account isolation, disconnect and transient failures. Review finding about legacy-session loss fixed; preview build OK.
+- [ ] Verify actual signed-in Sigma save and second-device readback — blocked: user-managed Supabase cannot mint a requester session; actual /paineis redirects to /auth without runtime errors. Online release requires publishing.
+
 # Sigma token connection
 - [x] Consolidate Sigma copying instructions into one initially collapsed guide above the server grid; remove repeated guides and notices from individual cards without changing connection behavior.
 - [x] Show only token access for Sigma and prominent always-expanded copying instructions; preserve other engines and saved sessions. 57 regressions pass; isolated 390/1422 layouts have visible instructions and no horizontal overflow. Signed-in verification remains blocked below.

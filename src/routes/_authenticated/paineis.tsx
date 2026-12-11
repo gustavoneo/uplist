@@ -33,6 +33,7 @@ import {
   getPanelCustomers,
   prepareSigmaConnection,
   saveSigmaCredentials,
+  saveSigmaConnection,
   prepareKofficeConnection,
   saveKofficeConnection,
 } from "@/lib/panels.functions";
@@ -80,6 +81,7 @@ function Panels() {
   const add = useServerFn(addPanelServer),
     login = useServerFn(connectPanel),
     saveSigma = useServerFn(saveSigmaCredentials),
+    saveSigmaToken = useServerFn(saveSigmaConnection),
     disconnect = useServerFn(disconnectPanel),
     remove = useServerFn(removePanelServer),
     read = useServerFn(getPanelCustomers),
@@ -167,8 +169,8 @@ function Panels() {
             </ol>
             <p className="border-t pt-3 font-semibold text-warning">Não copie cap-token: esse código é da verificação humana, não é o token da sua conta.</p>
             <p className="text-muted-foreground"><strong>Não encontrou a linha?</strong> Abra Network (Rede), entre novamente no painel e clique na requisição auth/login. Em Response (Resposta), copie o valor de token ou data.token.</p>
-            <p className="text-muted-foreground"><strong>Está no celular?</strong> Obtenha o token em um computador e transfira-o de forma privada para o aparelho onde usará o UpLIST.</p>
-            <p className="text-muted-foreground">A conexão fica salva nesta conta e neste navegador enquanto o painel aceitar a sessão. Ao expirar, ser revogada ou limpar os dados do navegador, será necessário copiar outro token. Não compartilhe: ele dá acesso ao painel.</p>
+            <p className="text-muted-foreground"><strong>Está no celular?</strong> Conecte uma vez pelo computador. Depois, entre na mesma conta UpLIST no celular: a conexão Sigma será recuperada automaticamente.</p>
+            <p className="text-muted-foreground">O token fica salvo com proteção na sua conta para usar no computador e no celular enquanto o painel aceitar a sessão. Ao expirar ou ser revogado, conecte com outro token. Desconectar remove o token salvo na conta. Não compartilhe: ele dá acesso ao painel.</p>
             <p className="text-muted-foreground">O token não remove bloqueios de rede ou da Cloudflare. Se o painel recusar a consulta, solicite ao administrador um endereço autorizado para integração.</p>
           </div>
         </details>
@@ -186,7 +188,9 @@ function Panels() {
                 await prepareLogin({ data: { connectionId: server.id } });
                 const authorized = await prepareSigma({ data: { connectionId: server.id } });
                 const session = await connectSigmaWithToken(authorized.origin, token);
+                await saveSigmaToken({ data: { connectionId: server.id, session: { ...session, username: session.username ?? "" } } });
                 setSigmaSessions((previous) => ({ ...previous, [server.id]: session }));
+                await connection.refetch();
               } finally { setBusy(false); }
               await refresh(server.id);
             }}

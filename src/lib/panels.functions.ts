@@ -29,6 +29,8 @@ import { z } from "zod";
 import { openSession, sealSession } from "./panel-session.server";
 import { synchronizePanelAccount, assertPanelLoginAvailable } from "./panel-sync.server";
 import { withProgestorRecovery } from "./progestor-recovery.server";
+import { sigmaSessionSchema } from "./panel-session-storage";
+import type { SigmaSession } from "./sigma-browser";
 
 type Context = { supabase: SupabaseClient<Database>; userId: string };
 export const getPanelConnection = createServerFn({ method: "GET" })
@@ -123,6 +125,46 @@ async function ownedServer(context: Context, id: string) {
     throw new Error("Conexão deste tipo de painel ou endereço ainda não está disponível.");
   return result.data;
 }
+// Validation is performed directly in the browser after preflight. This endpoint
+// stores only a private session; it never sends the token to a provider or relay.
+export const saveSigmaConnection = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((data) => panelConnectionInput.extend({ session: sigmaSessionSchema.extend({ username: z.string().min(1).max(160) }).strict() }).strict().parse(data))
+  .handler(async ({ context, data }) => {
+    await assertAnyFeature(context.supabase, ["paineis"]);
+    const server = await context.supabase.from("panel_servers").select("id,engine,panel_url")
+      .eq("user_id", context.userId).eq("id", data.connectionId).maybeSingle();
+    if (server.error || !server.data) throw new Error("Servidor não encontrado na sua conta.");
+    if (!panelCanTrySigma(server.data)) throw new Error("Este servidor não é Sigma.");
+    const binding = `${server.data.id}:sigma:${server.data.panel_url}`;
+    const result = await context.supabase.from("panel_servers").update({
+      session_ciphertext: sealSession(JSON.stringify(data.session), context.userId, binding),
+      session_binding: binding, connected_at: new Date().toISOString(),
+    }).eq("user_id", context.userId).eq("id", server.data.id).select("id").maybeSingle();
+    if (result.error || !result.data) throw new Error("Token confirmado, mas não foi possível salvar na conta. Tente novamente.");
+    return { saved: true };
+  });
+
+export const getSavedSigmaConnections = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await assertAnyFeature(context.supabase, ["paineis"]);
+    const rows = await context.supabase.from("panel_servers")
+      .select("id,engine,panel_url,session_ciphertext,session_binding")
+      .eq("user_id", context.userId).eq("engine", "sigma").order("created_at").limit(1000);
+    if (rows.error) throw new Error("Não foi possível recuperar as conexões Sigma da sua conta.");
+    const sessions: Record<string, SigmaSession> = {};
+    for (const row of rows.data ?? []) {
+      const binding = `${row.id}:sigma:${row.panel_url}`;
+      if (!panelCanTrySigma(row) || !row.session_ciphertext || row.session_binding !== binding) continue;
+      try {
+        sessions[row.id] = sigmaSessionSchema.parse(JSON.parse(openSession(row.session_ciphertext, context.userId, binding)));
+      } catch { /* Isolate invalid ciphertext; never expose it or clear other connections. */ }
+    }
+    // Null binding predates cloud Sigma saving: preserve browser-only sessions.
+    // Explicit disconnects carry a marker so other devices discard synced copies.
+    return { sessions, connectionIds: (rows.data ?? []).filter((row) => row.session_binding !== null).map((row) => row.id) };
+  });
 export const connectPanel = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((data) => panelConnectInput.parse(data))
@@ -173,9 +215,12 @@ export const disconnectPanel = createServerFn({ method: "POST" })
   .inputValidator((data) => panelConnectionInput.parse(data))
   .handler(async ({ context, data }) => {
     await assertAnyFeature(context.supabase, ["paineis"]);
+    const server = await context.supabase.from("panel_servers").select("engine")
+      .eq("user_id", context.userId).eq("id", data.connectionId).maybeSingle();
+    if (server.error) throw new Error("Não foi possível desconectar.");
     const result = await context.supabase
       .from("panel_servers")
-      .update({ session_ciphertext: null, session_binding: null, connected_at: null })
+      .update({ session_ciphertext: null, session_binding: server.data?.engine === "sigma" ? "sigma-disconnected" : null, connected_at: null })
       .eq("user_id", context.userId)
       .eq("id", data.connectionId);
     if (result.error) throw new Error("Não foi possível desconectar.");

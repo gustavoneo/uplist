@@ -1,11 +1,12 @@
 import { z } from "zod";
 import type { SigmaSession } from "./sigma-browser";
 
-const session = z.object({
-  token: z.string().min(1).max(16000).refine((value) => !/[\r\n]/.test(value)),
+export const sigmaSessionSchema = z.object({
+  token: z.string().min(1).max(16000).refine((value) => !/\s/.test(value)),
   balance: z.string().max(100),
   username: z.string().max(160).optional(),
 });
+const session = sigmaSessionSchema;
 export const panelSessionStorageKey = (userId: string) => `uplist.panel-sessions.v1:${userId}`;
 
 // Storage is accessed only by callers after hydration; passwords are never serialized.

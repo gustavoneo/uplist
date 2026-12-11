@@ -1,8 +1,12 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { afterEach, expect, it } from "vitest";
+import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { PanelSessions, usePanelSessions } from "./PanelSessions";
 import { panelSessionStorageKey } from "@/lib/panel-session-storage";
 import { StrictMode } from "react";
+const cloud = vi.hoisted(() => ({ read: vi.fn() }));
+vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@/lib/panels.functions", () => ({ getSavedSigmaConnections: cloud.read }));
+beforeEach(() => { cloud.read.mockReset().mockResolvedValue({ sessions: {}, connectionIds: [] }); });
 
 function Connections() {
   const { sessions, setSessions } = usePanelSessions();
@@ -65,4 +69,32 @@ it("switches account isolation even when the caller does not supply a key", asyn
   await waitFor(() => expect(screen.getByLabelText("connected servers")).toHaveTextContent("none"));
   expect(localStorage.getItem(panelSessionStorageKey("a"))).toContain("synthetic-x3");
   expect(localStorage.getItem(panelSessionStorageKey("b"))).toBeNull();
+});
+it("restores the same account on two devices with no local token", async () => {
+  cloud.read.mockResolvedValue({ sessions: { x3: { token: "synthetic-cloud", balance: "8", username: "account" } }, connectionIds: ["x3"] });
+  const pc = render(<PanelSessions userId="a"><Connections /></PanelSessions>);
+  await waitFor(() => expect(screen.getByLabelText("connected servers")).toHaveTextContent("x3"));
+  pc.unmount(); localStorage.clear();
+  render(<PanelSessions userId="a"><Connections /></PanelSessions>);
+  await waitFor(() => expect(screen.getByLabelText("connected servers")).toHaveTextContent("x3"));
+  expect(JSON.parse(localStorage.getItem(panelSessionStorageKey("a")) ?? "{}")["x3"]).toEqual({ token: "synthetic-cloud", balance: "8", username: "account" });
+});
+it("removes a cloud-disconnected token from the other device on entry", async () => {
+  localStorage.setItem(panelSessionStorageKey("a"), JSON.stringify({ x3: { token: "synthetic-old", balance: "5" } }));
+  cloud.read.mockResolvedValue({ sessions: {}, connectionIds: ["x3"] });
+  render(<PanelSessions userId="a"><Connections /></PanelSessions>);
+  await waitFor(() => expect(screen.getByLabelText("connected servers")).toHaveTextContent("none"));
+  expect(localStorage.getItem(panelSessionStorageKey("a"))).toBeNull();
+});
+it("keeps local connections on a transient cloud failure", async () => {
+  localStorage.setItem(panelSessionStorageKey("a"), JSON.stringify({ x3: { token: "synthetic-old", balance: "5" } }));
+  cloud.read.mockRejectedValue(new Error("offline"));
+  render(<PanelSessions userId="a"><Connections /></PanelSessions>);
+  await waitFor(() => expect(screen.getByLabelText("connected servers")).toHaveTextContent("x3"));
+  expect(localStorage.getItem(panelSessionStorageKey("a"))).toContain("synthetic-old");
+});
+it("does not retrieve cloud sessions when panels are blocked", async () => {
+  render(<PanelSessions userId="a" allowed={false}><Connections /></PanelSessions>);
+  await screen.findByText("Connect");
+  expect(cloud.read).not.toHaveBeenCalled();
 });

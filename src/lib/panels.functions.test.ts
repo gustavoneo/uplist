@@ -68,6 +68,8 @@ import {
   saveSigmaCredentials,
   prepareKofficeConnection,
   saveKofficeConnection,
+  saveSigmaConnection,
+  getSavedSigmaConnections,
 } from "./panels.functions";
 const id = "11111111-1111-4111-8111-111111111111";
 beforeEach(() => {
@@ -79,6 +81,8 @@ beforeEach(() => {
 });
 it("denies every operation before database/provider access", async () => {
   const calls = [
+    () => getSavedSigmaConnections(),
+    () => saveSigmaConnection({ data: { connectionId: id, session: { token: "synthetic", balance: "5", username: "user" } } }),
     () => prepareKofficeConnection({ data: { connectionId: id } }),
     () => saveKofficeConnection({ data: { connectionId: id, username: "u", password: "p", session: "{}" } }),
     () => getPanelAccount({ data: { connectionId: id } }),
@@ -109,6 +113,7 @@ function query(data: unknown) {
     select: vi.fn(),
     eq: vi.fn(),
     order: vi.fn(),
+    limit: vi.fn(),
     update: vi.fn(),
     delete: vi.fn(),
     insert: vi.fn(),
@@ -118,9 +123,10 @@ function query(data: unknown) {
     then: (resolve: (value: unknown) => unknown) =>
       Promise.resolve({ data, error: null }).then(resolve),
   };
-  for (const key of ["select", "eq", "update", "delete", "insert", "upsert"] as const)
+  for (const key of ["select", "eq", "update", "delete", "insert", "upsert", "limit"] as const)
     q[key].mockReturnValue(q);
-  for (const key of ["order", "single", "maybeSingle"] as const)
+  q.order.mockReturnValue(q);
+  for (const key of ["single", "maybeSingle"] as const)
     q[key].mockResolvedValue({ data, error: null });
   m.from.mockImplementation((table: string) => table === "admin_area_settings"
     ? { select: async () => ({ data: m.settings, error: m.settingsError }) }
@@ -385,4 +391,54 @@ it("Office never uses cloud login or cloud customer fetches as fallback", async 
   await expect(getPanelCustomers({ data: { connectionId: id, page: 1, search: "" } })).rejects.toThrow("pelo navegador");
   expect(m.login).not.toHaveBeenCalled();
   expect(m.read).not.toHaveBeenCalled();
+});
+it("saves Sigma sessions only as owner and connection bound ciphertext", async () => {
+  m.allowed = true;
+  const q = query({ id, engine: "sigma", panel_url: "https://painelx3.digital" });
+  m.seal.mockReturnValue("synthetic-cipher");
+  const session = { token: "synthetic-token", balance: "5", username: "user" };
+  expect(await saveSigmaConnection({ data: { connectionId: id, session } })).toEqual({ saved: true });
+  expect(m.seal).toHaveBeenCalledWith(JSON.stringify(session), "owner-a", `${id}:sigma:https://painelx3.digital`);
+  expect(q.update).toHaveBeenCalledWith(expect.objectContaining({ session_ciphertext: "synthetic-cipher", session_binding: `${id}:sigma:https://painelx3.digital` }));
+  expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
+  expect(q.eq).toHaveBeenCalledWith("id", id);
+  expect(JSON.stringify(q.update.mock.calls)).not.toContain("synthetic-token");
+  expect(m.login).not.toHaveBeenCalled();
+});
+it("rejects missing connections and other engines before saving a Sigma session", async () => {
+  m.allowed = true;
+  const data = { connectionId: id, session: { token: "synthetic", balance: "5", username: "user" } };
+  const q = query(null);
+  await expect(saveSigmaConnection({ data })).rejects.toThrow("não encontrado");
+  expect(q.update).not.toHaveBeenCalled();
+  const office = query({ id, engine: "koffice", panel_url: "https://searchdefense.top" });
+  await expect(saveSigmaConnection({ data })).rejects.toThrow("não é Sigma");
+  expect(office.update).not.toHaveBeenCalled();
+});
+it("restores owner scoped Sigma sessions and isolates corrupt or mismatched bindings", async () => {
+  m.allowed = true;
+  const session = { token: "synthetic-token", balance: "5", username: "user" };
+  const rows = [
+    { id, engine: "sigma", panel_url: "https://painelx3.digital", session_ciphertext: "cipher", session_binding: `${id}:sigma:https://painelx3.digital` },
+    { id: "wrong", engine: "sigma", panel_url: "https://other.site", session_ciphertext: "cipher", session_binding: `${id}:sigma:https://painelx3.digital` },
+    { id: "corrupt", engine: "sigma", panel_url: "https://other.site", session_ciphertext: "bad", session_binding: "corrupt:sigma:https://other.site" },
+  ];
+  const q = query(rows);
+  m.open.mockImplementation((cipher: string) => { if (cipher === "bad") throw new Error("bad"); return JSON.stringify(session); });
+  expect(await getSavedSigmaConnections()).toEqual({ sessions: { [id]: session }, connectionIds: [id, "wrong", "corrupt"] });
+  expect(q.eq).toHaveBeenCalledWith("user_id", "owner-a");
+  expect(q.eq).toHaveBeenCalledWith("engine", "sigma");
+  expect(m.open).toHaveBeenCalledWith("cipher", "owner-a", `${id}:sigma:https://painelx3.digital`);
+  expect(q.limit).toHaveBeenCalledWith(1000);
+});
+it("preserves legacy browser-only connections but clears explicitly disconnected synced copies", async () => {
+  m.allowed = true;
+  const q = query({ engine: "sigma" });
+  await disconnectPanel({ data: { connectionId: id } });
+  expect(q.update).toHaveBeenCalledWith({ session_ciphertext: null, session_binding: "sigma-disconnected", connected_at: null });
+  query([
+    { id: "legacy", engine: "sigma", panel_url: "https://panel.site", session_ciphertext: null, session_binding: null },
+    { id, engine: "sigma", panel_url: "https://panel.site", session_ciphertext: null, session_binding: "sigma-disconnected" },
+  ]);
+  expect(await getSavedSigmaConnections()).toEqual({ sessions: {}, connectionIds: [id] });
 });
