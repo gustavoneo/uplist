@@ -1,0 +1,8 @@
+{
+  "name": "uplist-automation",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "scripts": { "start": "node server.mjs" },
+  "dependencies": { "patchright": "^1.52.0" }
+}
