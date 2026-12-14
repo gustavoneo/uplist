@@ -10,9 +10,14 @@ const MESSAGES: Record<string, string> = {
   turnstile: "A verificação humana do portal não foi concluída. Tente novamente em instantes.",
   busy: "Muitos envios ao mesmo tempo. Aguarde um pouco e tente novamente.",
   not_found: "Playlist não encontrada neste aparelho.",
+  url_not_xtream: "O Duplecast só aceita listas no formato com usuário e senha (get.php?username=...&password=...).",
+  edit_unsupported: "Este app não permite editar listas. Apague a antiga e envie uma nova.",
+  edit_unconfirmed: "O portal não confirmou a edição. Confira na TV antes de tentar de novo.",
 };
 
-type Remote = { id: string; name: string; url: string };
+type Remote = { id: string; name: string; url: string; protected?: boolean };
+/** Apps whose portal lets the automation service edit an existing list in place. */
+const EDITABLE = new Set(["duplecast"]);
 
 /** Lists, uploads and deletes through the automation service. Writes are never retried, since they may already have happened. */
 export async function automationPortal(host: string, data: PortalInput, mac: string, secret: string | undefined) {
@@ -31,8 +36,9 @@ export async function automationPortal(host: string, data: PortalInput, mac: str
     if (!data.playlistId) return { ok: false as const, error: "Identificador da playlist ausente." };
     path = "/delete-playlist"; extra = { playlistId: data.playlistId }; failText = "Não foi possível excluir a lista";
   } else if (data.action === "save" && data.playlist) {
-    if (data.playlist.id) return { ok: false as const, error: "Este app não permite editar listas. Apague a antiga e envie uma nova." };
-    path = "/upload-playlist"; extra = { playlistName: data.playlist.name, playlistUrl: data.playlist.url }; failText = "Não foi possível enviar a lista";
+    if (data.playlist.id && !EDITABLE.has(app)) return { ok: false as const, error: MESSAGES["edit_unsupported"] ?? "" };
+    path = "/upload-playlist"; failText = data.playlist.id ? "Não foi possível editar a lista" : "Não foi possível enviar a lista";
+    extra = { playlistName: data.playlist.name, playlistUrl: data.playlist.url, ...(data.playlist.id ? { playlistId: data.playlist.id } : {}), ...(data.playlist.pin ? { pin: data.playlist.pin } : {}) };
   } else return { ok: false as const, error: "Ação não suportada." };
   if (!secret) { console.error("[automation] AUTOMATION_SECRET ausente"); return { ok: false as const, error: "Serviço de envio automático não configurado." }; }
   const ctrl = new AbortController();
@@ -47,7 +53,7 @@ export async function automationPortal(host: string, data: PortalInput, mac: str
     if (r.ok && body?.ok) {
       if (data.action !== "list") return { ok: true as const };
       const playlists = (Array.isArray(body.playlists) ? body.playlists : []).filter((p) => p && typeof p.id === "string" && p.id)
-        .map((p) => ({ id: p.id, name: String(p.name ?? ""), url: String(p.url ?? ""), protected: false }));
+        .map((p) => ({ id: p.id, name: String(p.name ?? ""), url: String(p.url ?? ""), protected: p.protected === true }));
       return { ok: true as const, playlists, expires: null };
     }
     console.error("[automation]", path, app, r.status, body?.error);

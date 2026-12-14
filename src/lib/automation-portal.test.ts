@@ -47,9 +47,17 @@ it("does not retry a failed delete", async () => {
   expect(f).toHaveBeenCalledTimes(1);
 });
 
-it("refuses edits and calls without a session or secret", async () => {
+it("edits a Duplecast list in place, once, with its id and PIN", async () => {
+  const f = ok({ ok: true }); vi.stubGlobal("fetch", f);
+  const r = await automationPortal(host, { ...base, action: "save", token: "auto:1", playlist: { id: "5922996", name: "L", url: "http://x.com/get.php?username=a&password=b", pin: "1234" } }, base.mac, "s");
+  expect(r).toEqual({ ok: true });
+  expect(f).toHaveBeenCalledTimes(1);
+  expect(JSON.parse((f.mock.calls[0]?.[1] as RequestInit).body as string)).toMatchObject({ app: "duplecast", playlistId: "5922996", pin: "1234" });
+});
+
+it("refuses FunPlay edits and calls without a session or secret", async () => {
   const f = vi.fn(); vi.stubGlobal("fetch", f);
-  expect((await automationPortal(host, { ...base, action: "save", token: "auto:1", playlist: { id: "1", name: "L", url: "http://x.com" } }, base.mac, "s")).ok).toBe(false);
+  expect((await automationPortal(host, { appId: "fun-play-pro", mac: base.mac, action: "save", token: "auto:1", playlist: { id: "1", name: "L", url: "http://x.com" } }, base.mac, "s")).ok).toBe(false);
   expect((await automationPortal(host, { ...base, action: "list", token: "upload:1" }, base.mac, "s")).ok).toBe(false);
   expect((await automationPortal(host, { ...base, action: "save", token: "auto:1", playlist: { name: "L", url: "http://x.com" } }, base.mac, undefined)).ok).toBe(false);
   expect(f).not.toHaveBeenCalled();
