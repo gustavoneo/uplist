@@ -123,3 +123,11 @@ describe("ABE Player list page", () => {
     expect(parseAbeExpiry(html)).toBe("2026-11-14");
   });
 });
+
+import { extractPlaylists as _ep } from "./portal-drivers";
+describe("extractPlaylists protected", () => {
+  it("keeps PIN-protected playlists without url", () => {
+    const r = _ep({ data: [{ _id: "a1", playlist_name: "Lista", is_protected: true, playlist_type: "general" }] });
+    expect(r).toEqual([{ id: "a1", name: "Lista", url: "", protected: true }]);
+  });
+});

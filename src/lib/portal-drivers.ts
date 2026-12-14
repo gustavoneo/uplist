@@ -118,7 +118,7 @@ export function extractPlaylists(body: unknown, depth = 0): RemotePlaylist[] {
   if (depth > 5 || body == null) return [];
   if (Array.isArray(body)) {
     const items = body.filter(isObj);
-    if (items.length && items.some((p) => ["url", "playlist_url", "link"].some((k) => k in p))) {
+    if (items.length && items.some((p) => ["url", "playlist_url", "link", "is_protected", "protect", "playlist_name", "playlist_type", "playlist_id", "playlist_url_id"].some((k) => k in p))) {
       return items.map((p) => ({
         id: String(p["id"] ?? p["_id"] ?? p["playlist_id"] ?? p["playlist_url_id"] ?? ""),
         name: String(p["name"] ?? p["playlist_name"] ?? p["title"] ?? "Sem nome"),
