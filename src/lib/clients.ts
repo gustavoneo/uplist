@@ -69,8 +69,15 @@ export function findClientsByPhone(all: Client[], phone: string): Client[] {
 
 /** Maps portal playlists, restoring the URL/PIN saved in UpLIST when the portal hides them (PIN-protected lists). */
 export function mergeRemotePlaylists(local: Playlist[], remote: { id: string; name: string; url: string; protected?: boolean }[]): Playlist[] {
+  const localWithUrl = local.filter((y) => y.url);
+  const norm = (s: string) => s.trim().toLowerCase();
   return remote.map((x) => {
-    const saved = local.find((y) => y.id === x.id) ?? (!x.url ? local.find((y) => y.name === x.name && y.url) : undefined);
-    return { id: x.id, name: x.name, url: x.url || saved?.url || "", ...(!x.url && saved?.url ? { fromUplist: true } : {}), locked: x.protected, status: x.protected ? "protected" as const : "active" as const, ...(saved?.pin ? { pin: saved.pin } : {}) };
+    const saved = local.find((y) => y.id === x.id)
+      ?? (!x.url ? localWithUrl.find((y) => norm(y.name) === norm(x.name)) : undefined)
+      ?? (!x.url && remote.length === 1 && localWithUrl.length === 1 ? localWithUrl[0] : undefined);
+    const isGenericName = x.name === `Playlist ${x.id}`;
+    const name = isGenericName && saved?.name ? saved.name : x.name;
+    const restored = !x.url && Boolean(saved?.url);
+    return { id: x.id, name, url: x.url || saved?.url || "", ...(restored && x.protected ? { fromUplist: true } : {}), locked: x.protected, status: x.protected ? "protected" as const : "active" as const, ...(saved?.pin ? { pin: saved.pin } : {}) };
   });
 }
