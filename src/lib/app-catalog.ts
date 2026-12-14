@@ -55,6 +55,18 @@ export const APP_CATALOG: CatalogApp[] = [
   "direct": true
  },
  {
+  "id": "fun-play-pro",
+  "name": "FUN PLAY PRO",
+  "logo": funPlayProLogo.url,
+  "direct": true
+ },
+ {
+  "id": "duplecast-iptv",
+  "name": "DUPLECAST IPTV",
+  "logo": "/__l5e/assets-v1/41ff0fd3-0e1f-4e1b-8044-a0ab29ebad01/duplecast-logo-square.png",
+  "direct": true
+ },
+ {
   "id": "fun-play",
   "name": "FUNPLAY",
   "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1770060465712x620205257796674200/FunPlay.png",
@@ -856,9 +868,7 @@ export const enabledApps = () => APP_CATALOG.filter((a) => a.direct);
 export interface ManualApp { id: string; name: string; logo: string; site: string; /** The official site also asks for the Device Key. */ needsKey?: boolean }
 export const MANUAL_APPS: ManualApp[] = [
   { id: "bob-pro", name: "BOB PRO", logo: bobProLogo.url, site: "https://bobprotv.com/mylist" },
-  { id: "fun-play-pro", name: "FUN PLAY PRO", logo: funPlayProLogo.url, site: "https://funpro.my/", needsKey: true },
   { id: "zuxo-player", name: "ZUXO PLAYER", logo: "/__l5e/assets-v1/7ac65290-9f56-4f65-a9ca-31b4e7a12db5/zuxo-logo-square.png", site: "https://zuxoplayer.com/playlist?lang=pt" },
-  { id: "duplecast-iptv", name: "DUPLECAST IPTV", logo: "/__l5e/assets-v1/41ff0fd3-0e1f-4e1b-8044-a0ab29ebad01/duplecast-logo-square.png", site: "https://duplecast.com/plugin/duplecast/device_login/", needsKey: true },
 ];
 export const findManualApp = (id: string) => MANUAL_APPS.find((a) => a.id === id);
 
