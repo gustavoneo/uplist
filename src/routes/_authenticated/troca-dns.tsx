@@ -9,7 +9,7 @@ import { AppLogo } from "@/components/AppLogo";
 import { findApp } from "@/lib/app-catalog";
 import { CLIENTS_KEY, type Client, type Playlist } from "@/lib/clients";
 import { dnsOf, swapDns } from "@/lib/dns";
-import { getDriver, isUploadOnlyApp, isUploadSession } from "@/lib/portal-drivers";
+import { getDriver, isAddOnlyApp, isUploadOnlyApp, isUploadSession } from "@/lib/portal-drivers";
 import { autoLogin, deviceCall } from "@/lib/device-session";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { OWN_DNS_KEY, type OwnDns } from "@/lib/own-dns";
@@ -90,6 +90,7 @@ function DnsPage() {
     const token = await login(c);
     set(c.id, { state: "run", msg: "Trocando listas..." });
     let changed = 0;
+    let warning = "";
     if (isUploadSession(token)) {
       for (const p of c.playlists) {
         if (skipped.has(lk(c.id, p.id))) continue;
@@ -108,13 +109,24 @@ function DnsPage() {
         const url = swapDns(p.url, oldDns, newDns);
         if (!url) continue;
         const pin = c.playlists.find((x) => x.id === p.id)?.pin;
+        if (isAddOnlyApp(c.appId)) {
+          // No in-place edit: add the new list, confirm it, then remove only the old ID. Never repeat the add.
+          const r = await call(c, { action: "save", token, playlist: { name: p.name, url, ...(pin ? { pin } : {}) } });
+          if (!r.ok) throw new Error(r.error);
+          changed++;
+          const chk = await call(c, { action: "list", token });
+          if (!chk.ok || !chk.playlists?.some((x) => x.url.trim() === url.trim())) { warning = "nova lista enviada, mas não confirmada; a antiga foi mantida"; continue; }
+          const d = await call(c, { action: "delete", token, playlistId: p.id, ...(pin ? { pin } : {}) });
+          if (!d.ok) warning = `nova lista enviada; a antiga não foi removida (${d.error})`;
+          continue;
+        }
         const r = await call(c, { action: "save", token, playlist: { id: p.id, name: p.name, url, ...(pin ? { pin } : {}) } });
         if (!r.ok) throw new Error(r.error);
         changed++;
       }
     }
     if (!changed) { set(c.id, { state: "skip", msg: "Nenhuma lista com o DNS antigo" }); return null; }
-    set(c.id, { state: "ok", msg: isUploadSession(token) ? `${changed} lista(s) enviada(s); remova as antigas na TV` : `${changed} lista(s) trocada(s)` });
+    set(c.id, { state: "ok", msg: isUploadSession(token) ? `${changed} lista(s) enviada(s); remova as antigas na TV` : `${changed} lista(s) trocada(s)${warning ? ` — ${warning}. Confira na TV.` : ""}` });
     return c.playlists.map((p) => { if (skipped.has(lk(c.id, p.id))) return p; const url = swapDns(p.url, oldDns, newDns); return url ? { ...p, url } : p; });
   }
 

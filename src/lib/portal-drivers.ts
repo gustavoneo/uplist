@@ -186,3 +186,6 @@ export function parseAbeList(html: string): RemotePlaylist[] {
 
 /** ABE Player shows the expiration as plain text on /mylist. */
 export const parseAbeExpiry = (html: string) => /id="expire-date"[^>]*>([^<]+)</.exec(html)?.[1]?.trim() || null;
+
+/** Apps whose portal can add and delete lists but never edit one in place. */
+export const isAddOnlyApp = (appId: string) => appId === "fun-play-pro";

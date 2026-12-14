@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { friendlyPortalError as fpe, externalPortal as ext, getDriver, hasUplistIntegration, needsDeviceKey, isUploadOnlyApp, isUploadSession, macFor, parseAbeList, parseAbeExpiry } from "./portal-drivers";
+import { friendlyPortalError as fpe, externalPortal as ext, getDriver, hasUplistIntegration, isAddOnlyApp, needsDeviceKey, isUploadOnlyApp, isUploadSession, macFor, parseAbeList, parseAbeExpiry } from "./portal-drivers";
 import { enabledApps, findManualApp } from "./app-catalog";
 describe("portal error and external portals", () => {
   it("sends FUN PLAY PRO through the automation service, separate from the FUNPLAY adapter", () => {
@@ -130,4 +130,9 @@ describe("extractPlaylists protected", () => {
     const r = _ep({ data: [{ _id: "a1", playlist_name: "Lista", is_protected: true, playlist_type: "general" }] });
     expect(r).toEqual([{ id: "a1", name: "Lista", url: "", protected: true }]);
   });
+});
+
+it("only FUN PLAY PRO is add-only; Duplecast edits in place", () => {
+  expect(isAddOnlyApp("fun-play-pro")).toBe(true);
+  expect(isAddOnlyApp("duplecast-iptv")).toBe(false);
 });
