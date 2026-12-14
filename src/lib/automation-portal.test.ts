@@ -33,7 +33,7 @@ it("lists the device playlists through the service", async () => {
 
 it("deletes only the chosen playlist, once", async () => {
   const f = ok({ ok: true }); vi.stubGlobal("fetch", f);
-  const r = await automationPortal(host, { appId: "fun-play-pro", action: "delete", token: "auto:1", playlistId: "abc-1" }, base.mac, "s");
+  const r = await automationPortal(host, { appId: "fun-play-pro", mac: base.mac, action: "delete", token: "auto:1", playlistId: "abc-1" }, base.mac, "s");
   expect(r).toEqual({ ok: true });
   expect(f).toHaveBeenCalledTimes(1);
   expect(f.mock.calls[0]?.[0]).toBe(`${host}/delete-playlist`);
