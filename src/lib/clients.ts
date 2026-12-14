@@ -1,6 +1,6 @@
 export const CLIENTS_KEY = "toolpro.clients";
 
-export interface Playlist { id: string; name: string; url: string; pin?: string | undefined; locked?: boolean | undefined; status: "active" | "protected" | "expired" }
+export interface Playlist { id: string; name: string; url: string; pin?: string | undefined; locked?: boolean | undefined; fromUplist?: boolean | undefined; status: "active" | "protected" | "expired" }
 
 export interface Client {
   id: string;
@@ -65,4 +65,12 @@ export function phoneDigits(phone?: string): string {
 export function findClientsByPhone(all: Client[], phone: string): Client[] {
   const p = phoneDigits(phone);
   return p.length >= 10 ? all.filter((c) => phoneDigits(c.whatsapp) === p) : [];
+}
+
+/** Maps portal playlists, restoring the URL/PIN saved in UpLIST when the portal hides them (PIN-protected lists). */
+export function mergeRemotePlaylists(local: Playlist[], remote: { id: string; name: string; url: string; protected?: boolean }[]): Playlist[] {
+  return remote.map((x) => {
+    const saved = local.find((y) => y.id === x.id) ?? (!x.url ? local.find((y) => y.name === x.name && y.url) : undefined);
+    return { id: x.id, name: x.name, url: x.url || saved?.url || "", ...(!x.url && saved?.url ? { fromUplist: true } : {}), locked: x.protected, status: x.protected ? "protected" as const : "active" as const, ...(saved?.pin ? { pin: saved.pin } : {}) };
+  });
 }

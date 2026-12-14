@@ -15,7 +15,7 @@ import { PlaylistDialog } from "@/components/PlaylistDialog";
 import { ReplicatePlaylistDialog } from "@/components/ReplicatePlaylistDialog";
 import { APP_CATALOG, enabledApps, findApp, findManualApp } from "@/lib/app-catalog";
 import { AppLogo } from "@/components/AppLogo";
-import { CLIENTS_KEY, groupClients, personKey, type Client, type Playlist } from "@/lib/clients";
+import { CLIENTS_KEY, groupClients, mergeRemotePlaylists, personKey, type Client, type Playlist } from "@/lib/clients";
 import { formatPhone, relativeTime } from "@/lib/iptv";
 import { isValidDeviceIdentifier } from "@/lib/device-identifier";
 import { DeviceIdentifierInput } from "@/components/DeviceIdentifierInput";
@@ -145,14 +145,14 @@ function PlaylistsPage() {
     toast.success(`${updated.name || "Aparelho"} conectado`, { className: "toast-glass", description: `${findApp(c.appId)?.name ?? ""} · ${c.mac}${r ? " · portal oficial" : ""}`, position: "bottom-center", duration: 2000 });
   }
 
-  async function fetchRemoteList(c: Client, token: string): Promise<{ playlists: Playlist[]; expires: string | null } | null> {
+  async function fetchRemoteList(c: Client, token: string, extra: Playlist[] = []): Promise<{ playlists: Playlist[]; expires: string | null } | null> {
     // Upload-page apps (e.g. Brasil IPTV) can't read the TV's lists: keep the ones saved here.
     if (isUploadSession(token)) return { playlists: c.playlists, expires: null };
     const r = await portal(c, { action: "list", token });
     if (!r.ok) { toast.error("Não foi possível ler as playlists", { description: r.error }); return null; }
     return {
       expires: r.expires ?? null,
-      playlists: (r.playlists ?? []).map((p) => ({ id: p.id, name: p.name, url: p.url, locked: p.protected, status: p.protected ? "protected" : "active" })),
+      playlists: mergeRemotePlaylists([...c.playlists, ...extra], r.playlists ?? []),
     };
   }
 
@@ -222,7 +222,7 @@ function PlaylistsPage() {
         updateSession(updated);
         return;
       }
-      const list = await fetchRemoteList(session, remote.token);
+      const list = await fetchRemoteList(session, remote.token, [p]);
       if (list) updateSession({ ...session, playlists: list.playlists });
     },
     remove: async (p: Playlist, pin: string, quiet?: boolean) => {
@@ -627,6 +627,7 @@ function DevicePanel({ connectionRevision, client, siblings, devices, onReplicat
                 <div className="truncate font-mono text-xs text-muted-foreground">
                   {reveal[p.id] ? p.url : (() => { try { return new URL(p.url).host; } catch { return "••••"; } })()}
                 </div>
+                {p.fromUplist && <div className="text-[11px] text-muted-foreground">Lista enviada pelo UpLIST: o link aparece porque foi guardado aqui. O portal oculta listas protegidas por segurança.</div>}
               </div>
               <StatusBadge s={p.pin || p.locked ? "protected" : p.status} />
               <div className={`col-span-2 grid ${uploadOnly ? "grid-cols-3" : "grid-cols-5"} gap-1.5 sm:flex sm:gap-1`}>
