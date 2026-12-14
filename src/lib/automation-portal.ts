@@ -1,42 +1,61 @@
 import type { PortalInput } from "@/lib/portal.functions";
-import { UPLOAD_SESSION } from "@/lib/portal-drivers";
 
 /** UpLIST app IDs mapped to the automation service's driver names. */
 export const AUTOMATION_APPS: Record<string, string> = { "fun-play-pro": "funplay", "duplecast-iptv": "duplecast" };
+/** Session marker: the automation service logs in on every call, so the session only keeps the Device Key. */
+export const AUTOMATION_SESSION = "auto:";
 
 const MESSAGES: Record<string, string> = {
   login_failed: "Device ID/MAC ou Device Key inválidos.",
   turnstile: "A verificação humana do portal não foi concluída. Tente novamente em instantes.",
   busy: "Muitos envios ao mesmo tempo. Aguarde um pouco e tente novamente.",
+  not_found: "Playlist não encontrada neste aparelho.",
 };
 
-/** Upload-only: login just keeps the Device Key; save asks the automation service to submit the list. Never retried, since delivery may already have happened. */
+type Remote = { id: string; name: string; url: string };
+
+/** Lists, uploads and deletes through the automation service. Writes are never retried, since they may already have happened. */
 export async function automationPortal(host: string, data: PortalInput, mac: string, secret: string | undefined) {
   const app = AUTOMATION_APPS[data.appId];
   if (!app) return { ok: false as const, error: "Aplicativo sem automação." };
   if (data.action === "login") {
     const key = (data.key ?? "").trim();
     if (!key) return { ok: false as const, error: "Informe a Device Key." };
-    return { ok: true as const, token: `${UPLOAD_SESSION}${key}`, cookie: "", expires: null };
+    return { ok: true as const, token: `${AUTOMATION_SESSION}${key}`, cookie: "", expires: null };
   }
-  if (data.action !== "save" || !data.playlist) return { ok: false as const, error: "Este app só permite enviar listas; gerencie as antigas na TV." };
+  if (!(data.token ?? "").startsWith(AUTOMATION_SESSION)) return { ok: false as const, error: "Sessão expirada. Conecte novamente." };
+  const deviceKey = (data.token ?? "").slice(AUTOMATION_SESSION.length);
+  let path: string; let extra: Record<string, string>; let failText: string;
+  if (data.action === "list") { path = "/list-playlists"; extra = {}; failText = "Não foi possível ler as listas"; }
+  else if (data.action === "delete") {
+    if (!data.playlistId) return { ok: false as const, error: "Identificador da playlist ausente." };
+    path = "/delete-playlist"; extra = { playlistId: data.playlistId }; failText = "Não foi possível excluir a lista";
+  } else if (data.action === "save" && data.playlist) {
+    if (data.playlist.id) return { ok: false as const, error: "Este app não permite editar listas. Apague a antiga e envie uma nova." };
+    path = "/upload-playlist"; extra = { playlistName: data.playlist.name, playlistUrl: data.playlist.url }; failText = "Não foi possível enviar a lista";
+  } else return { ok: false as const, error: "Ação não suportada." };
   if (!secret) { console.error("[automation] AUTOMATION_SECRET ausente"); return { ok: false as const, error: "Serviço de envio automático não configurado." }; }
-  const deviceKey = (data.token ?? "").slice(UPLOAD_SESSION.length);
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), 120_000);
   try {
-    const r = await fetch(`${host}/upload-playlist`, {
-      method: "POST", signal: ctrl.signal,
+    const r = await fetch(`${host}${path}`, {
+      method: "POST", signal: ctrl.signal, redirect: "manual",
       headers: { "Content-Type": "application/json", "X-Automation-Secret": secret },
-      body: JSON.stringify({ app, deviceId: mac, deviceKey, playlistName: data.playlist.name, playlistUrl: data.playlist.url }),
+      body: JSON.stringify({ app, deviceId: mac, deviceKey, ...extra }),
     });
-    const body = (await r.json().catch(() => null)) as { ok?: boolean; error?: string } | null;
-    if (r.ok && body?.ok) return { ok: true as const };
-    console.error("[automation]", app, r.status, body?.error);
+    const body = (await r.json().catch(() => null)) as { ok?: boolean; error?: string; playlists?: Remote[] } | null;
+    if (r.ok && body?.ok) {
+      if (data.action !== "list") return { ok: true as const };
+      const playlists = (Array.isArray(body.playlists) ? body.playlists : []).filter((p) => p && typeof p.id === "string" && p.id)
+        .map((p) => ({ id: p.id, name: String(p.name ?? ""), url: String(p.url ?? ""), protected: false }));
+      return { ok: true as const, playlists, expires: null };
+    }
+    console.error("[automation]", path, app, r.status, body?.error);
     const code = Object.keys(MESSAGES).find((k) => (body?.error ?? "").includes(k));
-    return { ok: false as const, error: code ? MESSAGES[code] ?? "" : `Não foi possível enviar a lista (código ${r.status}). Confira na TV antes de reenviar.` };
+    const check = data.action === "list" ? "" : " Confira na TV antes de tentar de novo.";
+    return { ok: false as const, error: code ? MESSAGES[code] ?? "" : `${failText} (código ${r.status}).${check}` };
   } catch (e) {
     console.error("[automation] transport", (e as Error).message);
-    return { ok: false as const, error: ctrl.signal.aborted ? "O envio demorou demais. Confira na TV antes de reenviar." : "Serviço de envio automático indisponível." };
+    return { ok: false as const, error: ctrl.signal.aborted ? "O portal demorou demais. Confira na TV antes de tentar de novo." : "Serviço de envio automático indisponível." };
   } finally { clearTimeout(timer); }
 }
