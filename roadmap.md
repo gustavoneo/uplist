@@ -1,3 +1,8 @@
+# IBO PRO PLAYER portal correction
+- [x] Route the existing app identity through the fixed iboproapp adapter; retain shared Device Key trimming, direct management and unrelated IBO captcha integrations.
+- [x] 109 portal/session regressions pass, including fixed-host login, trimmed keys, read/create/edit/delete, permissions and no write replay; preview build OK and independent review has no functional findings. Real app entry requires login and has no runtime errors.
+- [ ] Verify real TV upload after publishing — requires the user's signed-in device session; no actual playlists are changed by automated checks.
+
 # Sigma account session synchronization
 - [x] Save validated Sigma sessions encrypted by owner and connection in existing fields; restore on entry/focus on a second device without shared relay use. Preserve legacy browser sessions and use explicit disconnect markers.
 - [x] 115 targeted regressions pass, including real encryption, two-device restore, account isolation, disconnect and transient failures. Review finding about legacy-session loss fixed; preview build OK.

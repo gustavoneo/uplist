@@ -20,7 +20,7 @@ const response = (body: unknown) => new Response(JSON.stringify(body));
 beforeEach(() => { vi.clearAllMocks(); vi.stubGlobal("fetch", m.fetch); m.access.mockResolvedValue(undefined); });
 afterEach(() => vi.unstubAllGlobals());
 
-for (const appId of ["ibo-player-pro", "ibo-pro-player"]) {
+for (const appId of ["ibo-player-pro"]) {
   it(`${appId} uses exactly the IBO PLAYER integration and remains unique in the picker`, () => {
     expect(enabledApps().filter(a => a.id === appId)).toHaveLength(1);
     expect(getDriver(appId)).toEqual(getDriver("ibo-player"));

@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ access: vi.fn(), fetch: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   const chain = { middleware: () => chain, inputValidator: () => chain, handler: (fn: (args: unknown) => unknown) => fn }; return chain;
@@ -8,16 +8,19 @@ vi.mock("@/lib/feature-access", () => ({ assertAnyFeature: m.access }));
 import { portalAction, type PortalInput } from "./portal.functions";
 import { ibPlayerHeaders } from "./ib-player-pro";
 import { enabledApps } from "./app-catalog";
-import { needsCaptcha, needsDeviceKey } from "./portal-drivers";
-const call = (data: Partial<PortalInput>) => (portalAction as unknown as (args: unknown) => ReturnType<typeof portalAction>)({ data: { appId: "ib-player-pro", mac: "AA:BB:CC:DD:EE:FF", ...data }, context: { supabase: {} } });
+import { getDriver, needsCaptcha, needsDeviceKey } from "./portal-drivers";
 beforeEach(() => { vi.clearAllMocks(); vi.stubGlobal("fetch", m.fetch); m.access.mockResolvedValue(undefined); });
 afterEach(() => vi.unstubAllGlobals());
 const respond = (body: unknown) => m.fetch.mockImplementation(() => Promise.resolve(new Response(JSON.stringify(body))));
 
+describe.each(["ib-player-pro", "ibo-pro-player"])("%s direct portal", (appId) => {
+const call = (data: Partial<PortalInput>) => (portalAction as unknown as (args: unknown) => ReturnType<typeof portalAction>)({ data: { appId, mac: "AA:BB:CC:DD:EE:FF", ...data }, context: { supabase: {} } });
+
 it("enables a separate key-based app without IBO captcha", () => {
-  expect(enabledApps().filter(a => a.id === "ib-player-pro")).toHaveLength(1);
-  expect(needsCaptcha("ib-player-pro")).toBe(false);
-  expect(needsDeviceKey("ib-player-pro")).toBe(true);
+  expect(enabledApps().filter(a => a.id === appId)).toHaveLength(1);
+  expect(getDriver(appId)).toEqual({ family: "ib-pro", host: "https://api.iboproapp.com", macCase: "lower" });
+  expect(needsCaptcha(appId)).toBe(false);
+  expect(needsDeviceKey(appId)).toBe(true);
 });
 it("generates fresh timestamp checks rather than replaying captured headers", () => {
   const a = ibPlayerHeaders("aa:bb:cc:dd:ee:ff", "sample-key", 1794674123505);
@@ -43,6 +46,22 @@ it("requires key and refuses login without returned session", async () => {
   expect(m.fetch).not.toHaveBeenCalled();
   respond({ status: true });
   expect(await call({ action: "login", key: "sample-key" })).toMatchObject({ ok: false });
+});
+it("trims saved Device Keys before login and request checks", async () => {
+  vi.spyOn(Date, "now").mockReturnValue(1794674123505);
+  try {
+    respond({ status: true, token: "sample-session-token" });
+    expect(await call({ action: "login", key: "  sample-key  " })).toMatchObject({ ok: true });
+    const init = m.fetch.mock.calls[0]?.[1];
+    expect(JSON.parse(init.body).password).toBe("sample-key");
+    expect(init.headers["x-hash"]).toBe(ibPlayerHeaders("aa:bb:cc:dd:ee:ff", "sample-key", 1794674123505)["x-hash"]);
+    expect(m.fetch).toHaveBeenCalledTimes(1);
+    m.fetch.mockClear();
+    expect(await call({ action: "login", key: "   " })).toMatchObject({ ok: false });
+    expect(m.fetch).not.toHaveBeenCalled();
+  } finally {
+    vi.restoreAllMocks();
+  }
 });
 it("reads actual playlistw rows and refuses unknown response shapes", async () => {
   respond([{ id: "p1", name: "Sala", url: "https://example.com/list", is_protected: true }]);
@@ -85,4 +104,5 @@ it("checks account permission before any portal call", async () => {
   m.access.mockRejectedValue(new Error("Denied"));
   await expect(call({ action: "login", key: "sample-key" })).rejects.toThrow("Denied");
   expect(m.fetch).not.toHaveBeenCalled();
+});
 });
