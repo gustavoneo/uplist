@@ -1,3 +1,7 @@
+# Linked activation payment layout
+- [x] Separate customer and supplier into sibling cards with a shared sale reference and visible connector; remove nested supplier framing from both lists, preserving operations.
+- [x] Twelve targeted regressions pass and preview build OK; isolated desktop/mobile light/dark checks confirm sibling cards, horizontal/vertical linking and no overflow. Screenshots inspected. Real signed-in history remains unavailable (redirects to auth); no real payments or orders changed.
+
 # Activation payment visual distinction
 - [x] Differentiate customer receipts in green and supplier costs in blue, including nested supplier details and tabs in both themes; preserve payment operations and private supplier access.
 - [x] Twelve targeted regressions pass and preview build OK; isolated populated desktop/mobile light/dark sales and supplier tabs show distinct surfaces without overflow, screenshots inspected. Real signed-in history is unavailable because user-managed Supabase cannot mint a requester session; no actual orders or payments changed.

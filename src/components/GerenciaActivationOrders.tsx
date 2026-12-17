@@ -10,7 +10,7 @@ import { ActivationPixCode } from "./ActivationPixCode";
 import { ActivationOrderIdentity } from "./ActivationOrderIdentity";
 import { ActivationOrderRemove } from "./ActivationOrderRemove";
 
-export function SupplierOrderDetails({ order: original }: { order: SupplierOrder }) {
+export function SupplierOrderDetails({ order: original, removable = false }: { order: SupplierOrder; removable?: boolean }) {
   const refresh = useServerFn(refreshGerenciaActivation);
   const client = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -34,9 +34,9 @@ export function SupplierOrderDetails({ order: original }: { order: SupplierOrder
   const awaitingPayment = !activated && order.payment_status !== "PAID" && order.payment_status !== "CANCELLED";
   const paymentUrl = safeSupplierPaymentUrl(order.payment_url);
   const labels: Record<string, string> = { UNKNOWN: "A confirmar", PENDING: "Pendente", PAID: "Pago", CANCELLED: "Cancelado", SUBMITTING: "Envio iniciado", UNCERTAIN: "Resposta incerta — confira no fornecedor", PAID_WAITING: "Pago, aguardando ativação", ACTIVATED: "Ativado", FAILED: "Falhou", PROCESSING: "Processando" };
-  return <div data-party="supplier" className="activation-party activation-payment-card min-w-0 space-y-3 rounded-lg border p-3">
+  return <div data-party="supplier" className="activation-party activation-payment-card min-w-0 space-y-3 rounded-xl border p-5">
     <span className="activation-party-label"><Building2 className="h-4 w-4 shrink-0" />Fornecedor · Custo</span>
-    <p className="activation-party-value text-sm font-bold">Pagamento ao Gerencia Clientes</p>
+    <header className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="break-words font-bold">{order.app_name}</h3><p className="text-xs text-muted-foreground">Pagamento ao Gerencia Clientes</p></div>{removable && <ActivationOrderRemove id={order.id} kind="supplier" />}</header>
     <ActivationOrderIdentity order={order} />
     {live.isError && <p className="text-xs text-destructive">Consulta indisponível. O pedido não foi reenviado.</p>}
     <p className="break-words text-sm">Pagamento: {labels[order.payment_status] ?? "Em análise"} · Ativação: {labels[order.activation_status] ?? "Em análise"}</p>
@@ -63,6 +63,6 @@ export function GerenciaActivationOrders({ userId }: { userId: string }) {
   const read = useServerFn(readGerenciaOrders);
   const query = useQuery({ queryKey: ["gerencia-orders", userId], queryFn: () => read(), refetchInterval: 30000 });
   return <section className="space-y-3 border-t border-border pt-5"><h2 className="text-lg font-bold">Fornecedor · pagamentos feitos pelo Owner</h2>
-    {query.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : query.isError ? <div><p className="text-sm text-destructive">Não foi possível carregar os pedidos.</p><Button variant="outline" onClick={() => void query.refetch()}>Tentar novamente</Button></div> : !query.data.length ? <p className="text-sm text-muted-foreground">Nenhum pedido de ativação.</p> : <div className="grid items-start gap-3 md:grid-cols-2">{query.data.map((order) => <article key={order.id} data-party="supplier" className="activation-party activation-payment-card min-w-0 space-y-3 rounded-lg border p-4"><header className="flex items-start justify-between gap-2"><h3 className="break-words font-bold">{order.app_name}</h3><ActivationOrderRemove id={order.id} kind="supplier" /></header><SupplierOrderDetails order={order} /></article>)}</div>}
+    {query.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : query.isError ? <div><p className="text-sm text-destructive">Não foi possível carregar os pedidos.</p><Button variant="outline" onClick={() => void query.refetch()}>Tentar novamente</Button></div> : !query.data.length ? <p className="text-sm text-muted-foreground">Nenhum pedido de ativação.</p> : <div className="grid items-start gap-4 md:grid-cols-2">{query.data.map((order) => <article key={order.id} className="min-w-0"><SupplierOrderDetails order={order} removable /></article>)}</div>}
   </section>;
 }

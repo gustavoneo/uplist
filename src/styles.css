@@ -106,6 +106,27 @@
   font-weight: 800;
 }
 .activation-party-value { color: var(--activation-party-ink); }
+.activation-linked-payments {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+.activation-payment-connector {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  color: var(--muted-foreground);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+.activation-payment-arrow { transform: rotate(90deg); }
+@media (min-width: 768px) {
+  .activation-linked-payments { grid-template-columns: minmax(0, 1fr) 5rem minmax(0, 1fr); }
+  .activation-payment-connector { flex-direction: column; align-self: start; padding: 2rem 0.25rem; }
+  .activation-payment-arrow { transform: none; }
+}
 .activation-party-tab[data-state="active"] {
   color: var(--activation-party-ink);
   background-color: var(--activation-party-badge);
