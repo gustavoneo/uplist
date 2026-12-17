@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowLeft } from "lucide-react";
+import { ArrowLeft, Building2, UserRound } from "lucide-react";
 import { getAdminAccess } from "@/lib/admin.functions";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
@@ -17,7 +17,8 @@ function Page() {
   if (!access.master) return <p className="text-muted-foreground">Histórico de vendas exclusivo do Owner.</p>;
   return <div className="space-y-6">
     <header className="flex flex-wrap items-center justify-between gap-3"><h1 className="text-2xl font-extrabold">Histórico de vendas</h1><Button asChild variant="outline"><Link to="/loja-apps"><ArrowLeft className="h-4 w-4" />Loja de Apps</Link></Button></header>
-    <Tabs defaultValue="sales"><TabsList className="grid h-auto w-full grid-cols-2 sm:w-96"><TabsTrigger value="sales" className="whitespace-normal">Vendas</TabsTrigger><TabsTrigger value="supplier" className="whitespace-normal">Pagamentos ao fornecedor</TabsTrigger></TabsList>
+    <p className="text-sm text-muted-foreground">Verde: recebimentos de clientes · Azul: pagamentos ao fornecedor</p>
+    <Tabs defaultValue="sales"><TabsList className="grid h-auto w-full grid-cols-2 sm:w-96"><TabsTrigger value="sales" data-party="customer" className="activation-party activation-party-tab gap-2 whitespace-normal"><UserRound className="h-4 w-4 shrink-0" />Vendas</TabsTrigger><TabsTrigger value="supplier" data-party="supplier" className="activation-party activation-party-tab gap-2 whitespace-normal"><Building2 className="h-4 w-4 shrink-0" />Pagamentos ao fornecedor</TabsTrigger></TabsList>
       <TabsContent value="sales"><ActivationSaleOrders userId={user.id} /></TabsContent>
       <TabsContent value="supplier"><GerenciaActivationOrders userId={user.id} /></TabsContent>
     </Tabs>

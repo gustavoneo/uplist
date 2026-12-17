@@ -63,6 +63,55 @@
   backdrop-filter: blur(var(--scrim-blur)) saturate(120%);
 }
 
+/* Payment identity is independent of payment/activation status. */
+.activation-party[data-party="customer"] {
+  --activation-party-ink: #166534;
+  --activation-party-surface: #f0fdf4;
+  --activation-party-border: #86cfa3;
+  --activation-party-badge: #dcfce7;
+}
+.activation-party[data-party="supplier"] {
+  --activation-party-ink: #075985;
+  --activation-party-surface: #eff6ff;
+  --activation-party-border: #93b9e4;
+  --activation-party-badge: #dbeafe;
+}
+.dark .activation-party[data-party="customer"] {
+  --activation-party-ink: #86efac;
+  --activation-party-surface: #142c24;
+  --activation-party-border: #327954;
+  --activation-party-badge: #1b4433;
+}
+.dark .activation-party[data-party="supplier"] {
+  --activation-party-ink: #93c5fd;
+  --activation-party-surface: #172a42;
+  --activation-party-border: #3f6c9c;
+  --activation-party-badge: #203e60;
+}
+.activation-payment-card {
+  background-color: var(--activation-party-surface);
+  border-color: var(--activation-party-border);
+  border-left-width: 4px;
+}
+.activation-party-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: fit-content;
+  border-radius: 0.5rem;
+  padding: 0.35rem 0.65rem;
+  color: var(--activation-party-ink);
+  background-color: var(--activation-party-badge);
+  font-size: 0.75rem;
+  font-weight: 800;
+}
+.activation-party-value { color: var(--activation-party-ink); }
+.activation-party-tab[data-state="active"] {
+  color: var(--activation-party-ink);
+  background-color: var(--activation-party-badge);
+  box-shadow: inset 0 -3px var(--activation-party-border);
+}
+
 .license-warning {
   --license-notice-background: #FEF08A;
   --license-notice-foreground: #854D0E;

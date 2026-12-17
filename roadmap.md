@@ -1,3 +1,7 @@
+# Activation payment visual distinction
+- [x] Differentiate customer receipts in green and supplier costs in blue, including nested supplier details and tabs in both themes; preserve payment operations and private supplier access.
+- [x] Twelve targeted regressions pass and preview build OK; isolated populated desktop/mobile light/dark sales and supplier tabs show distinct surfaces without overflow, screenshots inspected. Real signed-in history is unavailable because user-managed Supabase cannot mint a requester session; no actual orders or payments changed.
+
 # IBO PRO PLAYER portal correction
 - [x] Route the existing app identity through the fixed iboproapp adapter; retain shared Device Key trimming, direct management and unrelated IBO captcha integrations.
 - [x] 109 portal/session regressions pass, including fixed-host login, trimmed keys, read/create/edit/delete, permissions and no write replay; preview build OK and independent review has no functional findings. Real app entry requires login and has no runtime errors.

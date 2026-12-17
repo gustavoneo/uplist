@@ -1,7 +1,7 @@
 import { useRef, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Loader2, RefreshCw } from "lucide-react";
+import { Copy, Loader2, RefreshCw, UserRound } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "./ui/button";
 import { checkActivationSalePix, readActivationSales } from "@/lib/activation-sale.functions";
@@ -33,8 +33,9 @@ export function ActivationSaleDetails({ sale: original, ownerActions = false, su
     finally { lock.current = false; setBusy(false); await client.invalidateQueries({ queryKey: ["activation-sales"] }); await client.invalidateQueries({ queryKey: ["gerencia-orders"] }); }
   }
   return <div className="min-w-0 space-y-3">
+    {ownerActions && <span className="activation-party-label"><UserRound className="h-4 w-4 shrink-0" />Cliente · Recebimento</span>}
     <ActivationOrderIdentity order={sale} />
-    <p className="font-bold">Valor: {(sale.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
+    <p className={`font-bold ${ownerActions ? "activation-party-value" : ""}`}>{ownerActions ? "Valor da venda ao cliente" : "Valor"}: {(sale.amount_cents / 100).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>
     <p className="text-sm text-muted-foreground">{sale.activated ? "Pagamento recebido · app ativado" : sale.status === "paid" ? "Pagamento recebido · aguardando ativação" : sale.status === "cancelled" ? "Pagamento cancelado" : pending ? "Aguardando pagamento" : "Pix expirado"}</p>
     {query.isError && <p className="text-xs text-destructive">Não foi possível consultar o pagamento.</p>}
     {sale.activationCheckFailed && <p className="text-xs text-destructive">Pagamento recebido. Consulta da ativação temporariamente indisponível.</p>}
@@ -43,7 +44,7 @@ export function ActivationSaleDetails({ sale: original, ownerActions = false, su
     <Button variant="outline" disabled={query.isFetching} onClick={() => void query.refetch()}><RefreshCw className="h-4 w-4" />Consultar pagamento</Button>
     {ownerActions && sale.status === "paid" && !sale.supplier_order_id && !order && <Button className="h-auto min-h-10 whitespace-normal" disabled={busy || submitted} onClick={() => void activate()}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Gerar pagamento do fornecedor</Button>}
     {ownerActions && sale.status === "paid" && !sale.activated && sale.supplierPaymentStatus === "CANCELLED" && <Button className="h-auto min-h-10 whitespace-normal" disabled={busy || submitted} onClick={() => void activate()}>{busy && <Loader2 className="h-4 w-4 animate-spin" />}Gerar novo pedido no Gerencia Clientes</Button>}
-    {ownerActions && order && <div className="space-y-3 border-t border-border pt-3"><h4 className="text-sm font-bold">Pagamento ao Gerencia Clientes</h4><SupplierOrderDetails order={order} /></div>}
+    {ownerActions && order && <div className="pt-2"><SupplierOrderDetails order={order} /></div>}
   </div>;
 }
 export function ActivationSaleOrders({ userId }: { userId: string }) {
@@ -53,6 +54,6 @@ export function ActivationSaleOrders({ userId }: { userId: string }) {
   const suppliers = useQuery({ queryKey: ["gerencia-orders", userId], queryFn: () => readSupplier(), refetchInterval: 30000 });
   return <section className="space-y-3 border-t border-border pt-5"><h2 className="text-lg font-bold">Vendas · recebimentos no seu Pix</h2>{query.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : query.isError ? <Button variant="outline" onClick={() => void query.refetch()}>Recarregar vendas</Button> : !query.data.length ? <p className="text-sm text-muted-foreground">Nenhuma venda.</p> : <div className="grid items-start gap-3 md:grid-cols-2">{query.data.map((sale) => {
     const order = suppliers.data?.find((row) => row.id === sale.supplier_order_id);
-    return <article key={sale.id} className="min-w-0 space-y-3 rounded-lg border border-border bg-card p-4"><header className="flex items-start justify-between gap-2"><h3 className="break-words font-bold">{sale.app_name}</h3><ActivationOrderRemove id={sale.id} kind="sale" /></header><ActivationSaleDetails sale={sale} ownerActions {...(order ? { supplierOrder: order } : {})} /></article>;
+    return <article key={sale.id} data-party="customer" className="activation-party activation-payment-card min-w-0 space-y-3 rounded-lg border p-4"><header className="flex items-start justify-between gap-2"><h3 className="break-words font-bold">{sale.app_name}</h3><ActivationOrderRemove id={sale.id} kind="sale" /></header><ActivationSaleDetails sale={sale} ownerActions {...(order ? { supplierOrder: order } : {})} /></article>;
   })}</div>}</section>;
 }
