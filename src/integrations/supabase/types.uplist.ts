@@ -126,6 +126,7 @@ export type Database = {
           mac: string
           payment_expires_at: string | null
           payment_status: string
+          payment_url: string | null
           pix_code: string | null
           pix_qr_code: string | null
           request_id: string
@@ -150,6 +151,7 @@ export type Database = {
           mac: string
           payment_expires_at?: string | null
           payment_status?: string
+          payment_url?: string | null
           pix_code?: string | null
           pix_qr_code?: string | null
           request_id: string
@@ -173,6 +175,7 @@ export type Database = {
           mac?: string
           payment_expires_at?: string | null
           payment_status?: string
+          payment_url?: string | null
           pix_code?: string | null
           pix_qr_code?: string | null
           request_id?: string
