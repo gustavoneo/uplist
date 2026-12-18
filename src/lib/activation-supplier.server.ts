@@ -3,7 +3,7 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import type { Database } from "@/integrations/supabase/types";
 import { assertMaster } from "./admin";
 import { ACTIVATION_STORE_KEY, activationCatalog, activationPreferences } from "./activation-store";
-import { supplierActivationInput, supplierActivationPayload, supplierAppsSchema, supplierPixSchema, supplierStatusSchema } from "./gerencia-clientes";
+import { supplierActivationInput, supplierActivationPayload, supplierAppsSchema, supplierPaymentUrl, supplierPixSchema, supplierStatusSchema } from "./gerencia-clientes";
 
 import { gerenciaRequest } from "./gerencia-clientes.server";
 import { requireGerenciaToken } from "./gerencia-token.server";
@@ -50,7 +50,10 @@ export async function submitGerenciaActivation(context: { userId: string; supaba
   try {
     const body = await gerenciaRequest(token, "activate", supplierActivationPayload(app.slug, { ...data.fields, name: sale.data.customer_name, phone: sale.data.customer_phone }));
     const pix = supplierPixSchema.parse(body.data);
-    const saved = await supabaseAdmin.from("activation_supplier_orders").update({ supplier_id: pix.activationId, amount: pix.amount, pix_code: pix.pixCode ?? null, pix_qr_code: pix.pixQrCode ?? null, payment_expires_at: pix.expiresAt ?? null, activation_status: "PENDING", updated_at: new Date().toISOString() }).eq("id", reservation.data.id).eq("user_id", context.userId).select("*").single();
+    const paymentUrl = supplierPaymentUrl(body.data);
+    // Field names only (never values) so a changed supplier answer can be diagnosed without logging payment data.
+    if (!pix.pixCode && !paymentUrl) console.warn("gerencia activate: sem Pix nem link", body.data && typeof body.data === "object" ? Object.keys(body.data) : typeof body.data);
+    const saved = await supabaseAdmin.from("activation_supplier_orders").update({ supplier_id: pix.activationId, amount: pix.amount, pix_code: pix.pixCode || null, pix_qr_code: pix.pixQrCode || null, payment_url: paymentUrl, payment_expires_at: pix.expiresAt ?? null, activation_status: "PENDING", updated_at: new Date().toISOString() }).eq("id", reservation.data.id).eq("user_id", context.userId).select("*").single();
     if (saved.error) throw new Error("Falha ao guardar a resposta do pedido.");
     const linked = await supabaseAdmin.from("activation_sale_orders").update({ supplier_order_id: saved.data.id }).eq("id", sale.data.id).eq("owner_id", context.userId);
     if (linked.error) throw new Error("Falha ao vincular o pedido.");

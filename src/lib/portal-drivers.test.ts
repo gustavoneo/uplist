@@ -1,13 +1,13 @@
 import { describe, expect, it } from "vitest";
 
-import { friendlyPortalError as fpe, externalPortal as ext, getDriver, hasUplistIntegration, needsDeviceKey, isUploadOnlyApp, isUploadSession, macFor, parseAbeList, parseAbeExpiry } from "./portal-drivers";
+import { friendlyPortalError as fpe, externalPortal as ext, getDriver, hasUplistIntegration, isAddOnlyApp, needsDeviceKey, isUploadOnlyApp, isUploadSession, macFor, parseAbeList, parseAbeExpiry } from "./portal-drivers";
 import { enabledApps, findManualApp } from "./app-catalog";
 describe("portal error and external portals", () => {
-  it("keeps FUN PLAY PRO on the official human-verified portal, not the unrelated FUNPLAY adapter", () => {
-    expect(findManualApp("fun-play-pro")).toMatchObject({ name: "FUN PLAY PRO", site: "https://funpro.my/", needsKey: true });
-    expect(getDriver("fun-play-pro")).toBeUndefined();
+  it("sends FUN PLAY PRO through the automation service, separate from the FUNPLAY adapter", () => {
+    expect(findManualApp("fun-play-pro")).toBeUndefined();
+    expect(getDriver("fun-play-pro")?.family).toBe("automation");
     expect(getDriver("fun-play")?.host).toBe("https://api.funplays.app");
-    expect(enabledApps().some((app) => app.id === "fun-play-pro")).toBe(false);
+    expect(enabledApps().some((app) => app.id === "fun-play-pro")).toBe(true);
   });
   it("hides raw anti-bot strings", () => {
     expect(fpe("w5568177.1793980236.MdENdpCahgwvWWO0Le9uzXcu9YkJtS82")).toMatch(/bloqueou a conexão/);
@@ -122,4 +122,17 @@ describe("ABE Player list page", () => {
     ]);
     expect(parseAbeExpiry(html)).toBe("2026-11-14");
   });
+});
+
+import { extractPlaylists as _ep } from "./portal-drivers";
+describe("extractPlaylists protected", () => {
+  it("keeps PIN-protected playlists without url", () => {
+    const r = _ep({ data: [{ _id: "a1", playlist_name: "Lista", is_protected: true, playlist_type: "general" }] });
+    expect(r).toEqual([{ id: "a1", name: "Lista", url: "", protected: true }]);
+  });
+});
+
+it("only FUN PLAY PRO is add-only; Duplecast edits in place", () => {
+  expect(isAddOnlyApp("fun-play-pro")).toBe(true);
+  expect(isAddOnlyApp("duplecast-iptv")).toBe(false);
 });

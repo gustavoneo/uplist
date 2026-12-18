@@ -1,6 +1,7 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { epicPortal } from "@/lib/epic-portal";
+import { automationPortal } from "@/lib/automation-portal";
 import { flixProPortal } from "@/lib/flix-pro-portal";
 import { ibPlayerPortal } from "@/lib/ib-player-pro";
 import { iboSmartersPortal } from "@/lib/ibo-smarters";
@@ -442,6 +443,7 @@ export const portalAction = createServerFn({ method: "POST" })
       if (driver.family === "vu") return await vuPlayerPortal(data, mac, call);
       if (driver.family === "ative") return await iboSmartersPortal(data, mac, call);
       if (driver.family === "ib-pro") return await ibPlayerPortal(data, mac, call);
+      if (driver.family === "automation") return await automationPortal(driver.host, data, mac, process.env["AUTOMATION_SECRET"]);
       if (driver.family === "epic") return await epicPortal(driver.host, data, mac, call);
       if (driver.family === "mkas") return await mkas(driver, data, mac);
       if (driver.family === "bob") return await bob(driver, data, mac);

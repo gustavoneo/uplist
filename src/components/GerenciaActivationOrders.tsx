@@ -1,16 +1,16 @@
 import { useEffect, useState } from "react";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { Copy, Loader2, RefreshCw } from "lucide-react";
+import { Copy, ExternalLink, Loader2, RefreshCw, Building2 } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "./ui/button";
 import { readGerenciaOrders, refreshGerenciaActivation } from "@/lib/gerencia-clientes.functions";
-import type { SupplierOrder } from "@/lib/gerencia-clientes";
+import { safeSupplierPaymentUrl, type SupplierOrder } from "@/lib/gerencia-clientes";
 import { ActivationPixCode } from "./ActivationPixCode";
 import { ActivationOrderIdentity } from "./ActivationOrderIdentity";
 import { ActivationOrderRemove } from "./ActivationOrderRemove";
 
-export function SupplierOrderDetails({ order: original }: { order: SupplierOrder }) {
+export function SupplierOrderDetails({ order: original, removable = false }: { order: SupplierOrder; removable?: boolean }) {
   const refresh = useServerFn(refreshGerenciaActivation);
   const client = useQueryClient();
   const [busy, setBusy] = useState(false);
@@ -31,17 +31,30 @@ export function SupplierOrderDetails({ order: original }: { order: SupplierOrder
     finally { setBusy(false); }
   }
   const activated = order.payment_status === "PAID" && order.activation_status === "ACTIVATED";
+  const awaitingPayment = !activated && order.payment_status !== "PAID" && order.payment_status !== "CANCELLED";
+  const paymentUrl = safeSupplierPaymentUrl(order.payment_url);
   const labels: Record<string, string> = { UNKNOWN: "A confirmar", PENDING: "Pendente", PAID: "Pago", CANCELLED: "Cancelado", SUBMITTING: "Envio iniciado", UNCERTAIN: "Resposta incerta — confira no fornecedor", PAID_WAITING: "Pago, aguardando ativação", ACTIVATED: "Ativado", FAILED: "Falhou", PROCESSING: "Processando" };
-  return <div className="space-y-3">
+  return <div data-party="supplier" className="activation-party activation-payment-card min-w-0 space-y-3 rounded-xl border p-5">
+    <span className="activation-party-label"><Building2 className="h-4 w-4 shrink-0" />Fornecedor · Custo</span>
+    <header className="flex items-start justify-between gap-2"><div className="min-w-0"><h3 className="break-words font-bold">{order.app_name}</h3><p className="text-xs text-muted-foreground">Pagamento ao Gerencia Clientes</p></div>{removable && <ActivationOrderRemove id={order.id} kind="supplier" />}</header>
     <ActivationOrderIdentity order={order} />
     {live.isError && <p className="text-xs text-destructive">Consulta indisponível. O pedido não foi reenviado.</p>}
     <p className="break-words text-sm">Pagamento: {labels[order.payment_status] ?? "Em análise"} · Ativação: {labels[order.activation_status] ?? "Em análise"}</p>
-    {order.amount !== null && <p className="font-bold">Pix do fornecedor: {Number(order.amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>}
-    {order.payment_expires_at && <p className="text-xs text-muted-foreground">Vencimento do Pix: {new Date(order.payment_expires_at).toLocaleString("pt-BR")}</p>}
-    {!activated && order.payment_status !== "PAID" && order.payment_status !== "CANCELLED" && order.pix_code && <>
+    {order.amount !== null && <p className="activation-party-value font-bold">Custo do fornecedor: {Number(order.amount).toLocaleString("pt-BR", { style: "currency", currency: "BRL" })}</p>}
+    {order.payment_expires_at && <p className="text-xs text-muted-foreground">Vencimento do pagamento: {new Date(order.payment_expires_at).toLocaleString("pt-BR")}</p>}
+    {awaitingPayment && order.pix_code && <>
       <ActivationPixCode code={order.pix_code} title="QR Code Pix do fornecedor" />
       <code className="block max-h-32 overflow-y-auto whitespace-pre-wrap break-all rounded-md bg-muted p-3 text-xs select-all">{order.pix_code}</code>
       <Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(order.pix_code ?? ""); toast.success("Pix copiado"); } catch { toast.error("Selecione e copie o código Pix."); } }}><Copy className="h-4 w-4" />Copiar Pix</Button>
+    </>}
+    {awaitingPayment && !order.pix_code && paymentUrl && <>
+      <p className="text-sm text-muted-foreground">O fornecedor cobra pela InfinitePay. Abra o link, pague por Pix ou cartão e a ativação é confirmada aqui.</p>
+      <Button asChild className="h-auto min-h-10 whitespace-normal"><a href={paymentUrl} target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" />Pagar fornecedor na InfinitePay</a></Button>
+      <Button variant="outline" onClick={async () => { try { await navigator.clipboard.writeText(paymentUrl); toast.success("Link copiado"); } catch { toast.error("Não foi possível copiar o link."); } }}><Copy className="h-4 w-4" />Copiar link de pagamento</Button>
+    </>}
+    {awaitingPayment && order.supplier_id && !order.pix_code && !paymentUrl && <>
+      <p className="text-sm text-destructive">O fornecedor não enviou o Pix nem o link deste pedido. Pague direto no painel do Gerencia Clientes; não gere outro pedido.</p>
+      <Button asChild variant="outline" className="h-auto min-h-10 whitespace-normal"><a href="https://painel.gerenciaclientes.com.br" target="_blank" rel="noopener noreferrer"><ExternalLink className="h-4 w-4" />Abrir Gerencia Clientes</a></Button>
     </>}
     {order.supplier_id && <Button variant="outline" disabled={busy} onClick={() => void check()}>{busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}Consultar pagamento e ativação</Button>}
   </div>;
@@ -50,6 +63,6 @@ export function GerenciaActivationOrders({ userId }: { userId: string }) {
   const read = useServerFn(readGerenciaOrders);
   const query = useQuery({ queryKey: ["gerencia-orders", userId], queryFn: () => read(), refetchInterval: 30000 });
   return <section className="space-y-3 border-t border-border pt-5"><h2 className="text-lg font-bold">Fornecedor · pagamentos feitos pelo Owner</h2>
-    {query.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : query.isError ? <div><p className="text-sm text-destructive">Não foi possível carregar os pedidos.</p><Button variant="outline" onClick={() => void query.refetch()}>Tentar novamente</Button></div> : !query.data.length ? <p className="text-sm text-muted-foreground">Nenhum pedido de ativação.</p> : <div className="grid gap-3 md:grid-cols-2">{query.data.map((order) => <article key={order.id} className="min-w-0 space-y-3 rounded-lg border border-border bg-card p-4"><header className="flex items-start justify-between gap-2"><h3 className="break-words font-bold">{order.app_name}</h3><ActivationOrderRemove id={order.id} kind="supplier" /></header><SupplierOrderDetails order={order} /></article>)}</div>}
+    {query.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : query.isError ? <div><p className="text-sm text-destructive">Não foi possível carregar os pedidos.</p><Button variant="outline" onClick={() => void query.refetch()}>Tentar novamente</Button></div> : !query.data.length ? <p className="text-sm text-muted-foreground">Nenhum pedido de ativação.</p> : <div className="grid items-start gap-4 md:grid-cols-2">{query.data.map((order) => <article key={order.id} className="min-w-0"><SupplierOrderDetails order={order} removable /></article>)}</div>}
   </section>;
 }

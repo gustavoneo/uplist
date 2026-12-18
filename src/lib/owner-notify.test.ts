@@ -9,3 +9,9 @@ test("includes supplier Pix code and cost when available", () => {
 test("falls back to app instruction without supplier Pix", () => {
   expect(buildSaleNotification(sale, null).body).toContain("Pague o fornecedor no UpLIST.");
 });
+
+test("sends the supplier payment link when there is no Pix code", () => {
+  const { body } = buildSaleNotification(sale, { amount: 11.5, pix_code: null, payment_url: "https://checkout.infinitepay.io/loja/abc" });
+  expect(body).toContain("https://checkout.infinitepay.io/loja/abc");
+  expect(body).toContain("Custo fornecedor: R$ 11,50");
+});

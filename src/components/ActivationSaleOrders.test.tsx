@@ -18,7 +18,7 @@ function show(value: ActivationSale, ownerActions = true) {
 it("does not send a supplier order before the sale Pix is paid", async () => {
   show(sale);
   await waitFor(() => expect(m.check).toHaveBeenCalled());
-  expect(screen.queryByRole("button", { name: "Gerar Pix do fornecedor" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Gerar pagamento do fornecedor" })).toBeNull();
   expect(m.submit).not.toHaveBeenCalled();
 });
 it("requires an explicit Owner action after payment and displays the returned supplier payment", async () => {
@@ -27,7 +27,7 @@ it("requires an explicit Owner action after payment and displays the returned su
   m.submit.mockResolvedValue({ id: "supplier-a", supplier_id: null, payment_status: "PENDING", activation_status: "PENDING", pix_code: "supplier-pix", amount: 11 });
   show(paid);
   expect(m.submit).not.toHaveBeenCalled();
-  const button = await screen.findByRole("button", { name: "Gerar Pix do fornecedor" });
+  const button = await screen.findByRole("button", { name: "Gerar pagamento do fornecedor" });
   fireEvent.click(button); fireEvent.click(button);
   await waitFor(() => expect(m.submit).toHaveBeenCalledTimes(1));
   expect(m.submit).toHaveBeenCalledWith({ data: expect.objectContaining({ appSlug: "bob-player", fields: expect.objectContaining({ mac: "AA:BB:CC:DD:EE:FF" }) }) });
@@ -38,7 +38,7 @@ it("never offers supplier operations in the customer-facing payment", async () =
   m.check.mockResolvedValue(paid);
   show(paid, false);
   await waitFor(() => expect(m.check).toHaveBeenCalled());
-  expect(screen.queryByRole("button", { name: "Gerar Pix do fornecedor" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Gerar pagamento do fornecedor" })).toBeNull();
   expect(m.submit).not.toHaveBeenCalled();
 });
 it("uses verified activation returned from sale checks without supplier operations", async () => {
@@ -55,4 +55,13 @@ it("offers Owner explicit replacement of a cancelled supplier order without char
   show(paid);
   fireEvent.click(await screen.findByRole("button", { name: "Gerar novo pedido no Gerencia Clientes" }));
   await waitFor(() => expect(m.submit).toHaveBeenCalledTimes(1));
+});it("offers the supplier payment link when the order has no Pix code", async () => {
+  const paid = { ...sale, status: "paid" };
+  m.check.mockResolvedValue(paid);
+  m.submit.mockResolvedValue({ id: "supplier-b", supplier_id: null, payment_status: "PENDING", activation_status: "PENDING", pix_code: null, pix_qr_code: null, payment_url: "https://checkout.infinitepay.io/loja/abc", amount: 11.5 });
+  show(paid);
+  fireEvent.click(await screen.findByRole("button", { name: "Gerar pagamento do fornecedor" }));
+  const link = await screen.findByRole("link", { name: "Pagar fornecedor na InfinitePay" });
+  expect(link.getAttribute("href")).toBe("https://checkout.infinitepay.io/loja/abc");
+  expect(link.getAttribute("target")).toBe("_blank");
 });

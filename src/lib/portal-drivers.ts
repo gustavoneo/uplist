@@ -1,6 +1,6 @@
 // Browser-safe description of which apps have a direct portal integration.
 
-export type DriverFamily = "mkas" | "bob" | "quick" | "abe" | "epic" | "ib-pro" | "ative" | "vu" | "king" | "flix-pro";
+export type DriverFamily = "mkas" | "bob" | "quick" | "abe" | "epic" | "ib-pro" | "ative" | "vu" | "king" | "flix-pro" | "automation";
 
 export interface PortalDriver {
   family: DriverFamily;
@@ -34,7 +34,10 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "king-4k": { family: "king", host: "https://king4kplayer.com", referer: "https://king4kplayer.com/manage-playlist-mac", macCase: "upper", uploadPage: true, macOnly: true },
   "ibo-player": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
   "ibo-player-pro": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
-  "ibo-pro-player": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
+  "ibo-pro-player": { family: "ib-pro", host: "https://api.iboproapp.com", macCase: "lower" },
+  // Human-verified portals reached through the Owner's UpLIST Automation service (fixed host).
+  "fun-play-pro": { family: "automation", host: "https://automation.uplist.site", macCase: "lower" },
+  "duplecast-iptv": { family: "automation", host: "https://automation.uplist.site", macCase: "upper" },
   "fun-play": { family: "quick", host: "https://api.funplays.app", macCase: "upper" },
   qplay: { family: "quick", host: "https://qplayer.life", macCase: "upper" },
   "quick-player": { family: "quick", host: "https://quickplayer.app", macCase: "upper" },
@@ -115,7 +118,7 @@ export function extractPlaylists(body: unknown, depth = 0): RemotePlaylist[] {
   if (depth > 5 || body == null) return [];
   if (Array.isArray(body)) {
     const items = body.filter(isObj);
-    if (items.length && items.some((p) => ["url", "playlist_url", "link"].some((k) => k in p))) {
+    if (items.length && items.some((p) => ["url", "playlist_url", "link", "is_protected", "protect", "playlist_name", "playlist_type", "playlist_id", "playlist_url_id"].some((k) => k in p))) {
       return items.map((p) => ({
         id: String(p["id"] ?? p["_id"] ?? p["playlist_id"] ?? p["playlist_url_id"] ?? ""),
         name: String(p["name"] ?? p["playlist_name"] ?? p["title"] ?? "Sem nome"),
@@ -183,3 +186,6 @@ export function parseAbeList(html: string): RemotePlaylist[] {
 
 /** ABE Player shows the expiration as plain text on /mylist. */
 export const parseAbeExpiry = (html: string) => /id="expire-date"[^>]*>([^<]+)</.exec(html)?.[1]?.trim() || null;
+
+/** Apps whose portal can add and delete lists but never edit one in place. */
+export const isAddOnlyApp = (appId: string) => appId === "fun-play-pro";

@@ -1,4 +1,4 @@
-import type { Client, Playlist } from "@/lib/clients";
+import { mergeRemotePlaylists, type Client, type Playlist } from "@/lib/clients";
 import { getDriver, needsCaptcha, friendlyPortalError, isUploadSession } from "@/lib/portal-drivers";
 import type { PortalInput } from "@/lib/portal.functions";
 import { queuedPortalAction } from "@/lib/queued-portal";
@@ -45,7 +45,7 @@ export async function sendPlaylistTo(c: Client, p: Playlist): Promise<Playlist[]
   if (isUploadSession(token)) return local;
   const l = await deviceCall(c, { action: "list", token });
   if (!l.ok || !l.playlists?.length) return local;
-  return l.playlists.map((x) => ({ id: x.id, name: x.name, url: x.url, locked: x.protected, status: x.protected ? "protected" as const : "active" as const, ...(c.playlists.find((y) => y.id === x.id)?.pin ? { pin: c.playlists.find((y) => y.id === x.id)?.pin } : {}) }));
+  return mergeRemotePlaylists(local, l.playlists);
 }
 
 /** Save and confirm the new list before removing only source-bound old lists. */
@@ -74,7 +74,7 @@ export async function replaceMigratedPlaylistTo(c: Client, p: Playlist, oldUrl: 
   }
   const before = await deviceCall(c, { action: "list", token });
   if (!before.ok || !before.playlists) throw new Error(before.ok ? "Não foi possível ler as listas antigas; nenhum envio realizado." : before.error);
-  const map = (items: RemotePlaylist[]): Playlist[] => items.map((item) => ({ id: item.id, name: item.name, url: item.url, locked: item.protected, status: item.protected ? "protected" : "active", ...(c.playlists.find((saved) => saved.id === item.id)?.pin ? { pin: c.playlists.find((saved) => saved.id === item.id)?.pin } : {}) }));
+  const map = (items: RemotePlaylist[]): Playlist[] => mergeRemotePlaylists([...c.playlists, p], items);
   const existingNew = before.playlists.find((item) => item.url === p.url && item.name === p.name);
   const old = before.playlists.filter((item) => belongs(item) && item.id !== existingNew?.id);
   if (old.some((item) => item.protected && !c.playlists.find((saved) => saved.id === item.id)?.pin))
@@ -109,7 +109,7 @@ export async function readPlaylistsFrom(c: Client): Promise<Playlist[] | null> {
   const token = await autoLogin(c);
   const l = await deviceCall(c, { action: "list", token });
   if (!l.ok) throw new Error(l.error);
-  return (l.playlists ?? []).map((x) => ({ id: x.id, name: x.name, url: x.url, locked: x.protected, status: x.protected ? "protected" as const : "active" as const, ...(c.playlists.find((y) => y.id === x.id)?.pin ? { pin: c.playlists.find((y) => y.id === x.id)?.pin } : {}) }));
+  return mergeRemotePlaylists(c.playlists, l.playlists ?? []);
 }
 
 /** Removes every playlist that can be removed safely from one device; PIN-protected lists without a saved PIN are kept. Never retries a delete. */
@@ -133,6 +133,6 @@ export async function wipeDevicePlaylists(c: Client): Promise<{ playlists: Playl
   }
   const after = await deviceCall(c, { action: "list", token });
   const source = after.ok && after.playlists ? after.playlists : before.playlists;
-  const playlists = source.map((x) => ({ id: x.id, name: x.name, url: x.url, locked: x.protected, status: x.protected ? "protected" as const : "active" as const, ...(c.playlists.find((y) => y.id === x.id)?.pin ? { pin: c.playlists.find((y) => y.id === x.id)?.pin } : {}) }));
+  const playlists = mergeRemotePlaylists(c.playlists, source);
   return { playlists, removed, kept, failed, manual: false };
 }

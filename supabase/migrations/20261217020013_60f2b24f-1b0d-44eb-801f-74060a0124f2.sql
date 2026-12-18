@@ -1,0 +1,1 @@
+ALTER TABLE public.activation_supplier_orders ADD COLUMN IF NOT EXISTS payment_url text CHECK (payment_url IS NULL OR (length(payment_url) <= 2000 AND payment_url ~ '^https://'));

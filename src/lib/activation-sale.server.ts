@@ -17,7 +17,7 @@ export async function recordSalePayment(payment: MpPayment) {
   if (found.data.status !== "paid") {
     const after = await supabaseAdmin.from("activation_sale_orders").select("status").eq("id", found.data.id).maybeSingle();
     if (after.data?.status === "paid") {
-      const sup = found.data.supplier_order_id ? await supabaseAdmin.from("activation_supplier_orders").select("amount,pix_code").eq("id", found.data.supplier_order_id).maybeSingle() : null;
+      const sup = found.data.supplier_order_id ? await supabaseAdmin.from("activation_supplier_orders").select("amount,pix_code,payment_url").eq("id", found.data.supplier_order_id).maybeSingle() : null;
       await notifyOwnerSalePaid(found.data, sup?.data ?? null);
     }
   }

@@ -1,3 +1,16 @@
+# Linked activation payment layout
+- [x] Separate customer and supplier into sibling cards with a shared sale reference and visible connector; remove nested supplier framing from both lists, preserving operations.
+- [x] Twelve targeted regressions pass and preview build OK; isolated desktop/mobile light/dark checks confirm sibling cards, horizontal/vertical linking and no overflow. Screenshots inspected. Real signed-in history remains unavailable (redirects to auth); no real payments or orders changed.
+
+# Activation payment visual distinction
+- [x] Differentiate customer receipts in green and supplier costs in blue, including nested supplier details and tabs in both themes; preserve payment operations and private supplier access.
+- [x] Twelve targeted regressions pass and preview build OK; isolated populated desktop/mobile light/dark sales and supplier tabs show distinct surfaces without overflow, screenshots inspected. Real signed-in history is unavailable because user-managed Supabase cannot mint a requester session; no actual orders or payments changed.
+
+# IBO PRO PLAYER portal correction
+- [x] Route the existing app identity through the fixed iboproapp adapter; retain shared Device Key trimming, direct management and unrelated IBO captcha integrations.
+- [x] 109 portal/session regressions pass, including fixed-host login, trimmed keys, read/create/edit/delete, permissions and no write replay; preview build OK and independent review has no functional findings. Real app entry requires login and has no runtime errors.
+- [ ] Verify real TV upload after publishing — requires the user's signed-in device session; no actual playlists are changed by automated checks.
+
 # Sigma account session synchronization
 - [x] Save validated Sigma sessions encrypted by owner and connection in existing fields; restore on entry/focus on a second device without shared relay use. Preserve legacy browser sessions and use explicit disconnect markers.
 - [x] 115 targeted regressions pass, including real encryption, two-device restore, account isolation, disconnect and transient failures. Review finding about legacy-session loss fixed; preview build OK.
