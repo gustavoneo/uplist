@@ -14,6 +14,7 @@ beforeAll(async () => {
   await db.exec(readFileSync("drizzle/migrations/0058_activation_order_history_removal.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0059_activation_cancelled_sale_repurchase.sql", "utf8"));
   await db.exec(readFileSync("drizzle/migrations/0060_activation_supplier_cancelled_replacement.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/20261218180912_28cb0507-1d34-461a-8cf7-ff4654b8f319.sql", "utf8"));
   await db.query("INSERT INTO activation_sale_orders(id,user_id,owner_id,request_id,app_slug,app_name,mac,amount_cents) VALUES ($1,$2,$2,$3,'bob-player','BOB PLAYER','AA:BB:CC:DD:EE:FF',1600)", [id,owner,req]);
 },30000);
 afterAll(async () => db?.close());
@@ -70,4 +71,22 @@ it("retains cancelled supplier orders but allows one active replacement", async 
   await db.query(sql, [owner, mac, "PENDING"]);
   await expect(db.query(sql, [owner, mac, "PENDING"])).rejects.toThrow("unique");
   expect((await db.query("SELECT payment_status FROM activation_supplier_orders WHERE mac=$1 ORDER BY payment_status", [mac])).rows).toEqual([{ payment_status: "CANCELLED" }, { payment_status: "PENDING" }]);
+});
+it("reserves the paid-sale alert once, retries a failed send and never repeats a delivered one", async () => {
+  const sale = "00000000-0000-4000-8000-000000000009";
+  const claim = async () => (await db.query<{ ok: boolean }>("SELECT activation_claim_sale_notice($1) AS ok", [sale])).rows[0]?.ok;
+  await db.query("INSERT INTO activation_sale_orders(id,user_id,owner_id,request_id,app_slug,app_name,mac,amount_cents) VALUES ($1,$2,$2,gen_random_uuid(),'bob-player','BOB PLAYER','11:22:33:44:55:66',1650)", [sale, owner]);
+  expect(await claim()).toBe(false); // Unpaid sales never alert.
+  await db.query("UPDATE activation_sale_orders SET status='paid' WHERE id=$1", [sale]);
+  expect(await claim()).toBe(true); // First confirmation sends.
+  expect(await claim()).toBe(false); // A simultaneous confirmation does not duplicate it.
+  await db.query("SELECT activation_finish_sale_notice($1,false)", [sale]);
+  expect(await claim()).toBe(true); // A failed send is owed again.
+  await db.query("UPDATE activation_sale_orders SET owner_notify_claimed_at = now() - interval '3 minutes' WHERE id=$1", [sale]);
+  expect(await claim()).toBe(true); // An interrupted send is retried after two minutes.
+  await db.query("SELECT activation_finish_sale_notice($1,true)", [sale]);
+  expect(await claim()).toBe(false); // Delivered alerts are never repeated.
+  await db.exec(`SELECT set_config('app.uid','${other}',false); SET ROLE authenticated;`);
+  try { await expect(db.query("SELECT activation_claim_sale_notice($1)", [sale])).rejects.toThrow("permission"); }
+  finally { await db.exec("RESET ROLE"); }
 });

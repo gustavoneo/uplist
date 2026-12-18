@@ -1,5 +1,5 @@
 import { beforeEach, expect, it, vi } from "vitest";
-const m = vi.hoisted(() => ({ userId: "owner", feature: vi.fn(), role: "owner", request: vi.fn(), refresh: vi.fn(), supplier: vi.fn(), record: vi.fn(), insert: vi.fn(), from: vi.fn() }));
+const m = vi.hoisted(() => ({ userId: "owner", feature: vi.fn(), role: "owner", request: vi.fn(), refresh: vi.fn(), supplier: vi.fn(), record: vi.fn(), notify: vi.fn(), insert: vi.fn(), from: vi.fn() }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   const b = { middleware: () => b, inputValidator: () => b, handler: (fn: (args: unknown) => unknown) => (input?: { data: unknown }) => fn({ data: input?.data, context: { userId: m.userId, supabase: { from: m.from } } }) }; return b;
 } }));
@@ -7,7 +7,7 @@ vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth:
 vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: (t: string) => ({ ...m.from(t), insert: m.insert }) } }));
 vi.mock("./feature-access", () => ({ assertAnyFeature: m.feature }));
 vi.mock("./mercado-pago.server", () => ({ mpRequest: m.request }));
-vi.mock("./activation-sale.server", () => ({ recordSalePayment: m.record }));
+vi.mock("./activation-sale.server", () => ({ recordSalePayment: m.record, notifyPendingSale: m.notify }));
 vi.mock("./activation-supplier.server", () => ({ submitGerenciaActivation: m.supplier }));
 vi.mock("./gerencia-clientes.functions", () => ({ refreshGerenciaActivation: m.refresh }));
 import { createActivationSalePix, checkActivationSalePix } from "./activation-sale.functions";
@@ -59,4 +59,18 @@ it("keeps confirmed sale payment visible when supplier status is unavailable", a
   m.refresh.mockRejectedValue(new Error("Fornecedor indisponível"));
   expect(await checkActivationSalePix({ data: { id: "00000000-0000-4000-8000-000000000001" } })).toMatchObject({ status: "paid", activated: false, activationCheckFailed: true });
   expect(m.request).not.toHaveBeenCalled();
+});
+it("delivers a still-owed paid-sale alert when the sale is checked again", async () => {
+  m.from.mockImplementation((table: string) => {
+    const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { role: "owner" }, error: null }), single: async () => ({ data: table === "activation_sale_orders" ? { id: "sale", status: "paid", supplier_order_id: null, external_id: "123", owner_notified_at: null } : null, error: null }) }; return q;
+  });
+  await checkActivationSalePix({ data: { id: "00000000-0000-4000-8000-000000000001" } });
+  expect(m.notify).toHaveBeenCalledWith("sale");
+});
+it("does not alert again for a sale already announced", async () => {
+  m.from.mockImplementation((table: string) => {
+    const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: { role: "owner" }, error: null }), single: async () => ({ data: table === "activation_sale_orders" ? { id: "sale", status: "paid", supplier_order_id: null, external_id: "123", owner_notified_at: "2026-12-18T14:42:00Z" } : null, error: null }) }; return q;
+  });
+  await checkActivationSalePix({ data: { id: "00000000-0000-4000-8000-000000000001" } });
+  expect(m.notify).not.toHaveBeenCalled();
 });

@@ -6,7 +6,7 @@ import { ACTIVATION_STORE_KEY, activationCatalog, activationPreferences } from "
 import { supplierActivationInput } from "./gerencia-clientes";
 import { MP_NOTIFICATION_URL } from "./mercado-pago";
 import { mpRequest } from "./mercado-pago.server";
-import { recordSalePayment } from "./activation-sale.server";
+import { notifyPendingSale, recordSalePayment } from "./activation-sale.server";
 import { refreshGerenciaActivation } from "./gerencia-clientes.functions";
 import { submitGerenciaActivation } from "./activation-supplier.server";
 import { assertAnyFeature } from "./feature-access";
@@ -27,6 +27,10 @@ export const readActivationSales = createServerFn({ method: "GET" }).middleware(
   assertMaster(role.data, role.error);
   const result = await context.supabase.from("activation_sale_orders").select("*").eq("owner_id", context.userId).is("hidden_at", null).order("created_at", { ascending: false }).limit(100);
   if (result.error) throw new Error("Não foi possível carregar as vendas.");
+  // Safety net: opening the history delivers any paid-sale alert that could not be sent earlier.
+  // Bounded so a slow alert service never delays the list; anything cut short stays owed for the next read.
+  const owed = result.data.filter((row) => row.status === "paid" && !row.owner_notified_at).slice(0, 5);
+  if (owed.length) await Promise.race([Promise.allSettled(owed.map((sale) => notifyPendingSale(sale.id))), new Promise((resolve) => setTimeout(resolve, 3000))]);
   return result.data;
 });
 
@@ -70,9 +74,11 @@ export const checkActivationSalePix = createServerFn({ method: "POST" }).middlew
   if (!owner) {
     const mine = await ctx.supabase.from("activation_sale_orders").select("*").eq("id", data.id).eq("user_id", context.userId).single();
     if (mine.error || !mine.data) throw new Error("Venda não encontrada.");
-    if (mine.data.status !== "paid" && mine.data.external_id) await recordSalePayment(await mpRequest(`/${mine.data.external_id}`));
+    const settling = mine.data.status !== "paid" && !!mine.data.external_id;
+    if (settling) await recordSalePayment(await mpRequest(`/${mine.data.external_id}`));
     const fresh = await ctx.supabase.from("activation_sale_orders").select("*").eq("id", data.id).eq("user_id", context.userId).single();
     if (fresh.error || !fresh.data) throw new Error("Não foi possível atualizar a venda.");
+    if (!settling && fresh.data.status === "paid" && !fresh.data.owner_notified_at) await notifyPendingSale(fresh.data.id);
     let activated = false;
     if (fresh.data.status === "paid" && fresh.data.supplier_order_id) {
       const sup = await ctx.supabase.from("activation_supplier_orders").select("payment_status,activation_status").eq("id", fresh.data.supplier_order_id).maybeSingle();
@@ -82,9 +88,11 @@ export const checkActivationSalePix = createServerFn({ method: "POST" }).middlew
   }
   const own = await context.supabase.from("activation_sale_orders").select("*").eq("id", data.id).eq("owner_id", context.userId).single();
   if (own.error || !own.data) throw new Error("Venda não encontrada.");
-  if (own.data.status !== "paid" && own.data.external_id) await recordSalePayment(await mpRequest(`/${own.data.external_id}`));
+  const settling = own.data.status !== "paid" && !!own.data.external_id;
+  if (settling) await recordSalePayment(await mpRequest(`/${own.data.external_id}`));
   const saved = await context.supabase.from("activation_sale_orders").select("*").eq("id", data.id).eq("owner_id", context.userId).single();
   if (saved.error || !saved.data) throw new Error("Não foi possível atualizar a venda.");
+  if (!settling && saved.data.status === "paid" && !saved.data.owner_notified_at) await notifyPendingSale(saved.data.id);
   let activated = false;
   let supplierPaymentStatus: string | null = null;
   let activationCheckFailed = false;

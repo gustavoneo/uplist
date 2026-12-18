@@ -1,4 +1,4 @@
-/** Best-effort ntfy push to the Owner; never throws so payment settlement is unaffected. */
+/** ntfy pushes to the Owner; never throw so payment settlement is unaffected. */
 export type SupplierPix = { amount: number | null; pix_code: string | null; payment_url?: string | null };
 /** ntfy splits actions on commas and semicolons, so only a link without them becomes a button. */
 const actionUrl = (url?: string | null) => url && !/[,;\s]/.test(url) ? url : null;
@@ -15,16 +15,26 @@ export function buildSaleNotification(sale: { app_name: string; mac: string; cus
   return { title: "Nova ativacao paga", body: lines.join("\n") };
 }
 
-export async function notifyOwnerSalePaid(sale: { app_name: string; mac: string; customer_name: string; amount_cents: number }, supplier?: SupplierPix | null) {
+/** Returns whether ntfy accepted the alert, so the caller can keep the sale pending and try again. */
+export async function notifyOwnerSalePaid(sale: { app_name: string; mac: string; customer_name: string; amount_cents: number }, supplier?: SupplierPix | null): Promise<boolean> {
   const topic = process.env["NTFY_TOPIC"];
-  if (!topic || topic.length > 64) return;
+  if (!topic || topic.length > 64) return true; // Alerts are switched off; nothing is owed.
   const { title, body } = buildSaleNotification(sale, supplier);
-  try {
-    await fetch(`https://ntfy.sh/${encodeURIComponent(topic.trim())}`, {
-      method: "POST", redirect: "manual", body,
-      headers: { Title: title, Priority: "high", Tags: "moneybag", Click: "https://uplist.site/historico-vendas", Actions: supplier?.pix_code ? `copy, Copiar Pix fornecedor, ${supplier.pix_code}; view, Abrir vendas, https://uplist.site/historico-vendas` : actionUrl(supplier?.payment_url) ? `view, Pagar fornecedor, ${actionUrl(supplier?.payment_url)}; view, Abrir vendas, https://uplist.site/historico-vendas` : "view, Abrir vendas, https://uplist.site/historico-vendas" },
-    });
-  } catch (e) { console.error("ntfy failed", e); }
+  const link = actionUrl(supplier?.payment_url);
+  const actions = supplier?.pix_code ? `copy, Copiar Pix fornecedor, ${supplier.pix_code}; view, Abrir vendas, https://uplist.site/historico-vendas` : link ? `view, Pagar fornecedor, ${link}; view, Abrir vendas, https://uplist.site/historico-vendas` : "view, Abrir vendas, https://uplist.site/historico-vendas";
+  // A repeated alert is harmless, unlike a missed sale, so one immediate second attempt is safe.
+  for (let attempt = 1; attempt <= 2; attempt++) {
+    try {
+      const response = await fetch(`https://ntfy.sh/${encodeURIComponent(topic.trim())}`, {
+        method: "POST", redirect: "manual", body, signal: AbortSignal.timeout(4000),
+        headers: { Title: title, Priority: "high", Tags: "moneybag", Click: "https://uplist.site/historico-vendas", Actions: actions },
+      });
+      await response.body?.cancel();
+      if (response.ok) return true;
+      console.error("ntfy sale alert rejected", { status: response.status, attempt });
+    } catch (e) { console.error("ntfy sale alert failed", { attempt, reason: e instanceof Error ? e.name : "unknown" }); }
+  }
+  return false;
 }
 
 /** Best-effort credit-movement push to the Owner; never throws. */

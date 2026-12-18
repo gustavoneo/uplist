@@ -47,6 +47,8 @@ export type Database = {
           expires_at: string
           external_id: string | null
           hidden_at: string | null
+          owner_notified_at: string | null
+          owner_notify_claimed_at: string | null
           id: string
           mac: string
           owner_id: string
@@ -69,6 +71,8 @@ export type Database = {
           expires_at?: string
           external_id?: string | null
           hidden_at?: string | null
+          owner_notified_at?: string | null
+          owner_notify_claimed_at?: string | null
           id?: string
           mac: string
           owner_id: string
@@ -90,6 +94,8 @@ export type Database = {
           expires_at?: string
           external_id?: string | null
           hidden_at?: string | null
+          owner_notified_at?: string | null
+          owner_notify_claimed_at?: string | null
           id?: string
           mac?: string
           owner_id?: string
@@ -1397,6 +1403,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activation_claim_sale_notice: {
+        Args: { _order_id: string }
+        Returns: boolean
+      }
+      activation_finish_sale_notice: {
+        Args: { _order_id: string; _sent: boolean }
+        Returns: undefined
+      }
       activation_hide_order: {
         Args: { _id: string; _kind: string }
         Returns: undefined

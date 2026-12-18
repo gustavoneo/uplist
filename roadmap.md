@@ -518,3 +518,4 @@
 - [x] Remove X3-exclusive renewal wording and offer an explicit named connected-Sigma selector; retain the existing Owner release toggle, cost preview and single confirmed write.
 - [x] 37 renewal/browser regressions pass, including selected origin/token isolation for SlimPlus, Vellaris, CineHUB and X3; preview build OK and page entry has no runtime errors.
 - [ ] Verify actual signed-in renewal and provider readback — blocked: requester has no matching auth account for self-session; entry redirects to /auth and no real credit-spending renewal was authorized.
+- [x] Avisos ntfy de venda paga: reserva no banco evita perda em confirmações simultâneas; envio que falha é reenviado na próxima consulta ou ao abrir o Histórico de Vendas.

@@ -48,6 +48,8 @@ export type Database = {
           id: string
           mac: string
           owner_id: string
+          owner_notified_at: string | null
+          owner_notify_claimed_at: string | null
           pix_code: string | null
           request_id: string
           status: string
@@ -70,6 +72,8 @@ export type Database = {
           id?: string
           mac: string
           owner_id: string
+          owner_notified_at?: string | null
+          owner_notify_claimed_at?: string | null
           pix_code?: string | null
           request_id: string
           status?: string
@@ -91,6 +95,8 @@ export type Database = {
           id?: string
           mac?: string
           owner_id?: string
+          owner_notified_at?: string | null
+          owner_notify_claimed_at?: string | null
           pix_code?: string | null
           request_id?: string
           status?: string
@@ -1395,6 +1401,14 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      activation_claim_sale_notice: {
+        Args: { _order_id: string }
+        Returns: boolean
+      }
+      activation_finish_sale_notice: {
+        Args: { _order_id: string; _sent: boolean }
+        Returns: undefined
+      }
       activation_hide_order: {
         Args: { _id: string; _kind: string }
         Returns: undefined
