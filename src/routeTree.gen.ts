@@ -46,7 +46,6 @@ import { Route as AuthenticatedRedeRevendaMastersRouteImport } from './routes/_a
 import { Route as AuthenticatedRedeRevendaMovimentacoesRouteImport } from './routes/_authenticated/rede-revenda.movimentacoes'
 import { Route as AuthenticatedRedeRevendaPrecosRouteImport } from './routes/_authenticated/rede-revenda.precos'
 import { Route as AuthenticatedRedeRevendaSubRevendasRouteImport } from './routes/_authenticated/rede-revenda.sub-revendas'
-import { Route as ApiPublicGerenciaTokenRouteImport } from './routes/api/public/gerencia-token'
 import { Route as ApiPublicMercadopagoRouteImport } from './routes/api/public/mercadopago'
 import { Route as ApiPublicCentralBackupRouteImport } from './routes/api/public/central/backup'
 import { Route as ApiPublicJobsDailyBackupRouteImport } from './routes/api/public/jobs/daily-backup'
@@ -250,11 +249,6 @@ const AuthenticatedRedeRevendaSubRevendasRoute =
     path: '/sub-revendas',
     getParentRoute: () => AuthenticatedRedeRevendaRoute,
   } as any)
-const ApiPublicGerenciaTokenRoute = ApiPublicGerenciaTokenRouteImport.update({
-  id: '/api/public/gerencia-token',
-  path: '/api/public/gerencia-token',
-  getParentRoute: () => rootRouteImport,
-} as any)
 const ApiPublicMercadopagoRoute = ApiPublicMercadopagoRouteImport.update({
   id: '/api/public/mercadopago',
   path: '/api/public/mercadopago',
@@ -307,7 +301,6 @@ export interface FileRoutesByFullPath {
   '/rede-revenda/movimentacoes': typeof AuthenticatedRedeRevendaMovimentacoesRoute
   '/rede-revenda/precos': typeof AuthenticatedRedeRevendaPrecosRoute
   '/rede-revenda/sub-revendas': typeof AuthenticatedRedeRevendaSubRevendasRoute
-  '/api/public/gerencia-token': typeof ApiPublicGerenciaTokenRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/owner/': typeof AuthenticatedOwnerIndexRoute
   '/rede-revenda/': typeof AuthenticatedRedeRevendaIndexRoute
@@ -347,7 +340,6 @@ export interface FileRoutesByTo {
   '/rede-revenda/movimentacoes': typeof AuthenticatedRedeRevendaMovimentacoesRoute
   '/rede-revenda/precos': typeof AuthenticatedRedeRevendaPrecosRoute
   '/rede-revenda/sub-revendas': typeof AuthenticatedRedeRevendaSubRevendasRoute
-  '/api/public/gerencia-token': typeof ApiPublicGerenciaTokenRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/owner': typeof AuthenticatedOwnerIndexRoute
   '/rede-revenda': typeof AuthenticatedRedeRevendaIndexRoute
@@ -391,7 +383,6 @@ export interface FileRoutesById {
   '/_authenticated/rede-revenda/movimentacoes': typeof AuthenticatedRedeRevendaMovimentacoesRoute
   '/_authenticated/rede-revenda/precos': typeof AuthenticatedRedeRevendaPrecosRoute
   '/_authenticated/rede-revenda/sub-revendas': typeof AuthenticatedRedeRevendaSubRevendasRoute
-  '/api/public/gerencia-token': typeof ApiPublicGerenciaTokenRoute
   '/api/public/mercadopago': typeof ApiPublicMercadopagoRoute
   '/_authenticated/owner/': typeof AuthenticatedOwnerIndexRoute
   '/_authenticated/rede-revenda/': typeof AuthenticatedRedeRevendaIndexRoute
@@ -435,7 +426,6 @@ export interface FileRouteTypes {
     | '/rede-revenda/movimentacoes'
     | '/rede-revenda/precos'
     | '/rede-revenda/sub-revendas'
-    | '/api/public/gerencia-token'
     | '/api/public/mercadopago'
     | '/owner/'
     | '/rede-revenda/'
@@ -475,7 +465,6 @@ export interface FileRouteTypes {
     | '/rede-revenda/movimentacoes'
     | '/rede-revenda/precos'
     | '/rede-revenda/sub-revendas'
-    | '/api/public/gerencia-token'
     | '/api/public/mercadopago'
     | '/owner'
     | '/rede-revenda'
@@ -518,7 +507,6 @@ export interface FileRouteTypes {
     | '/_authenticated/rede-revenda/movimentacoes'
     | '/_authenticated/rede-revenda/precos'
     | '/_authenticated/rede-revenda/sub-revendas'
-    | '/api/public/gerencia-token'
     | '/api/public/mercadopago'
     | '/_authenticated/owner/'
     | '/_authenticated/rede-revenda/'
@@ -531,7 +519,6 @@ export interface RootRouteChildren {
   AuthRoute: typeof AuthRoute
   CadastroMasterRoute: typeof CadastroMasterRoute
   CadastroRevendedorRoute: typeof CadastroRevendedorRoute
-  ApiPublicGerenciaTokenRoute: typeof ApiPublicGerenciaTokenRoute
   ApiPublicMercadopagoRoute: typeof ApiPublicMercadopagoRoute
   ApiPublicCentralBackupRoute: typeof ApiPublicCentralBackupRoute
   ApiPublicJobsDailyBackupRoute: typeof ApiPublicJobsDailyBackupRoute
@@ -798,13 +785,6 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthenticatedRedeRevendaSubRevendasRouteImport
       parentRoute: typeof AuthenticatedRedeRevendaRoute
     }
-    '/api/public/gerencia-token': {
-      id: '/api/public/gerencia-token'
-      path: '/api/public/gerencia-token'
-      fullPath: '/api/public/gerencia-token'
-      preLoaderRoute: typeof ApiPublicGerenciaTokenRouteImport
-      parentRoute: typeof rootRouteImport
-    }
     '/api/public/mercadopago': {
       id: '/api/public/mercadopago'
       path: '/api/public/mercadopago'
@@ -934,7 +914,6 @@ const rootRouteChildren: RootRouteChildren = {
   AuthRoute: AuthRoute,
   CadastroMasterRoute: CadastroMasterRoute,
   CadastroRevendedorRoute: CadastroRevendedorRoute,
-  ApiPublicGerenciaTokenRoute: ApiPublicGerenciaTokenRoute,
   ApiPublicMercadopagoRoute: ApiPublicMercadopagoRoute,
   ApiPublicCentralBackupRoute: ApiPublicCentralBackupRoute,
   ApiPublicJobsDailyBackupRoute: ApiPublicJobsDailyBackupRoute,

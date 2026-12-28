@@ -174,7 +174,7 @@ export function AppShell({ children, email, access, license = null }: { children
           </aside>
         </div>
       )}
-      <main className="mx-auto w-full min-w-0 p-3 pb-10 sm:p-4 md:p-8 md:pb-20">{children}</main>
+      <main className="mx-auto w-full min-w-0 p-3 pb-10 sm:p-4 md:p-8 md:pb-24">{children}</main>
       <SupportWhatsApp />
       {subscriptionVisible && <MySubscription license={license} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} />}
     </div>

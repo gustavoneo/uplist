@@ -17,14 +17,12 @@ export const readOwnerSettingsStatus = createServerFn({ method: "GET" }).middlew
   if (pricing.error) throw new Error("Não foi possível carregar a tabela de créditos.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const row = await supabaseAdmin.from("owner_integration_secrets").select("token_hint,updated_at").eq("provider", "gerencia-clientes").maybeSingle();
-  const { storedTokenStatus } = await import("./gerencia-renewal.server");
-  const tokenStatus = await storedTokenStatus().catch(() => ({ expiresAt: null }));
   return {
     creditPricing: creditPricingInput.parse(pricing.data),
     mercadoPagoToken: !!process.env["MERCADO_PAGO_ACCESS_TOKEN"],
     mercadoPagoWebhook: !!process.env["MERCADO_PAGO_WEBHOOK_SECRET"],
     ntfy: !!process.env["NTFY_TOPIC"],
-    gerencia: { hint: row.data?.token_hint ?? null, updatedAt: row.data?.updated_at ?? null, fallback: !!process.env["GERENCIA_CLIENTES_TOKEN"], expiresAt: tokenStatus.expiresAt, autoRenew: !!process.env["GERENCIA_RENEW_SECRET"] },
+    gerencia: { hint: row.data?.token_hint ?? null, updatedAt: row.data?.updated_at ?? null, fallback: !!process.env["GERENCIA_CLIENTES_TOKEN"] },
   };
 });
 

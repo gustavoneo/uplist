@@ -658,7 +658,7 @@
 .owner-management .owner-main > .dashboard-workspace { margin: 0; padding: 0; min-height: 0; background: transparent; }
 .owner-sidebar { flex-direction: column; gap: 12px; padding: 20px 16px; border-inline-end: 1px solid var(--border); background: var(--card); }
 .owner-topbar { min-height: 64px; padding: 12px 24px; border-bottom: 1px solid var(--border); background: var(--card); }
-.owner-main { padding: 28px 32px 40px; }
+.owner-main { padding: 28px 32px 96px; }
 .owner-eyebrow { font-size: 10px; font-weight: 800; text-transform: uppercase; color: var(--muted-foreground); }
 .owner-nav-item { font-size: 12px; font-weight: 600; color: var(--muted-foreground); border-radius: 6px; border: 1px solid transparent; }
 .owner-nav-item[data-selected="true"] { color: var(--primary); background: var(--dashboard-blue-soft); border-color: color-mix(in oklab, var(--primary) 20%, var(--border)); }
@@ -1122,7 +1122,7 @@
 }
 .network-sidebar { background: var(--network-sidebar); padding: 0 16px 20px; border-inline-end: 1px solid var(--border); flex-direction: column; }
 .network-topbar { background: var(--network-sidebar); border-bottom: 1px solid var(--border); padding: 14px 24px; position: sticky; top: var(--license-banner-height,0px); z-index: 20; min-height: 68px; }
-.network-main { padding: 28px; }
+.network-main { padding: 28px 28px 96px; }
 .network-nav-link { color: var(--muted-foreground); font-size: 13px; }
 .network-nav-link[data-status="active"] { background: var(--network-blue-soft); color: var(--primary); font-weight: 800; }
 .network-shell .network-workspace { margin: 0; padding: 0; min-height: 0; background: transparent; --background: var(--network-background); --dashboard-surface: var(--network-background); --dashboard-ink: var(--network-ink); --foreground: var(--network-ink); --card: var(--network-panel); --muted: var(--network-blue-soft); --border: var(--network-line); --primary: var(--network-blue); --dashboard-blue: var(--network-blue); --dashboard-blue-soft: var(--network-blue-soft); --muted-foreground: var(--network-muted); }

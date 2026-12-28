@@ -1,9 +1,3 @@
-# Gerencia Clientes automatic token renewal
-- [x] Dedicated secret-protected receiver validates supplier tokens before encrypted storage; manual token fallback preserved.
-- [x] Show expiry in Owner settings and generate separate Gerencia Clientes VPS service, not Sigma.
-- [x] 32 supplier/renewal tests pass; build OK; live endpoint rejects missing/invalid keys without exposing data. Review Owner-role finding fixed and covered; package syntax and ZIP checked, with Dokploy instructions included.
-- [ ] Publish and install/test on the user's VPS — requires deployment and private login/proxy credentials in Dokploy.
-
 # Linked activation payment layout
 - [x] Separate customer and supplier into sibling cards with a shared sale reference and visible connector; remove nested supplier framing from both lists, preserving operations.
 - [x] Twelve targeted regressions pass and preview build OK; isolated desktop/mobile light/dark checks confirm sibling cards, horizontal/vertical linking and no overflow. Screenshots inspected. Real signed-in history remains unavailable (redirects to auth); no real payments or orders changed.
