@@ -13,8 +13,10 @@ import { planLabel } from "@/lib/reseller";
 import type { PixCheckout } from "@/lib/mercado-pago";
 import { WhatsAppIcon } from "./WhatsAppIcon";
 import { formatPhone } from "@/lib/iptv";
+import { RenewalsNotice, useRenewalsEnabled } from "./RenewalsAvailability";
 
 export function ClientPixRenewal() {
+  const enabled = useRenewalsEnabled();
   const read = useServerFn(getClientPixOptions), create = useServerFn(createClientPix), check = useServerFn(checkClientPix);
   const cache = useQueryClient();
   const q = useQuery({ queryKey: ["client-pix-options"], queryFn: () => read() });
@@ -24,6 +26,11 @@ export function ClientPixRenewal() {
   if (q.isPending) return <p className="text-sm text-muted-foreground"><Loader2 className="mr-2 inline h-4 w-4 animate-spin" />Carregando opções de renovação…</p>;
   if (q.isError) return <div className="space-y-2 border-t pt-4"><p role="alert" className="text-sm text-destructive">Não foi possível carregar os planos e benefícios.</p><Button variant="outline" onClick={() => q.refetch()}>Tentar novamente</Button></div>;
   if (!o) return null;
+  if (!enabled || o.renewals_enabled === false) return <div className="space-y-3 border-t pt-4"><RenewalsNotice enabled={false} />{o.pending && <Button variant="outline" disabled={!!busy} onClick={async () => {
+    setBusy("check");
+    try { const payment = await check({ data: { orderId: o.pending!.id } }); toast.info(payment.status === "paid" ? "Pagamento registrado. Confira a liberação com seu Master." : "Pagamento ainda não confirmado."); }
+    catch { toast.error("Não foi possível consultar o pagamento."); } finally { setBusy(null); }
+  }}>Consultar pagamento anterior</Button>}</div>;
   const offered = o.plans.filter((p) => p.price_cents);
   const anyPix = offered.some((p) => p.available);
   const wa = whatsappLink(o.master_phone, "Olá! Quero renovar meu plano UpLIST.");
@@ -56,6 +63,6 @@ export function ClientPixRenewal() {
     {pix && <CreditPixDialog initial={pix.checkout} check={check} description={`Plano ${planLabel(pix.plan)} · pago ao seu Master`}
       summary={<><span className="text-sm text-muted-foreground">Plano</span><strong className="mt-1 block text-2xl">{planLabel(pix.plan)} · 30 dias</strong></>}
       onClose={() => { setPix(null); void cache.invalidateQueries({ queryKey: ["client-pix-options"] }); }}
-      onPaid={() => { toast.success("Pagamento confirmado! Seu plano foi liberado."); void cache.invalidateQueries(); }} />}
+      onPaid={(payment) => { if (payment.fulfilled === false) toast.warning(payment.fulfillmentMessage); else toast.success("Pagamento confirmado! Seu plano foi liberado."); void cache.invalidateQueries(); }} />}
   </div>;
 }

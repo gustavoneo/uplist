@@ -149,7 +149,8 @@ export const getResellerProfile = createServerFn({ method: "GET" }).middleware([
     context.supabase.from("reseller_invites").select("id").eq("invitee_id", context.userId).eq("status", "pending").gt("expires_at", new Date().toISOString()),
   ]);
   if (master.error || account.error || removed.error || invites.error) throw new Error("Não foi possível carregar o perfil comercial.");
-  return { owner, master: master.data ? { id: master.data.id, status: master.data.status } : null, reseller: !!account.data || !!removed.data, pendingInvites: invites.data?.length ?? 0 };
+  const { readRenewalsEnabled } = await import("./renewals.server");
+  return { owner, renewals_enabled: await readRenewalsEnabled(context.supabase), master: master.data ? { id: master.data.id, status: master.data.status } : null, reseller: !!account.data || !!removed.data, pendingInvites: invites.data?.length ?? 0 };
 });
 
 export const getMasterPanel = createServerFn({ method: "GET" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {

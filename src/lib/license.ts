@@ -1,9 +1,12 @@
 export const CENTRAL = "https://painel.forgent.pro";
 export const CACHE_MAX_MS = 24 * 60 * 60 * 1000;
+export const RENEWALS_DISABLED = "Renovações desativadas pelo administrador.";
+export const RENEWALS_NOTICE = "Renovações desativadas pelo administrador. Não é possível renovar no momento.";
 
 export interface LicenseResult {
   valid: boolean;
   allowed?: boolean;
+  renewals_enabled?: boolean;
   status: string;
   expires_at: string | null;
   paid_until?: string | null;
@@ -19,6 +22,7 @@ export const LICENSE_POLL_MS = 60_000;
 export function parseCentralLicense(v: Record<string, unknown>): LicenseResult {
   return {
     valid: v["valid"] === true && v["allowed"] !== false,
+    renewals_enabled: v["renewals_enabled"] !== false,
     ...(typeof v["allowed"] === "boolean" ? { allowed: v["allowed"] } : {}),
     status: String(v["status"] ?? ""),
     expires_at: typeof v["expires_at"] === "string" ? v["expires_at"] : typeof v["paid_until"] === "string" ? v["paid_until"] : null,
@@ -32,6 +36,7 @@ export function parseCentralLicense(v: Record<string, unknown>): LicenseResult {
 }
 
 export function licenseWarning(l: LicenseResult) {
+  if (l.renewals_enabled === false) return null;
   if ("model" in l && l.model && l.model !== "direct") return null;
   const message = l.reminder?.trim();
   if (!l.valid || l.allowed === false || !message) return null;
@@ -58,7 +63,7 @@ export function subscriptionDetails(license: LicenseState, now = new Date()) {
   let renewalUrl: string | null = null;
   try {
     const url = new URL(license.renew_url ?? "");
-    if ((!license.model || license.model === "direct") && url.protocol === "https:" && url.origin === CENTRAL && !url.username && !url.password) renewalUrl = url.href;
+    if (license.renewals_enabled !== false && (!license.model || license.model === "direct") && url.protocol === "https:" && url.origin === CENTRAL && !url.username && !url.password) renewalUrl = url.href;
   } catch { /* Missing or invalid Central link: do not invent an account destination. */ }
   return { days, tone, date: Number.isFinite(timestamp) ? date : null, renewalUrl, lifetime };
 }
@@ -68,7 +73,7 @@ export const payUrl = (token: string | null) => `${CENTRAL}/assinatura/${token ?
 /** Decide what to use when the Central could not be reached: never block for a connection failure. */
 export function offlineFallback(cache: LicenseResult | null, checkedAt: string | null, now = new Date()): LicenseResult {
   if (cache && checkedAt && +now - +new Date(checkedAt) <= CACHE_MAX_MS) return cache;
-  return { valid: true, status: "unknown", expires_at: null, message: "Central indisponível" };
+  return { valid: true, status: "unknown", expires_at: null, message: "Central indisponível", renewals_enabled: cache?.renewals_enabled !== false };
 }
 
 /** Days until expiry (rounded up), or null. */

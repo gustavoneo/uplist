@@ -26,6 +26,8 @@ import { useState } from "react";
 import { ContactPhoneGate } from "@/components/ContactPhoneGate";
 import { NameGate } from "@/components/NameGate";
 import { metadataName } from "@/lib/profile-name";
+import { RenewalsContext, RenewalsNotice } from "@/components/RenewalsAvailability";
+import { RenewalPaymentLink } from "@/components/RenewalPaymentLink";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -50,7 +52,7 @@ function Gate() {
   const { settings, master, permissions } = useAdministrativeAccess();
   const path = useLocation({ select: (l) => l.pathname });
   const commercialRead = useServerFn(getResellerProfile);
-  const commercialQ = useQuery({ queryKey: ["reseller-profile", user.id], queryFn: () => commercialRead(), enabled: path === "/revenda" });
+  const commercialQ = useQuery({ queryKey: ["reseller-profile", user.id], queryFn: () => commercialRead(), enabled: path === "/revenda", refetchInterval: LICENSE_POLL_MS, refetchIntervalInBackground: false });
   const management = commercialManagementPath(path);
   const check = useServerFn(checkLicense);
   const q = useQuery({
@@ -73,7 +75,7 @@ function Gate() {
     if (commercialQ.isPending) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
     if (commercialQ.isError) return <div className="p-8"><p role="alert">Não foi possível verificar seu acesso comercial.</p><Button onClick={() => commercialQ.refetch()}>Tentar novamente</Button></div>;
     if (commercialQ.data?.reseller && !commercialQ.data.master) return <Navigate to="/" replace />;
-    return <div className="min-h-screen bg-background p-3 sm:p-8"><div className="mx-auto w-full min-w-0"><div className="mb-4 flex flex-wrap justify-end gap-2">{commercialQ.data?.master?.status !== "suspended" && <Button variant="outline" asChild><Link to={master ? "/owner" : "/clientes"}>{master ? "Administração Owner" : "Abrir UpList"}</Link></Button>}<AppearanceToggle /><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></div><Outlet /></div></div>;
+    return <RenewalsContext.Provider value={commercialQ.data?.renewals_enabled !== false}><RenewalsNotice enabled={commercialQ.data?.renewals_enabled !== false} /><div className="min-h-screen bg-background p-3 sm:p-8"><div className="mx-auto w-full min-w-0"><div className="mb-4 flex flex-wrap justify-end gap-2">{commercialQ.data?.master?.status !== "suspended" && <Button variant="outline" asChild><Link to={master ? "/owner" : "/clientes"}>{master ? "Administração Owner" : "Abrir UpList"}</Link></Button>}<AppearanceToggle /><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></div><Outlet /></div></div></RenewalsContext.Provider>;
   }
 
   if (q.isLoading) return <div className="grid min-h-screen place-items-center text-muted-foreground">Carregando…</div>;
@@ -82,7 +84,7 @@ function Gate() {
 
   if (lic?.model === "commercial_master" && (lic.scope !== "app" || !lic.valid)) return <Navigate to="/revenda" replace />;
 
-  if (lic?.scope === "management" || (lic && !isDirectLicense(lic) && !lic.valid)) return <div className="grid min-h-screen place-items-center bg-background p-4"><section className="w-full max-w-lg space-y-4 rounded-lg border bg-card p-6 text-center"><h1 className="text-2xl font-bold">Licença comercial</h1><p>{lic.message}</p>{lic.masterContact && <p className="break-words text-sm text-muted-foreground">Master responsável: {lic.masterContact}</p>}<Button onClick={() => setSubscriptionOpen(true)}>Minha Assinatura</Button><Button variant="outline" disabled={q.isFetching} onClick={() => q.refetch()}>Verificar acesso</Button><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></section><MySubscription license={lic} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} /></div>;
+  if (lic?.scope === "management" || (lic && !isDirectLicense(lic) && !lic.valid)) return <RenewalsContext.Provider value={lic.renewals_enabled !== false}><RenewalsNotice enabled={lic.renewals_enabled !== false} /><div className="grid min-h-screen place-items-center bg-background p-4"><section className="w-full max-w-lg space-y-4 rounded-lg border bg-card p-6 text-center"><h1 className="text-2xl font-bold">Licença comercial</h1><p>{lic.message}</p>{lic.masterContact && <p className="break-words text-sm text-muted-foreground">Master responsável: {lic.masterContact}</p>}<Button onClick={() => setSubscriptionOpen(true)}>Minha Assinatura</Button><Button variant="outline" disabled={q.isFetching} onClick={() => q.refetch()}>Verificar acesso</Button><Button variant="ghost" onClick={() => supabase.auth.signOut()}>Sair</Button></section><MySubscription license={lic} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} /></div></RenewalsContext.Provider>;
 
   if (nameQ.data) return <NameGate onDone={() => nameQ.refetch()} />;
 
@@ -93,17 +95,17 @@ function Gate() {
 
   if (lic && (!lic.valid || lic.allowed === false)) {
     return (
-      <div className="grid min-h-screen place-items-center bg-background p-4">
+      <RenewalsContext.Provider value={lic.renewals_enabled !== false}><RenewalsNotice enabled={lic.renewals_enabled !== false} /><div className="grid min-h-screen place-items-center bg-background p-4">
         <div className="w-full max-w-md rounded-2xl border bg-card p-8 text-center shadow-lg">
           <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-destructive/10 text-destructive"><Lock className="h-6 w-6" /></div>
           <h1 className="text-2xl font-extrabold">Acesso suspenso</h1>
           <p className="mt-2 text-sm text-muted-foreground">{lic.message || "Sua assinatura não está ativa."}</p>
-          <Button asChild className="mt-6 w-full"><a href={payUrl(lic.token)} target="_blank" rel="noreferrer">Pagar assinatura (Pix)</a></Button>
+          <Button disabled={lic.renewals_enabled === false} asChild className="mt-6 w-full"><RenewalPaymentLink href={payUrl(lic.token)}>Pagar assinatura (Pix)</RenewalPaymentLink></Button>
           <Button variant="outline" className="mt-2 w-full" disabled={q.isFetching} onClick={() => q.refetch()}>{q.isFetching ? "Verificando…" : "Já paguei, verificar"}</Button>
           <Button variant="outline" asChild className="mt-2 w-full"><Link to="/revenda">Convites e área comercial</Link></Button>
           <Button variant="ghost" className="mt-2 w-full" onClick={() => supabase.auth.signOut()}>Sair</Button>
         </div>
-      </div>
+      </div></RenewalsContext.Provider>
     );
   }
 
@@ -111,13 +113,13 @@ function Gate() {
   const access: Access & { allowed: true } = { allowed: true, kind: lic?.trial ? "trial" : "paid", endsAt, daysLeft: daysLeft(lic?.expires_at ?? null) ?? 0 };
 
   return (
-    <div>
+    <RenewalsContext.Provider value={lic?.renewals_enabled !== false}><div>
       {lic && <LicenseWarning license={lic} userId={user.id} />}
       <TrialContext.Provider value={{ trial: !!lic?.trial, token: lic?.token ?? null, plan: planFor(lic?.plan_name, !!lic?.trial), model: lic?.model, masterContact: lic?.masterContact ?? null }}>
         <AdmittedPanelRecovery userId={user.id}><NotificationProvider userId={user.id}><AppShell email={user.email ?? ""} access={access} license={lic ?? null}>
           <CommonAreaContent><Outlet /></CommonAreaContent>
         </AppShell></NotificationProvider></AdmittedPanelRecovery>
       </TrialContext.Provider>
-    </div>
+    </div></RenewalsContext.Provider>
   );
 }

@@ -8,6 +8,12 @@ const license: LicenseState = {
   reminder: "Sua assinatura vence em 3 dias. Pague agora para evitar o bloqueio do sistema.",
   message: "", days_until_due: 3, token: null, offline: false, trial: true,
 };
+it("shows a persistent non-dismissible notice without checkout while renewals are disabled", () => {
+  render(<LicenseWarning license={{ ...license, renewals_enabled: false }} userId="account" />);
+  expect(screen.getByRole("status")).toHaveTextContent("Renovações desativadas pelo administrador. Não é possível renovar no momento.");
+  expect(screen.queryByRole("link", { name: /Pagar agora/ })).not.toBeInTheDocument();
+  expect(screen.queryByRole("button", { name: "Fechar aviso" })).not.toBeInTheDocument();
+});
 beforeEach(() => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date("2026-11-12T12:00:00"));

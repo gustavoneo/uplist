@@ -18,7 +18,8 @@ export const checkLicense = createServerFn({ method: "POST" })
     const commercial = await context.supabase.rpc("uplist_commercial_license");
     if (commercial.error) throw new Error("Não foi possível verificar seu modelo de acesso.");
     const resolved = commercialLicense(commercial.data);
-    if (resolved) return resolved;
+    const { readRenewalsEnabled, rememberRenewals } = await import("./renewals.server");
+    if (resolved) return { ...resolved, renewals_enabled: await readRenewalsEnabled(context.supabase) };
     const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
     const { userId, claims } = context;
     const { data: p, error: profileError } = await supabaseAdmin.from("profiles")
@@ -62,8 +63,10 @@ export const checkLicense = createServerFn({ method: "POST" })
     if (!token) { result = offlineFallback(cache, p?.license_checked_at ?? null); offline = true; }
     else {
       try {
+        const observedAt = new Date().toISOString();
         const v = await central("verify", { token });
         result = parseCentralLicense(v);
+        await rememberRenewals(result.renewals_enabled !== false, observedAt);
         await supabaseAdmin.from("profiles").update({ license_cache: result as never, license_checked_at: new Date().toISOString() }).eq("id", userId);
       } catch (e) {
         console.error("verify failed", e);
@@ -75,5 +78,5 @@ export const checkLicense = createServerFn({ method: "POST" })
       const { data: au } = await supabaseAdmin.auth.admin.getUserById(userId);
       if (au.user?.created_at) result = capTrial(result, au.user.created_at);
     }
-    return { ...result, token, offline, trial, model: "direct", scope: "app" };
+    return { ...result, renewals_enabled: await readRenewalsEnabled(context.supabase), token, offline, trial, model: "direct", scope: "app" };
   });

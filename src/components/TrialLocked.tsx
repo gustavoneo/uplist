@@ -5,8 +5,11 @@ import { useLicenseToken, useCommercialAccount } from "@/hooks/use-trial";
 import { payUrl } from "@/lib/license";
 import { TRIAL_LIMITS } from "@/lib/clients";
 import { CommercialSubscriptionButton } from "@/components/CommercialSubscriptionButton";
+import { useRenewalsEnabled } from "./RenewalsAvailability";
+import { RenewalPaymentLink } from "./RenewalPaymentLink";
 
 export function TrialLocked() {
+  const enabled = useRenewalsEnabled();
   const token = useLicenseToken();
   const { commercial } = useCommercialAccount();
   if (commercial) return <div className="grid min-h-[60vh] place-items-center p-4"><section className="max-w-md space-y-4 text-center"><h1 className="text-2xl font-bold">Limite do plano comercial</h1><p>Fale com seu Master para ajustar seu plano.</p><CommercialSubscriptionButton /></section></div>;
@@ -18,7 +21,7 @@ export function TrialLocked() {
         <p className="mt-2 text-sm text-muted-foreground">
           Você já usou os {TRIAL_LIMITS.people} clientes ou {TRIAL_LIMITS.macs} MACs do teste. Ative sua assinatura para liberar clientes e playlists sem limite. Enquanto isso, o teste de listas M3U continua liberado.
         </p>
-        <Button asChild className="mt-6 w-full bg-cta text-primary-foreground"><a href={payUrl(token)} target="_blank" rel="noreferrer">Ativar assinatura (Pix)</a></Button>
+        <Button disabled={!enabled} asChild className="mt-6 w-full bg-cta text-primary-foreground"><RenewalPaymentLink href={payUrl(token)}>Ativar assinatura (Pix)</RenewalPaymentLink></Button>
         <Button asChild variant="outline" className="mt-2 w-full"><Link to="/m3u"><Radar className="h-4 w-4" /> Testar listas M3U</Link></Button>
       </div>
     </div>

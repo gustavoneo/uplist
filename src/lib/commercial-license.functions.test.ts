@@ -1,5 +1,7 @@
 import { beforeEach, expect, it, vi } from "vitest";
 const m = vi.hoisted(() => ({ rpc: vi.fn(), from: vi.fn(), central: vi.fn(), profile: {} as Record<string, unknown> }));
+const renewal = vi.hoisted(() => ({ read: vi.fn(), remember: vi.fn() }));
+vi.mock("./renewals.server", () => ({ readRenewalsEnabled: renewal.read, rememberRenewals: renewal.remember }));
 vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
   const b = { middleware: () => b, handler: (fn: (input: unknown) => unknown) => () => fn({ context: { userId: "test-user", claims: { email: "test@example.test" }, supabase: { rpc: m.rpc } } }) };
   return b;
@@ -10,6 +12,8 @@ vi.mock("./central.server", () => ({ centralRequest: m.central, centralMessage: 
 import { checkLicense } from "./license.functions";
 beforeEach(() => {
   vi.clearAllMocks();
+  renewal.read.mockResolvedValue(true);
+  renewal.remember.mockResolvedValue(undefined);
   m.rpc.mockResolvedValue({ data: null, error: null });
   m.profile = { email: "test@example.test", license_token: "direct-token", trial_ends_at: null };
   const q = { select: () => q, eq: () => q, maybeSingle: async () => ({ data: m.profile, error: null }), update: () => q, then: (resolve: (x: unknown) => unknown) => Promise.resolve({ error: null }).then(resolve) };
@@ -30,6 +34,19 @@ it("identity errors fail closed without direct provisioning", async () => {
 it("existing direct token still verifies through Forgent", async () => {
   expect(await checkLicense()).toMatchObject({ model: "direct", valid: true, token: "direct-token", plan_name: "UpList Pro" });
   expect(m.central).toHaveBeenCalledWith("licenses/verify", { token: "direct-token" });
+});
+it("stores the switch with the existing verification, without another Central call", async () => {
+  renewal.read.mockResolvedValue(false);
+  m.central.mockResolvedValue({ ok: true, data: { valid: true, renewals_enabled: false, expires_at: "2027-01-01" } });
+  expect(await checkLicense()).toMatchObject({ valid: true, renewals_enabled: false, expires_at: "2027-01-01" });
+  expect(m.central).toHaveBeenCalledTimes(1);
+  expect(renewal.remember).toHaveBeenCalledWith(false, expect.any(String));
+});
+it("commercial clients use the shared switch without calling Central", async () => {
+  m.rpc.mockResolvedValue({ data: { model: "commercial_reseller", scope: "app", valid: true, status: "active", device_limit: 50 }, error: null });
+  renewal.read.mockResolvedValue(false);
+  expect(await checkLicense()).toMatchObject({ valid: true, renewals_enabled: false });
+  expect(m.central).not.toHaveBeenCalled();
 });
 it("unverified direct customers still require WhatsApp before their trial", async () => {
   m.profile = { email: "test@example.test", license_token: null };

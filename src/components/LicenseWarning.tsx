@@ -1,15 +1,17 @@
 import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Hourglass, Bell, Siren, ExternalLink, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { BANNER_DISMISS_KEY, BANNER_DISMISS_ACCOUNT_KEY, LICENSE_POLL_MS, bannerDismissValue, daysLeft, isBannerDismissed, licenseWarning, payUrl, type LicenseState } from "@/lib/license";
+import { BANNER_DISMISS_KEY, BANNER_DISMISS_ACCOUNT_KEY, LICENSE_POLL_MS, RENEWALS_NOTICE, bannerDismissValue, daysLeft, isBannerDismissed, licenseWarning, payUrl, type LicenseState } from "@/lib/license";
+import { RenewalPaymentLink } from "./RenewalPaymentLink";
 
 const ICONS = { early: AlertTriangle, soon: Hourglass, tomorrow: Bell, due: Siren };
 
 export function LicenseWarning({ license, userId }: { license: LicenseState; userId: string }) {
-  const warning = licenseWarning(license);
+  const blocked = license.renewals_enabled === false;
+  const warning = blocked ? { message: RENEWALS_NOTICE, test: false, tone: "due" as const } : licenseWarning(license);
   const ref = useRef<HTMLDivElement>(null);
   const days = license.days_until_due ?? daysLeft(license.expires_at);
-  const closable = !!warning && warning.tone !== "due" && days !== 0;
+  const closable = !blocked && !!warning && warning.tone !== "due" && days !== 0;
   const [dismissal, setDismissal] = useState<{ userId: string; value: string } | null>(null);
   const [checkedFor, setCheckedFor] = useState<string | null>(null);
   const dismissed = closable && (checkedFor !== userId || (dismissal?.userId === userId && isBannerDismissed(dismissal.value, days)));
@@ -54,9 +56,9 @@ export function LicenseWarning({ license, userId }: { license: LicenseState; use
         <Icon aria-hidden="true" className="h-5 w-5 shrink-0" />
         <p className="min-w-0 break-words">{warning.test && <strong className="mr-2">[TESTE]</strong>}{warning.message}</p>
       </div>
-      <Button asChild variant="license" className="ml-auto shrink-0">
-        <a href={license.renew_url || payUrl(license.token)} target="_blank" rel="noopener noreferrer">Pagar agora<ExternalLink aria-hidden="true" /></a>
-      </Button>
+      {!blocked && <Button asChild variant="license" className="ml-auto shrink-0">
+        <RenewalPaymentLink href={license.renew_url || payUrl(license.token)}>Pagar agora<ExternalLink aria-hidden="true" /></RenewalPaymentLink>
+      </Button>}
       {closable && (
         <Button type="button" variant="ghost" size="icon" aria-label="Fechar aviso" onClick={dismiss} className="h-6 w-6 shrink-0 text-inherit hover:bg-foreground/10 hover:text-inherit">
           <X aria-hidden="true" className="h-4 w-4" />

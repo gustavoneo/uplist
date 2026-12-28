@@ -18,6 +18,8 @@ import { bulkDnsLimit, bulkDnsLimitMsg } from "@/lib/license-plans";
 import { payUrl } from "@/lib/license";
 import { bulkSpacingMs, failedIds } from "@/lib/bulk-pacing";
 import { CommercialSubscriptionButton } from "@/components/CommercialSubscriptionButton";
+import { useRenewalsEnabled } from "@/components/RenewalsAvailability";
+import { RenewalPaymentLink } from "@/components/RenewalPaymentLink";
 
 export const Route = createFileRoute("/_authenticated/troca-dns")({
   head: () => ({
@@ -36,6 +38,7 @@ export const Route = createFileRoute("/_authenticated/troca-dns")({
 type Status = { state: "wait" | "run" | "ok" | "fail" | "skip"; msg: string };
 
 function DnsPage() {
+  const renewalsEnabled = useRenewalsEnabled();
   const [clients, setClients] = useCloudStore<Client[]>(CLIENTS_KEY, []);
   const [ownDns] = useCloudStore<OwnDns[]>(OWN_DNS_KEY, []);
   const plan = usePlan(); const licToken = useLicenseToken();
@@ -43,7 +46,7 @@ function DnsPage() {
   const cap = bulkDnsLimit(plan);
   const capped = Number.isFinite(cap);
   const safetyOnly = !Number.isFinite(plan.macs);
-  const warnCap = () => toast.warning(bulkDnsLimitMsg(plan), safetyOnly ? undefined : commercial ? { description: "Consulte Minha Assinatura e fale com seu Master para ajustar o plano." } : { action: { label: plan.id === "trial" ? "Assinar" : "Fazer upgrade", onClick: () => window.open(payUrl(licToken), "_blank") } });
+  const warnCap = () => toast.warning(bulkDnsLimitMsg(plan), safetyOnly ? undefined : { description: renewalsEnabled ? "Consulte Minha Assinatura para ajustar seu plano." : "Renovações desativadas pelo administrador." });
   const [oldDns, setOldDns] = useState("");
   const [newDns, setNewDns] = useState("");
   const [q, setQ] = useState("");
@@ -161,7 +164,7 @@ function DnsPage() {
         {capped && (
           <p className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-lg border bg-muted px-3 py-1.5 text-xs">
             <span>Plano <b>{plan.label}</b>: troca de até <b>{cap} TVs</b> por vez · {picked.size}/{cap} selecionadas</span>
-            {safetyOnly ? <span className="text-muted-foreground">Lotes seguros contra bloqueio nos portais</span> : commercial ? <CommercialSubscriptionButton compact /> : <a className="font-semibold text-primary underline" href={payUrl(licToken)} target="_blank" rel="noreferrer">{plan.id === "trial" ? "Assinar" : "Fazer upgrade"}</a>}
+            {safetyOnly ? <span className="text-muted-foreground">Lotes seguros contra bloqueio nos portais</span> : commercial ? <CommercialSubscriptionButton compact /> : <RenewalPaymentLink className="font-semibold text-primary underline" href={payUrl(licToken)}>{plan.id === "trial" ? "Assinar" : "Fazer upgrade"}</RenewalPaymentLink>}
           </p>
         )}
       </div>

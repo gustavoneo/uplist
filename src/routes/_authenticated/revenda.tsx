@@ -80,6 +80,7 @@ import {
   type ResellerPlan,
 } from "@/lib/reseller";
 import { planFor } from "@/lib/license-plans";
+import { useRenewalsEnabled } from "@/components/RenewalsAvailability";
 import { ResellerContactDialog } from "@/components/ResellerContactDialog";
 import { editResellerClientContact, removeResellerClient } from "@/lib/reseller.functions";
 import type { ResellerContact } from "@/lib/reseller-contact";
@@ -166,6 +167,7 @@ type Account = {
 };
 
 function MasterPanel({ userId }: { userId: string }) {
+  const renewalsEnabled = useRenewalsEnabled();
   const read = useServerFn(getMasterPanel);
   const readInvites = useServerFn(listResellerInvites);
   const activate = useServerFn(activateReseller);
@@ -473,7 +475,7 @@ function MasterPanel({ userId }: { userId: string }) {
                           <Button size="icon" variant="outline" className="text-destructive" disabled={busy || suspended} title="Excluir cliente" aria-label={`Excluir cliente ${a.email ?? a.id}`} onClick={() => setRemoving(a)}><Trash2 className="h-4 w-4" /></Button>
                           <Button
                             size="sm"
-                            disabled={busy || suspended || a.status === "suspended"}
+                            disabled={busy || suspended || !renewalsEnabled || a.status === "suspended"}
                             onClick={() =>
                               setConfirm({
                                 account: a,
@@ -896,7 +898,7 @@ function MasterPanel({ userId }: { userId: string }) {
               Cancelar
             </Button>
             <Button
-              disabled={busy || suspended || !preview?.allowed}
+              disabled={busy || suspended || !renewalsEnabled || !preview?.allowed}
               onClick={async () => {
                 if (
                   confirm &&

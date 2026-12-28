@@ -12,7 +12,7 @@ export const mpPaymentSchema = z.object({
   point_of_interaction: z.object({ transaction_data: z.object({ qr_code: z.string().max(10000).optional() }).optional() }).optional(),
 });
 export type MpPayment = z.infer<typeof mpPaymentSchema>;
-export type PixCheckout = { orderId: string; credits: number; amountCents: number; status: string; code: string | null; expiresAt: string | null };
+export type PixCheckout = { orderId: string; credits: number; amountCents: number; status: string; code: string | null; expiresAt: string | null; fulfilled?: boolean; fulfillmentMessage?: string };
 
 export function paymentMatches(p: MpPayment, o: { id: string; master_id: string; request_id: string | null; amount_cents: number; external_id: string | null }) {
   return p.external_reference === o.id && p.metadata.master_id === o.master_id && p.metadata.request_id === o.request_id && Math.round(p.transaction_amount * 100) === o.amount_cents && (!o.external_id || o.external_id === p.id);

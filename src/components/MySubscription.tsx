@@ -4,6 +4,8 @@ import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
 import { subscriptionDetails, type LicenseState } from "@/lib/license";
 import { isDirectLicense } from "@/lib/commercial-license";
 import { ClientPixRenewal } from "@/components/ClientPixRenewal";
+import { RenewalsNotice } from "./RenewalsAvailability";
+import { RenewalPaymentLink } from "./RenewalPaymentLink";
 
 export function MySubscription({ license, open, onOpenChange }: { license: LicenseState | null; open: boolean; onOpenChange: (open: boolean) => void }) {
   const details = license ? subscriptionDetails(license) : null;
@@ -22,6 +24,7 @@ export function MySubscription({ license, open, onOpenChange }: { license: Licen
         <DialogTitle className="text-xl font-extrabold tracking-normal">Minha Assinatura</DialogTitle>
       </div>
       <div className="space-y-5 py-2">
+        <RenewalsNotice enabled={license?.renewals_enabled !== false} />
         <span className="inline-flex max-w-full break-words rounded-md border border-primary/20 bg-primary/10 px-3 py-1.5 text-sm font-bold text-primary">{license?.plan_name || (license?.trial ? "Teste grátis" : "Plano não informado")}</span>
         <div className="space-y-3">
           <span className="subscription-status inline-flex rounded-md border px-3 py-2 text-sm font-bold" data-tone={details?.tone ?? "normal"}>{status}</span>
@@ -31,7 +34,7 @@ export function MySubscription({ license, open, onOpenChange }: { license: Licen
         </div>
       </div>
       {direct && !details?.lifetime && (details?.renewalUrl ? <Button asChild size="lg" className="h-auto min-h-11 w-full whitespace-normal py-3">
-        <a href={details.renewalUrl} target="_blank" rel="noopener noreferrer"><Zap aria-hidden="true" />Gerenciar Plano / Adiantar Pagamento<ExternalLink aria-hidden="true" /></a>
+        <RenewalPaymentLink href={details.renewalUrl}><Zap aria-hidden="true" />Gerenciar Plano / Adiantar Pagamento<ExternalLink aria-hidden="true" /></RenewalPaymentLink>
       </Button> : <><Button disabled className="h-auto min-h-11 w-full whitespace-normal py-3"><Zap aria-hidden="true" />Gerenciar Plano / Adiantar Pagamento</Button><p role="status" className="text-sm text-muted-foreground">Link de pagamento indisponível no momento.</p></>)}
     </DialogContent>
   </Dialog>;

@@ -5,6 +5,25 @@ import { offlineFallback, warningText, licenseWarning, parseCentralLicense, LICE
 const now = new Date("2026-11-06T12:00:00Z");
 const blocked = { valid: false, status: "expired", expires_at: null, message: "x" };
 
+describe("Central renewal switch", () => {
+  it.each([undefined, true, null])("defaults %s to enabled", (renewals_enabled) => {
+    expect(parseCentralLicense({ valid: true, renewals_enabled }).renewals_enabled).toBe(true);
+  });
+  it("blocks only renewal while retaining active access and dates", () => {
+    const result = parseCentralLicense({ valid: true, renewals_enabled: false, expires_at: "2027-01-01", reminder: "Renove", renew_url: "https://painel.forgent.pro/assinatura/a" });
+    expect(result).toMatchObject({ valid: true, renewals_enabled: false, expires_at: "2027-01-01" });
+    expect(licenseWarning(result)).toBeNull();
+    expect(subscriptionDetails({ ...result, token: null, offline: false, trial: false }).renewalUrl).toBeNull();
+  });
+  it("does not re-enable a known block when the access cache gets old", () => {
+    expect(offlineFallback({ ...blocked, renewals_enabled: false }, "2026-01-01", now)).toMatchObject({ valid: true, renewals_enabled: false });
+  });
+  it("restores renewal links when the next Central result enables renewals", () => {
+    const result = parseCentralLicense({ valid: true, renewals_enabled: true, renew_url: "https://painel.forgent.pro/assinatura/a" });
+    expect(subscriptionDetails({ ...result, token: null, offline: false, trial: false }).renewalUrl).toBe("https://painel.forgent.pro/assinatura/a");
+  });
+});
+
 describe("subscription presentation", () => {
   const license: LicenseState = { valid: true, status: "active", expires_at: null, message: "", token: null, trial: false, offline: false };
   it.each(["UpLIST Vitalício", "Plano vitalicio"])("recognizes the explicit lifetime plan %s", (plan_name) => {

@@ -1,3 +1,9 @@
+# Central renewal switch
+- [x] Persist the existing verification response without additional Central calls; apply shared commercial expiry/Pix guards and preserve old payment settlement.
+- [x] Disable UpLIST renewal controls and billing reminders with a persistent notice; leave IPTV renewals and credit purchases unchanged.
+- [ ] Run renewal parsing, server-admission and transactional payment regressions, review and preview checks.
+- [ ] Verify live Central false/true behavior — requires an authorized Central change and signed-in user; do not change real subscription dates or payments in tests.
+
 # Linked activation payment layout
 - [x] Separate customer and supplier into sibling cards with a shared sale reference and visible connector; remove nested supplier framing from both lists, preserving operations.
 - [x] Twelve targeted regressions pass and preview build OK; isolated desktop/mobile light/dark checks confirm sibling cards, horizontal/vertical linking and no overflow. Screenshots inspected. Real signed-in history remains unavailable (redirects to auth); no real payments or orders changed.

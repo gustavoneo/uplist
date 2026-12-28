@@ -61,13 +61,15 @@ export const saveMasterPixSettings = createServerFn({ method: "POST" }).middlewa
 });
 
 export const getClientPixOptions = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
+  const { readRenewalsEnabled } = await import("./renewals.server");
+  const renewalsEnabled = await readRenewalsEnabled(context.supabase);
   const r = await context.supabase.rpc("reseller_client_pix_options");
   if (r.error) throw new Error("Não foi possível carregar as opções de pagamento.");
   const options = r.data as ClientPixOptions;
   if (!options) return null;
   const benefits = await context.supabase.rpc("reseller_client_plan_benefits");
   if (benefits.error) throw new Error("Não foi possível carregar os benefícios dos planos.");
-  return { ...options, benefits: readPlanBenefits(benefits.data) };
+  return { ...options, renewals_enabled: renewalsEnabled, benefits: readPlanBenefits(benefits.data) };
 });
 
 async function masterToken(masterId: string) {
@@ -91,7 +93,7 @@ async function record(order: any, raw: unknown) {
   if (order.status === "pending" && (r.data === "paid" || r.data === "paid_unfulfilled")) {
     const n = await import("./owner-notify.server");
     const c = await supabaseAdmin.from("profiles").select("email").eq("id", order.client_id).maybeSingle();
-    await n.notifyOwnerCredits(r.data === "paid" ? "Cliente pagou plano (Pix)" : "Cliente pagou, Master sem credito", [`Cliente: ${c.data?.email ?? "-"}`, `Plano: ${order.plan}`, `Valor: ${n.creditBrl(order.amount_cents)}`, await n.masterLabel(order.master_id)], r.data === "paid" ? "moneybag" : "warning");
+    await n.notifyOwnerCredits(r.data === "paid" ? "Cliente pagou plano (Pix)" : "Cliente pagou, plano não liberado", [`Cliente: ${c.data?.email ?? "-"}`, `Plano: ${order.plan}`, `Valor: ${n.creditBrl(order.amount_cents)}`, await n.masterLabel(order.master_id)], r.data === "paid" ? "moneybag" : "warning");
   }
 }
 
@@ -107,6 +109,8 @@ async function clientCheckout(ctx: Ctx, id: string, create: boolean): Promise<Pi
     await record(order, await mpRequest(`/${order.external_id}`, undefined, undefined, await masterToken(order.master_id)));
     order = await load();
   } else if (create && order.status === "pending" && !order.external_id) {
+    const { assertRenewalsEnabled } = await import("./renewals.server");
+    await assertRenewalsEnabled();
     if (Date.parse(order.pix_expires_at) <= Date.now()) throw new Error("Este pedido expirou. Gere um novo Pix.");
     const prof = await ctx.supabase.from("profiles").select("email").eq("id", ctx.userId).single();
     if (!prof.data?.email) throw new Error("Não foi possível identificar o comprador.");
@@ -120,10 +124,15 @@ async function clientCheckout(ctx: Ctx, id: string, create: boolean): Promise<Pi
     order = await load();
   }
   const status = order.status === "paid_unfulfilled" ? "paid" : order.status;
-  return { orderId: order.id, credits: 0, amountCents: order.amount_cents, status, code: order.pix_code, expiresAt: order.pix_expires_at };
+  const { readRenewalsEnabled } = await import("./renewals.server");
+  const enabled = await readRenewalsEnabled(ctx.supabase);
+  return { orderId: order.id, credits: 0, amountCents: order.amount_cents, status, code: enabled ? order.pix_code : null, expiresAt: order.pix_expires_at,
+    fulfilled: order.status === "paid", fulfillmentMessage: order.status === "paid_unfulfilled" ? "Pagamento registrado. Seu plano não foi renovado; fale com seu Master." : "Plano liberado após confirmação do pagamento." };
 }
 
 export const createClientPix = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((i) => clientPixInput.parse(i)).handler(async ({ data, context }) => {
+  const { assertRenewalsEnabled } = await import("./renewals.server");
+  await assertRenewalsEnabled();
   const r = await context.supabase.rpc("reseller_client_request_pix", { _plan: data.plan, _request_id: data.requestId });
   if (r.error || !r.data) throw new Error(r.error?.message ?? "Não foi possível gerar o Pix.");
   return clientCheckout(context, r.data, true);
