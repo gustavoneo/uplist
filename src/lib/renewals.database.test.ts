@@ -38,6 +38,8 @@ beforeAll(async () => {
   for (const name of ["reseller_activate_for_master", "reseller_client_request_pix", "reseller_client_record_payment"]) await db.exec(originalFunction(name));
   await db.exec(readFileSync("supabase/migrations/20261228150320_3ce23530-7af4-4775-9155-b76a719a7bc3.sql", "utf8"));
   await db.exec(readFileSync("supabase/migrations/20261228150409_0d069df1-c0ab-4e33-888b-ca1e4c5dcef7.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/20261228150813_e56dfba7-61c5-4384-bc3a-a963a0899b10.sql", "utf8"));
+  await db.exec(readFileSync("supabase/migrations/20261228150901_a159e542-8bf0-4462-9e4d-20586834969b.sql", "utf8"));
 }, 30000);
 afterAll(async () => { await db?.close(); });
 const scalar = async (sql: string) => (await db.query<Record<string, unknown>>(sql)).rows[0]?.["value"];

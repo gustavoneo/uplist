@@ -1,7 +1,7 @@
 # Central renewal switch
 - [x] Persist the existing verification response without additional Central calls; apply shared commercial expiry/Pix guards and preserve old payment settlement.
 - [x] Disable UpLIST renewal controls and billing reminders with a persistent notice; leave IPTV renewals and credit purchases unchanged.
-- [ ] Run renewal parsing, server-admission and transactional payment regressions, review and preview checks.
+- [x] 137 targeted regressions pass, including actual isolated SQL expiry/credit rollback and paid-unfulfilled settlement. Review recommendation handled with explicit Pix function definition; service-only state writes verified live. Preview build OK; isolated My Subscription 390/1280 light/dark notice/disabled-action/expiry checks pass without overflow. Actual authenticated checks unavailable on the user-managed backend.
 - [ ] Verify live Central false/true behavior — requires an authorized Central change and signed-in user; do not change real subscription dates or payments in tests.
 
 # Linked activation payment layout

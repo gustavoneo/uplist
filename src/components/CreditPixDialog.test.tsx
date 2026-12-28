@@ -25,3 +25,8 @@ it("announces credits only after the authenticated payment consultation returns 
   await waitFor(() => expect(paid).toHaveBeenCalledTimes(1));
   expect(mocks.read).toHaveBeenCalledWith({ data: { orderId: "fixture-order" } });
 });
+it("shows a recorded but unfulfilled subscription payment without claiming renewal", () => {
+  render(<CreditPixDialog initial={{ ...initial, status: "paid", fulfilled: false, fulfillmentMessage: "Pagamento registrado. Seu plano não foi renovado; fale com seu Master." }} onClose={vi.fn()} onPaid={vi.fn()} />);
+  expect(screen.getByText("Pagamento registrado. Seu plano não foi renovado; fale com seu Master.")).toBeInTheDocument();
+  expect(screen.queryByText("Créditos adicionados à sua carteira.")).not.toBeInTheDocument();
+});
