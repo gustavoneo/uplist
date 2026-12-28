@@ -7,7 +7,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { removeGerenciaToken, saveGerenciaToken, testGerenciaToken } from "@/lib/owner-settings.functions";
 
-type Status = { hint: string | null; updatedAt: string | null; fallback: boolean };
+type Status = { hint: string | null; updatedAt: string | null; fallback: boolean; expiresAt: string | null; autoRenew: boolean };
+const brTime = (iso: string) => new Date(iso).toLocaleString("pt-BR", { timeZone: "America/Sao_Paulo", day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" });
 
 export function GerenciaTokenCard({ status }: { status: Status }) {
   const qc = useQueryClient();
@@ -30,6 +31,8 @@ export function GerenciaTokenCard({ status }: { status: Status }) {
   return <section className="min-w-0 space-y-3 rounded-xl border bg-card p-5">
     <h2 className="flex items-center gap-2 font-bold"><KeyRound className="h-5 w-5 text-primary" />Fornecedor de ativações (Gerencia Clientes)</h2>
     <p className="text-sm">{status.hint ? <>Token cadastrado: <b>{status.hint}</b></> : status.fallback ? "Usando o token reserva configurado no sistema." : "Nenhum token cadastrado."}</p>
+    {status.expiresAt && <p className={`text-sm ${new Date(status.expiresAt).getTime() - Date.now() < 36 * 3600_000 ? "text-destructive" : "text-muted-foreground"}`}>Vence em <b>{brTime(status.expiresAt)}</b>{status.updatedAt && <> · atualizado em {brTime(status.updatedAt)}</>}</p>}
+    <p className="text-xs text-muted-foreground">{status.autoRenew ? "Renovação automática ativa: a VPS renova o token antes de vencer e avisa no ntfy se não conseguir." : "Renovação automática desligada: falta configurar a chave da VPS."}</p>
     <form className="flex flex-col gap-2 sm:flex-row" onSubmit={(e) => { e.preventDefault(); if (token.trim()) saving.mutate(); }}>
       <Input type="password" autoComplete="off" placeholder="Cole aqui o token do Gerencia Clientes" value={token} onChange={(e) => setToken(e.target.value)} disabled={busy} aria-label="Token do Gerencia Clientes" />
       <Button type="submit" disabled={busy || !token.trim()}>{saving.isPending && <Loader2 className="h-4 w-4 animate-spin" />}Salvar e testar</Button>

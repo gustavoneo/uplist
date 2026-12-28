@@ -35,13 +35,13 @@ use the editor.
 - Commercial comparison cards derive fixed device/DNS benefits from license-plans; Master-specific supplementary benefits stay in owner-scoped Pix settings and are exposed only to linked clients, never changing entitlement or payment operations.
 - Preserve normalized referral codes in public Google/email callback URLs and signed-out redirects, and await authenticated claiming before protected entry/license reads; storage is supplementary and transport failures stop entry so callbacks cannot accidentally enter direct billing.
 - Owner and Master management screens share master-refresh styling; resale overviews use MasterOverview with existing-data attention lists/charts; Pix dialog has scoped tokens/full wrapping code; payment operations stay unchanged.
-- Mercado Pago Pix uses authenticated own-order functions and fixed REST hosts; only provider-verified BRL Pix amounts/identity enter service-only locked settlement. Signed webhooks and authenticated polling share idempotent settlement; stable order keys prevent duplicate charges, and manual confirmation cannot credit provider orders.
+- Mercado Pago Pix uses authenticated own-order functions and fixed REST hosts; only provider-verified BRL Pix amounts/identity enter service-only locked settlement. Webhooks and polling share idempotent settlement; stable order keys stop duplicate charges; manual confirmation never credits provider orders.
 - Lock editor imports to one M3U to prevent unrelated migrations.
 - M3U diagnostics share the bounded Xtream reader between server and browser; direct HTTPS/CORS reads run only after an authenticated feature-admitted test returns a gateway/transport failure, never for permission, credential or expiry failures, so fallback cannot bypass app admission.
-- Keep customer phone formatting in formatPhone so client entry points share the same rules.
+- Customer phone formatting lives only in formatPhone.
 - Use owner-scoped panel_servers IDs for each named connection; fixed adapters prevent arbitrary-host requests.
-- Browser portal calls use queuedPortalAction: bound total/host concurrency and start spacing in one per-tab queue; never put cross-request promise queues in Worker module state, and never automatically retry writes because delivery may already have occurred. This is load smoothing, not a distributed rate-limit/security boundary.
-- Initialize appearance before first paint through the tested script in src/lib/theme.ts; this prevents flashes while respecting saved theme choices.
+- Browser portal calls use queuedPortalAction (per-tab bounded concurrency/spacing); no promise queues in Worker module state, no automatic write retries (delivery may have occurred). Load smoothing, not a security boundary.
+- Initialize appearance pre-paint via the tested src/lib/theme.ts script (no flash, keeps saved theme).
 - Master administration uses a unique protected role and authenticated server authorization before privileged reads; settings, notices and transactional audit have separate RLS-protected tables so ordinary accounts cannot gain administrative access.
 - Individual feature overrides take precedence over global settings; shared portal operations accept any related enabled area, RLS protects feature-owned writes, and daily authenticated area visits (not action counts) power Master usage reports without collecting device credentials.
 - Panel actions require paineis plus migracao for imports or painel-x3 for server changes, with owner/instance preflight; restore account-keyed Sigma sessions after hydration, never passwords, and require confirmation without paid-write retries.
@@ -78,3 +78,4 @@ use the editor.
 - OwnerTabs covers subscribers, apps and settings; /rede-revenda uses its own presentation shell and shared OwnerResellersPage under existing admission/server authorization, so separating navigation never changes commercial access or writes. Settings never expose secret values.
 - Owner uses one menu/URL sections; charts split time/use.
 
+- Gerencia token renewal: only /api/public/gerencia-token (own secret), fresh+supplier-tested before saving; VPS never clicks Cloudflare, failures alert ntfy.
