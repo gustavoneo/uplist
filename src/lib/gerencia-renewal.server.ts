@@ -32,11 +32,11 @@ export async function acceptRenewedToken(token: string): Promise<{ ok: true; exp
     return { ok: false, error: "fornecedor_recusou" };
   }
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const owner = await supabaseAdmin.from("user_roles").select("user_id").eq("role", "OWNER").maybeSingle();
-  if (owner.error || !owner.data) return { ok: false, error: "owner_indisponivel" };
+  const owner = await supabaseAdmin.from("user_roles").select("user_id").eq("role", "owner").maybeSingle();
+  if (owner.error || !owner.data) { await ownerAlert("Renovação do Gerencia falhou", "Não foi possível identificar a conta Owner para salvar o token. O token anterior continua salvo."); return { ok: false, error: "owner_indisponivel" }; }
   const { sealGerenciaToken, GERENCIA_PROVIDER } = await import("./gerencia-token.server");
   const saved = await supabaseAdmin.from("owner_integration_secrets").upsert({ provider: GERENCIA_PROVIDER, token_ciphertext: await sealGerenciaToken(token), token_hint: `…${token.slice(-4)}`, updated_by: owner.data.user_id, updated_at: new Date().toISOString() }, { onConflict: "provider" });
-  if (saved.error) { console.error("gerencia renewal save failed"); return { ok: false, error: "falha_ao_salvar" }; }
+  if (saved.error) { console.error("gerencia renewal save failed"); await ownerAlert("Renovação do Gerencia falhou", "O token foi testado, mas não foi possível salvar. O token anterior continua salvo."); return { ok: false, error: "falha_ao_salvar" }; }
   const expiresAt = new Date(jwtDates(token)?.expiresAt ?? Date.now()).toISOString();
   return { ok: true, expiresAt };
 }
