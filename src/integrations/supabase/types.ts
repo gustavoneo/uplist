@@ -329,6 +329,31 @@ export type Database = {
           },
         ]
       }
+      central_renewal_state: {
+        Row: {
+          created_at: string
+          id: boolean
+          observed_at: string
+          renewals_enabled: boolean
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: boolean
+          observed_at?: string
+          renewals_enabled?: boolean
+          updated_at?: string
+        }
+        Update: {
+          created_at?: string
+          id?: boolean
+          observed_at?: string
+          renewals_enabled?: boolean
+          updated_at?: string
+        }
+        Relationships: []
+      }
       customers: {
         Row: {
           created_at: string
@@ -1427,6 +1452,14 @@ export type Database = {
         Returns: undefined
       }
       apply_client_changes: { Args: { _changes: Json }; Returns: undefined }
+      central_assert_renewals: {
+        Args: Record<PropertyKey, never>
+        Returns: undefined
+      }
+      central_set_renewals: {
+        Args: { _enabled: boolean; _observed_at: string }
+        Returns: undefined
+      }
       customer_directory: {
         Args: {
           _app?: string
