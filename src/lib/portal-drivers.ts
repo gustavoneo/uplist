@@ -35,9 +35,6 @@ export const PORTAL_DRIVERS: Record<string, PortalDriver> = {
   "ibo-player": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
   "ibo-player-pro": { family: "bob", host: "https://iboplayer.com", referer: "https://iboplayer.com/device/login", macCase: "lower" },
   "ibo-pro-player": { family: "ib-pro", host: "https://api.iboproapp.com", macCase: "lower" },
-  // Human-verified portals reached through the Owner's UpLIST Automation service (fixed host).
-  "fun-play-pro": { family: "automation", host: "https://automation.uplist.site", macCase: "lower" },
-  "duplecast-iptv": { family: "automation", host: "https://automation.uplist.site", macCase: "upper" },
   "fun-play": { family: "quick", host: "https://api.funplays.app", macCase: "upper" },
   qplay: { family: "quick", host: "https://qplayer.life", macCase: "upper" },
   "quick-player": { family: "quick", host: "https://quickplayer.app", macCase: "upper" },

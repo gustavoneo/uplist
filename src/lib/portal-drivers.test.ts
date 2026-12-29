@@ -3,11 +3,14 @@ import { describe, expect, it } from "vitest";
 import { friendlyPortalError as fpe, externalPortal as ext, getDriver, hasUplistIntegration, isAddOnlyApp, needsDeviceKey, isUploadOnlyApp, isUploadSession, macFor, parseAbeList, parseAbeExpiry } from "./portal-drivers";
 import { enabledApps, findManualApp } from "./app-catalog";
 describe("portal error and external portals", () => {
-  it("sends FUN PLAY PRO through the automation service, separate from the FUNPLAY adapter", () => {
-    expect(findManualApp("fun-play-pro")).toBeUndefined();
-    expect(getDriver("fun-play-pro")?.family).toBe("automation");
+  it("keeps FUN PLAY PRO and Duplecast on manual activation, separate from the FUNPLAY adapter", () => {
+    for (const id of ["fun-play-pro", "duplecast-iptv"]) {
+      expect(findManualApp(id)?.needsKey).toBe(true);
+      expect(getDriver(id)).toBeUndefined();
+      expect(hasUplistIntegration(id)).toBe(false);
+      expect(enabledApps().some((app) => app.id === id)).toBe(false);
+    }
     expect(getDriver("fun-play")?.host).toBe("https://api.funplays.app");
-    expect(enabledApps().some((app) => app.id === "fun-play-pro")).toBe(true);
   });
   it("hides raw anti-bot strings", () => {
     expect(fpe("w5568177.1793980236.MdENdpCahgwvWWO0Le9uzXcu9YkJtS82")).toMatch(/bloqueou a conexão/);
