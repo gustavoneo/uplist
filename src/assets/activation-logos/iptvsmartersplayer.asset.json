@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "20650752-92b6-429d-a9d4-b6c7f1581894", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/20650752-92b6-429d-a9d4-b6c7f1581894/iptvsmartersplayer.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/20650752-92b6-429d-a9d4-b6c7f1581894/iptvsmartersplayer.png", "original_filename": "iptvsmartersplayer.png", "size": 21872, "content_type": "image/png", "created_at": "2026-11-18T18:36:28Z"}
+{
+  "version": 1,
+  "asset_id": "20650752-92b6-429d-a9d4-b6c7f1581894",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1746643462303x326281480046049860/logo%20iptvsmartersplayer.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/20650752-92b6-429d-a9d4-b6c7f1581894/iptvsmartersplayer.png",
+  "original_filename": "iptvsmartersplayer.png",
+  "size": 21872,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:36:28Z"
+}

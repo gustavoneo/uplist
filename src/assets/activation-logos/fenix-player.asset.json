@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "5f0be254-ffc3-473e-8541-30181afc1d8c", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/5f0be254-ffc3-473e-8541-30181afc1d8c/fenix-player.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/5f0be254-ffc3-473e-8541-30181afc1d8c/fenix-player.png", "original_filename": "fenix-player.png", "size": 2316738, "content_type": "image/png", "created_at": "2026-11-18T18:35:46Z"}
+{
+  "version": 1,
+  "asset_id": "5f0be254-ffc3-473e-8541-30181afc1d8c",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1770060472703x510534599123249000/Fenix.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/5f0be254-ffc3-473e-8541-30181afc1d8c/fenix-player.png",
+  "original_filename": "fenix-player.png",
+  "size": 2316738,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:35:46Z"
+}

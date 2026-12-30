@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "45eb5b84-941b-4686-9344-01417660a727", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/45eb5b84-941b-4686-9344-01417660a727/sky-play-plus.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/45eb5b84-941b-4686-9344-01417660a727/sky-play-plus.png", "original_filename": "sky-play-plus.png", "size": 49937, "content_type": "image/png", "created_at": "2026-11-18T18:37:19Z"}
+{
+  "version": 1,
+  "asset_id": "45eb5b84-941b-4686-9344-01417660a727",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052696945x111240995637779120/SKY%20PLAY%20Plus.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/45eb5b84-941b-4686-9344-01417660a727/sky-play-plus.png",
+  "original_filename": "sky-play-plus.png",
+  "size": 49937,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:37:19Z"
+}

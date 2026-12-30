@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "cf6d5a1f-842c-4ac6-adb8-385ede3a381c", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/cf6d5a1f-842c-4ac6-adb8-385ede3a381c/fast-player.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/cf6d5a1f-842c-4ac6-adb8-385ede3a381c/fast-player.png", "original_filename": "fast-player.png", "size": 38465, "content_type": "image/png", "created_at": "2026-11-18T18:35:45Z"}
+{
+  "version": 1,
+  "asset_id": "cf6d5a1f-842c-4ac6-adb8-385ede3a381c",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1770060477580x507879340439079550/Fast.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/cf6d5a1f-842c-4ac6-adb8-385ede3a381c/fast-player.png",
+  "original_filename": "fast-player.png",
+  "size": 38465,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:35:45Z"
+}

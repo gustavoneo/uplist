@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "37ef2235-836f-41df-964d-f10d1e0de490", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/37ef2235-836f-41df-964d-f10d1e0de490/rivolut-player.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/37ef2235-836f-41df-964d-f10d1e0de490/rivolut-player.png", "original_filename": "rivolut-player.png", "size": 68920, "content_type": "image/png", "created_at": "2026-11-18T18:37:01Z"}
+{
+  "version": 1,
+  "asset_id": "37ef2235-836f-41df-964d-f10d1e0de490",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052629145x311271599715695170/Rivolut%20Player.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/37ef2235-836f-41df-964d-f10d1e0de490/rivolut-player.png",
+  "original_filename": "rivolut-player.png",
+  "size": 68920,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:37:01Z"
+}

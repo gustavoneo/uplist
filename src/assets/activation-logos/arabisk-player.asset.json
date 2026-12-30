@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "5ad8fbfe-4daf-467c-aac1-bbc4ead27282", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/5ad8fbfe-4daf-467c-aac1-bbc4ead27282/arabisk-player.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/5ad8fbfe-4daf-467c-aac1-bbc4ead27282/arabisk-player.png", "original_filename": "arabisk-player.png", "size": 410737, "content_type": "image/png", "created_at": "2026-11-18T18:35:24Z"}
+{
+  "version": 1,
+  "asset_id": "5ad8fbfe-4daf-467c-aac1-bbc4ead27282",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051146040x728139835525482000/Arabisk%20Player.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/5ad8fbfe-4daf-467c-aac1-bbc4ead27282/arabisk-player.png",
+  "original_filename": "arabisk-player.png",
+  "size": 410737,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:35:24Z"
+}

@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "5a98d92a-a561-4fa3-9e6d-7f078c83734e", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/5a98d92a-a561-4fa3-9e6d-7f078c83734e/lumina-player.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/5a98d92a-a561-4fa3-9e6d-7f078c83734e/lumina-player.png", "original_filename": "lumina-player.png", "size": 22713, "content_type": "image/png", "created_at": "2026-11-18T18:36:44Z"}
+{
+  "version": 1,
+  "asset_id": "5a98d92a-a561-4fa3-9e6d-7f078c83734e",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052242398x512221699246549000/Lumina%20Player.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/5a98d92a-a561-4fa3-9e6d-7f078c83734e/lumina-player.png",
+  "original_filename": "lumina-player.png",
+  "size": 22713,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:36:44Z"
+}

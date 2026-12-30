@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "5c684229-2c9c-40cc-a05f-3c422db1aca1", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/5c684229-2c9c-40cc-a05f-3c422db1aca1/abe-player.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/5c684229-2c9c-40cc-a05f-3c422db1aca1/abe-player.png", "original_filename": "abe-player.png", "size": 126491, "content_type": "image/png", "created_at": "2026-11-18T18:35:24Z"}
+{
+  "version": 1,
+  "asset_id": "5c684229-2c9c-40cc-a05f-3c422db1aca1",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721050902450x316736966586758800/Abe%20Player.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/5c684229-2c9c-40cc-a05f-3c422db1aca1/abe-player.png",
+  "original_filename": "abe-player.png",
+  "size": 126491,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:35:24Z"
+}

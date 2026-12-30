@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "4834d89c-066e-472f-bf66-211e3041bb66", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/4834d89c-066e-472f-bf66-211e3041bb66/virginia-player-vitalicio.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/4834d89c-066e-472f-bf66-211e3041bb66/virginia-player-vitalicio.png", "original_filename": "virginia-player-vitalicio.png", "size": 102109, "content_type": "image/png", "created_at": "2026-11-18T18:38:47Z"}
+{
+  "version": 1,
+  "asset_id": "4834d89c-066e-472f-bf66-211e3041bb66",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052937364x867908660942959000/VIRGINIA%20TV.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/4834d89c-066e-472f-bf66-211e3041bb66/virginia-player-vitalicio.png",
+  "original_filename": "virginia-player-vitalicio.png",
+  "size": 102109,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:38:47Z"
+}

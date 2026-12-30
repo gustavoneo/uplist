@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "05ca264c-d1ef-4312-ac65-a121918caaa0", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/05ca264c-d1ef-4312-ac65-a121918caaa0/ott-play.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/05ca264c-d1ef-4312-ac65-a121918caaa0/ott-play.png", "original_filename": "ott-play.png", "size": 97810, "content_type": "image/png", "created_at": "2026-11-18T18:37:01Z"}
+{
+  "version": 1,
+  "asset_id": "05ca264c-d1ef-4312-ac65-a121918caaa0",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052478623x472472372386141700/OTT%20Player.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/05ca264c-d1ef-4312-ac65-a121918caaa0/ott-play.png",
+  "original_filename": "ott-play.png",
+  "size": 97810,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:37:01Z"
+}

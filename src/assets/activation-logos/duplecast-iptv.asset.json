@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "2ea172cb-9d20-4f53-887f-9578c9f13256", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/2ea172cb-9d20-4f53-887f-9578c9f13256/duplecast-iptv.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/2ea172cb-9d20-4f53-887f-9578c9f13256/duplecast-iptv.png", "original_filename": "duplecast-iptv.png", "size": 33579, "content_type": "image/png", "created_at": "2026-11-18T18:35:35Z"}
+{
+  "version": 1,
+  "asset_id": "2ea172cb-9d20-4f53-887f-9578c9f13256",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051456340x156278902758103070/Duplecast%20IPTV.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/2ea172cb-9d20-4f53-887f-9578c9f13256/duplecast-iptv.png",
+  "original_filename": "duplecast-iptv.png",
+  "size": 33579,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:35:35Z"
+}

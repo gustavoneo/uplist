@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "eaad9ac0-9c63-4b5a-bafc-e6cd20e9f2c4", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/eaad9ac0-9c63-4b5a-bafc-e6cd20e9f2c4/vu-player-pro.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/eaad9ac0-9c63-4b5a-bafc-e6cd20e9f2c4/vu-player-pro.png", "original_filename": "vu-player-pro.png", "size": 57170, "content_type": "image/png", "created_at": "2026-11-18T18:37:33Z"}
+{
+  "version": 1,
+  "asset_id": "eaad9ac0-9c63-4b5a-bafc-e6cd20e9f2c4",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052967322x954653944485070800/VU%20PLAYER%20PRO.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/eaad9ac0-9c63-4b5a-bafc-e6cd20e9f2c4/vu-player-pro.png",
+  "original_filename": "vu-player-pro.png",
+  "size": 57170,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:37:33Z"
+}

@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "cdec9090-f4ee-4390-b78f-51f527d4e86a", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/cdec9090-f4ee-4390-b78f-51f527d4e86a/iptv-ott-player.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/cdec9090-f4ee-4390-b78f-51f527d4e86a/iptv-ott-player.png", "original_filename": "iptv-ott-player.png", "size": 50997, "content_type": "image/png", "created_at": "2026-11-18T18:36:12Z"}
+{
+  "version": 1,
+  "asset_id": "cdec9090-f4ee-4390-b78f-51f527d4e86a",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052478623x472472372386141700/OTT%20Player.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/cdec9090-f4ee-4390-b78f-51f527d4e86a/iptv-ott-player.png",
+  "original_filename": "iptv-ott-player.png",
+  "size": 50997,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:36:12Z"
+}

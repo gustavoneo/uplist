@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "17ffec95-ed70-4c25-b662-433a8d33c359", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/17ffec95-ed70-4c25-b662-433a8d33c359/bay-iptv.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/17ffec95-ed70-4c25-b662-433a8d33c359/bay-iptv.png", "original_filename": "bay-iptv.png", "size": 213347, "content_type": "image/png", "created_at": "2026-11-18T18:35:24Z"}
+{
+  "version": 1,
+  "asset_id": "17ffec95-ed70-4c25-b662-433a8d33c359",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051166963x413214974482317500/Bay%20IPTV.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/17ffec95-ed70-4c25-b662-433a8d33c359/bay-iptv.png",
+  "original_filename": "bay-iptv.png",
+  "size": 213347,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:35:24Z"
+}

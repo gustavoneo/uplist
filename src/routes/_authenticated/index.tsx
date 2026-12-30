@@ -187,6 +187,10 @@ function PlaylistsPage() {
             finishSession(c, { token: r.token, expires: list?.expires ?? r.expires ?? null }, list?.playlists);
             return;
           }
+          if (!r.ok && /device key|mac/i.test(r.error) && !/verifica|captcha|c[oó]digo/i.test(r.error)) {
+            toast.error(`Não foi possível conectar ao ${findApp(c.appId)?.name ?? "aplicativo"}`, { description: `${r.error} Nenhuma playlist foi alterada.` });
+            return;
+          }
         }
         const r = await portal(c, { action: "captcha" });
         if (!r.ok || !r.svg) { toast.error("Não foi possível abrir a verificação do portal", { description: r.ok ? "" : r.error }); return; }

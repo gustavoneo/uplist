@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "c761a822-8407-4bba-aaf0-fe73b9663e40", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/c761a822-8407-4bba-aaf0-fe73b9663e40/flixtra-player.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/c761a822-8407-4bba-aaf0-fe73b9663e40/flixtra-player.png", "original_filename": "flixtra-player.png", "size": 40922, "content_type": "image/png", "created_at": "2026-11-18T18:35:46Z"}
+{
+  "version": 1,
+  "asset_id": "c761a822-8407-4bba-aaf0-fe73b9663e40",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051633298x621734788587744400/Flixtra%20Player.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/c761a822-8407-4bba-aaf0-fe73b9663e40/flixtra-player.png",
+  "original_filename": "flixtra-player.png",
+  "size": 40922,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:35:46Z"
+}

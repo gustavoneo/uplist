@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "5e5f586f-9ca5-4d97-b66c-cc5c64bb2461", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/5e5f586f-9ca5-4d97-b66c-cc5c64bb2461/untv-player.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/5e5f586f-9ca5-4d97-b66c-cc5c64bb2461/untv-player.png", "original_filename": "untv-player.png", "size": 89618, "content_type": "image/png", "created_at": "2026-11-18T18:37:33Z"}
+{
+  "version": 1,
+  "asset_id": "5e5f586f-9ca5-4d97-b66c-cc5c64bb2461",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052896365x531770797489023360/UNTV%20Player.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/5e5f586f-9ca5-4d97-b66c-cc5c64bb2461/untv-player.png",
+  "original_filename": "untv-player.png",
+  "size": 89618,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:37:33Z"
+}

@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "05c1a986-79ad-4cce-b543-8990468b1bc3", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/05c1a986-79ad-4cce-b543-8990468b1bc3/ora-iptv-player.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/05c1a986-79ad-4cce-b543-8990468b1bc3/ora-iptv-player.png", "original_filename": "ora-iptv-player.png", "size": 3242, "content_type": "image/png", "created_at": "2026-11-18T18:37:01Z"}
+{
+  "version": 1,
+  "asset_id": "05c1a986-79ad-4cce-b543-8990468b1bc3",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1747326588728x789696412946658900/ora%20player%20logo%20ibosol.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/05c1a986-79ad-4cce-b543-8990468b1bc3/ora-iptv-player.png",
+  "original_filename": "ora-iptv-player.png",
+  "size": 3242,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:37:01Z"
+}

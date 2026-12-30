@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "96c5d6c3-0c71-4f4e-bcf3-758ede00814b", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/96c5d6c3-0c71-4f4e-bcf3-758ede00814b/queen-tv.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/96c5d6c3-0c71-4f4e-bcf3-758ede00814b/queen-tv.png", "original_filename": "queen-tv.png", "size": 61337, "content_type": "image/png", "created_at": "2026-11-18T18:37:01Z"}
+{
+  "version": 1,
+  "asset_id": "96c5d6c3-0c71-4f4e-bcf3-758ede00814b",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052543498x209444830084132300/Queen%20TV.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/96c5d6c3-0c71-4f4e-bcf3-758ede00814b/queen-tv.png",
+  "original_filename": "queen-tv.png",
+  "size": 61337,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:37:01Z"
+}

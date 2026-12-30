@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "f77691b1-e5a4-46db-8518-96d0efa22b00", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/f77691b1-e5a4-46db-8518-96d0efa22b00/blink-player.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/f77691b1-e5a4-46db-8518-96d0efa22b00/blink-player.png", "original_filename": "blink-player.png", "size": 163091, "content_type": "image/png", "created_at": "2026-11-18T18:35:24Z"}
+{
+  "version": 1,
+  "asset_id": "f77691b1-e5a4-46db-8518-96d0efa22b00",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051186836x163508151263530600/Blink%20Player.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/f77691b1-e5a4-46db-8518-96d0efa22b00/blink-player.png",
+  "original_filename": "blink-player.png",
+  "size": 163091,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:35:24Z"
+}

@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "7af946a3-0910-4d54-8742-abbcf71c4830", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/7af946a3-0910-4d54-8742-abbcf71c4830/miroplayer.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/7af946a3-0910-4d54-8742-abbcf71c4830/miroplayer.png", "original_filename": "miroplayer.png", "size": 94665, "content_type": "image/png", "created_at": "2026-11-18T18:36:44Z"}
+{
+  "version": 1,
+  "asset_id": "7af946a3-0910-4d54-8742-abbcf71c4830",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052350168x974086050614012200/Miro%20Player.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/7af946a3-0910-4d54-8742-abbcf71c4830/miroplayer.png",
+  "original_filename": "miroplayer.png",
+  "size": 94665,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:36:44Z"
+}

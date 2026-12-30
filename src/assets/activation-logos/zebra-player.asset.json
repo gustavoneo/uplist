@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "90d38114-d00c-4998-af80-e822a21b5538", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/90d38114-d00c-4998-af80-e822a21b5538/zebra-player.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/90d38114-d00c-4998-af80-e822a21b5538/zebra-player.png", "original_filename": "zebra-player.png", "size": 100129, "content_type": "image/png", "created_at": "2026-11-18T18:37:52Z"}
+{
+  "version": 1,
+  "asset_id": "90d38114-d00c-4998-af80-e822a21b5538",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721053025484x709054204990360300/ZEBRA%20Player.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/90d38114-d00c-4998-af80-e822a21b5538/zebra-player.png",
+  "original_filename": "zebra-player.png",
+  "size": 100129,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:37:52Z"
+}

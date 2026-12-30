@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "16ba8305-207a-499a-b9ff-7ba972a82de5", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/16ba8305-207a-499a-b9ff-7ba972a82de5/epic-play.png", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/16ba8305-207a-499a-b9ff-7ba972a82de5/epic-play.png", "original_filename": "epic-play.png", "size": 14461, "content_type": "image/png", "created_at": "2026-11-18T18:35:46Z"}
+{
+  "version": 1,
+  "asset_id": "16ba8305-207a-499a-b9ff-7ba972a82de5",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1761339371985x434416210422086500/logo%20epic%20play.png",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/16ba8305-207a-499a-b9ff-7ba972a82de5/epic-play.png",
+  "original_filename": "epic-play.png",
+  "size": 14461,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:35:46Z"
+}
