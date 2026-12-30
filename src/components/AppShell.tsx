@@ -158,7 +158,7 @@ export function AppShell({ children, email, access, license = null }: { children
         <Button variant="ghost" size="icon" aria-label="Abrir menu" onClick={() => setOpen(true)} className="grid h-10 w-10 place-items-center rounded-xl bg-sidebar-foreground/5 text-sidebar-foreground">
           <Menu className="h-5 w-5" />
         </Button>
-        <span className="min-w-0 truncate text-center text-sm font-black text-sidebar-foreground">{NAV.find((n) => n.to === pathname)?.label ?? ({ "/owner/apps": "Ativar Apps", "/loja-apps": "Loja de Apps", "/owner/revendedores": "Rede de revenda", "/owner/configuracoes": "Configurações", "/master": "Painel Owner", "/revenda": "Revenda" } as Record<string, string>)[pathname] ?? "UpLIST"}</span>
+        <span className="min-w-0 truncate text-center text-sm font-black text-sidebar-foreground">{NAV.find((n) => n.to === pathname)?.label ?? ({ "/owner/apps": "Ativar Apps", "/loja-apps": "Loja de Apps", "/owner/revendedores": "Rede de revenda", "/owner/configuracoes": "Configurações", "/owner/whatsapp": "Cobranças WhatsApp", "/master": "Painel Owner", "/revenda": "Revenda" } as Record<string, string>)[pathname] ?? "UpLIST"}</span>
         <div className="flex items-center gap-1"><NotificationBell className="h-10 w-10 rounded-xl text-sidebar-foreground" /><img src={logoSrc} alt="UpLIST" className="h-11 w-11 object-contain" /></div>
       </header>
       {open && (

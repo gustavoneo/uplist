@@ -758,5 +758,13 @@ export async function settleVerifiedSubscriptionPayment(
     markPaid: true,
   });
 
+  // Best-effort confirmation message on WhatsApp (never fails payment settlement).
+  try {
+    const { triggerPaymentConfirmationWhatsApp } = await import("./whatsapp-billing.server");
+    await triggerPaymentConfirmationWhatsApp(updatedOrder.user_id);
+  } catch (err) {
+    console.warn("Best-effort WhatsApp payment confirmation error:", err instanceof Error ? err.message : err);
+  }
+
   return { order: updatedOrder, settledNow: true };
 }

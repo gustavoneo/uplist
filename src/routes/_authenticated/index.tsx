@@ -159,8 +159,16 @@ function PlaylistsPage() {
   async function loginRemote(c: Client, extra: Omit<PortalInput, "action">) {
     setLoading(true);
     try {
-      const r = await portal(c, { action: "login", key: c.key, ...extra });
+      const r = await portal(c, { action: "login", key: c.key, includeList: true, ...extra });
       if (!r.ok || !r.token) { toast.error(`Não foi possível conectar ao ${findApp(c.appId)?.name ?? "aplicativo"}`, { description: r.ok ? "O portal não devolveu o acesso. Nenhuma playlist foi alterada." : `${r.error} Nenhuma playlist foi alterada.` }); return false; }
+      if (isUploadSession(r.token)) {
+        finishSession(c, { token: r.token, expires: r.expires ?? null }, c.playlists);
+        return true;
+      }
+      if (Array.isArray(r.playlists)) {
+        finishSession(c, { token: r.token, expires: r.expires ?? null }, mergeRemotePlaylists(c.playlists, r.playlists));
+        return true;
+      }
       const list = await fetchRemoteList(c, r.token);
       finishSession(c, { token: r.token, expires: list?.expires ?? r.expires ?? null }, list?.playlists);
       return true;
@@ -173,16 +181,25 @@ function PlaylistsPage() {
       setLoading(true);
       try {
         // Read the portal code automatically; only show the manual box if every try fails.
-        for (let i = 0; i < 4; i++) {
+        let unusedCap: PendingCaptcha | null = null;
+        for (let i = 0; i < 3; i++) {
           const cap = await portal(c, { action: "captcha" });
           if (!cap.ok || !cap.svg) {
             toast.error("Não foi possível abrir a verificação do portal", { description: cap.ok ? "O portal não devolveu o código." : cap.error });
             return;
           }
           const solved = await solveCaptcha({ data: { image: await captchaPng(cap.svg) } }).catch(() => ({ ok: false, code: "" }));
-          if (!solved.ok) continue;
-          const r = await portal(c, { action: "login", key: c.key, captcha: solved.code, captchaToken: cap.captchaToken ?? "", cookie: cap.cookie ?? "" });
+          if (!solved.ok) {
+            unusedCap = { client: c, svg: cap.svg, captchaToken: cap.captchaToken ?? "", cookie: cap.cookie ?? "" };
+            continue;
+          }
+          unusedCap = null;
+          const r = await portal(c, { action: "login", key: c.key, captcha: solved.code, captchaToken: cap.captchaToken ?? "", cookie: cap.cookie ?? "", includeList: true });
           if (r.ok && r.token) {
+            if (Array.isArray(r.playlists)) {
+              finishSession(c, { token: r.token, expires: r.expires ?? null }, mergeRemotePlaylists(c.playlists, r.playlists));
+              return;
+            }
             const list = await fetchRemoteList(c, r.token);
             finishSession(c, { token: r.token, expires: list?.expires ?? r.expires ?? null }, list?.playlists);
             return;
@@ -191,6 +208,11 @@ function PlaylistsPage() {
             toast.error(`Não foi possível conectar ao ${findApp(c.appId)?.name ?? "aplicativo"}`, { description: `${r.error} Nenhuma playlist foi alterada.` });
             return;
           }
+        }
+        if (unusedCap) {
+          setCaptchaText("");
+          setCaptcha(unusedCap);
+          return;
         }
         const r = await portal(c, { action: "captcha" });
         if (!r.ok || !r.svg) { toast.error("Não foi possível abrir a verificação do portal", { description: r.ok ? "" : r.error }); return; }

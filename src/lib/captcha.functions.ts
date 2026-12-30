@@ -4,7 +4,10 @@ import { GoogleGenAI } from "@google/genai";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertAnyFeature } from "./feature-access";
 
-const DEFAULT_CAPTCHA_MODEL = "gemini-helium";
+const FAST_CAPTCHA_MODEL = "gemini-3.5-flash-lite";
+const FALLBACK_CAPTCHA_MODEL = "gemini-helium";
+const CAPTCHA_TIMEOUT_MS = 6_500;
+const CAPTCHA_PROMPT = "Read the captcha characters (letters/digits, usually 2-6). Ignore any noise lines. Reply ONLY with the exact characters.";
 
 let cachedClient: { key: string; ai: GoogleGenAI } | null = null;
 
@@ -23,10 +26,69 @@ function getGeminiClient(): GoogleGenAI | null {
   return cachedClient.ai;
 }
 
-/** Reads the portal's verification code from a PNG snapshot of its image. */
+function parseImageDataUri(image: string): { mimeType: "image/png" | "image/jpeg" | "image/webp"; base64Data: string } | null {
+  const match = /^data:(image\/(?:png|jpeg|webp));base64,([A-Za-z0-9+/=]+)$/.exec(image);
+  if (!match) return null;
+  return {
+    mimeType: match[1] as "image/png" | "image/jpeg" | "image/webp",
+    base64Data: match[2]!,
+  };
+}
+
+function normalizeCaptchaCode(raw: string): string {
+  return raw.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+}
+
+async function runModelOcr(
+  ai: GoogleGenAI,
+  model: string,
+  mimeType: "image/png" | "image/jpeg" | "image/webp",
+  base64Data: string,
+): Promise<string> {
+  const call = ai.interactions.create({
+    model,
+    input: [
+      {
+        type: "image",
+        mime_type: mimeType,
+        data: base64Data,
+      },
+      {
+        type: "text",
+        text: CAPTCHA_PROMPT,
+      },
+    ],
+    generation_config: { thinking_level: "minimal" },
+    store: false,
+  });
+
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  try {
+    const interaction = await Promise.race([
+      call,
+      new Promise<never>((_, reject) => {
+        timer = setTimeout(() => reject(new Error(`captcha timeout (${CAPTCHA_TIMEOUT_MS}ms)`)), CAPTCHA_TIMEOUT_MS);
+      }),
+    ]);
+    return normalizeCaptchaCode(interaction.output_text ?? "");
+  } finally {
+    if (timer !== undefined) clearTimeout(timer);
+  }
+}
+
+/** Reads the portal's verification code from a PNG/JPEG/WEBP snapshot of its image using low-latency no-thinking OCR. */
 export const solveCaptcha = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((d: unknown) => z.object({ image: z.string().startsWith("data:image/png;base64,").max(400_000) }).parse(d))
+  .inputValidator((d: unknown) =>
+    z
+      .object({
+        image: z
+          .string()
+          .regex(/^data:image\/(png|jpeg|webp);base64,/, "Imagem de captcha inválida.")
+          .max(400_000),
+      })
+      .parse(d),
+  )
   .handler(async ({ data, context }): Promise<{ ok: boolean; code: string }> => {
     await assertAnyFeature(context.supabase, ["clientes", "playlists", "troca-dns"]);
     const ai = getGeminiClient();
@@ -34,32 +96,23 @@ export const solveCaptcha = createServerFn({ method: "POST" })
       console.error("[solveCaptcha] GEMINI_API_KEY is not configured");
       return { ok: false, code: "" };
     }
-    const base64Data = data.image.slice("data:image/png;base64,".length);
-    const model = process.env.GEMINI_CAPTCHA_MODEL?.trim() || DEFAULT_CAPTCHA_MODEL;
-    let text = "";
-    try {
-      const interaction = await ai.interactions.create({
-        model,
-        input: [
-          {
-            type: "image",
-            mime_type: "image/png",
-            data: base64Data,
-          },
-          {
-            type: "text",
-            text: "This image is a captcha with distorted characters (letters and/or digits), usually 2 to 6. Ignore noise lines. Reply with only the characters, no spaces or other text.",
-          },
-        ],
-        generation_config: { thinking_level: "low" },
-        store: false,
-      });
-      text = interaction.output_text ?? "";
-    } catch (e) {
-      console.error("[solveCaptcha] gemini error", e instanceof Error ? e.message : String(e));
-      return { ok: false, code: "" };
+    const parsed = parseImageDataUri(data.image);
+    if (!parsed) return { ok: false, code: "" };
+
+    const primaryModel = process.env.GEMINI_CAPTCHA_MODEL?.trim() || FAST_CAPTCHA_MODEL;
+    const models = primaryModel === FALLBACK_CAPTCHA_MODEL ? [primaryModel] : [primaryModel, FALLBACK_CAPTCHA_MODEL];
+
+    for (const model of models) {
+      try {
+        const code = await runModelOcr(ai, model, parsed.mimeType, parsed.base64Data);
+        if (code.length >= 2 && code.length <= 8) {
+          return { ok: true, code };
+        }
+        console.warn("[solveCaptcha] unusable answer length", { model, length: code.length });
+      } catch (e) {
+        console.error("[solveCaptcha] gemini error", { model, error: e instanceof Error ? e.message : String(e) });
+      }
     }
-    const code = text.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-    if (code.length < 2 || code.length > 8) console.warn("[solveCaptcha] unusable answer length", code.length);
-    return { ok: code.length >= 2 && code.length <= 8, code };
+
+    return { ok: false, code: "" };
   });

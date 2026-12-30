@@ -7,9 +7,11 @@ import {
   CheckCircle2,
   CreditCard,
   Loader2,
+  MessageSquare,
   Pencil,
   RefreshCw,
   Search,
+  Send,
   ShieldAlert,
   ShieldCheck,
   Sparkles,
@@ -57,6 +59,8 @@ import {
   setAppGlobalRenewals,
   updateClientSubscription,
 } from "@/lib/subscriptions-admin.functions";
+import { sendSubscriberWhatsAppTemplate } from "@/lib/whatsapp-billing.functions";
+import { TEMPLATE_KEYS, TEMPLATE_META, type TemplateKey } from "@/lib/whatsapp-billing";
 import { Stat } from "./ResellerUI";
 
 type SubscriberRow = Awaited<ReturnType<typeof listLocalSubscriptions>>["rows"][number];
@@ -97,6 +101,7 @@ export function OwnerSubscriptionsPanel() {
   const saveSub = useServerFn(updateClientSubscription);
   const extendSub = useServerFn(extendClientSubscription);
   const saveGlobal = useServerFn(setAppGlobalRenewals);
+  const sendWaTemplate = useServerFn(sendSubscriberWhatsAppTemplate);
   const cache = useQueryClient();
 
   const q = useQuery({
@@ -109,8 +114,9 @@ export function OwnerSubscriptionsPanel() {
   const [planFilter, setPlanFilter] = useState<string>("all");
   const [busy, setBusy] = useState(false);
 
-  // Dialog states (never window.alert / window.confirm)
+  // Dialog states
   const [globalConfirm, setGlobalConfirm] = useState<boolean | null>(null);
+  const [waDialog, setWaDialog] = useState<{ row: SubscriberRow; templateKey: TemplateKey } | null>(null);
   const [editing, setEditing] = useState<{
     row: SubscriberRow;
     planId: PlanId;
@@ -355,6 +361,15 @@ export function OwnerSubscriptionsPanel() {
                   </td>
                   <td data-label="Ações" className="py-3">
                     <div className="flex flex-wrap justify-end gap-1.5">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        disabled={busy || !row.phone}
+                        title={row.phone ? "Enviar cobrança/lembrete pelo WhatsApp" : "Cliente sem WhatsApp cadastrado"}
+                        onClick={() => setWaDialog({ row, templateKey: row.status === "expired" ? "expired" : "before" })}
+                      >
+                        <MessageSquare className="h-3.5 w-3.5 text-success" />
+                      </Button>
                       <Button
                         size="sm"
                         variant="outline"
@@ -734,6 +749,78 @@ export function OwnerSubscriptionsPanel() {
               }}
             >
               Salvar alterações
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Dialog: Envio manual de modelo WhatsApp */}
+      <Dialog open={waDialog !== null} onOpenChange={(o) => { if (!o) setWaDialog(null); }}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle>Enviar cobrança / lembrete via WhatsApp</DialogTitle>
+            <DialogDescription className="break-words">
+              {waDialog?.row.email} · {waDialog?.row.phone ?? "Sem telefone"}
+            </DialogDescription>
+          </DialogHeader>
+          {waDialog && (
+            <div className="space-y-2.5">
+              <p className="text-xs font-medium text-muted-foreground">
+                Escolha qual modelo enviar agora (será registrado no histórico como envio manual):
+              </p>
+              <div className="grid gap-2">
+                {TEMPLATE_KEYS.map((key) => {
+                  const meta = TEMPLATE_META[key];
+                  const selected = waDialog.templateKey === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setWaDialog({ ...waDialog, templateKey: key })}
+                      className={`flex items-start gap-2.5 rounded-lg border p-3 text-left transition ${
+                        selected ? "border-primary bg-primary/10" : "hover:bg-muted/50"
+                      }`}
+                    >
+                      <span className="text-lg leading-none" aria-hidden>{meta.emoji}</span>
+                      <div>
+                        <p className="text-sm font-semibold">{meta.label}</p>
+                        <p className="text-xs text-muted-foreground">{meta.description}</p>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setWaDialog(null)} disabled={busy}>
+              Cancelar
+            </Button>
+            <Button
+              disabled={busy || !waDialog}
+              onClick={async () => {
+                if (!waDialog) return;
+                setBusy(true);
+                try {
+                  const res = await sendWaTemplate({
+                    data: { userId: waDialog.row.userId, templateKey: waDialog.templateKey },
+                  });
+                  await cache.invalidateQueries({ queryKey: ["owner-whatsapp-billing"] });
+                  if (res.ok) {
+                    toast.success(`Mensagem '${TEMPLATE_META[waDialog.templateKey].shortLabel}' enviada!`);
+                    setWaDialog(null);
+                  } else {
+                    toast.error(res.error ?? "Falha ao enviar mensagem pelo WhatsApp.");
+                  }
+                } catch (err) {
+                  toast.error(err instanceof Error ? err.message : "Não foi possível enviar.");
+                } finally {
+                  setBusy(false);
+                }
+              }}
+            >
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              Enviar agora
             </Button>
           </DialogFooter>
         </DialogContent>

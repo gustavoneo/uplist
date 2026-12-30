@@ -14,12 +14,16 @@ export async function deviceCall(c: Client, extra: Omit<PortalInput, "appId" | "
   } catch (e) { return { ok: false as const, error: friendlyPortalError(e) }; }
 }
 
-/** Logs into the device's official portal, reading IBO/Bob verification codes automatically. */
-export async function autoLogin(c: Client, tries = 5): Promise<string> {
+async function autoLoginSession(
+  c: Client,
+  options: { tries?: number; includeList?: boolean } = {},
+): Promise<{ token: string; playlists?: RemotePlaylist[] }> {
+  const tries = options.tries ?? 5;
+  const includeList = options.includeList ? { includeList: true as const } : {};
   if (!needsCaptcha(c.appId)) {
-    const r = await deviceCall(c, { action: "login", key: c.key });
+    const r = await deviceCall(c, { action: "login", key: c.key, ...includeList });
     if (!r.ok || !r.token) throw new Error(r.ok ? "Portal não liberou o acesso" : r.error);
-    return r.token;
+    return { token: r.token, ...(Array.isArray(r.playlists) ? { playlists: r.playlists } : {}) };
   }
   let last = "";
   for (let i = 0; i < tries; i++) {
@@ -27,12 +31,18 @@ export async function autoLogin(c: Client, tries = 5): Promise<string> {
     if (!cap.ok || !cap.svg) throw new Error(cap.ok ? "O portal não devolveu a verificação." : cap.error);
     const solved = await solveCaptcha({ data: { image: await captchaPng(cap.svg) } }).catch(() => ({ ok: false, code: "" }));
     if (!solved.ok) { last = "Não consegui ler o código"; continue; }
-    const r = await deviceCall(c, { action: "login", key: c.key, captcha: solved.code, captchaToken: cap.captchaToken ?? "", cookie: cap.cookie ?? "" });
-    if (r.ok && r.token) return r.token;
+    const r = await deviceCall(c, { action: "login", key: c.key, captcha: solved.code, captchaToken: cap.captchaToken ?? "", cookie: cap.cookie ?? "", ...includeList });
+    if (r.ok && r.token) return { token: r.token, ...(Array.isArray(r.playlists) ? { playlists: r.playlists } : {}) };
     last = r.ok ? "" : r.error;
     if (/device key|mac/i.test(last) && !/verifica|captcha|c[oó]digo/i.test(last)) break;
   }
   throw new Error(last || "Não foi possível entrar no portal");
+}
+
+/** Logs into the device's official portal, reading IBO/Bob verification codes automatically. */
+export async function autoLogin(c: Client, tries = 5): Promise<string> {
+  const session = await autoLoginSession(c, { tries });
+  return session.token;
 }
 
 /** Sends a new playlist to a device and returns the device's updated playlists. */
@@ -65,14 +75,17 @@ export async function replaceMigratedPlaylistTo(c: Client, p: Playlist, oldUrl: 
   };
   const driver = getDriver(c.appId);
   if (!driver) throw new Error("Envio indisponível para este aplicativo.");
-  const token = await autoLogin(c);
+  const session = await autoLoginSession(c, { includeList: !driver.uploadPage });
+  const token = session.token;
   const local = [...c.playlists.filter((item) => !belongs(item)), { ...p, id: localSource[0]?.id ?? crypto.randomUUID() }];
   if (driver.uploadPage || isUploadSession(token)) {
     const saved = await deviceCall(c, { action: "save", token, playlist: { name: p.name, url: p.url, ...(p.pin ? { pin: p.pin } : {}) } });
     if (!saved.ok) throw new Error(saved.error);
     return { playlists: local, warning: "Nova lista enviada. Este app não permite apagar a antiga remotamente; remova-a na TV." };
   }
-  const before = await deviceCall(c, { action: "list", token });
+  const before = Array.isArray(session.playlists)
+    ? { ok: true as const, playlists: session.playlists }
+    : await deviceCall(c, { action: "list", token });
   if (!before.ok || !before.playlists) throw new Error(before.ok ? "Não foi possível ler as listas antigas; nenhum envio realizado." : before.error);
   const map = (items: RemotePlaylist[]): Playlist[] => mergeRemotePlaylists([...c.playlists, p], items);
   const existingNew = before.playlists.find((item) => item.url === p.url && item.name === p.name);
@@ -106,8 +119,9 @@ export async function replaceMigratedPlaylistTo(c: Client, p: Playlist, oldUrl: 
 export async function readPlaylistsFrom(c: Client): Promise<Playlist[] | null> {
   const driver = getDriver(c.appId);
   if (!driver || driver.uploadPage) return null;
-  const token = await autoLogin(c);
-  const l = await deviceCall(c, { action: "list", token });
+  const session = await autoLoginSession(c, { includeList: true });
+  if (Array.isArray(session.playlists)) return mergeRemotePlaylists(c.playlists, session.playlists);
+  const l = await deviceCall(c, { action: "list", token: session.token });
   if (!l.ok) throw new Error(l.error);
   return mergeRemotePlaylists(c.playlists, l.playlists ?? []);
 }
@@ -120,9 +134,12 @@ export async function wipeDevicePlaylists(c: Client): Promise<{ playlists: Playl
     const playlists = c.playlists.filter(keepLocal);
     return { playlists, removed: c.playlists.length - playlists.length, kept: playlists.length, failed: 0, manual: !!driver };
   }
-  const token = await autoLogin(c);
+  const session = await autoLoginSession(c, { includeList: true });
+  const token = session.token;
   if (isUploadSession(token)) return { playlists: c.playlists.filter(keepLocal), removed: 0, kept: 0, failed: 0, manual: true };
-  const before = await deviceCall(c, { action: "list", token });
+  const before = Array.isArray(session.playlists)
+    ? { ok: true as const, playlists: session.playlists }
+    : await deviceCall(c, { action: "list", token });
   if (!before.ok || !before.playlists) throw new Error(before.ok ? "Não foi possível ler as listas" : before.error);
   let removed = 0, kept = 0, failed = 0;
   for (const item of before.playlists) {

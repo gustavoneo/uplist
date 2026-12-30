@@ -30,6 +30,7 @@ const input = z.object({
   }).optional(),
   playlistId: z.string().max(100).optional(),
   pin: z.string().max(10).optional(),
+  includeList: z.boolean().optional(),
 }).superRefine((data, ctx) => {
   if (!isValidDeviceIdentifier(data.appId, data.mac)) ctx.addIssue({ code: "custom", path: ["mac"], message: "MAC ou UUID inválido para este aplicativo." });
 });
@@ -140,8 +141,8 @@ async function bob(d: PortalDriver, data: Input, mac: string) {
       ...(isCookie ? { Cookie: t } : { Authorization: `Bearer ${t}`, "x-device-token": t, Cookie: `token=${t}` }),
     };
   };
-  const deviceId = async () => {
-    const r = await call(`${h}/frontend/device`, { headers: auth(data.token), manual: true });
+  const deviceId = async (tokenOverride?: string) => {
+    const r = await call(`${h}/frontend/device`, { headers: auth(tokenOverride ?? data.token), manual: true });
     const b = r.body as { device?: { _id?: unknown; mac_address?: unknown } } | null;
     if (failed(r) || !b?.device || typeof b.device._id !== "string" || !b.device._id
       || typeof b.device.mac_address !== "string" || b.device.mac_address.toLowerCase() !== mac.toLowerCase()) {
@@ -177,7 +178,28 @@ async function bob(d: PortalDriver, data: Input, mac: string) {
       if (!accepted) return fail(r, "O portal não devolveu o acesso");
       const token = bearer ?? sessionCookie;
       if (!token) return fail(r, "O portal não devolveu o acesso");
-      return { ok: true as const, token, cookie: sessionCookie, expires: extractExpiry(r.body) };
+      let expires = extractExpiry(r.body);
+      if (data.includeList) {
+        try {
+          let id: string | undefined;
+          if (d.deviceBound) {
+            const loginDev = (b && typeof b["device"] === "object" && b["device"] ? b["device"] : null) as { _id?: unknown; mac_address?: unknown } | null;
+            if (typeof loginDev?._id === "string" && loginDev._id && typeof loginDev.mac_address === "string" && loginDev.mac_address.toLowerCase() === mac.toLowerCase()) {
+              id = loginDev._id;
+            } else {
+              id = await deviceId(token);
+            }
+          }
+          const lr = await call(`${h}/frontend/device/playlists`, { headers: auth(token), ...(id ? { method: "POST", json: { device_id: id } } : {}) });
+          if (!failed(lr)) {
+            expires = extractExpiry(lr.body) ?? expires;
+            return { ok: true as const, token, cookie: sessionCookie, expires, playlists: extractPlaylists(lr.body) };
+          }
+        } catch {
+          // Keep successful login; caller can fall back to an explicit list action.
+        }
+      }
+      return { ok: true as const, token, cookie: sessionCookie, expires };
     }
     case "list": {
       const id = d.deviceBound ? await deviceId() : undefined;
@@ -238,7 +260,7 @@ async function abe(d: PortalDriver, data: Input, mac: string) {
       const token = r.cookies.join("; ");
       const l = await readList(token).then((x) => x, () => null);
       if ((d.generalPlaylist || d.confirmPlaylistSession) && !l) return { ok: false as const, error: "O portal não confirmou a conexão. Conecte novamente." };
-      return { ok: true as const, token, cookie: token, expires: l?.expires ?? null };
+      return { ok: true as const, token, cookie: token, expires: l?.expires ?? null, ...(data.includeList && l ? { playlists: l.playlists } : {}) };
     }
     case "list": {
       const l = await readList();
@@ -368,8 +390,8 @@ async function quick(d: PortalDriver, data: Input, mac: string) {
   };
   switch (data.action) {
     case "login": {
-      const v = await call(`${h}/api/validate_mac?mac=${encodeURIComponent(mac)}`, { manual: true }).catch(() => null);
       if (d.uploadPage) {
+        const v = await call(`${h}/api/validate_mac?mac=${encodeURIComponent(mac)}`, { manual: true }).catch(() => null);
         // Lists only reach the TV through the portal's "Upload Playlist" page (MAC + Device Key per list), so always use it.
         const vb = (v?.body ?? null) as { error?: unknown; message?: unknown } | null;
         const info = vb && typeof vb.message === "object" && vb.message ? vb.message as Record<string, unknown> : null;
@@ -379,7 +401,10 @@ async function quick(d: PortalDriver, data: Input, mac: string) {
         const expires = info["payed"] ? "Licença paga" : info["free_trial"] != null ? `Teste: ${String(info["free_trial"])} dia(s)` : null;
         return { ok: true as const, token: `${UPLOAD_SESSION}${d.macOnly ? "mac" : (data.key ?? "").trim()}`, cookie: "", expires };
       }
-      const r = await call(`${h}/api/login_by_mac`, { method: "POST", json: { mac, key: (data.key ?? "").trim() } });
+      const [v, r] = await Promise.all([
+        call(`${h}/api/validate_mac?mac=${encodeURIComponent(mac)}`, { manual: true }).catch(() => null),
+        call(`${h}/api/login_by_mac`, { method: "POST", json: { mac, key: (data.key ?? "").trim() } }),
+      ]);
       if (failed(r)) return fail(r, "MAC ou Device Key inválidos");
       // FunPlay/QuickPlayer return the JWT as the "message" string.
       const m = (r.body as { message?: unknown } | null)?.message;
@@ -438,18 +463,40 @@ export const portalAction = createServerFn({ method: "POST" })
     if ((data.action === "save") && !data.playlist) return { ok: false, error: "Dados da playlist ausentes." };
     if (["list", "save", "delete"].includes(data.action) && !data.token) return { ok: false, error: "Sessão expirada. Conecte novamente." };
     const mac = macFor(driver, data.mac);
+    const dispatch = async (payload: Input): Promise<PortalResult> => {
+      if (driver.family === "flix-pro") return await flixProPortal(payload, mac, call);
+      if (driver.family === "vu") return await vuPlayerPortal(payload, mac, call);
+      if (driver.family === "ative") return await iboSmartersPortal(payload, mac, call);
+      if (driver.family === "ib-pro") return await ibPlayerPortal(payload, mac, call);
+      if (driver.family === "automation") return await automationPortal(driver.host, payload, mac, process.env["AUTOMATION_SECRET"]);
+      if (driver.family === "epic") return await epicPortal(driver.host, payload, mac, call);
+      if (driver.family === "mkas") return await mkas(driver, payload, mac);
+      if (driver.family === "bob") return await bob(driver, payload, mac);
+      if (driver.family === "king") return await king(driver, payload, mac);
+      if (driver.family === "abe") return await abe(driver, payload, mac);
+      return await quick(driver, payload, mac);
+    };
     try {
-      if (driver.family === "flix-pro") return await flixProPortal(data, mac, call);
-      if (driver.family === "vu") return await vuPlayerPortal(data, mac, call);
-      if (driver.family === "ative") return await iboSmartersPortal(data, mac, call);
-      if (driver.family === "ib-pro") return await ibPlayerPortal(data, mac, call);
-      if (driver.family === "automation") return await automationPortal(driver.host, data, mac, process.env["AUTOMATION_SECRET"]);
-      if (driver.family === "epic") return await epicPortal(driver.host, data, mac, call);
-      if (driver.family === "mkas") return await mkas(driver, data, mac);
-      if (driver.family === "bob") return await bob(driver, data, mac);
-      if (driver.family === "king") return await king(driver, data, mac);
-      if (driver.family === "abe") return await abe(driver, data, mac);
-      return await quick(driver, data, mac);
+      const result = await dispatch(data);
+      if (
+        data.action === "login" &&
+        data.includeList &&
+        result.ok &&
+        result.token &&
+        !Array.isArray(result.playlists) &&
+        !isUploadSession(result.token) &&
+        !driver.uploadPage
+      ) {
+        const listed = await dispatch({ ...data, action: "list", token: result.token }).catch(() => null);
+        if (listed?.ok && Array.isArray(listed.playlists)) {
+          return {
+            ...result,
+            playlists: listed.playlists,
+            expires: listed.expires ?? result.expires ?? null,
+          };
+        }
+      }
+      return result;
     } catch (e) {
       return { ok: false, error: (e as Error).message };
     }

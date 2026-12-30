@@ -24,7 +24,7 @@ export const readOwnerSettingsStatus = createServerFn({ method: "GET" }).middlew
     mercadoPagoWebhook: !!process.env["MERCADO_PAGO_WEBHOOK_SECRET"],
     fastdepixKey: !!process.env["FASTDEPIX_API_KEY"],
     fastdepixWebhookSecret: !!process.env["FASTDEPIX_WEBHOOK_SECRET"],
-    evolutionKey: !!process.env["EVOLUTION_API_KEY"],
+    evolutionKey: !!(process.env["EVOLUTION_GLOBAL_KEY"] || process.env["EVOLUTION_API_KEY"]),
     evolutionInstance: process.env["EVOLUTION_INSTANCE"] || "Forgent",
     ntfy: !!process.env["NTFY_TOPIC"],
     gerencia: { hint: row.data?.token_hint ?? null, updatedAt: row.data?.updated_at ?? null, fallback: !!process.env["GERENCIA_CLIENTES_TOKEN"] },
