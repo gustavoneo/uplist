@@ -5,7 +5,10 @@ const m = vi.hoisted(() => ({ navigate: vi.fn(), license: {} as Record<string, u
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { auth: { getUser: m.getUser, signOut: vi.fn() } } }));
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: object) => ({ ...options, useRouteContext: () => ({ user: { id: "master" } }) }), useLocation: () => m.path, Navigate: ({ to, replace }: { to: string; replace: boolean }) => { m.navigate({ to, replace }); return null; }, Outlet: () => <div>Management content</div>, Link: ({ children }: { children: ReactNode }) => <span>{children}</span> }));
 vi.mock("@tanstack/react-query", () => ({ useQuery: ({ queryKey }: { queryKey: string[] }) => ({ data: queryKey[0] === "license" ? m.license : { master: { id: "master" } }, isLoading: false, isPending: false, isError: false }) }));
-vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-start", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@tanstack/react-start")>();
+  return { ...actual, useServerFn: (fn: unknown) => fn };
+});
 vi.mock("@/components/NameGate", () => ({ NameGate: () => null }));
 vi.mock("@/components/ContactPhoneGate", () => ({ ContactPhoneGate: ({ children }: { children: ReactNode }) => children }));
 vi.mock("@/lib/license.functions", () => ({ checkLicense: vi.fn() }));

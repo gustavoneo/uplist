@@ -1,10 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { requestCreditsInput } from "./reseller";
 import { MP_NOTIFICATION_URL, pixOrderInput, type PixCheckout } from "./mercado-pago";
 import { mpRequest, recordMpPayment } from "./mercado-pago.server";
 
-type Context = { supabase: any; userId: string };
+type Context = { supabase: SupabaseClient; userId: string };
 async function ownOrder(ctx: Context, id: string) {
   const master = await ctx.supabase.from("reseller_masters").select("id,status").eq("user_id", ctx.userId).single();
   if (master.error || !master.data) throw new Error("Acesso exclusivo de Masters.");
@@ -13,7 +14,8 @@ async function ownOrder(ctx: Context, id: string) {
   return { order: result.data, active: master.data.status === "active" };
 }
 async function checkout(ctx: Context, id: string, create: boolean): Promise<PixCheckout> {
-  let { order, active } = await ownOrder(ctx, id);
+  const { order: initialOrder, active } = await ownOrder(ctx, id);
+  let order = initialOrder;
   if (order.status !== "paid" && order.external_id) {
     await recordMpPayment(await mpRequest(`/${order.external_id}`));
     order = (await ownOrder(ctx, id)).order;

@@ -1,5 +1,6 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertMaster } from "./admin";
 import { ACTIVATION_STORE_KEY, activationCatalog, activationPreferences } from "./activation-store";
@@ -12,7 +13,7 @@ import { submitGerenciaActivation } from "./activation-supplier.server";
 import { assertAnyFeature } from "./feature-access";
 
 /** Owner acts on their own data; released customers buy through the sole Owner's catalog, supplier and Pix. */
-async function saleContext(context: { userId: string; supabase: any }) {
+async function saleContext(context: { userId: string; supabase: SupabaseClient }) {
   const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
   if (role.data?.role === "owner") return { owner: true, ctx: context };
   await assertAnyFeature(context.supabase, ["loja-apps"]);

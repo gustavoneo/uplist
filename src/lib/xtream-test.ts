@@ -47,13 +47,13 @@ export async function readXtream(data: XtreamCreds, request: typeof fetch, itemL
     return res;
   };
   try {
-    let auth: Record<string, any> | null;
+    let auth: Record<string, unknown> | null;
     try {
       auth = await (await response()).json();
     } catch (error) {
       return { ok: false as const, browserFallback: isXtreamTransportFailure(error), error: ctrl.signal.aborted ? 'Tempo esgotado (30s). Servidor não respondeu.' : error instanceof XtreamHttpError ? `Servidor inacessível (HTTP ${error.status}).` : 'O servidor da lista não respondeu com dados válidos.' };
     }
-    const ui = auth?.['user_info'];
+    const ui = auth?.['user_info'] as { auth?: unknown; status?: unknown } | undefined;
     if (!ui || Number(ui.auth) === 0) return { ok: false as const, browserFallback: false, error: 'Usuário ou senha inválidos.' };
     if (String(ui.status).toLowerCase() === 'expired') return { ok: false as const, browserFallback: false, error: 'Conta expirada.' };
     clearTimeout(timer);

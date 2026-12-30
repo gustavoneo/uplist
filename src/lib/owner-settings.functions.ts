@@ -1,10 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertMaster } from "./admin";
 import { creditPricingInput } from "./reseller";
 
-type Ctx = { supabase: any; userId: string };
+type Ctx = { supabase: SupabaseClient; userId: string };
 async function ownerOnly(ctx: Ctx) {
   const role = await ctx.supabase.from("user_roles").select("role").eq("user_id", ctx.userId).maybeSingle();
   assertMaster(role.data, role.error);

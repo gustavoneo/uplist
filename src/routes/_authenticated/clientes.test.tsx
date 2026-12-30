@@ -7,13 +7,17 @@ import type { ComponentType } from "react";
 const mocks = vi.hoisted(() => ({ read: vi.fn() }));
 vi.mock("@/lib/client-directory.functions", () => ({ readClientDirectory: mocks.read }));
 vi.mock("@/lib/reseller.functions", () => ({ getResellerProfile: vi.fn(async () => ({ master: null, reseller: false })) }));
-vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-start", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@tanstack/react-start")>();
+  return { ...actual, useServerFn: (fn: unknown) => fn };
+});
 vi.mock("@/hooks/use-cloud-store", () => ({ useCloudStore: () => [[], vi.fn(), false, vi.fn()] }));
 vi.mock("@/hooks/use-trial", () => ({ useIsTrial: () => false, usePlan: () => "premium" }));
 vi.mock("@/components/PlanUsage", () => ({ PlanUsage: () => null }));
 vi.mock("@/components/PlaylistDialog", () => ({ PlaylistDialog: () => null }));
 vi.mock("@/lib/device-session", () => ({ sendPlaylistTo: vi.fn(), readPlaylistsFrom: vi.fn() }));
 vi.mock("@/components/TrialLocked", () => ({ TrialLocked: () => null }));
+vi.mock("@/components/PanelSessions", () => ({ usePanelSessions: () => ({ sessions: {}, setSessions: vi.fn() }) }));
 vi.mock("@tanstack/react-router", async (original) => {
   const actual = await original<typeof import("@tanstack/react-router")>();
   return { ...actual, Link: () => null };

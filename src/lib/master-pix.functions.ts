@@ -1,10 +1,11 @@
 import { createServerFn } from "@tanstack/react-start";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { pixOrderInput, mpPaymentSchema, paymentMatches, type PixCheckout } from "./mercado-pago";
 import { clientPixInput, masterPixSettingsInput, masterWhatsappInput, type ClientPixOptions } from "./master-pix";
 import { readPlanBenefits } from "./plan-benefits";
 
-type Ctx = { supabase: any; userId: string };
+type Ctx = { supabase: SupabaseClient; userId: string };
 const BINDING = "mercado-pago-token";
 
 async function ownMasterId(ctx: Ctx) {
@@ -55,7 +56,7 @@ export const saveMasterPixSettings = createServerFn({ method: "POST" }).middlewa
     const cur = await supabaseAdmin.from("reseller_master_pix_settings").select("token_ciphertext").eq("master_id", id).maybeSingle();
     if (!cur.data?.token_ciphertext) throw new Error("Cadastre o Access Token do Mercado Pago para ativar o Pix.");
   }
-  const saved = await supabaseAdmin.from("reseller_master_pix_settings").upsert(row as any, { onConflict: "master_id" });
+  const saved = await supabaseAdmin.from("reseller_master_pix_settings").upsert(row as never, { onConflict: "master_id" });
   if (saved.error) throw new Error("Não foi possível salvar. Confira os valores.");
   return { ok: true };
 });
@@ -80,7 +81,16 @@ async function masterToken(masterId: string) {
   return openSession(r.data.token_ciphertext, masterId, BINDING);
 }
 
-async function record(order: any, raw: unknown) {
+type ClientOrder = {
+  id: string;
+  master_id: string;
+  request_id: string | null;
+  amount_cents: number;
+  external_id: string | null;
+  pix_expires_at: string;
+};
+
+async function record(order: ClientOrder, raw: unknown) {
   const p = mpPaymentSchema.parse(raw);
   if (!paymentMatches(p, order)) throw new Error("Pagamento não corresponde ao pedido.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");

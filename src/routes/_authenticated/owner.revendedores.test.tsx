@@ -4,7 +4,10 @@ import { expect, it, vi } from "vitest";
 import { mkdirSync, writeFileSync } from "node:fs";
 import { useState } from "react";
 vi.mock("@tanstack/react-router", () => ({ createFileRoute: () => (options: object) => ({ ...options, useRouteContext: () => ({ user: { id: "fixture" } }) }), Link: ({ children }: { children: React.ReactNode }) => <span>{children}</span> }));
-vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-start", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@tanstack/react-start")>();
+  return { ...actual, useServerFn: (fn: unknown) => fn };
+});
 const mocks = vi.hoisted(() => ({ adjust: vi.fn(async () => ({ balance: 5 })), price: null as number | null, savePrice: vi.fn(async ({ data }: { data: { masterId: string; unitPriceCents: number | null } }) => { mocks.price = data.unitPriceCents; return { ok: true }; }) }));
 vi.mock("@/lib/reseller.functions", () => ({
   getOwnerResellers: async () => ({

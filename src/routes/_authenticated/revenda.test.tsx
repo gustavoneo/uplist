@@ -14,7 +14,10 @@ vi.mock("@tanstack/react-router", () => ({
     return null;
   },
 }));
-vi.mock("@tanstack/react-start", () => ({ useServerFn: (fn: unknown) => fn }));
+vi.mock("@tanstack/react-start", async (importOriginal) => {
+  const actual = await importOriginal<typeof import("@tanstack/react-start")>();
+  return { ...actual, useServerFn: (fn: unknown) => fn };
+});
 vi.mock("@/lib/mercado-pago.functions", () => ({ createCreditPix: vi.fn(), resumeCreditPix: vi.fn(), checkCreditPix: vi.fn() }));
 vi.mock("@/lib/master-pix.functions", () => ({
   getMasterPixSettings: async () => ({ enabled: false, price_start_cents: null, price_pro_cents: null, price_master_cents: null, token_hint: null, plan_benefits: {} }),
@@ -114,7 +117,7 @@ it("keeps a commercial Master in its management panel", async () => {
   mocks.profile.mockResolvedValue({ master: { id: "m" }, reseller: false });
   mount();
   await screen.findByRole("heading", { name: "UpLIST Revenda" });
-  expect(screen.getByRole("button", { name: "Convidar revendedor" })).toBeEnabled();
+  expect(screen.getAllByRole("button", { name: "Convidar cliente" })[0]).toBeEnabled();
   // Capture isolated populated views for browser layout inspection; not production-account verification.
   mkdirSync("/tmp/browser/master-mobile", { recursive: true });
   for (const label of ["Visão geral", "Clientes", "Convites", "Créditos", "Extrato", "Configurações"]) {

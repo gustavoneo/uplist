@@ -12,13 +12,14 @@ const SAMPLE = [{ q: "10", p: "14,00" }, { q: "25", p: "13,00" }, { q: "50", p: 
 
 export function MasterCreditPriceDialog({ master, onClose, onSave, defaultUnitPriceCents = DEFAULT_CREDIT_UNIT_CENTS }: {
   defaultUnitPriceCents?: number;
-  master: { id: string; email: string | null; customCreditUnitPriceCents: number | null; customCreditTiers: CreditPriceTier[] };
+  master: { id: string; email: string | null; customCreditUnitPriceCents: number | null; customCreditTiers?: CreditPriceTier[] };
   onClose: () => void;
   onSave: (data: { masterId: string; unitPriceCents: number | null; priceTiers?: CreditPriceTier[] | undefined }) => Promise<boolean>;
 }) {
-  const [mode, setMode] = useState<"single" | "table">(master.customCreditTiers.length ? "table" : "single");
-  const [value, setValue] = useState(master.customCreditUnitPriceCents === null || master.customCreditTiers.length ? "" : money(master.customCreditUnitPriceCents));
-  const [rows, setRows] = useState(master.customCreditTiers.length ? master.customCreditTiers.map((t) => ({ q: String(t.minCredits), p: money(t.unitPriceCents) })) : SAMPLE);
+  const tiersList = master.customCreditTiers ?? [];
+  const [mode, setMode] = useState<"single" | "table">(tiersList.length ? "table" : "single");
+  const [value, setValue] = useState(master.customCreditUnitPriceCents === null || tiersList.length ? "" : money(master.customCreditUnitPriceCents));
+  const [rows, setRows] = useState(tiersList.length ? tiersList.map((t) => ({ q: String(t.minCredits), p: money(t.unitPriceCents) })) : SAMPLE);
   const [busy, setBusy] = useState(false);
   const empty = !value.trim();
   const cents = empty ? null : toCents(value);

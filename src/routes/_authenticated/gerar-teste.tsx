@@ -24,6 +24,7 @@ import { SigmaRenewDialog } from "@/components/SigmaRenewDialog";
 import { PanelChoices } from "@/components/PanelChoices";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from "@/components/ui/alert-dialog";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 export const Route = createFileRoute("/_authenticated/gerar-teste")({
@@ -225,7 +226,25 @@ function GenerateTrial() {
     <section className="space-y-4">
       <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-3">
         <h2 className="flex min-w-0 items-center gap-2 font-semibold"><span data-tone="history" className="trial-tone trial-icon grid size-8 shrink-0 place-items-center rounded-lg"><History className="size-4" /></span><span className="truncate">Últimos testes ({Math.min(history.length, 20)})</span></h2>
-        {history.length > 0 && <Button size="sm" variant="outline" onClick={() => { if (window.confirm("Apagar todo o histórico de testes?")) setHistory([]); }}><Trash2 className="size-4" />Limpar todos</Button>}
+        {history.length > 0 && (
+          <AlertDialog>
+            <AlertDialogTrigger asChild>
+              <Button size="sm" variant="outline"><Trash2 className="size-4" />Limpar todos</Button>
+            </AlertDialogTrigger>
+            <AlertDialogContent>
+              <AlertDialogHeader>
+                <AlertDialogTitle>Apagar histórico de testes?</AlertDialogTitle>
+                <AlertDialogDescription>
+                  Esta ação removerá todos os testes salvos no histórico local e não pode ser desfeita.
+                </AlertDialogDescription>
+              </AlertDialogHeader>
+              <AlertDialogFooter>
+                <AlertDialogCancel>Cancelar</AlertDialogCancel>
+                <AlertDialogAction onClick={() => setHistory([])}>Apagar tudo</AlertDialogAction>
+              </AlertDialogFooter>
+            </AlertDialogContent>
+          </AlertDialog>
+        )}
       </div>
       {!history.length ? <div className="flex min-h-56 flex-col items-center justify-center gap-3 text-center"><History className="size-8 text-muted-foreground" /><p className="font-semibold">Nenhum teste no histórico</p></div>
         : <div className="divide-y">

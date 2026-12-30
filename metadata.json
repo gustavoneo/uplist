@@ -1,0 +1,7 @@
+{
+  "name": "UpLIST",
+  "description": "Gestor de playlists e diagnóstico de listas M3U / Xtream Codes.",
+  "capabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
