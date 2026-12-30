@@ -4,6 +4,11 @@ import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 import { assertMaster } from "./admin";
 import { creditPricingInput } from "./reseller";
+import {
+  ACTIVATION_PAYMENT_PROVIDER_KEY,
+  parseStorePaymentProviderPreference,
+  storePaymentProviderPreferenceSchema,
+} from "./activation-sale";
 
 type Ctx = { supabase: SupabaseClient; userId: string };
 async function ownerOnly(ctx: Ctx) {
@@ -17,7 +22,10 @@ export const readOwnerSettingsStatus = createServerFn({ method: "GET" }).middlew
   const pricing = await context.supabase.rpc("reseller_credit_pricing");
   if (pricing.error) throw new Error("Não foi possível carregar a tabela de créditos.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
-  const row = await supabaseAdmin.from("owner_integration_secrets").select("token_hint,updated_at").eq("provider", "gerencia-clientes").maybeSingle();
+  const [row, storeProviderRow] = await Promise.all([
+    supabaseAdmin.from("owner_integration_secrets").select("token_hint,updated_at").eq("provider", "gerencia-clientes").maybeSingle(),
+    supabaseAdmin.from("user_store").select("value").eq("user_id", context.userId).eq("key", ACTIVATION_PAYMENT_PROVIDER_KEY).maybeSingle(),
+  ]);
   const { readNtfyPublicState } = await import("./ntfy.server");
   const ntfyState = await readNtfyPublicState();
   return {
@@ -26,6 +34,7 @@ export const readOwnerSettingsStatus = createServerFn({ method: "GET" }).middlew
     mercadoPagoWebhook: !!process.env["MERCADO_PAGO_WEBHOOK_SECRET"],
     fastdepixKey: !!process.env["FASTDEPIX_API_KEY"],
     fastdepixWebhookSecret: !!process.env["FASTDEPIX_WEBHOOK_SECRET"],
+    storePaymentProvider: parseStorePaymentProviderPreference(storeProviderRow.data?.value),
     evolutionKey: !!(process.env["EVOLUTION_GLOBAL_KEY"] || process.env["EVOLUTION_API_KEY"]),
     evolutionInstance: process.env["EVOLUTION_INSTANCE"] || "Forgent",
     ntfy: ntfyState.enabled,
@@ -33,6 +42,25 @@ export const readOwnerSettingsStatus = createServerFn({ method: "GET" }).middlew
     gerencia: { hint: row.data?.token_hint ?? null, updatedAt: row.data?.updated_at ?? null, fallback: !!process.env["GERENCIA_CLIENTES_TOKEN"] },
   };
 });
+
+export const saveStorePaymentProvider = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => z.object({ provider: storePaymentProviderPreferenceSchema }).strict().parse(input))
+  .handler(async ({ context, data }) => {
+    await ownerOnly(context);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const saved = await supabaseAdmin.from("user_store").upsert(
+      {
+        user_id: context.userId,
+        key: ACTIVATION_PAYMENT_PROVIDER_KEY,
+        value: { provider: data.provider } as never,
+        updated_at: new Date().toISOString(),
+      },
+      { onConflict: "user_id,key" },
+    );
+    if (saved.error) throw new Error("Não foi possível salvar o gateway da loja de apps.");
+    return { ok: true, provider: data.provider };
+  });
 
 export const saveCreditPricing = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).inputValidator((input) => creditPricingInput.parse(input)).handler(async ({ context, data }) => {
   await ownerOnly(context);

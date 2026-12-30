@@ -1,6 +1,17 @@
 import { notifyOwnerSalePaid } from "./owner-notify.server";
 import type { MpPayment } from "./mercado-pago";
-import { salePaymentMatches } from "./activation-sale";
+import {
+  formatFastDePixSaleExternalId,
+  saleFastDePixMatches,
+  salePaymentMatches,
+} from "./activation-sale";
+import {
+  isFastDePixPaidStatus,
+  isFastDePixTerminalFailureStatus,
+  type FastDePixTransaction,
+} from "./fastdepix.server";
+
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export async function recordSalePayment(payment: MpPayment) {
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
@@ -16,6 +27,66 @@ export async function recordSalePayment(payment: MpPayment) {
   if (result.error) throw new Error("Não foi possível confirmar o Pix da venda.");
   if (payment.status === "approved" || found.data.status === "paid") await notifyPendingSale(found.data.id);
   return true;
+}
+
+export async function recordFastDePixSalePayment(
+  order: {
+    id: string;
+    request_id: string;
+    owner_id: string;
+    amount_cents: number;
+    external_id: string | null;
+    status: string;
+  },
+  tx: FastDePixTransaction,
+) {
+  if (!saleFastDePixMatches(tx, order)) {
+    throw new Error("Pagamento FastDePix não corresponde à venda.");
+  }
+  const externalId = formatFastDePixSaleExternalId(tx.id);
+  const approved = isFastDePixPaidStatus(tx.status);
+  const cancelled = isFastDePixTerminalFailureStatus(tx.status);
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const result = await supabaseAdmin.rpc("activation_record_sale_payment", {
+    _order_id: order.id,
+    _payment_id: externalId,
+    _request_id: order.request_id,
+    _owner_id: order.owner_id,
+    _amount_cents: tx.amountCents,
+    _approved: approved,
+    _cancelled: cancelled,
+    _pix_code: tx.qrCodeText ?? "",
+  });
+  if (result.error) throw new Error("Não foi possível confirmar o Pix FastDePix da venda.");
+  if (approved || order.status === "paid") await notifyPendingSale(order.id);
+  return { approved, cancelled, externalId };
+}
+
+export async function findActivationSaleByFastDePix(
+  rawTxId: string | null | undefined,
+  orderParam?: string | null,
+) {
+  const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+  const cleanTx = (rawTxId ?? "").trim();
+  if (cleanTx) {
+    const extId = formatFastDePixSaleExternalId(cleanTx);
+    const byTx = await supabaseAdmin
+      .from("activation_sale_orders")
+      .select("*")
+      .eq("external_id", extId)
+      .maybeSingle();
+    if (!byTx.error && byTx.data) return byTx.data;
+  }
+  const cleanOrder = (orderParam ?? "").trim();
+  if (cleanOrder && UUID_REGEX.test(cleanOrder)) {
+    const byId = await supabaseAdmin
+      .from("activation_sale_orders")
+      .select("*")
+      .eq("id", cleanOrder)
+      .maybeSingle();
+    if (!byId.error && byId.data) return byId.data;
+  }
+  return null;
 }
 
 /**

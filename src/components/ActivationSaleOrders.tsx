@@ -6,7 +6,7 @@ import { toast } from "sonner";
 import { Button } from "./ui/button";
 import { checkActivationSalePix, readActivationSales } from "@/lib/activation-sale.functions";
 import { createGerenciaActivation, readGerenciaOrders } from "@/lib/gerencia-clientes.functions";
-import type { ActivationSale } from "@/lib/activation-sale";
+import { isFastDePixSaleOrder, type ActivationSale } from "@/lib/activation-sale";
 import type { SupplierOrder } from "@/lib/gerencia-clientes";
 import { ActivationPixCode } from "./ActivationPixCode";
 import { SupplierOrderDetails } from "./GerenciaActivationOrders";
@@ -63,6 +63,6 @@ export function ActivationSaleOrders({ userId }: { userId: string }) {
   const suppliers = useQuery({ queryKey: ["gerencia-orders", userId], queryFn: () => readSupplier(), refetchInterval: 30000 });
   return <section className="space-y-4 pt-3"><div><h2 className="text-lg font-bold">Vendas e pagamentos vinculados</h2><p className="text-sm text-muted-foreground">Cada linha reúne o recebimento do cliente e o custo do fornecedor da mesma venda.</p></div>{query.isPending ? <Loader2 className="h-5 w-5 animate-spin" /> : query.isError ? <Button variant="outline" onClick={() => void query.refetch()}>Recarregar vendas</Button> : !query.data.length ? <p className="text-sm text-muted-foreground">Nenhuma venda.</p> : <div className="space-y-6">{query.data.map((sale) => {
     const order = suppliers.data?.find((row) => row.id === sale.supplier_order_id);
-    return <article key={sale.id} className="min-w-0 space-y-2 border-b border-border pb-6 last:border-b-0"><header className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><Link2 className="h-3.5 w-3.5" /><span className="font-semibold">Venda #{sale.id.slice(0, 8)}</span><span>· Cliente e fornecedor vinculados</span></header><ActivationSaleDetails sale={sale} ownerActions {...(order ? { supplierOrder: order } : {})} /></article>;
+    return <article key={sale.id} className="min-w-0 space-y-2 border-b border-border pb-6 last:border-b-0"><header className="flex flex-wrap items-center gap-2 text-xs text-muted-foreground"><Link2 className="h-3.5 w-3.5" /><span className="font-semibold">Venda #{sale.id.slice(0, 8)}</span>{sale.external_id && <span>· {isFastDePixSaleOrder(sale) ? "FastDePix" : "Mercado Pago"}</span>}<span>· Cliente e fornecedor vinculados</span></header><ActivationSaleDetails sale={sale} ownerActions {...(order ? { supplierOrder: order } : {})} /></article>;
   })}</div>}</section>;
 }
