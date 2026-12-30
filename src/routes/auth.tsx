@@ -112,8 +112,19 @@ function AuthPage() {
     } finally { submitting.current = false; setBusy(false); }
   };
 
-  const google = async () => {
-    const { error } = await supabase.auth.signInWithOAuth({ provider: "google", options: { redirectTo: referralReturnUrl(window.location.origin, referral || readReferral()) } });
+  const targetOrigin = typeof window !== "undefined" ? window.location.origin : "";
+  const googleOAuthUrl = `https://qrqplbeqorpnjpvgatcn.supabase.co/auth/v1/authorize?provider=google${
+    targetOrigin ? `&redirect_to=${encodeURIComponent(referralReturnUrl(targetOrigin, referral || readReferral()))}` : ""
+  }`;
+
+  const google = async (e?: React.MouseEvent<HTMLAnchorElement>) => {
+    const isIframe = typeof window !== "undefined" && window.self !== window.top;
+    if (isIframe) return;
+    e?.preventDefault();
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: "google",
+      options: { redirectTo: referralReturnUrl(window.location.origin, referral || readReferral()) },
+    });
     if (error) toast.error("Não foi possível entrar com Google.");
   };
 
@@ -139,10 +150,16 @@ function AuthPage() {
         <img src={iconAsset.url || "/uplist-logo.png"} alt="UpLIST" className="mx-auto h-16 w-auto object-contain lg:hidden" />
         <h1 className="mt-4 text-center text-2xl font-extrabold">{mode === "in" ? "Entrar no UpLIST" : "Criar conta"}</h1>
         <p className="mt-1 text-center text-sm text-muted-foreground">{mode === "up" ? "Ganhe 3 dias grátis para testar." : "Bem-vindo de volta."}</p>
-        <button type="button" onClick={google}
-          className="mt-6 flex h-10 w-full items-center justify-center gap-2.5 rounded-lg border border-[#747775] bg-[#FFFFFF] px-3 text-sm font-medium text-[#1F1F1F]">
+        <a
+          href={googleOAuthUrl}
+          role="button"
+          onClick={google}
+          target={typeof window !== "undefined" && window.self !== window.top ? "_top" : undefined}
+          rel="noreferrer"
+          className="mt-6 flex h-10 w-full items-center justify-center gap-2.5 rounded-lg border border-[#747775] bg-[#FFFFFF] px-3 text-sm font-medium text-[#1F1F1F] hover:bg-[#F8F9FA] transition-colors"
+        >
           <GoogleG /> Continuar com Google
-        </button>
+        </a>
         <div className="my-4 flex items-center gap-3 text-xs text-muted-foreground"><span className="h-px flex-1 bg-border" />ou<span className="h-px flex-1 bg-border" /></div>
         <form onSubmit={submit} className="space-y-3">
           {mode === "up" && <Input required minLength={2} maxLength={100} autoComplete="name" aria-label="Nome completo" placeholder="Nome completo" disabled={busy} value={fullName} onChange={(e) => setFullName(e.target.value)} />}
