@@ -147,14 +147,14 @@
   --license-notice-border: #F59E0B;
 }
 .license-warning[data-tone="tomorrow"] {
-  --license-notice-background: #FED7AA;
-  --license-notice-foreground: #7C2D12;
-  --license-notice-border: #FB923C;
+  --license-notice-background: #FEE2E2;
+  --license-notice-foreground: #991B1B;
+  --license-notice-border: #F87171;
 }
 .license-warning[data-tone="due"] {
   --license-notice-background: #FECACA;
   --license-notice-foreground: #7F1D1D;
-  --license-notice-border: #F87171;
+  --license-notice-border: #EF4444;
 }
 
 .subscription-status {

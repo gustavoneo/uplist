@@ -3,9 +3,10 @@ import {
   getFastDePixTransaction,
   isFastDePixPaidStatus,
   isFastDePixTerminalFailureStatus,
-  verifyFastDePixWebhookSignature,
+  verifyFastDePixCallbackRequest,
 } from "@/lib/fastdepix.server";
 import {
+  findLocalPaymentById,
   findLocalPaymentByProviderTxId,
   settleVerifiedSubscriptionPayment,
   updateLocalPaymentOrder,
@@ -16,9 +17,10 @@ export const Route = createFileRoute("/api/public/fastdepix")({
     handlers: {
       POST: async ({ request }) => {
         const rawBody = await request.text();
+        const url = new URL(request.url);
         const sig = request.headers.get("x-webhook-signature");
 
-        if (!verifyFastDePixWebhookSignature(rawBody, sig)) {
+        if (!verifyFastDePixCallbackRequest(url, rawBody, sig)) {
           return Response.json({ ok: false, error: "Assinatura inválida." }, { status: 401 });
         }
 
@@ -33,24 +35,41 @@ export const Route = createFileRoute("/api/public/fastdepix")({
           ? (body["data"] as Record<string, unknown>)
           : body;
         const rawTxId = nested["transaction_id"] ?? nested["id"] ?? body["transaction_id"] ?? body["id"];
+        const orderParam = url.searchParams.get("order")?.trim() ?? "";
 
-        if (rawTxId === undefined || rawTxId === null || String(rawTxId).trim() === "") {
+        let order = rawTxId !== undefined && rawTxId !== null && String(rawTxId).trim() !== ""
+          ? await findLocalPaymentByProviderTxId(String(rawTxId).trim())
+          : null;
+
+        if (!order && orderParam) {
+          order = await findLocalPaymentById(orderParam);
+        }
+
+        if (!order || order.provider !== "fastdepix" || !order.provider_tx_id) {
           return Response.json({ ok: true, ignored: true });
         }
 
-        const txId = String(rawTxId).trim();
-        const order = await findLocalPaymentByProviderTxId(txId);
-        if (!order) {
-          return Response.json({ ok: true, ignored: true });
+        // If the signed URL named a specific order, ensure it matches the resolved order.
+        if (orderParam && order.id !== orderParam) {
+          return Response.json({ ok: false, error: "Ordem divergente." }, { status: 409 });
         }
 
         if (order.settled_at || order.status === "paid") {
           return Response.json({ ok: true, alreadySettled: true });
         }
 
-        // Always re-verify the transaction directly with FastDePix before activating any subscription.
+        // Never trust status or amount from the webhook body: always re-query FastDePix directly.
         try {
-          const live = await getFastDePixTransaction(txId);
+          const live = await getFastDePixTransaction(order.provider_tx_id);
+
+          if (String(live.id) !== String(order.provider_tx_id)) {
+            console.error("FastDePix webhook tx ID mismatch", {
+              orderId: order.id,
+              expected: order.provider_tx_id,
+              received: live.id,
+            });
+            return Response.json({ ok: false, error: "Transação divergente." }, { status: 409 });
+          }
 
           if (isFastDePixPaidStatus(live.status)) {
             if (live.amountCents !== order.amount_cents) {

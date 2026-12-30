@@ -1,11 +1,13 @@
-import { CalendarDays, CreditCard, Receipt } from "lucide-react";
+import { CalendarDays, CreditCard, ExternalLink, QrCode, Receipt } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle } from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
 import { subscriptionDetails, type LicenseState } from "@/lib/license";
 import { isDirectLicense } from "@/lib/commercial-license";
 import { ClientPixRenewal } from "@/components/ClientPixRenewal";
 import { DirectPixRenewal } from "@/components/DirectPixRenewal";
 import { RenewalsNotice } from "./RenewalsAvailability";
 import { formatBrl } from "@/lib/license-plans";
+import { publicSubscriptionPath } from "@/lib/public-billing";
 
 export function MySubscription({
   license,
@@ -19,20 +21,31 @@ export function MySubscription({
   const details = license ? subscriptionDetails(license) : null;
   const days = details?.days;
   const direct = isDirectLicense(license);
+  const publicPath = direct ? publicSubscriptionPath(license?.public_token) : null;
+  const canOpenPublicCheckout =
+    direct &&
+    Boolean(publicPath) &&
+    !details?.lifetime &&
+    license?.renewals_enabled !== false &&
+    license?.status !== "cancelled";
 
   const status = details?.lifetime
     ? "Plano vitalício — não requer renovação"
-    : license?.status === "blocked"
-      ? "Acesso bloqueado pelo administrador"
-      : details?.tone === "expired"
-        ? "Assinatura vencida"
-        : details?.tone === "pending"
-          ? "Pagamento pendente"
-          : days === null || days === undefined
-            ? "Validade indisponível"
-            : days <= 3
-              ? `Vence em ${days} ${days === 1 ? "dia" : "dias"}!`
-              : `Faltam ${days} dias`;
+    : license?.status === "cancelled"
+      ? "Assinatura cancelada"
+      : license?.status === "blocked"
+        ? "Assinatura suspensa"
+        : details?.tone === "expired"
+          ? "Assinatura vencida"
+          : details?.tone === "pending"
+            ? "Pagamento pendente"
+            : days === null || days === undefined
+              ? "Validade indisponível"
+              : days === 0
+                ? "Vence hoje!"
+                : days <= 3
+                  ? `Vence em ${days} ${days === 1 ? "dia" : "dias"}!`
+                  : `Faltam ${days} dias`;
 
   const fmtDate = (iso: string) =>
     new Intl.DateTimeFormat("pt-BR", { timeZone: "America/Sao_Paulo" }).format(new Date(iso));
@@ -42,9 +55,9 @@ export function MySubscription({
       <DialogContent
         aria-describedby={undefined}
         className={
-          direct || license?.model === "commercial_reseller"
+          !canOpenPublicCheckout && (direct || license?.model === "commercial_reseller")
             ? "grid-cols-[minmax(0,1fr)] sm:max-w-4xl sm:rounded-lg"
-            : "sm:rounded-lg"
+            : "sm:max-w-lg sm:rounded-lg"
         }
       >
         <div className="flex min-w-0 items-center gap-3 pr-9">
@@ -79,7 +92,12 @@ export function MySubscription({
             {details?.date && !details.lifetime && (
               <p className="flex items-center gap-2 text-sm text-muted-foreground">
                 <CalendarDays className="h-4 w-4 shrink-0" />
-                Validade: até {fmtDate(details.date)}
+                Vencimento: {fmtDate(details.date)}
+                {typeof days === "number" && days >= 0 && (
+                  <span className="tabular-nums font-semibold text-foreground">
+                    ({days === 0 ? "vence hoje" : days === 1 ? "1 dia restante" : `${days} dias restantes`})
+                  </span>
+                )}
               </p>
             )}
             {direct && license?.last_payment_at && (
@@ -106,7 +124,22 @@ export function MySubscription({
             )}
           </div>
 
-          {direct && !details?.lifetime && license?.status !== "blocked" && (
+          {canOpenPublicCheckout && publicPath && (
+            <div className="space-y-2 border-t pt-4">
+              <Button asChild size="lg" className="w-full font-extrabold">
+                <a href={publicPath}>
+                  <QrCode className="mr-2 h-4 w-4" aria-hidden="true" />
+                  Pagar / Renovar com Pix
+                  <ExternalLink className="ml-2 h-3.5 w-3.5 opacity-80" aria-hidden="true" />
+                </a>
+              </Button>
+              <p className="text-center text-xs text-muted-foreground">
+                Abre sua página segura de renovação via Pix para pagar, trocar de plano ou consultar o histórico.
+              </p>
+            </div>
+          )}
+
+          {direct && !publicPath && !details?.lifetime && license?.status !== "blocked" && license?.status !== "cancelled" && (
             <DirectPixRenewal />
           )}
         </div>

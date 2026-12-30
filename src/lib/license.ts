@@ -20,6 +20,7 @@ export interface LicenseResult {
   amount_cents?: number | null;
   reminder?: string | null;
   renew_url?: string | null;
+  public_token?: string | null;
   days_until_due?: number | null;
 }
 

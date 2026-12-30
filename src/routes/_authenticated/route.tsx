@@ -27,6 +27,7 @@ import { ContactPhoneGate } from "@/components/ContactPhoneGate";
 import { NameGate } from "@/components/NameGate";
 import { metadataName } from "@/lib/profile-name";
 import { RenewalsContext, RenewalsNotice } from "@/components/RenewalsAvailability";
+import { publicSubscriptionPath } from "@/lib/public-billing";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -93,18 +94,29 @@ function Gate() {
   if (lic?.needsPhone) return <div><PhoneVerificationGate key={user.id} verified={!!lic.phoneVerified} provisionMessage={lic.message} onDone={() => q.refetch()} /><div className="fixed bottom-4 inset-x-0 flex justify-center"><Button variant="outline" asChild><Link to="/revenda">Convites e área comercial</Link></Button></div></div>;
 
   if (lic && (!lic.valid || lic.allowed === false)) {
-    const canPayInApp = lic.renewals_enabled !== false && lic.status !== "blocked";
+    const publicPath = publicSubscriptionPath(lic.public_token);
+    const canRenew = lic.renewals_enabled !== false && lic.status !== "cancelled";
+    const lockTitle =
+      lic.status === "cancelled"
+        ? "Assinatura cancelada"
+        : lic.status === "blocked"
+          ? "Acesso suspenso"
+          : "Assinatura vencida";
     return (
       <RenewalsContext.Provider value={lic.renewals_enabled !== false}><RenewalsNotice enabled={lic.renewals_enabled !== false} /><div className="grid min-h-screen place-items-center bg-background p-4">
         <div className="w-full max-w-md rounded-2xl border bg-card p-8 text-center shadow-lg">
           <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-destructive/10 text-destructive"><Lock className="h-6 w-6" /></div>
-          <h1 className="text-2xl font-extrabold">{lic.status === "blocked" ? "Acesso bloqueado" : "Assinatura vencida"}</h1>
+          <h1 className="text-2xl font-extrabold">{lockTitle}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{lic.message || "Sua assinatura não está ativa."}</p>
-          {lic.status !== "blocked" && (
-            <Button disabled={!canPayInApp} className="mt-6 w-full" onClick={() => setSubscriptionOpen(true)}>
-              Pagar assinatura (Pix)
+          {canRenew && publicPath ? (
+            <Button asChild className="mt-6 w-full font-extrabold">
+              <a href={publicPath}>Renovar com Pix</a>
             </Button>
-          )}
+          ) : canRenew ? (
+            <Button className="mt-6 w-full font-extrabold" onClick={() => setSubscriptionOpen(true)}>
+              Renovar com Pix
+            </Button>
+          ) : null}
           <Button variant="outline" className="mt-2 w-full" disabled={q.isFetching} onClick={() => q.refetch()}>{q.isFetching ? "Verificando…" : "Já paguei, verificar"}</Button>
           <Button variant="outline" asChild className="mt-2 w-full"><Link to="/revenda">Convites e área comercial</Link></Button>
           <Button variant="ghost" className="mt-2 w-full" onClick={() => supabase.auth.signOut()}>Sair</Button>

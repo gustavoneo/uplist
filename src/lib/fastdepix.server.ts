@@ -160,27 +160,62 @@ export async function getFastDePixTransaction(providerTxId: string): Promise<Fas
   return parseTransaction(payload);
 }
 
-/** Verifies X-Webhook-Signature (HMAC-SHA256) when FASTDEPIX_WEBHOOK_SECRET is configured. */
+function getCallbackSecret(): string | null {
+  const s = (process.env["FASTDEPIX_CALLBACK_SECRET"] ?? process.env["FASTDEPIX_WEBHOOK_SECRET"])?.trim();
+  return s || null;
+}
+
+function timingSafeHexEqual(provided: string, expected: string): boolean {
+  const a = Buffer.from(provided.trim().toLowerCase(), "utf8");
+  const b = Buffer.from(expected.trim().toLowerCase(), "utf8");
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+/** Verifies X-Webhook-Signature (HMAC-SHA256) when a webhook/callback secret is configured. */
 export function verifyFastDePixWebhookSignature(rawBody: string, signatureHeader: string | null): boolean {
-  const secret = process.env["FASTDEPIX_WEBHOOK_SECRET"]?.trim();
+  const secret = getCallbackSecret();
   if (!secret) return true; // Live API re-verification is still enforced on every webhook event.
   if (!signatureHeader) return false;
 
   const provided = signatureHeader.trim().replace(/^sha256=/i, "");
   const expected = crypto.createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
-
-  const a = Buffer.from(provided, "utf8");
-  const b = Buffer.from(expected, "utf8");
-  return a.length === b.length && crypto.timingSafeEqual(a, b);
+  return timingSafeHexEqual(provided, expected);
 }
 
-export function resolveWebhookNotificationUrl(): string | null {
+/** Verifies either the HMAC-signed callback URL (?order=...&sig=...) OR X-Webhook-Signature header. */
+export function verifyFastDePixCallbackRequest(url: URL, rawBody: string, signatureHeader: string | null): boolean {
+  const secret = getCallbackSecret();
+  if (!secret) return true;
+
+  const orderParam = url.searchParams.get("order")?.trim() ?? "";
+  const urlSig = url.searchParams.get("sig")?.trim() ?? "";
+  if (orderParam && urlSig) {
+    const expectedUrlSig = crypto.createHmac("sha256", secret).update(`order:${orderParam}`, "utf8").digest("hex");
+    if (timingSafeHexEqual(urlSig, expectedUrlSig)) return true;
+  }
+
+  if (signatureHeader) {
+    const provided = signatureHeader.trim().replace(/^sha256=/i, "");
+    const expectedBodySig = crypto.createHmac("sha256", secret).update(rawBody, "utf8").digest("hex");
+    if (timingSafeHexEqual(provided, expectedBodySig)) return true;
+  }
+
+  return false;
+}
+
+export function resolveWebhookNotificationUrl(orderId?: string | null): string | null {
   const raw = (process.env["APP_URL"] ?? process.env["PUBLIC_APP_URL"] ?? "").trim();
   if (!raw) return null;
   try {
     const parsed = new URL(raw);
     if (parsed.protocol !== "https:") return null;
-    return `${parsed.origin}/api/public/fastdepix`;
+    const base = `${parsed.origin}/api/public/fastdepix`;
+    const secret = getCallbackSecret();
+    if (orderId && secret) {
+      const sig = crypto.createHmac("sha256", secret).update(`order:${orderId}`, "utf8").digest("hex");
+      return `${base}?order=${encodeURIComponent(orderId)}&sig=${encodeURIComponent(sig)}`;
+    }
+    return base;
   } catch {
     return null;
   }

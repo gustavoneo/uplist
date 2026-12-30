@@ -26,7 +26,7 @@ import {
   sendEvolutionText,
   sendWhatsAppWithFallback,
 } from "./evolution.server";
-import { adminUpdateClientSubscription, listAllLocalSubscriptions } from "./subscriptions.server";
+import { adminUpdateClientSubscription, ensurePublicTokenForUser, listAllLocalSubscriptions } from "./subscriptions.server";
 import { readRenewalsEnabled } from "./renewals.server";
 import { sendNtfy } from "./ntfy.server";
 
@@ -301,7 +301,8 @@ export async function sendTemplateToSubscriber(input: {
   const template = config.templates[input.templateKey];
   const days = daysUntilDueBrt(target.expiresAt, now) ?? 0;
   const appOrigin = resolveAppBaseUrl();
-  const paymentLink = `${appOrigin}/clientes`;
+  const publicToken = await ensurePublicTokenForUser(target.userId);
+  const paymentLink = `${appOrigin}/assinatura/${encodeURIComponent(publicToken)}`;
 
   const composed = composeBillingMessage({
     templateKey: input.templateKey,

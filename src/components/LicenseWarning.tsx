@@ -12,6 +12,7 @@ import {
   licenseWarning,
   type LicenseState,
 } from "@/lib/license";
+import { publicSubscriptionPath } from "@/lib/public-billing";
 
 const ICONS = { early: AlertTriangle, soon: Hourglass, tomorrow: Bell, due: Siren };
 
@@ -26,6 +27,7 @@ export function LicenseWarning({
 }) {
   const blocked = license.renewals_enabled === false;
   const warning = blocked ? { message: RENEWALS_NOTICE, test: false, tone: "due" as const } : licenseWarning(license);
+  const publicPath = publicSubscriptionPath(license.public_token);
   const ref = useRef<HTMLDivElement>(null);
   const days = license.days_until_due ?? daysLeft(license.expires_at);
   const closable = !blocked && !!warning && warning.tone !== "due" && days !== 0;
@@ -98,12 +100,19 @@ export function LicenseWarning({
           {warning.message}
         </p>
       </div>
-      {!blocked && onPayClick && (
+      {!blocked && publicPath ? (
+        <Button asChild variant="license" className="ml-auto shrink-0">
+          <a href={publicPath}>
+            <Zap aria-hidden="true" className="h-4 w-4" />
+            Renovar agora
+          </a>
+        </Button>
+      ) : !blocked && onPayClick ? (
         <Button type="button" variant="license" className="ml-auto shrink-0" onClick={onPayClick}>
           <Zap aria-hidden="true" className="h-4 w-4" />
-          Pagar agora (Pix)
+          Renovar agora
         </Button>
-      )}
+      ) : null}
       {closable && (
         <Button
           type="button"

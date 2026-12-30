@@ -130,16 +130,17 @@ export const createSubscriptionPix = createServerFn({ method: "POST" })
         ? claims.user_metadata["name"]
         : (profile?.email ?? claims.email ?? "").split("@")[0];
 
+    const orderId = crypto.randomUUID();
     const tx = await createFastDePixCharge({
       amountCents,
       payerName: metaName || null,
       payerPhone: profile?.phone ?? null,
-      notificationUrl: resolveWebhookNotificationUrl(),
+      notificationUrl: resolveWebhookNotificationUrl(orderId),
     });
 
     const expiresAt = tx.expiresAt ?? new Date(Date.now() + 30 * 60 * 1000).toISOString();
     const order = await createLocalPaymentOrder({
-      id: crypto.randomUUID(),
+      id: orderId,
       user_id: context.userId,
       request_id: data.requestId ?? null,
       provider: "fastdepix",
