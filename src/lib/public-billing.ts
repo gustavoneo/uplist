@@ -284,10 +284,22 @@ export function computeBillingVisualStatus(
   };
 }
 
+export const PUBLIC_BILLING_ORIGIN = "https://uplist.site";
+
 export function publicSubscriptionPath(token: string | null | undefined): string | null {
   const clean = token?.trim();
   if (!clean) return null;
   return `/assinatura/${encodeURIComponent(clean)}`;
+}
+
+export function publicSubscriptionUrl(
+  token: string | null | undefined,
+  origin: string = PUBLIC_BILLING_ORIGIN,
+): string | null {
+  const path = publicSubscriptionPath(token);
+  if (!path) return null;
+  const base = origin.trim().replace(/\/+$/, "") || PUBLIC_BILLING_ORIGIN;
+  return `${base}${path}`;
 }
 
 export function formatBrtDate(iso: string | null | undefined): string {

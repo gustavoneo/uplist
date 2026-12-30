@@ -27,6 +27,7 @@ import {
   sendWhatsAppWithFallback,
 } from "./evolution.server";
 import { adminUpdateClientSubscription, ensurePublicTokenForUser, listAllLocalSubscriptions } from "./subscriptions.server";
+import { PUBLIC_BILLING_ORIGIN, publicSubscriptionUrl } from "./public-billing";
 import { readRenewalsEnabled } from "./renewals.server";
 import { sendNtfy } from "./ntfy.server";
 
@@ -236,7 +237,7 @@ export function resolveAppBaseUrl(): string {
       /* fallback below */
     }
   }
-  return "https://uplist.app";
+  return PUBLIC_BILLING_ORIGIN;
 }
 
 /**
@@ -255,10 +256,8 @@ export function resolveTemplateMedia(config: WhatsAppBillingConfig, templateKey:
     if (directPublic) {
       publicThumbnailUrl = directPublic;
     } else if (mediaKey) {
-      const appUrl = isPublicHttpsUrl(process.env["APP_URL"] ?? process.env["PUBLIC_APP_URL"]);
-      if (appUrl) {
-        publicThumbnailUrl = `${appUrl.replace(/\/+$/, "")}/api/public/whatsapp-media?key=${encodeURIComponent(mediaKey)}`;
-      }
+      const appUrl = resolveAppBaseUrl();
+      publicThumbnailUrl = `${appUrl.replace(/\/+$/, "")}/api/public/whatsapp-media?key=${encodeURIComponent(mediaKey)}`;
     }
   }
 
@@ -302,7 +301,7 @@ export async function sendTemplateToSubscriber(input: {
   const days = daysUntilDueBrt(target.expiresAt, now) ?? 0;
   const appOrigin = resolveAppBaseUrl();
   const publicToken = await ensurePublicTokenForUser(target.userId);
-  const paymentLink = `${appOrigin}/assinatura/${encodeURIComponent(publicToken)}`;
+  const paymentLink = publicSubscriptionUrl(publicToken, appOrigin) ?? `${appOrigin}/assinatura/${encodeURIComponent(publicToken)}`;
 
   const composed = composeBillingMessage({
     templateKey: input.templateKey,

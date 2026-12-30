@@ -3,6 +3,7 @@ import {
   calculateRenewalExpiry,
   computeBillingVisualStatus,
   publicSubscriptionPath,
+  publicSubscriptionUrl,
   resolvePublicPlanOptions,
   validatePublicCheckoutSelection,
 } from "./public-billing";
@@ -187,30 +188,36 @@ describe("computeBillingVisualStatus e publicSubscriptionPath", () => {
     expect(suspended.tone).toBe("danger");
   });
 
-  it("monta caminho público seguro apenas quando há token válido", () => {
+  it("monta caminho e URL pública padrão a partir de https://uplist.site", () => {
     expect(publicSubscriptionPath("abc123token")).toBe("/assinatura/abc123token");
+    expect(publicSubscriptionUrl("abc123token")).toBe("https://uplist.site/assinatura/abc123token");
     expect(publicSubscriptionPath("  ")).toBeNull();
     expect(publicSubscriptionPath(null)).toBeNull();
+    expect(publicSubscriptionUrl(null)).toBeNull();
   });
 });
 
 describe("FastDePix webhook HMAC callback verification", () => {
   const origAppUrl = process.env["APP_URL"];
+  const origPublicUrl = process.env["PUBLIC_APP_URL"];
   const origSecret = process.env["FASTDEPIX_CALLBACK_SECRET"];
 
   afterEach(() => {
     if (origAppUrl === undefined) delete process.env["APP_URL"];
     else process.env["APP_URL"] = origAppUrl;
+    if (origPublicUrl === undefined) delete process.env["PUBLIC_APP_URL"];
+    else process.env["PUBLIC_APP_URL"] = origPublicUrl;
     if (origSecret === undefined) delete process.env["FASTDEPIX_CALLBACK_SECRET"];
     else process.env["FASTDEPIX_CALLBACK_SECRET"] = origSecret;
   });
 
-  it("gera URL assinada com HMAC e rejeita assinaturas adulteradas", () => {
-    process.env["APP_URL"] = "https://uplist.example.com";
+  it("usa https://uplist.site por padrão e gera URL assinada com HMAC", () => {
+    delete process.env["APP_URL"];
+    delete process.env["PUBLIC_APP_URL"];
     process.env["FASTDEPIX_CALLBACK_SECRET"] = "test-secret-key-123456";
 
     const signedUrl = resolveWebhookNotificationUrl("order-uuid-999");
-    expect(signedUrl).toContain("https://uplist.example.com/api/public/fastdepix?order=order-uuid-999&sig=");
+    expect(signedUrl).toContain("https://uplist.site/api/public/fastdepix?order=order-uuid-999&sig=");
 
     const parsed = new URL(signedUrl!);
     expect(verifyFastDePixCallbackRequest(parsed, "{}", null)).toBe(true);

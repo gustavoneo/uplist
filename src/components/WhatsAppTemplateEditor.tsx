@@ -140,7 +140,7 @@ export function WhatsAppTemplateEditor({
       valorCents: 5990,
       vencimento: "15/01/2027",
       dias: sampleDays,
-      link: "https://uplist.app/clientes",
+      link: "https://uplist.site/assinatura/exemplo-token",
     },
   });
 

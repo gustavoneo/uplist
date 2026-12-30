@@ -204,7 +204,7 @@ export function verifyFastDePixCallbackRequest(url: URL, rawBody: string, signat
 }
 
 export function resolveWebhookNotificationUrl(orderId?: string | null): string | null {
-  const raw = (process.env["APP_URL"] ?? process.env["PUBLIC_APP_URL"] ?? "").trim();
+  const raw = (process.env["APP_URL"] ?? process.env["PUBLIC_APP_URL"] ?? "https://uplist.site").trim();
   if (!raw) return null;
   try {
     const parsed = new URL(raw);
