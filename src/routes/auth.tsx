@@ -121,7 +121,7 @@ function AuthPage() {
     <div className="relative grid min-h-screen lg:grid-cols-2">
       <aside className="relative hidden items-center justify-center overflow-hidden bg-sidebar-grad lg:flex">
         <div aria-hidden="true" className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,color-mix(in_oklab,var(--primary)_35%,transparent),transparent_60%)]" />
-        <img src={iconAsset.url} alt="UpLIST" className="relative w-3/5 max-w-md drop-shadow-2xl" />
+        <img src={iconAsset.url || "/uplist-logo.png"} alt="UpLIST" className="relative w-3/5 max-w-md object-contain drop-shadow-2xl" />
       </aside>
       <main className="relative grid place-items-center bg-background px-4 pb-4 pt-16 sm:pt-20">
       <Button
@@ -136,7 +136,7 @@ function AuthPage() {
         {dark ? <Sun aria-hidden="true" /> : <Moon aria-hidden="true" />}
       </Button>
       <div className="w-full max-w-sm rounded-2xl border bg-card p-8 shadow-2xl">
-        <img src={iconAsset.url} alt="UpLIST" className="mx-auto h-16 w-auto lg:hidden" />
+        <img src={iconAsset.url || "/uplist-logo.png"} alt="UpLIST" className="mx-auto h-16 w-auto object-contain lg:hidden" />
         <h1 className="mt-4 text-center text-2xl font-extrabold">{mode === "in" ? "Entrar no UpLIST" : "Criar conta"}</h1>
         <p className="mt-1 text-center text-sm text-muted-foreground">{mode === "up" ? "Ganhe 3 dias grátis para testar." : "Bem-vindo de volta."}</p>
         <button type="button" onClick={google}
