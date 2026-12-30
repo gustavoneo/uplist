@@ -1,0 +1,617 @@
+Initializing deployment
+Cloning Repo github.com/gustavoneo/uplist.git to /etc/dokploy/applications/uplist-uplist-ea6vu7/code: ✅
+Cloning into '/etc/dokploy/applications/uplist-uplist-ea6vu7/code'...
+remote: Enumerating objects: 1029, done.
+remote: Counting objects:   0% (1/1029)        
+remote: Counting objects:   1% (11/1029)        
+remote: Counting objects:   2% (21/1029)        
+remote: Counting objects:   3% (31/1029)        
+remote: Counting objects:   4% (42/1029)        
+remote: Counting objects:   5% (52/1029)        
+remote: Counting objects:   6% (62/1029)        
+remote: Counting objects:   7% (73/1029)        
+remote: Counting objects:   8% (83/1029)        
+remote: Counting objects:   9% (93/1029)        
+remote: Counting objects:  10% (103/1029)        
+remote: Counting objects:  11% (114/1029)        
+remote: Counting objects:  12% (124/1029)        
+remote: Counting objects:  13% (134/1029)        
+remote: Counting objects:  14% (145/1029)        
+remote: Counting objects:  15% (155/1029)        
+remote: Counting objects:  16% (165/1029)        
+remote: Counting objects:  17% (175/1029)        
+remote: Counting objects:  18% (186/1029)        
+remote: Counting objects:  19% (196/1029)        
+remote: Counting objects:  20% (206/1029)        
+remote: Counting objects:  21% (217/1029)        
+remote: Counting objects:  22% (227/1029)        
+remote: Counting objects:  23% (237/1029)        
+remote: Counting objects:  24% (247/1029)        
+remote: Counting objects:  25% (258/1029)        
+remote: Counting objects:  26% (268/1029)        
+remote: Counting objects:  27% (278/1029)        
+remote: Counting objects:  28% (289/1029)        
+remote: Counting objects:  29% (299/1029)        
+remote: Counting objects:  30% (309/1029)        
+remote: Counting objects:  31% (319/1029)        
+remote: Counting objects:  32% (330/1029)        
+remote: Counting objects:  33% (340/1029)        
+remote: Counting objects:  34% (350/1029)        
+remote: Counting objects:  35% (361/1029)        
+remote: Counting objects:  36% (371/1029)        
+remote: Counting objects:  37% (381/1029)        
+remote: Counting objects:  38% (392/1029)        
+remote: Counting objects:  39% (402/1029)        
+remote: Counting objects:  40% (412/1029)        
+remote: Counting objects:  41% (422/1029)        
+remote: Counting objects:  42% (433/1029)        
+remote: Counting objects:  43% (443/1029)        
+remote: Counting objects:  44% (453/1029)        
+remote: Counting objects:  45% (464/1029)        
+remote: Counting objects:  46% (474/1029)        
+remote: Counting objects:  47% (484/1029)        
+remote: Counting objects:  48% (494/1029)        
+remote: Counting objects:  49% (505/1029)        
+remote: Counting objects:  50% (515/1029)        
+remote: Counting objects:  51% (525/1029)        
+remote: Counting objects:  52% (536/1029)        
+remote: Counting objects:  53% (546/1029)        
+remote: Counting objects:  54% (556/1029)        
+remote: Counting objects:  55% (566/1029)        
+remote: Counting objects:  56% (577/1029)        
+remote: Counting objects:  57% (587/1029)        
+remote: Counting objects:  58% (597/1029)        
+remote: Counting objects:  59% (608/1029)        
+remote: Counting objects:  60% (618/1029)        
+remote: Counting objects:  61% (628/1029)        
+remote: Counting objects:  62% (638/1029)        
+remote: Counting objects:  63% (649/1029)        
+remote: Counting objects:  64% (659/1029)        
+remote: Counting objects:  65% (669/1029)        
+remote: Counting objects:  66% (680/1029)        
+remote: Counting objects:  67% (690/1029)        
+remote: Counting objects:  68% (700/1029)        
+remote: Counting objects:  69% (711/1029)        
+remote: Counting objects:  70% (721/1029)        
+remote: Counting objects:  71% (731/1029)        
+remote: Counting objects:  72% (741/1029)        
+remote: Counting objects:  73% (752/1029)        
+remote: Counting objects:  74% (762/1029)        
+remote: Counting objects:  75% (772/1029)        
+remote: Counting objects:  76% (783/1029)        
+remote: Counting objects:  77% (793/1029)        
+remote: Counting objects:  78% (803/1029)        
+remote: Counting objects:  79% (813/1029)        
+remote: Counting objects:  80% (824/1029)        
+remote: Counting objects:  81% (834/1029)        
+remote: Counting objects:  82% (844/1029)        
+remote: Counting objects:  83% (855/1029)        
+remote: Counting objects:  84% (865/1029)        
+remote: Counting objects:  85% (875/1029)        
+remote: Counting objects:  86% (885/1029)        
+remote: Counting objects:  87% (896/1029)        
+remote: Counting objects:  88% (906/1029)        
+remote: Counting objects:  89% (916/1029)        
+remote: Counting objects:  90% (927/1029)        
+remote: Counting objects:  91% (937/1029)        
+remote: Counting objects:  92% (947/1029)        
+remote: Counting objects:  93% (957/1029)        
+remote: Counting objects:  94% (968/1029)        
+remote: Counting objects:  95% (978/1029)        
+remote: Counting objects:  96% (988/1029)        
+remote: Counting objects:  97% (999/1029)        
+remote: Counting objects:  98% (1009/1029)        
+remote: Counting objects:  99% (1019/1029)        
+remote: Counting objects: 100% (1029/1029)        
+remote: Counting objects: 100% (1029/1029), done.
+remote: Compressing objects:   0% (1/709)        
+remote: Compressing objects:   1% (8/709)        
+remote: Compressing objects:   2% (15/709)        
+remote: Compressing objects:   3% (22/709)        
+remote: Compressing objects:   4% (29/709)        
+remote: Compressing objects:   5% (36/709)        
+remote: Compressing objects:   6% (43/709)        
+remote: Compressing objects:   7% (50/709)        
+remote: Compressing objects:   8% (57/709)        
+remote: Compressing objects:   9% (64/709)        
+remote: Compressing objects:  10% (71/709)        
+remote: Compressing objects:  11% (78/709)        
+remote: Compressing objects:  12% (86/709)        
+remote: Compressing objects:  13% (93/709)        
+remote: Compressing objects:  14% (100/709)        
+remote: Compressing objects:  15% (107/709)        
+remote: Compressing objects:  16% (114/709)        
+remote: Compressing objects:  17% (121/709)        
+remote: Compressing objects:  18% (128/709)        
+remote: Compressing objects:  19% (135/709)        
+remote: Compressing objects:  20% (142/709)        
+remote: Compressing objects:  21% (149/709)        
+remote: Compressing objects:  22% (156/709)        
+remote: Compressing objects:  23% (164/709)        
+remote: Compressing objects:  24% (171/709)        
+remote: Compressing objects:  25% (178/709)        
+remote: Compressing objects:  26% (185/709)        
+remote: Compressing objects:  27% (192/709)        
+remote: Compressing objects:  28% (199/709)        
+remote: Compressing objects:  29% (206/709)        
+remote: Compressing objects:  30% (213/709)        
+remote: Compressing objects:  31% (220/709)        
+remote: Compressing objects:  32% (227/709)        
+remote: Compressing objects:  33% (234/709)        
+remote: Compressing objects:  34% (242/709)        
+remote: Compressing objects:  35% (249/709)        
+remote: Compressing objects:  36% (256/709)        
+remote: Compressing objects:  37% (263/709)        
+remote: Compressing objects:  38% (270/709)        
+remote: Compressing objects:  39% (277/709)        
+remote: Compressing objects:  40% (284/709)        
+remote: Compressing objects:  41% (291/709)        
+remote: Compressing objects:  42% (298/709)        
+remote: Compressing objects:  43% (305/709)        
+remote: Compressing objects:  44% (312/709)        
+remote: Compressing objects:  45% (320/709)        
+remote: Compressing objects:  46% (327/709)        
+remote: Compressing objects:  47% (334/709)        
+remote: Compressing objects:  48% (341/709)        
+remote: Compressing objects:  49% (348/709)        
+remote: Compressing objects:  50% (355/709)        
+remote: Compressing objects:  51% (362/709)        
+remote: Compressing objects:  52% (369/709)        
+remote: Compressing objects:  53% (376/709)        
+remote: Compressing objects:  54% (383/709)        
+remote: Compressing objects:  55% (390/709)        
+remote: Compressing objects:  56% (398/709)        
+remote: Compressing objects:  57% (405/709)        
+remote: Compressing objects:  58% (412/709)        
+remote: Compressing objects:  59% (419/709)        
+remote: Compressing objects:  60% (426/709)        
+remote: Compressing objects:  61% (433/709)        
+remote: Compressing objects:  62% (440/709)        
+remote: Compressing objects:  63% (447/709)        
+remote: Compressing objects:  64% (454/709)        
+remote: Compressing objects:  65% (461/709)        
+remote: Compressing objects:  66% (468/709)        
+remote: Compressing objects:  67% (476/709)        
+remote: Compressing objects:  68% (483/709)        
+remote: Compressing objects:  69% (490/709)        
+remote: Compressing objects:  70% (497/709)        
+remote: Compressing objects:  71% (504/709)        
+remote: Compressing objects:  72% (511/709)        
+remote: Compressing objects:  73% (518/709)        
+remote: Compressing objects:  74% (525/709)        
+remote: Compressing objects:  75% (532/709)        
+remote: Compressing objects:  76% (539/709)        
+remote: Compressing objects:  77% (546/709)        
+remote: Compressing objects:  78% (554/709)        
+remote: Compressing objects:  79% (561/709)        
+remote: Compressing objects:  80% (568/709)        
+remote: Compressing objects:  81% (575/709)        
+remote: Compressing objects:  82% (582/709)        
+remote: Compressing objects:  83% (589/709)        
+remote: Compressing objects:  84% (596/709)        
+remote: Compressing objects:  85% (603/709)        
+remote: Compressing objects:  86% (610/709)        
+remote: Compressing objects:  87% (617/709)        
+remote: Compressing objects:  88% (624/709)        
+remote: Compressing objects:  89% (632/709)        
+remote: Compressing objects:  90% (639/709)        
+remote: Compressing objects:  91% (646/709)        
+remote: Compressing objects:  92% (653/709)        
+remote: Compressing objects:  93% (660/709)        
+remote: Compressing objects:  94% (667/709)        
+remote: Compressing objects:  95% (674/709)        
+remote: Compressing objects:  96% (681/709)        
+remote: Compressing objects:  97% (688/709)        
+remote: Compressing objects:  98% (695/709)        
+remote: Compressing objects:  99% (702/709)        
+remote: Compressing objects: 100% (709/709)        
+remote: Compressing objects: 100% (709/709), done.
+Receiving objects:   0% (1/1029)
+Receiving objects:   1% (11/1029)
+Receiving objects:   2% (21/1029)
+Receiving objects:   3% (31/1029)
+Receiving objects:   4% (42/1029)
+Receiving objects:   5% (52/1029)
+Receiving objects:   6% (62/1029)
+Receiving objects:   7% (73/1029)
+Receiving objects:   8% (83/1029)
+Receiving objects:   9% (93/1029)
+Receiving objects:  10% (103/1029)
+Receiving objects:  11% (114/1029)
+Receiving objects:  12% (124/1029)
+Receiving objects:  13% (134/1029)
+Receiving objects:  14% (145/1029)
+Receiving objects:  15% (155/1029)
+Receiving objects:  16% (165/1029)
+Receiving objects:  17% (175/1029)
+Receiving objects:  18% (186/1029)
+Receiving objects:  19% (196/1029)
+Receiving objects:  20% (206/1029)
+Receiving objects:  21% (217/1029)
+Receiving objects:  22% (227/1029)
+Receiving objects:  23% (237/1029)
+Receiving objects:  24% (247/1029)
+Receiving objects:  25% (258/1029)
+Receiving objects:  26% (268/1029)
+Receiving objects:  27% (278/1029)
+Receiving objects:  28% (289/1029)
+Receiving objects:  29% (299/1029)
+Receiving objects:  30% (309/1029)
+Receiving objects:  31% (319/1029)
+Receiving objects:  32% (330/1029)
+Receiving objects:  33% (340/1029)
+Receiving objects:  34% (350/1029)
+Receiving objects:  35% (361/1029)
+Receiving objects:  36% (371/1029)
+Receiving objects:  37% (381/1029)
+Receiving objects:  38% (392/1029)
+Receiving objects:  39% (402/1029)
+Receiving objects:  40% (412/1029)
+Receiving objects:  41% (422/1029)
+Receiving objects:  42% (433/1029)
+Receiving objects:  43% (443/1029)
+Receiving objects:  44% (453/1029)
+Receiving objects:  45% (464/1029)
+Receiving objects:  46% (474/1029)
+Receiving objects:  47% (484/1029)
+Receiving objects:  48% (494/1029)
+Receiving objects:  49% (505/1029)
+Receiving objects:  50% (515/1029)
+Receiving objects:  51% (525/1029)
+Receiving objects:  52% (536/1029)
+Receiving objects:  53% (546/1029)
+Receiving objects:  54% (556/1029)
+Receiving objects:  55% (566/1029)
+Receiving objects:  56% (577/1029)
+Receiving objects:  57% (587/1029)
+Receiving objects:  58% (597/1029)
+Receiving objects:  59% (608/1029)
+Receiving objects:  60% (618/1029)
+Receiving objects:  61% (628/1029)
+Receiving objects:  62% (638/1029)
+Receiving objects:  63% (649/1029)
+Receiving objects:  64% (659/1029)
+Receiving objects:  65% (669/1029)
+Receiving objects:  66% (680/1029)
+Receiving objects:  67% (690/1029)
+Receiving objects:  68% (700/1029)
+Receiving objects:  69% (711/1029)
+Receiving objects:  70% (721/1029)
+Receiving objects:  71% (731/1029)
+Receiving objects:  72% (741/1029)
+Receiving objects:  73% (752/1029)
+Receiving objects:  74% (762/1029)
+Receiving objects:  75% (772/1029)
+Receiving objects:  76% (783/1029)
+Receiving objects:  77% (793/1029)
+Receiving objects:  78% (803/1029)
+Receiving objects:  79% (813/1029)
+Receiving objects:  80% (824/1029)
+Receiving objects:  81% (834/1029)
+Receiving objects:  82% (844/1029)
+Receiving objects:  83% (855/1029)
+Receiving objects:  84% (865/1029)
+Receiving objects:  85% (875/1029)
+Receiving objects:  86% (885/1029)
+Receiving objects:  87% (896/1029)
+Receiving objects:  88% (906/1029)
+Receiving objects:  89% (916/1029)
+Receiving objects:  90% (927/1029)
+Receiving objects:  91% (937/1029)
+Receiving objects:  92% (947/1029)
+Receiving objects:  93% (957/1029)
+Receiving objects:  94% (968/1029)
+Receiving objects:  95% (978/1029)
+Receiving objects:  96% (988/1029)
+Receiving objects:  97% (999/1029)
+Receiving objects:  98% (1009/1029)
+remote: Total 1029 (delta 329), reused 729 (delta 309), pack-reused 0 (from 0)
+Receiving objects:  99% (1019/1029)
+Receiving objects: 100% (1029/1029)
+Receiving objects: 100% (1029/1029), 1.24 MiB | 6.94 MiB/s, done.
+Resolving deltas:   0% (0/329)
+Resolving deltas:   1% (4/329)
+Resolving deltas:   2% (7/329)
+Resolving deltas:   3% (10/329)
+Resolving deltas:   4% (14/329)
+Resolving deltas:   5% (17/329)
+Resolving deltas:   6% (20/329)
+Resolving deltas:   7% (24/329)
+Resolving deltas:   8% (27/329)
+Resolving deltas:   9% (30/329)
+Resolving deltas:  10% (33/329)
+Resolving deltas:  11% (37/329)
+Resolving deltas:  12% (40/329)
+Resolving deltas:  13% (43/329)
+Resolving deltas:  14% (47/329)
+Resolving deltas:  15% (50/329)
+Resolving deltas:  16% (53/329)
+Resolving deltas:  17% (56/329)
+Resolving deltas:  18% (60/329)
+Resolving deltas:  19% (63/329)
+Resolving deltas:  20% (66/329)
+Resolving deltas:  21% (70/329)
+Resolving deltas:  22% (73/329)
+Resolving deltas:  23% (76/329)
+Resolving deltas:  24% (79/329)
+Resolving deltas:  25% (83/329)
+Resolving deltas:  26% (86/329)
+Resolving deltas:  27% (89/329)
+Resolving deltas:  28% (93/329)
+Resolving deltas:  29% (96/329)
+Resolving deltas:  30% (99/329)
+Resolving deltas:  31% (102/329)
+Resolving deltas:  32% (106/329)
+Resolving deltas:  33% (109/329)
+Resolving deltas:  34% (112/329)
+Resolving deltas:  35% (116/329)
+Resolving deltas:  36% (119/329)
+Resolving deltas:  37% (122/329)
+Resolving deltas:  38% (126/329)
+Resolving deltas:  39% (129/329)
+Resolving deltas:  40% (132/329)
+Resolving deltas:  41% (135/329)
+Resolving deltas:  42% (139/329)
+Resolving deltas:  43% (142/329)
+Resolving deltas:  44% (145/329)
+Resolving deltas:  45% (149/329)
+Resolving deltas:  46% (152/329)
+Resolving deltas:  47% (155/329)
+Resolving deltas:  48% (158/329)
+Resolving deltas:  49% (162/329)
+Resolving deltas:  50% (165/329)
+Resolving deltas:  51% (168/329)
+Resolving deltas:  52% (172/329)
+Resolving deltas:  53% (175/329)
+Resolving deltas:  54% (178/329)
+Resolving deltas:  55% (181/329)
+Resolving deltas:  56% (185/329)
+Resolving deltas:  57% (188/329)
+Resolving deltas:  58% (191/329)
+Resolving deltas:  59% (195/329)
+Resolving deltas:  60% (198/329)
+Resolving deltas:  61% (201/329)
+Resolving deltas:  62% (204/329)
+Resolving deltas:  63% (208/329)
+Resolving deltas:  64% (211/329)
+Resolving deltas:  65% (214/329)
+Resolving deltas:  66% (218/329)
+Resolving deltas:  67% (221/329)
+Resolving deltas:  68% (224/329)
+Resolving deltas:  69% (228/329)
+Resolving deltas:  70% (231/329)
+Resolving deltas:  71% (234/329)
+Resolving deltas:  72% (237/329)
+Resolving deltas:  73% (241/329)
+Resolving deltas:  74% (244/329)
+Resolving deltas:  75% (247/329)
+Resolving deltas:  76% (251/329)
+Resolving deltas:  77% (254/329)
+Resolving deltas:  78% (257/329)
+Resolving deltas:  79% (260/329)
+Resolving deltas:  80% (264/329)
+Resolving deltas:  81% (267/329)
+Resolving deltas:  82% (270/329)
+Resolving deltas:  83% (274/329)
+Resolving deltas:  84% (277/329)
+Resolving deltas:  85% (280/329)
+Resolving deltas:  86% (283/329)
+Resolving deltas:  87% (287/329)
+Resolving deltas:  88% (290/329)
+Resolving deltas:  89% (294/329)
+Resolving deltas:  90% (297/329)
+Resolving deltas:  91% (300/329)
+Resolving deltas:  92% (303/329)
+Resolving deltas:  93% (306/329)
+Resolving deltas:  94% (310/329)
+Resolving deltas:  95% (313/329)
+Resolving deltas:  96% (316/329)
+Resolving deltas:  97% (320/329)
+Resolving deltas:  98% (323/329)
+Resolving deltas:  99% (326/329)
+Resolving deltas: 100% (329/329)
+Resolving deltas: 100% (329/329), done.
+Starting heroku build...
+Warning: Exporting to docker daemon (building without --publish) and daemon uses containerd storage; performance may be significantly degraded.
+For more information, see https://github.com/buildpacks/pack/issues/2272.
+24: Pulling from heroku/builder
+Digest: sha256:01287f02b80e6b471f28184139442d1fd09713bb08a524fbbe92b764bbfe931e
+Status: Image is up to date for heroku/builder:24
+24: Pulling from heroku/heroku
+Digest: sha256:f524456378714a468a87334abd5364ca7bcc81beb6cd19a5a6ec78728207bcdf
+Status: Image is up to date for heroku/heroku:24
+===> ANALYZING
+Restoring data for SBOM from previous image
+===> DETECTING
+of 3 buildpacks participating
+heroku/nodejs   5.9.5
+heroku/procfile 4.2.5
+===> RESTORING
+Restoring metadata for "heroku/nodejs:available_parallelism" from app image
+Restoring metadata for "heroku/nodejs:dist" from app image
+Restoring metadata for "heroku/nodejs:web_env" from app image
+Restoring data for "heroku/nodejs:dist" from cache
+===> BUILDING
+## Heroku Node.js
+- Checking Node.js version
+- Node.js version not specified, using `26.x`
+- Resolved Node.js version: `26.15.1`
+- Installing Node.js distribution
+- Reusing Node.js 26.15.1 (linux-amd64)
+- Determining npm package information
+- No npm version requested
+- Using bundled npm version `11.21.3`
+- Installing node modules
+- Using npm version `11.21.3`
+- Creating npm cache
+- Configuring npm cache directory
+- Disabling npm audit and fund notices
+- Running `npm ci "--include=dev"`
+npm error code EUSAGE
+npm error
+npm error `npm ci` can only install packages when your package.json and package-lock.json or npm-shrinkwrap.json are in sync. Please update your lock file with `npm install` before continuing.
+npm error
+npm error Missing: @tailwindcss/oxide-android-arm64@4.3.5 from lock file
+npm error Missing: @tailwindcss/oxide-darwin-arm64@4.3.5 from lock file
+npm error Missing: @tailwindcss/oxide-darwin-x64@4.3.5 from lock file
+npm error Missing: @tailwindcss/oxide-freebsd-x64@4.3.5 from lock file
+npm error Missing: @tailwindcss/oxide-linux-arm-gnueabihf@4.3.5 from lock file
+npm error Missing: @tailwindcss/oxide-linux-arm64-gnu@4.3.5 from lock file
+npm error Missing: @tailwindcss/oxide-linux-arm64-musl@4.3.5 from lock file
+npm error Missing: @tailwindcss/oxide-linux-x64-musl@4.3.5 from lock file
+npm error Missing: @tailwindcss/oxide-win32-arm64-msvc@4.3.5 from lock file
+npm error Missing: @tailwindcss/oxide-win32-x64-msvc@4.3.5 from lock file
+npm error Missing: lightningcss-android-arm64@1.33.0 from lock file
+npm error Missing: lightningcss-darwin-arm64@1.33.0 from lock file
+npm error Missing: lightningcss-darwin-x64@1.33.0 from lock file
+npm error Missing: lightningcss-freebsd-x64@1.33.0 from lock file
+npm error Missing: lightningcss-linux-arm-gnueabihf@1.33.0 from lock file
+npm error Missing: lightningcss-linux-arm64-gnu@1.33.0 from lock file
+npm error Missing: lightningcss-linux-arm64-musl@1.33.0 from lock file
+npm error Missing: lightningcss-linux-x64-musl@1.33.0 from lock file
+npm error Missing: lightningcss-win32-arm64-msvc@1.33.0 from lock file
+npm error Missing: lightningcss-win32-x64-msvc@1.33.0 from lock file
+npm error Missing: @oxc-parser/binding-android-arm-eabi@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-android-arm64@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-darwin-arm64@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-darwin-x64@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-freebsd-x64@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-linux-arm-gnueabihf@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-linux-arm-musleabihf@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-linux-arm64-gnu@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-linux-arm64-musl@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-linux-ppc64-gnu@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-linux-riscv64-gnu@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-linux-riscv64-musl@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-linux-s390x-gnu@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-linux-x64-musl@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-openharmony-arm64@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-wasm32-wasi@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-win32-arm64-msvc@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-win32-ia32-msvc@0.120.0 from lock file
+npm error Missing: @oxc-parser/binding-win32-x64-msvc@0.120.0 from lock file
+npm error Missing: @rolldown/binding-android-arm64@1.2.1 from lock file
+npm error Missing: @rolldown/binding-darwin-arm64@1.2.1 from lock file
+npm error Missing: @rolldown/binding-darwin-x64@1.2.1 from lock file
+npm error Missing: @rolldown/binding-freebsd-x64@1.2.1 from lock file
+npm error Missing: @rolldown/binding-linux-arm-gnueabihf@1.2.1 from lock file
+npm error Missing: @rolldown/binding-linux-arm64-gnu@1.2.1 from lock file
+npm error Missing: @rolldown/binding-linux-arm64-musl@1.2.1 from lock file
+npm error Missing: @rolldown/binding-linux-ppc64-gnu@1.2.1 from lock file
+npm error Missing: @rolldown/binding-linux-s390x-gnu@1.2.1 from lock file
+npm error Missing: @rolldown/binding-linux-x64-musl@1.2.1 from lock file
+npm error Missing: @rolldown/binding-openharmony-arm64@1.2.1 from lock file
+npm error Missing: @rolldown/binding-win32-arm64-msvc@1.2.1 from lock file
+npm error Missing: @rolldown/binding-win32-x64-msvc@1.2.1 from lock file
+npm error
+npm error Clean install a project
+npm error
+npm error Usage:
+npm error npm ci
+npm error
+npm error Options:
+npm error [--install-strategy <hoisted|nested|shallow|linked>] [--legacy-bundling]
+npm error [--global-style] [--omit <dev|optional|peer> [--omit <dev|optional|peer> ...]]
+npm error [--include <prod|dev|optional|peer> [--include <prod|dev|optional|peer> ...]]
+npm error [--strict-peer-deps] [--foreground-scripts] [--ignore-scripts]
+npm error [--allow-directory <all|none|root>] [--allow-file <all|none|root>]
+npm error [--allow-git <all|none|root>] [--allow-remote <all|none|root>]
+npm error [--allow-scripts <package-list> [--allow-scripts <package-list> ...]]
+npm error [--strict-allow-scripts] [--dangerously-allow-all-scripts] [--no-audit]
+npm error [--no-bin-links] [--no-fund] [--dry-run]
+npm error [-w|--workspace <workspace-name> [-w|--workspace <workspace-name> ...]]
+npm error [--workspaces] [--include-workspace-root] [--install-links]
+npm error
+npm error   --install-strategy
+npm error     Sets the strategy for installing packages in node_modules.
+npm error
+npm error   --legacy-bundling
+npm error     Instead of hoisting package installs in `node_modules`, install packages
+npm error
+npm error   --global-style
+npm error     Only install direct dependencies in the top level `node_modules`,
+npm error
+npm error   --omit
+npm error     Dependency types to omit from the installation tree on disk.
+npm error
+npm error   --include
+npm error     Option that allows for defining which types of dependencies to install.
+npm error
+npm error   --strict-peer-deps
+npm error     If set to `true`, and `--legacy-peer-deps` is not set, then _any_
+npm error
+npm error   --foreground-scripts
+npm error     Run all build scripts (ie, `preinstall`, `install`, and
+npm error
+npm error   --ignore-scripts
+npm error     If true, npm does not run scripts specified in package.json files.
+npm error
+npm error   --allow-directory
+npm error     Limits the ability for npm to install dependencies from directories.
+npm error
+npm error   --allow-file
+npm error     Limits the ability for npm to install dependencies from tarball files.
+npm error
+npm error   --allow-git
+npm error     Limits the ability for npm to fetch dependencies from git references.
+npm error
+npm error   --allow-remote
+npm error     Limits the ability for npm to fetch dependencies from urls.
+npm error
+npm error   --allow-scripts
+npm error     Comma-separated list of packages whose install-time lifecycle scripts
+npm error
+npm error   --strict-allow-scripts
+npm error     If `true`, turn the install-script policy from a warning into a hard
+npm error
+npm error   --dangerously-allow-all-scripts
+npm error     If `true`, bypass the `allowScripts` policy entirely and run every
+npm error
+npm error   --audit
+npm error     When "true" submit audit reports alongside the current npm command to the
+npm error
+npm error   --bin-links
+npm error     Tells npm to create symlinks (or `.cmd` shims on Windows) for package
+npm error
+npm error   --fund
+npm error     When "true" displays the message at the end of each `npm install`
+npm error
+npm error   --dry-run
+npm error     Indicates that you don't want npm to make any changes and that it should
+npm error
+npm error   -w|--workspace
+npm error     Enable running a command in the context of the configured workspaces of the
+npm error
+npm error   --workspaces
+npm error     Set to true to run the command in the context of **all** configured
+npm error
+npm error   --include-workspace-root
+npm error     Include the workspace root when workspaces are enabled for a command.
+npm error
+npm error   --install-links
+npm error     When set file: protocol dependencies will be packed and installed as
+npm error
+npm error
+npm error aliases: clean-install, ic, install-clean, isntall-clean
+npm error
+npm error Run "npm help ci" for more info
+npm error A complete log of this run can be found in: /layers/heroku_nodejs/npm_cache/_logs/2026-12-30T15_54_48_164Z-debug-0.log
+- Done (2.9s)
+- Debug Info:
+- Command failed `npm ci "--include=dev"`
+exit status: 1
+stdout: <see above>
+stderr: <see above>
+! Failed to install Node modules
+!
+! The Heroku Node.js buildpack uses the command `npm ci "--include=dev"` to install your Node modules. This command failed and the buildpack cannot continue. This error can occur due to an unstable network connection. See the log output above for more information.
+!
+! Suggestions:
+! - Ensure that this command runs locally without error (exit status = 0).
+! - Check the status of the upstream Node module repository service at https://status.npmjs.org/
+!
+! Use the debug information above to troubleshoot and retry your build.
+ERROR: failed to build: exit status 1
+ERROR: failed to build: executing lifecycle: failed with status code: 51
+❌ Heroku build failed
+Error occurred ❌, check the logs for details.
