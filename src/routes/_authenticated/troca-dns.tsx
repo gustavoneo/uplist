@@ -13,9 +13,8 @@ import { getDriver, isAddOnlyApp, isUploadOnlyApp, isUploadSession } from "@/lib
 import { autoLogin, deviceCall } from "@/lib/device-session";
 import { useCloudStore } from "@/hooks/use-cloud-store";
 import { OWN_DNS_KEY, type OwnDns } from "@/lib/own-dns";
-import { usePlan, useLicenseToken, useCommercialAccount } from "@/hooks/use-trial";
+import { usePlan, useCommercialAccount } from "@/hooks/use-trial";
 import { bulkDnsLimit, bulkDnsLimitMsg } from "@/lib/license-plans";
-import { payUrl } from "@/lib/license";
 import { bulkSpacingMs, failedIds } from "@/lib/bulk-pacing";
 import { CommercialSubscriptionButton } from "@/components/CommercialSubscriptionButton";
 import { useRenewalsEnabled } from "@/components/RenewalsAvailability";
@@ -41,7 +40,7 @@ function DnsPage() {
   const renewalsEnabled = useRenewalsEnabled();
   const [clients, setClients] = useCloudStore<Client[]>(CLIENTS_KEY, []);
   const [ownDns] = useCloudStore<OwnDns[]>(OWN_DNS_KEY, []);
-  const plan = usePlan(); const licToken = useLicenseToken();
+  const plan = usePlan();
   const { commercial } = useCommercialAccount();
   const cap = bulkDnsLimit(plan);
   const capped = Number.isFinite(cap);
@@ -164,7 +163,7 @@ function DnsPage() {
         {capped && (
           <p className="mt-2 inline-flex flex-wrap items-center gap-2 rounded-lg border bg-muted px-3 py-1.5 text-xs">
             <span>Plano <b>{plan.label}</b>: troca de até <b>{cap} TVs</b> por vez · {picked.size}/{cap} selecionadas</span>
-            {safetyOnly ? <span className="text-muted-foreground">Lotes seguros contra bloqueio nos portais</span> : commercial ? <CommercialSubscriptionButton compact /> : <RenewalPaymentLink className="font-semibold text-primary underline" href={payUrl(licToken)}>{plan.id === "trial" ? "Assinar" : "Fazer upgrade"}</RenewalPaymentLink>}
+            {safetyOnly ? <span className="text-muted-foreground">Lotes seguros contra bloqueio nos portais</span> : commercial ? <CommercialSubscriptionButton compact /> : <RenewalPaymentLink className="font-semibold text-primary underline">{plan.id === "trial" ? "Assinar" : "Fazer upgrade"}</RenewalPaymentLink>}
           </p>
         )}
       </div>

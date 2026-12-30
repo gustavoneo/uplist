@@ -7,7 +7,7 @@ import { AppShell } from "@/components/AppShell";
 import { Button } from "@/components/ui/button";
 import { checkLicense } from "@/lib/license.functions";
 import { PhoneVerificationGate } from "@/components/PhoneVerificationGate";
-import { daysLeft, payUrl, LICENSE_POLL_MS } from "@/lib/license";
+import { daysLeft, LICENSE_POLL_MS } from "@/lib/license";
 import { LicenseWarning } from "@/components/LicenseWarning";
 import type { Access } from "@/lib/subscription";
 import { TrialContext } from "@/hooks/use-trial";
@@ -27,7 +27,6 @@ import { ContactPhoneGate } from "@/components/ContactPhoneGate";
 import { NameGate } from "@/components/NameGate";
 import { metadataName } from "@/lib/profile-name";
 import { RenewalsContext, RenewalsNotice } from "@/components/RenewalsAvailability";
-import { RenewalPaymentLink } from "@/components/RenewalPaymentLink";
 
 export const Route = createFileRoute("/_authenticated")({
   ssr: false,
@@ -94,17 +93,23 @@ function Gate() {
   if (lic?.needsPhone) return <div><PhoneVerificationGate key={user.id} verified={!!lic.phoneVerified} provisionMessage={lic.message} onDone={() => q.refetch()} /><div className="fixed bottom-4 inset-x-0 flex justify-center"><Button variant="outline" asChild><Link to="/revenda">Convites e área comercial</Link></Button></div></div>;
 
   if (lic && (!lic.valid || lic.allowed === false)) {
+    const canPayInApp = lic.renewals_enabled !== false && lic.status !== "blocked";
     return (
       <RenewalsContext.Provider value={lic.renewals_enabled !== false}><RenewalsNotice enabled={lic.renewals_enabled !== false} /><div className="grid min-h-screen place-items-center bg-background p-4">
         <div className="w-full max-w-md rounded-2xl border bg-card p-8 text-center shadow-lg">
           <div className="mx-auto mb-4 grid h-12 w-12 place-items-center rounded-xl bg-destructive/10 text-destructive"><Lock className="h-6 w-6" /></div>
-          <h1 className="text-2xl font-extrabold">Acesso suspenso</h1>
+          <h1 className="text-2xl font-extrabold">{lic.status === "blocked" ? "Acesso bloqueado" : "Assinatura vencida"}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{lic.message || "Sua assinatura não está ativa."}</p>
-          <Button disabled={lic.renewals_enabled === false} asChild className="mt-6 w-full"><RenewalPaymentLink href={payUrl(lic.token)}>Pagar assinatura (Pix)</RenewalPaymentLink></Button>
+          {lic.status !== "blocked" && (
+            <Button disabled={!canPayInApp} className="mt-6 w-full" onClick={() => setSubscriptionOpen(true)}>
+              Pagar assinatura (Pix)
+            </Button>
+          )}
           <Button variant="outline" className="mt-2 w-full" disabled={q.isFetching} onClick={() => q.refetch()}>{q.isFetching ? "Verificando…" : "Já paguei, verificar"}</Button>
           <Button variant="outline" asChild className="mt-2 w-full"><Link to="/revenda">Convites e área comercial</Link></Button>
           <Button variant="ghost" className="mt-2 w-full" onClick={() => supabase.auth.signOut()}>Sair</Button>
         </div>
+        <MySubscription license={lic} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} />
       </div></RenewalsContext.Provider>
     );
   }
@@ -114,12 +119,13 @@ function Gate() {
 
   return (
     <RenewalsContext.Provider value={lic?.renewals_enabled !== false}><div>
-      {lic && <LicenseWarning license={lic} userId={user.id} />}
-      <TrialContext.Provider value={{ trial: !!lic?.trial, token: lic?.token ?? null, plan: planFor(lic?.plan_name, !!lic?.trial), model: lic?.model, masterContact: lic?.masterContact ?? null }}>
+      {lic && <LicenseWarning license={lic} userId={user.id} onPayClick={() => setSubscriptionOpen(true)} />}
+      <TrialContext.Provider value={{ trial: !!lic?.trial, token: lic?.token ?? null, plan: planFor(lic?.plan_name, !!lic?.trial), model: lic?.model, masterContact: lic?.masterContact ?? null, openSubscription: () => setSubscriptionOpen(true) }}>
         <AdmittedPanelRecovery userId={user.id}><NotificationProvider userId={user.id}><AppShell email={user.email ?? ""} access={access} license={lic ?? null}>
           <CommonAreaContent><Outlet /></CommonAreaContent>
         </AppShell></NotificationProvider></AdmittedPanelRecovery>
       </TrialContext.Provider>
+      {lic && <MySubscription license={lic} open={subscriptionOpen} onOpenChange={setSubscriptionOpen} />}
     </div></RenewalsContext.Provider>
   );
 }

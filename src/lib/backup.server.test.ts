@@ -1,25 +1,43 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { uploadToCentral } from "./backup.server";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
-afterEach(() => { vi.unstubAllGlobals(); vi.useRealTimers(); });
+const m = vi.hoisted(() => ({ from: vi.fn(), upsert: vi.fn(), maybeSingle: vi.fn() }));
 
-describe("uploadToCentral", () => {
-  it("retries after a timeout and succeeds", async () => {
-    process.env["CENTRAL_API_KEY"] = "k";
-    vi.useFakeTimers();
-    const timeout = Object.assign(new Error("t"), { name: "TimeoutError" });
-    const fetchMock = vi.fn().mockRejectedValueOnce(timeout).mockResolvedValueOnce(new Response("{}", { status: 200 }));
-    vi.stubGlobal("fetch", fetchMock);
-    const p = uploadToCentral("c", {});
-    await vi.runAllTimersAsync();
-    await expect(p).resolves.toBeUndefined();
-    expect(fetchMock).toHaveBeenCalledTimes(2);
+vi.mock("@/integrations/supabase/client.server", () => ({
+  supabaseAdmin: { from: m.from },
+}));
+
+import { readCloudBackup, saveCloudBackup } from "./backup.server";
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  const q = {
+    select: () => q,
+    eq: () => q,
+    upsert: m.upsert,
+    maybeSingle: m.maybeSingle,
+  };
+  m.from.mockReturnValue(q);
+});
+
+describe("local Supabase cloud backups", () => {
+  it("saves snapshot to app_cloud_backups", async () => {
+    m.upsert.mockResolvedValueOnce({ error: null });
+    const res = await saveCloudBackup("user-1", { store: {} });
+    expect(res.updatedAt).toBeTruthy();
+    expect(m.from).toHaveBeenCalledWith("app_cloud_backups");
   });
-  it("does not retry a rejected key", async () => {
-    process.env["CENTRAL_API_KEY"] = "k";
-    const fetchMock = vi.fn().mockResolvedValue(new Response("", { status: 401 }));
-    vi.stubGlobal("fetch", fetchMock);
-    await expect(uploadToCentral("c", {})).rejects.toThrow("401");
-    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+  it("falls back to user_store when app_cloud_backups table is not created yet", async () => {
+    m.upsert
+      .mockResolvedValueOnce({ error: { code: "42P01", message: "relation does not exist" } })
+      .mockResolvedValueOnce({ error: null });
+    await saveCloudBackup("user-1", { store: { a: 1 } });
+    expect(m.from).toHaveBeenNthCalledWith(1, "app_cloud_backups");
+    expect(m.from).toHaveBeenNthCalledWith(2, "user_store");
+  });
+
+  it("reads snapshot from app_cloud_backups", async () => {
+    m.maybeSingle.mockResolvedValueOnce({ data: { data: { store: {} }, updated_at: "2026-12-01T00:00:00Z" }, error: null });
+    expect(await readCloudBackup("user-1")).toEqual({ data: { store: {} }, updated_at: "2026-12-01T00:00:00Z" });
   });
 });

@@ -1,22 +1,116 @@
 import { personKey, type Client } from "@/lib/clients";
 
-export type PlanId = "trial" | "start" | "pro" | "master" | "legacy";
-export interface PlanLimits { id: PlanId; label: string; people: number; macs: number; dns: number }
+export type PlanId = "trial" | "start" | "pro" | "master" | "colaborador" | "legacy";
+export type SelfServicePlanId = "start" | "pro" | "master";
+export type PaidPlanId = "start" | "pro" | "master" | "colaborador";
+
+export interface PlanLimits {
+  id: PlanId;
+  label: string;
+  fullName: string;
+  priceCents: number;
+  people: number;
+  macs: number;
+  dns: number;
+  adminOnly?: boolean;
+  summary: string;
+}
 
 const INF = Number.POSITIVE_INFINITY;
+
 export const PLANS: Record<PlanId, PlanLimits> = {
-  trial: { id: "trial", label: "Teste grátis", people: 5, macs: 10, dns: 1 },
-  start: { id: "start", label: "Start", people: INF, macs: 50, dns: INF },
-  pro: { id: "pro", label: "Pro", people: INF, macs: 300, dns: INF },
-  master: { id: "master", label: "Master", people: INF, macs: INF, dns: INF },
-  // current single "UpLIST Mensal" subscribers keep unlimited access
-  legacy: { id: "legacy", label: "Mensal", people: INF, macs: INF, dns: INF },
+  trial: {
+    id: "trial",
+    label: "Teste grátis",
+    fullName: "Teste grátis (3 dias)",
+    priceCents: 0,
+    people: 5,
+    macs: 10,
+    dns: 1,
+    summary: "Até 5 clientes, 10 aparelhos e 1 DNS própria",
+  },
+  start: {
+    id: "start",
+    label: "Start",
+    fullName: "UpLIST Start",
+    priceCents: 2990,
+    people: INF,
+    macs: 50,
+    dns: INF,
+    summary: "Até 50 aparelhos · clientes e DNS ilimitados",
+  },
+  pro: {
+    id: "pro",
+    label: "Pro",
+    fullName: "UpLIST Pro",
+    priceCents: 5990,
+    people: INF,
+    macs: 300,
+    dns: INF,
+    summary: "Até 300 aparelhos · clientes e DNS ilimitados",
+  },
+  master: {
+    id: "master",
+    label: "Master",
+    fullName: "UpLIST Master",
+    priceCents: 9990,
+    people: INF,
+    macs: INF,
+    dns: INF,
+    summary: "Aparelhos, clientes e DNS ilimitados",
+  },
+  colaborador: {
+    id: "colaborador",
+    label: "Colaborador",
+    fullName: "UpLIST Colaborador",
+    priceCents: 990,
+    people: INF,
+    macs: INF,
+    dns: INF,
+    adminOnly: true,
+    summary: "Acesso ilimitado · plano exclusivo atribuído pelo administrador",
+  },
+  // Assinantes legados "UpLIST Mensal" mantêm acesso ilimitado
+  legacy: {
+    id: "legacy",
+    label: "Mensal",
+    fullName: "UpLIST Mensal",
+    priceCents: 2990,
+    people: INF,
+    macs: INF,
+    dns: INF,
+    summary: "Plano legado com acesso ilimitado",
+  },
 };
 
-/** Maps Forgent PRO's plan_name to local limits. */
+export const SELF_SERVICE_PLAN_IDS: readonly SelfServicePlanId[] = ["start", "pro", "master"];
+export const PAID_PLAN_IDS: readonly PaidPlanId[] = ["start", "pro", "master", "colaborador"];
+export const ADMIN_ASSIGNABLE_PLAN_IDS: readonly PlanId[] = ["start", "pro", "master", "colaborador", "trial"];
+export const SELF_SERVICE_PLANS: readonly PlanLimits[] = SELF_SERVICE_PLAN_IDS.map((id) => PLANS[id]);
+
+export function planById(id: string | null | undefined): PlanLimits | null {
+  if (!id) return null;
+  const key = id.toLowerCase() as PlanId;
+  return key in PLANS ? PLANS[key] : null;
+}
+
+export function isSelfServicePlanId(id: string): id is SelfServicePlanId {
+  return (SELF_SERVICE_PLAN_IDS as readonly string[]).includes(id);
+}
+
+export function isPaidPlanId(id: string): id is PaidPlanId {
+  return (PAID_PLAN_IDS as readonly string[]).includes(id);
+}
+
+export function formatBrl(cents: number): string {
+  return new Intl.NumberFormat("pt-BR", { style: "currency", currency: "BRL" }).format((cents || 0) / 100);
+}
+
+/** Maps a stored plan_name or plan_id to local limits. */
 export function planFor(planName: string | null | undefined, trial: boolean): PlanLimits {
   if (trial) return PLANS.trial;
   const n = (planName ?? "").toLowerCase();
+  if (n.includes("colaborador")) return PLANS.colaborador;
   if (n.includes("master")) return PLANS.master;
   if (n.includes("pro")) return PLANS.pro;
   if (n.includes("start")) return PLANS.start;

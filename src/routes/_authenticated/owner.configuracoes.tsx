@@ -25,9 +25,19 @@ function Page() {
     <header><h1 className="text-2xl font-extrabold">Configurações</h1><p className="mt-1 text-sm text-muted-foreground">Pagamentos, créditos e loja em um só lugar.</p></header>
     <div className="grid items-start gap-4 lg:grid-cols-2">
       <div className="min-w-0 space-y-4">
+      <Card title="FastDePix (Pix das Assinaturas Diretas)" icon={CreditCard}>
+        <Status ok={data.fastdepixKey} label="Chave API FastDePix (FASTDEPIX_API_KEY)" />
+        <Status ok={data.fastdepixWebhookSecret} label="Segredo de webhook opcional (FASTDEPIX_WEBHOOK_SECRET)" />
+        <p className="text-xs text-muted-foreground">Webhook: <code className="break-all">/api/public/fastdepix</code> · toda confirmação é revalidada direto na API do FastDePix.</p>
+        <Link to="/master" search={{ section: "subscriptions" }} className="text-sm font-semibold text-primary underline">Gerenciar assinaturas e planos</Link>
+      </Card>
+      <Card title="WhatsApp no cadastro (Evolution API)" icon={SlidersHorizontal}>
+        <Status ok={data.evolutionKey} label={`Chave Evolution (instância ${data.evolutionInstance})`} />
+        <p className="text-xs text-muted-foreground">Envio de código de 6 dígitos sem alterar o webhook atual da sua Evolution API. Sem a chave configurada, o cadastro usa validação local.</p>
+      </Card>
       <Card title="Mercado Pago (Pix dos Masters)" icon={CreditCard}>
         <Status ok={data.mercadoPagoToken} label="Token de produção" /><Status ok={data.mercadoPagoWebhook} label="Assinatura do webhook" />
-        <p className="text-xs text-muted-foreground">Por segurança, as chaves ficam guardadas protegidas e nunca aparecem nesta tela. Para trocar, peça a atualização das chaves no chat.</p>
+        <p className="text-xs text-muted-foreground">Por segurança, as chaves ficam guardadas protegidas nas variáveis do servidor e nunca aparecem nesta tela.</p>
       </Card>
       <Card title="Loja Ativar Apps" icon={Store}>
         <p className="text-sm">{ACTIVATION_RELEASED_SLUGS.length} apps disponíveis para seleção pelo Owner. Compras e ativações desativadas.</p>

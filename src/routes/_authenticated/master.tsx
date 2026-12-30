@@ -8,7 +8,6 @@ import {
   ListVideo,
   Megaphone,
   History,
-  ExternalLink,
   Pencil,
   Plus,
   Save,
@@ -37,6 +36,7 @@ import {
   saveOfficeBridge,
 } from "@/lib/admin.functions";
 import { OwnerOverview } from "@/components/OwnerOverview";
+import { OwnerSubscriptionsPanel } from "@/components/OwnerSubscriptionsPanel";
 import { ownerSearchSchema, type OwnerSection } from "@/lib/owner-navigation";
 import { Stat } from "@/components/ResellerUI";
 import { AnnouncementImageField } from "@/components/AnnouncementImageField";
@@ -159,7 +159,7 @@ function MasterPage() {
       <header className="grid grid-cols-[minmax(0,1fr)_auto] items-start gap-4 sm:flex sm:justify-between">
         <div className="min-w-0">
           <p className="owner-eyebrow">UpLIST / Plataforma</p>
-          <h1 className="mt-2 text-2xl font-bold">{({ overview: "Visão geral", accounts: "Contas e permissões", notices: "Comunicados", settings: "Configurações do app", audit: "Histórico", usage: "Análises de uso" })[tab]}</h1>
+          <h1 className="mt-2 text-2xl font-bold">{({ overview: "Visão geral", subscriptions: "Assinaturas e planos", accounts: "Contas e permissões", notices: "Comunicados", settings: "Configurações do app", audit: "Histórico", usage: "Análises de uso" })[tab]}</h1>
           <p className="mt-2 text-sm text-muted-foreground">{tab === "overview" ? "O pulso da sua plataforma, em tempo real." : "Central de administração UpLIST"}</p>
         </div>
         <div className="flex shrink-0 gap-2">
@@ -175,12 +175,6 @@ function MasterPage() {
               className={`h-4 w-4 ${q.isFetching ? "animate-spin motion-reduce:animate-none" : ""}`}
             />
           </Button>
-          <Button variant="outline" asChild className="hidden sm:inline-flex">
-            <a href="https://painel.forgent.pro" target="_blank" rel="noreferrer">
-              <ExternalLink className="mr-2 h-4 w-4" />
-              Forgent · Assinaturas
-            </a>
-          </Button>
         </div>
       </header>
       <Tabs value={tab} onValueChange={(value) => setTab(ownerSearchSchema.parse({ section: value }).section)} className="owner-content-tabs min-w-0">
@@ -190,6 +184,9 @@ function MasterPage() {
           </div>
           <OwnerOverview data={data} onSection={setTab} />
           <PendingSalesCard />
+        </TabsContent>
+        <TabsContent value="subscriptions" className="min-w-0">
+          <OwnerSubscriptionsPanel />
         </TabsContent>
         <TabsContent value="usage" className="min-w-0"><MasterOverview usage={data.usage} accounts={data.accounts} compact /></TabsContent>
         <TabsContent value="accounts" className="space-y-4 pt-4">
