@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "24f8dd49-cc2a-4903-bf53-cc3191c69f32", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/24f8dd49-cc2a-4903-bf53-cc3191c69f32/hq-player.jpg", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/24f8dd49-cc2a-4903-bf53-cc3191c69f32/hq-player.jpg", "original_filename": "hq-player.jpg", "size": 54913, "content_type": "image/png", "created_at": "2026-11-18T18:38:11Z"}
+{
+  "version": 1,
+  "asset_id": "24f8dd49-cc2a-4903-bf53-cc3191c69f32",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-details422498c1-fe2f-467e-a6e6-c2b1a95ae63d_app.jpg_1780599825809",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/24f8dd49-cc2a-4903-bf53-cc3191c69f32/hq-player.jpg",
+  "original_filename": "hq-player.jpg",
+  "size": 54913,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:38:11Z"
+}

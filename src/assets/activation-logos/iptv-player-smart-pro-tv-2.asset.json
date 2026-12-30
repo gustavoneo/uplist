@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "9bca0d8d-7ed0-49ba-9183-826fd6b421ed", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/9bca0d8d-7ed0-49ba-9183-826fd6b421ed/iptv-player-smart-pro-tv-2.jpg", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/9bca0d8d-7ed0-49ba-9183-826fd6b421ed/iptv-player-smart-pro-tv-2.jpg", "original_filename": "iptv-player-smart-pro-tv-2.jpg", "size": 30586, "content_type": "image/webp", "created_at": "2026-11-18T18:38:11Z"}
+{
+  "version": 1,
+  "asset_id": "9bca0d8d-7ed0-49ba-9183-826fd6b421ed",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-details7f6fae20-bfd8-4931-b763-f97fbec89885_app.jpg_1777946814268",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/9bca0d8d-7ed0-49ba-9183-826fd6b421ed/iptv-player-smart-pro-tv-2.jpg",
+  "original_filename": "iptv-player-smart-pro-tv-2.jpg",
+  "size": 30586,
+  "content_type": "image/webp",
+  "created_at": "2026-11-18T18:38:11Z"
+}

@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "5037c2d6-2ae4-488f-93fb-db1ba38b0442", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/5037c2d6-2ae4-488f-93fb-db1ba38b0442/smart-iptv-player.jpg", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/5037c2d6-2ae4-488f-93fb-db1ba38b0442/smart-iptv-player.jpg", "original_filename": "smart-iptv-player.jpg", "size": 19540, "content_type": "image/png", "created_at": "2026-11-18T18:38:30Z"}
+{
+  "version": 1,
+  "asset_id": "5037c2d6-2ae4-488f-93fb-db1ba38b0442",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-details8e02077d-2244-45d2-a292-e792c06b3a4f_app.jpg_1778797905567",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/5037c2d6-2ae4-488f-93fb-db1ba38b0442/smart-iptv-player.jpg",
+  "original_filename": "smart-iptv-player.jpg",
+  "size": 19540,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:38:30Z"
+}

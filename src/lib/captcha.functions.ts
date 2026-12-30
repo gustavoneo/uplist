@@ -9,7 +9,7 @@ const DEFAULT_CAPTCHA_MODEL = "gemini-helium";
 let cachedClient: { key: string; ai: GoogleGenAI } | null = null;
 
 function getGeminiClient(): GoogleGenAI | null {
-  const apiKey = process.env.GEMINI_API_KEY?.trim();
+  const apiKey = (process.env.GEMINI_API_KEY || process.env.API_KEY)?.trim();
   if (!apiKey) return null;
   if (!cachedClient || cachedClient.key !== apiKey) {
     cachedClient = {

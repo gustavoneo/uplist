@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "003f000b-81a8-4193-889b-d4491c27c5b5", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/003f000b-81a8-4193-889b-d4491c27c5b5/smarters-iptv-pro.jpg", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/003f000b-81a8-4193-889b-d4491c27c5b5/smarters-iptv-pro.jpg", "original_filename": "smarters-iptv-pro.jpg", "size": 21989, "content_type": "image/png", "created_at": "2026-11-18T18:38:30Z"}
+{
+  "version": 1,
+  "asset_id": "003f000b-81a8-4193-889b-d4491c27c5b5",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-detailsf69e9324-bddf-4d38-89bf-9635bc4a53c8_app_1792091802707.jpg",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/003f000b-81a8-4193-889b-d4491c27c5b5/smarters-iptv-pro.jpg",
+  "original_filename": "smarters-iptv-pro.jpg",
+  "size": 21989,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:38:30Z"
+}

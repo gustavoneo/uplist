@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "8b866b50-2470-4d00-8620-e3f07d3d5918", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/8b866b50-2470-4d00-8620-e3f07d3d5918/box-lite.jpg", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/8b866b50-2470-4d00-8620-e3f07d3d5918/box-lite.jpg", "original_filename": "box-lite.jpg", "size": 306045, "content_type": "image/png", "created_at": "2026-11-18T18:37:51Z"}
+{
+  "version": 1,
+  "asset_id": "8b866b50-2470-4d00-8620-e3f07d3d5918",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-detailse8c12ee8-b088-4b04-8f43-8aa6615b1030_app.jpg_1771600838289",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/8b866b50-2470-4d00-8620-e3f07d3d5918/box-lite.jpg",
+  "original_filename": "box-lite.jpg",
+  "size": 306045,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:37:51Z"
+}

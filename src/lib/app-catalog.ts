@@ -87,7 +87,7 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "playsim",
   "name": "PLAYSIM",
-  "logo": "/__l5e/assets-v1/9c20ff01-4877-4308-b029-eae74bb6a55b/playsim-logo-square.png",
+  "logo": "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1759352247758x565783423425087800/logo%20play%20sim%20redondo.png",
   "direct": true
  },
  {
@@ -105,7 +105,7 @@ export const APP_CATALOG: CatalogApp[] = [
  {
   "id": "prime-iptv",
   "name": "PRIME IPTV",
-  "logo": "/__l5e/assets-v1/e4c821c6-4882-440f-a604-37ce0c27e161/prime-iptv-logo.png",
+  "logo": "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721052016545x922004010863274500/IPTV%20PRO.png",
   "direct": true
  },
  {
@@ -857,8 +857,8 @@ export interface ManualApp { id: string; name: string; logo: string; site: strin
 export const MANUAL_APPS: ManualApp[] = [
   { id: "bob-pro", name: "BOB PRO", logo: bobProLogo.url, site: "https://bobprotv.com/mylist" },
   { id: "fun-play-pro", name: "FUN PLAY PRO", logo: funPlayProLogo.url, site: "https://funpro.my/", needsKey: true },
-  { id: "duplecast-iptv", name: "DUPLECAST IPTV", logo: "/__l5e/assets-v1/41ff0fd3-0e1f-4e1b-8044-a0ab29ebad01/duplecast-logo-square.png", site: "https://duplecast.com/plugin/duplecast/device_login/", needsKey: true },
-  { id: "zuxo-player", name: "ZUXO PLAYER", logo: "/__l5e/assets-v1/7ac65290-9f56-4f65-a9ca-31b4e7a12db5/zuxo-logo-square.png", site: "https://zuxoplayer.com/playlist?lang=pt" },
+  { id: "duplecast-iptv", name: "DUPLECAST IPTV", logo: "https://6a9bd0424edabae5e843df4b48b6f4c6.cdn.bubble.io/f1721051456340x156278902758103070/Duplecast%20IPTV.png", site: "https://duplecast.com/plugin/duplecast/device_login/", needsKey: true },
+  { id: "zuxo-player", name: "ZUXO PLAYER", logo: "https://d690eca1cc598e984c14889e63f8a117.cdn.bubble.io/f1770060472703x510534599123249000/Fenix.png", site: "https://zuxoplayer.com/playlist?lang=pt" },
 ];
 export const findManualApp = (id: string) => MANUAL_APPS.find((a) => a.id === id);
 

@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "c1881efc-2aab-42d4-a2ae-71314f4ae61f", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/c1881efc-2aab-42d4-a2ae-71314f4ae61f/hot-ora-iptv.jpg", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/c1881efc-2aab-42d4-a2ae-71314f4ae61f/hot-ora-iptv.jpg", "original_filename": "hot-ora-iptv.jpg", "size": 1780813, "content_type": "image/png", "created_at": "2026-11-18T18:38:11Z"}
+{
+  "version": 1,
+  "asset_id": "c1881efc-2aab-42d4-a2ae-71314f4ae61f",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-detailseaedc3eb-7d12-4d50-a45b-6c08b3970ac3_app_1791947416868.jpg",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/c1881efc-2aab-42d4-a2ae-71314f4ae61f/hot-ora-iptv.jpg",
+  "original_filename": "hot-ora-iptv.jpg",
+  "size": 1780813,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:38:11Z"
+}

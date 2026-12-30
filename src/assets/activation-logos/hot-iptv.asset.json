@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "82cb056e-c399-4cb4-8063-4e8aa7960436", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/82cb056e-c399-4cb4-8063-4e8aa7960436/hot-iptv.jpg", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/82cb056e-c399-4cb4-8063-4e8aa7960436/hot-iptv.jpg", "original_filename": "hot-iptv.jpg", "size": 17971, "content_type": "image/png", "created_at": "2026-11-18T18:38:11Z"}
+{
+  "version": 1,
+  "asset_id": "82cb056e-c399-4cb4-8063-4e8aa7960436",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-details4eb7cbc2-c2b7-431c-847f-7d6c3238c196_app.jpg_1773436661937",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/82cb056e-c399-4cb4-8063-4e8aa7960436/hot-iptv.jpg",
+  "original_filename": "hot-iptv.jpg",
+  "size": 17971,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:38:11Z"
+}

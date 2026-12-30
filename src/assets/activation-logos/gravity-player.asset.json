@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "0c700949-5747-4e7d-95fd-927d7d152ca0", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/0c700949-5747-4e7d-95fd-927d7d152ca0/gravity-player.jpg", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/0c700949-5747-4e7d-95fd-927d7d152ca0/gravity-player.jpg", "original_filename": "gravity-player.jpg", "size": 21777, "content_type": "image/png", "created_at": "2026-11-18T18:37:51Z"}
+{
+  "version": 1,
+  "asset_id": "0c700949-5747-4e7d-95fd-927d7d152ca0",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-detailsa8662f1f-02f1-483e-adf7-c975df64f573_app.jpg_1778791252170",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/0c700949-5747-4e7d-95fd-927d7d152ca0/gravity-player.jpg",
+  "original_filename": "gravity-player.jpg",
+  "size": 21777,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:37:51Z"
+}

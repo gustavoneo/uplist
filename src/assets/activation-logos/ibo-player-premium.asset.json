@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "bd5aa69c-5fbc-44ed-9f25-51e26bf31267", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/bd5aa69c-5fbc-44ed-9f25-51e26bf31267/ibo-player-premium.jpg", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/bd5aa69c-5fbc-44ed-9f25-51e26bf31267/ibo-player-premium.jpg", "original_filename": "ibo-player-premium.jpg", "size": 39650, "content_type": "image/png", "created_at": "2026-11-18T18:38:11Z"}
+{
+  "version": 1,
+  "asset_id": "bd5aa69c-5fbc-44ed-9f25-51e26bf31267",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-detailsb88ad80f-ea95-47d1-b769-78a23e85de37_app_1791637941144.jpg",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/bd5aa69c-5fbc-44ed-9f25-51e26bf31267/ibo-player-premium.jpg",
+  "original_filename": "ibo-player-premium.jpg",
+  "size": 39650,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:38:11Z"
+}

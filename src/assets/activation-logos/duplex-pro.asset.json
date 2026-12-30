@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "b37269e0-869d-4572-ab8a-0feb0ed4751c", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/b37269e0-869d-4572-ab8a-0feb0ed4751c/duplex-pro.jpg", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/b37269e0-869d-4572-ab8a-0feb0ed4751c/duplex-pro.jpg", "original_filename": "duplex-pro.jpg", "size": 54327, "content_type": "image/png", "created_at": "2026-11-18T18:37:51Z"}
+{
+  "version": 1,
+  "asset_id": "b37269e0-869d-4572-ab8a-0feb0ed4751c",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-details4272ba98-c6d9-456f-b2d1-68e13f373286_app.jpg_1778791031860",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/b37269e0-869d-4572-ab8a-0feb0ed4751c/duplex-pro.jpg",
+  "original_filename": "duplex-pro.jpg",
+  "size": 54327,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:37:51Z"
+}

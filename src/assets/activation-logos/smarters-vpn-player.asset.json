@@ -1,1 +1,11 @@
-{"version": 1, "asset_id": "01bbc149-ace7-4a76-a31e-42e161469a88", "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b", "url": "/__l5e/assets-v1/01bbc149-ace7-4a76-a31e-42e161469a88/smarters-vpn-player.jpg", "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/01bbc149-ace7-4a76-a31e-42e161469a88/smarters-vpn-player.jpg", "original_filename": "smarters-vpn-player.jpg", "size": 31703, "content_type": "image/png", "created_at": "2026-11-18T18:38:29Z"}
+{
+  "version": 1,
+  "asset_id": "01bbc149-ace7-4a76-a31e-42e161469a88",
+  "project_id": "db8bf2bc-f89f-4871-ae07-f57e28b4956b",
+  "url": "https://eelbsrenwvjazertgdok.supabase.co/storage/v1/object/public/ativeapp/app-details7ba88d5c-dc55-4da1-9346-3a17e03cf5f0_app.jpg_1771958191956",
+  "r2_key": "a/v1/db8bf2bc-f89f-4871-ae07-f57e28b4956b/01bbc149-ace7-4a76-a31e-42e161469a88/smarters-vpn-player.jpg",
+  "original_filename": "smarters-vpn-player.jpg",
+  "size": 31703,
+  "content_type": "image/png",
+  "created_at": "2026-11-18T18:38:29Z"
+}
