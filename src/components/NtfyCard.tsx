@@ -26,6 +26,7 @@ import { saveNtfySettings, testNtfy } from "@/lib/owner-settings.functions";
 
 const EVENT_KEYS: NtfyEventKey[] = [
   "paymentApproved",
+  "appActivation",
   "newSignup",
   "manualRenewal",
   "paymentError",

@@ -332,7 +332,7 @@ export async function sendNtfyNotification(input: NtfyNotificationInput): Promis
   }
 
   if (input.actions) {
-    headers["Actions"] = sanitizeHeaderValue(input.actions, 500);
+    headers["Actions"] = sanitizeHeaderValue(input.actions, 1024);
   }
 
   if (auth.token) {

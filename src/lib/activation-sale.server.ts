@@ -102,7 +102,7 @@ export async function notifyPendingSale(saleId: string) {
     if (claim.data !== true) return;
     let sent = false;
     try {
-      const sale = await supabaseAdmin.from("activation_sale_orders").select("app_name,mac,customer_name,amount_cents,supplier_order_id").eq("id", saleId).maybeSingle();
+      const sale = await supabaseAdmin.from("activation_sale_orders").select("app_name,mac,customer_name,customer_phone,amount_cents,supplier_order_id").eq("id", saleId).maybeSingle();
       if (sale.data) {
         const sup = sale.data.supplier_order_id ? await supabaseAdmin.from("activation_supplier_orders").select("amount,pix_code,payment_url").eq("id", sale.data.supplier_order_id).maybeSingle() : null;
         sent = await notifyOwnerSalePaid(sale.data, sup?.data ?? null);

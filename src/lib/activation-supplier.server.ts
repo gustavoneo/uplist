@@ -7,6 +7,7 @@ import { supplierActivationInput, supplierActivationPayload, supplierAppsSchema,
 
 import { gerenciaRequest } from "./gerencia-clientes.server";
 import { requireGerenciaToken } from "./gerencia-token.server";
+import { notifyOwnerSupplierPending } from "./owner-notify.server";
 
 export async function submitGerenciaActivation(context: { userId: string; supabase: SupabaseClient<Database> }, data: z.infer<typeof supplierActivationInput>, saleId?: string) {
   const role = await context.supabase.from("user_roles").select("role").eq("user_id", context.userId).maybeSingle();
@@ -57,6 +58,9 @@ export async function submitGerenciaActivation(context: { userId: string; supaba
     if (saved.error) throw new Error("Falha ao guardar a resposta do pedido.");
     const linked = await supabaseAdmin.from("activation_sale_orders").update({ supplier_order_id: saved.data.id }).eq("id", sale.data.id).eq("owner_id", context.userId);
     if (linked.error) throw new Error("Falha ao vincular o pedido.");
+    if (saved.data.payment_status !== "PAID") {
+      await notifyOwnerSupplierPending(saved.data, sale.data).catch(() => undefined);
+    }
     return saved.data;
   } catch {
     await supabaseAdmin.from("activation_supplier_orders").update({ activation_status: "UNCERTAIN", updated_at: new Date().toISOString() }).eq("id", reservation.data.id).eq("user_id", context.userId);

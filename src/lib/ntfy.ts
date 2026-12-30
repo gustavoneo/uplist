@@ -9,10 +9,11 @@ export const NEW_ACCOUNT_WINDOW_MS = 864e5;
 
 export type NtfyPriority = "min" | "low" | "default" | "high" | "urgent";
 
-export type NtfyEventKey = "paymentApproved" | "newSignup" | "manualRenewal" | "paymentError";
+export type NtfyEventKey = "paymentApproved" | "appActivation" | "newSignup" | "manualRenewal" | "paymentError";
 
 export interface NtfyEventsConfig {
   paymentApproved: boolean;
+  appActivation: boolean;
   newSignup: boolean;
   manualRenewal: boolean;
   paymentError: boolean;
@@ -41,6 +42,7 @@ export interface NtfySettingsPublicState extends NtfySettingsConfig {
 
 export const DEFAULT_NTFY_EVENTS: NtfyEventsConfig = {
   paymentApproved: true,
+  appActivation: true,
   newSignup: true,
   manualRenewal: true,
   paymentError: true,
@@ -102,6 +104,7 @@ export function mergeNtfySettings(raw: unknown): NtfySettingsConfig {
     topic,
     events: {
       paymentApproved: typeof rawEvents["paymentApproved"] === "boolean" ? rawEvents["paymentApproved"] : DEFAULT_NTFY_EVENTS.paymentApproved,
+      appActivation: typeof rawEvents["appActivation"] === "boolean" ? rawEvents["appActivation"] : DEFAULT_NTFY_EVENTS.appActivation,
       newSignup: typeof rawEvents["newSignup"] === "boolean" ? rawEvents["newSignup"] : DEFAULT_NTFY_EVENTS.newSignup,
       manualRenewal: typeof rawEvents["manualRenewal"] === "boolean" ? rawEvents["manualRenewal"] : DEFAULT_NTFY_EVENTS.manualRenewal,
       paymentError: typeof rawEvents["paymentError"] === "boolean" ? rawEvents["paymentError"] : DEFAULT_NTFY_EVENTS.paymentError,
@@ -129,6 +132,7 @@ export const ntfySettingsInputSchema = z
       }),
     events: z.object({
       paymentApproved: z.boolean(),
+      appActivation: z.boolean(),
       newSignup: z.boolean(),
       manualRenewal: z.boolean(),
       paymentError: z.boolean(),
@@ -143,6 +147,10 @@ export const NTFY_EVENT_LABELS: Record<NtfyEventKey, { title: string; descriptio
   paymentApproved: {
     title: "Pagamento aprovado / venda confirmada",
     description: "Aviso imediato com nome do cliente, plano, valor e novo vencimento.",
+  },
+  appActivation: {
+    title: "Ativação de aplicativos (venda e fornecedor)",
+    description: "Avisa quando o cliente paga, quando há pagamento pendente ao fornecedor (com botão de link) e quando o app é ativado.",
   },
   newSignup: {
     title: "Novo cadastro",

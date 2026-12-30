@@ -42,6 +42,7 @@ describe("ntfy helpers and configuration", () => {
     expect(merged.topic).toBe(DEFAULT_NTFY_TOPIC);
     expect(merged.events).toEqual({
       paymentApproved: true,
+      appActivation: true,
       newSignup: true,
       manualRenewal: true,
       paymentError: true,
@@ -55,6 +56,7 @@ describe("ntfy helpers and configuration", () => {
       topic: "uplist-vendas-apps",
       events: {
         paymentApproved: true,
+        appActivation: true,
         newSignup: false,
         manualRenewal: true,
         paymentError: true,
@@ -62,5 +64,6 @@ describe("ntfy helpers and configuration", () => {
     });
     expect(parsed.serverUrl).toBe("https://ntfy.sh");
     expect(parsed.events.newSignup).toBe(false);
+    expect(parsed.events.appActivation).toBe(true);
   });
 });
