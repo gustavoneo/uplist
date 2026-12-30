@@ -185,7 +185,7 @@ export function computeBillingVisualStatus(
   const normalizedName = (sub.planName ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
   const isLifetime =
     sub.status === "active" &&
-    (/\bvitalicio\b/.test(normalizedName) || (sub.expiresAt ? new Date(sub.expiresAt).getUTCFullYear() === 2099 : false));
+    (/\bvitalicio\b/.test(normalizedName) || (sub.expiresAt ? new Date(sub.expiresAt).getUTCFullYear() >= 2099 : false));
 
   if (sub.status === "cancelled") {
     return {

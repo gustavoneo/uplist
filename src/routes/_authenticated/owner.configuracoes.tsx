@@ -29,7 +29,10 @@ function Page() {
         <Status ok={data.fastdepixKey} label="Chave API FastDePix (FASTDEPIX_API_KEY)" />
         <Status ok={data.fastdepixWebhookSecret} label="Segredo de webhook opcional (FASTDEPIX_WEBHOOK_SECRET)" />
         <p className="text-xs text-muted-foreground">Webhook: <code className="break-all">/api/public/fastdepix</code> · toda confirmação é revalidada direto na API do FastDePix.</p>
-        <Link to="/master" search={{ section: "subscriptions" }} className="text-sm font-semibold text-primary underline">Gerenciar assinaturas e planos</Link>
+        <div className="flex flex-wrap gap-4">
+          <Link to="/master" search={{ section: "subscriptions" }} className="text-sm font-semibold text-primary underline">Gerenciar assinaturas e planos</Link>
+          <Link to="/master" search={{ section: "transactions" }} className="text-sm font-semibold text-primary underline">Histórico de Transações</Link>
+        </div>
       </Card>
       <Card title="WhatsApp no cadastro (Evolution API)" icon={SlidersHorizontal}>
         <Status ok={data.evolutionKey} label={`Chave Evolution (instância ${data.evolutionInstance})`} />
@@ -43,7 +46,7 @@ function Page() {
         <p className="text-sm">{ACTIVATION_RELEASED_SLUGS.length} apps disponíveis para seleção pelo Owner. Compras e ativações desativadas.</p>
         <Link to="/owner/apps" className="text-sm font-semibold text-primary underline">Gerenciar catálogo e preços</Link>
       </Card>
-      <NtfyCard configured={data.ntfy} />
+      <NtfyCard initialState={data.ntfyState} />
       <Card title="Recursos do app e painéis" icon={SlidersHorizontal}>
         <p className="text-sm">Liberar ou bloquear áreas (Troca de DNS, Migração, Painéis…) para todos ou por usuário.</p>
         <Link to="/master" search={{ section: "settings" }} className="text-sm font-semibold text-primary underline">Abrir controle de recursos</Link>

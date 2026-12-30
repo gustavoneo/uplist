@@ -8,6 +8,8 @@ import {
   validatePublicCheckoutSelection,
 } from "./public-billing";
 import {
+  DEFAULT_FASTDEPIX_BASE_URL,
+  resolveFastDePixBaseUrl,
   resolveWebhookNotificationUrl,
   verifyFastDePixCallbackRequest,
 } from "./fastdepix.server";
@@ -188,12 +190,34 @@ describe("computeBillingVisualStatus e publicSubscriptionPath", () => {
     expect(suspended.tone).toBe("danger");
   });
 
+  it("reconhece 31/12/2099 BRT (2100-01-01T02:59:59Z) como acesso vitalício", () => {
+    const lifetime = computeBillingVisualStatus(
+      { status: "active", expiresAt: "2100-01-01T02:59:59.000Z", planName: "UpLIST Master" },
+      now,
+    );
+    expect(lifetime.isLifetime).toBe(true);
+    expect(lifetime.daysLabel).toBe("Acesso vitalício");
+  });
+
   it("monta caminho e URL pública padrão a partir de https://uplist.site", () => {
     expect(publicSubscriptionPath("abc123token")).toBe("/assinatura/abc123token");
     expect(publicSubscriptionUrl("abc123token")).toBe("https://uplist.site/assinatura/abc123token");
     expect(publicSubscriptionPath("  ")).toBeNull();
     expect(publicSubscriptionPath(null)).toBeNull();
     expect(publicSubscriptionUrl(null)).toBeNull();
+  });
+});
+
+describe("resolveFastDePixBaseUrl (proteção contra FASTDEPIX_API_URL incorreta)", () => {
+  it("usa o endpoint oficial quando vazio ou quando aponta para uplist.site/docs.php/raiz", () => {
+    expect(resolveFastDePixBaseUrl(undefined)).toBe(DEFAULT_FASTDEPIX_BASE_URL);
+    expect(resolveFastDePixBaseUrl("")).toBe(DEFAULT_FASTDEPIX_BASE_URL);
+    expect(resolveFastDePixBaseUrl("https://uplist.site")).toBe(DEFAULT_FASTDEPIX_BASE_URL);
+    expect(resolveFastDePixBaseUrl("https://uplist.site/api/v1")).toBe(DEFAULT_FASTDEPIX_BASE_URL);
+    expect(resolveFastDePixBaseUrl("https://fastdepix.space")).toBe(DEFAULT_FASTDEPIX_BASE_URL);
+    expect(resolveFastDePixBaseUrl("https://fastdepix.space/api")).toBe(DEFAULT_FASTDEPIX_BASE_URL);
+    expect(resolveFastDePixBaseUrl("https://fastdepix.space/api/docs.php")).toBe(DEFAULT_FASTDEPIX_BASE_URL);
+    expect(resolveFastDePixBaseUrl("https://fastdepix.space/api/v1/")).toBe("https://fastdepix.space/api/v1");
   });
 });
 

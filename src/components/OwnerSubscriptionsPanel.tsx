@@ -70,6 +70,7 @@ const STATUS_META: Record<LocalSubscriptionStatus, { label: string; cls: string 
   trial: { label: "Teste grátis", cls: "border-primary/30 bg-primary/10 text-primary" },
   expired: { label: "Vencida", cls: "border-warning/40 bg-warning/15 text-warning" },
   blocked: { label: "Bloqueada", cls: "border-destructive/40 bg-destructive/10 text-destructive" },
+  cancelled: { label: "Cancelada", cls: "border-destructive/40 bg-destructive/10 text-destructive" },
   pending: { label: "Pendente", cls: "border-border bg-muted text-muted-foreground" },
 };
 

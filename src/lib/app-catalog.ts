@@ -6,7 +6,7 @@ import assistPlusLogo from "@/assets/assist-plus-logo-square.png.asset.json";
 import duplexPlayLogo from "@/assets/iptv-duplex-play-logo-square.png.asset.json";
 import dreamTvLogo from "@/assets/dream-tv-logo.png.asset.json";
 import epicPlayLogo from "@/assets/epic-play-logo.png.asset.json";
-import smartIptvPlayerLogo from "@/assets/smart-iptv-player-logo.jpg.asset.json";
+import smartIptvPlayerLogo from "@/assets/activation-logos/smart-iptv-player.asset.json";
 import boxPlayerLogo from "@/assets/box-player-logo.jpg.asset.json";
 import boxPrimeLogo from "@/assets/box-prime.jpg.asset.json";
 import boxLiteLogo from "@/assets/box-lite.jpg.asset.json";

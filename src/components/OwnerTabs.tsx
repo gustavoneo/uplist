@@ -1,5 +1,5 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { LayoutDashboard, Store, Settings, Users, Megaphone, History, ChartNoAxesCombined, CreditCard, Handshake, WalletCards, MessageSquare } from "lucide-react";
+import { LayoutDashboard, Store, Settings, Users, Megaphone, History, ChartNoAxesCombined, CreditCard, Handshake, WalletCards, MessageSquare, ReceiptText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { ownerSearchSchema } from "@/lib/owner-navigation";
 
@@ -7,6 +7,7 @@ export const OWNER_PATHS = ["/master", "/owner/apps", "/owner/configuracoes", "/
 const SECTIONS = [
   { section: "overview", label: "Visão geral", icon: LayoutDashboard },
   { section: "subscriptions", label: "Assinaturas", icon: WalletCards },
+  { section: "transactions", label: "Histórico de Transações", icon: ReceiptText },
   { section: "accounts", label: "Contas e permissões", icon: Users },
   { section: "usage", label: "Análises de uso", icon: ChartNoAxesCombined },
   { section: "notices", label: "Comunicados", icon: Megaphone },

@@ -68,6 +68,14 @@ export const Route = createFileRoute("/api/public/fastdepix")({
               expected: order.provider_tx_id,
               received: live.id,
             });
+            const { notifyPaymentErrorNtfy } = await import("@/lib/ntfy.server");
+            await notifyPaymentErrorNtfy({
+              reason: "Transação divergente no webhook",
+              orderId: order.id,
+              providerTxId: order.provider_tx_id,
+              userId: order.user_id,
+              details: `Esperado ${order.provider_tx_id}, recebido ${live.id}`,
+            });
             return Response.json({ ok: false, error: "Transação divergente." }, { status: 409 });
           }
 
@@ -77,6 +85,14 @@ export const Route = createFileRoute("/api/public/fastdepix")({
                 orderId: order.id,
                 expected: order.amount_cents,
                 received: live.amountCents,
+              });
+              const { notifyPaymentErrorNtfy } = await import("@/lib/ntfy.server");
+              await notifyPaymentErrorNtfy({
+                reason: "Valor divergente no webhook",
+                orderId: order.id,
+                providerTxId: order.provider_tx_id,
+                userId: order.user_id,
+                details: `Esperado ${order.amount_cents} centavos, recebido ${live.amountCents} centavos`,
               });
               return Response.json({ ok: false, error: "Valor divergente." }, { status: 409 });
             }
@@ -93,6 +109,16 @@ export const Route = createFileRoute("/api/public/fastdepix")({
           return Response.json({ ok: true, status: live.status });
         } catch (error) {
           console.error("FastDePix webhook processing error", error);
+          const { notifyPaymentErrorNtfy } = await import("@/lib/ntfy.server").catch(() => ({ notifyPaymentErrorNtfy: null }));
+          if (notifyPaymentErrorNtfy) {
+            await notifyPaymentErrorNtfy({
+              reason: "Erro ao validar webhook Pix",
+              orderId: order.id,
+              providerTxId: order.provider_tx_id,
+              userId: order.user_id,
+              details: error instanceof Error ? error.message : String(error),
+            });
+          }
           return Response.json({ ok: false, error: "Erro ao validar transação." }, { status: 500 });
         }
       },

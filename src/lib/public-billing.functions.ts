@@ -428,6 +428,14 @@ export const verifyPublicBillingPixNow = createServerFn({ method: "POST" })
     const live = await getFastDePixTransaction(order.provider_tx_id);
 
     if (String(live.id) !== String(order.provider_tx_id)) {
+      const { notifyPaymentErrorNtfy } = await import("./ntfy.server");
+      await notifyPaymentErrorNtfy({
+        reason: "Transação divergente na verificação pública",
+        orderId: order.id,
+        providerTxId: order.provider_tx_id,
+        userId: order.user_id,
+        details: `Esperado ${order.provider_tx_id}, recebido ${live.id}`,
+      });
       throw new Error("Transação divergente na verificação do pagamento.");
     }
 
@@ -437,6 +445,14 @@ export const verifyPublicBillingPixNow = createServerFn({ method: "POST" })
           orderId: order.id,
           expected: order.amount_cents,
           received: live.amountCents,
+        });
+        const { notifyPaymentErrorNtfy } = await import("./ntfy.server");
+        await notifyPaymentErrorNtfy({
+          reason: "Valor divergente na verificação pública",
+          orderId: order.id,
+          providerTxId: order.provider_tx_id,
+          userId: order.user_id,
+          details: `Esperado ${order.amount_cents} centavos, recebido ${live.amountCents} centavos`,
         });
         throw new Error("Valor divergente na confirmação do pagamento. Fale com o suporte.");
       }

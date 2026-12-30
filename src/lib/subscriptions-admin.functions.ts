@@ -66,12 +66,25 @@ export const extendClientSubscription = createServerFn({ method: "POST" })
   .handler(async ({ context, data }) => {
     await ownerOnly(context);
     const { adminExtendClientSubscription } = await import("./subscriptions.server");
-    await adminExtendClientSubscription({
+    const extended = await adminExtendClientSubscription({
       userId: data.userId,
       days: data.days,
       planId: data.planId as PlanId | undefined,
       markPaid: data.markPaid,
     });
+    try {
+      const { notifyManualRenewalNtfy } = await import("./ntfy.server");
+      await notifyManualRenewalNtfy({
+        userId: data.userId,
+        planName: extended.subscription.plan_name,
+        amountCents: extended.subscription.amount_cents,
+        days: data.days,
+        newExpiryIso: extended.periodEnd,
+        markPaid: data.markPaid,
+      });
+    } catch (err) {
+      console.warn("Best-effort ntfy manualRenewal error:", err instanceof Error ? err.message : err);
+    }
     return { ok: true };
   });
 

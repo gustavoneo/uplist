@@ -210,6 +210,14 @@ export const checkSubscriptionPix = createServerFn({ method: "POST" })
             expected: order.amount_cents,
             received: live.amountCents,
           });
+          const { notifyPaymentErrorNtfy } = await import("./ntfy.server");
+          await notifyPaymentErrorNtfy({
+            reason: "Valor divergente na verificação do pagamento",
+            orderId: order.id,
+            providerTxId: order.provider_tx_id,
+            userId: order.user_id,
+            details: `Esperado ${order.amount_cents} centavos, recebido ${live.amountCents} centavos`,
+          });
           throw new Error("Valor divergente na confirmação do pagamento. Contate o suporte.");
         }
         const { order: settled } = await settleVerifiedSubscriptionPayment(order, live.endToEndId);

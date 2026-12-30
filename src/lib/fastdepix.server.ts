@@ -1,6 +1,7 @@
 import crypto from "node:crypto";
 
-const DEFAULT_FASTDEPIX_BASE_URL = "https://fastdepix.space/api/v1";
+export const DEFAULT_FASTDEPIX_BASE_URL = "https://fastdepix.space/api/v1";
+const ALLOWED_FASTDEPIX_HOSTS = new Set(["fastdepix.space", "www.fastdepix.space"]);
 const REQUEST_TIMEOUT_MS = 20_000;
 
 export interface FastDePixTransaction {
@@ -13,18 +14,43 @@ export interface FastDePixTransaction {
   endToEndId: string | null;
 }
 
-function getBaseUrl(): string {
-  const raw = (process.env["FASTDEPIX_API_URL"] ?? DEFAULT_FASTDEPIX_BASE_URL).trim().replace(/\/+$/, "");
+/**
+ * Resolves and normalizes the FastDePix REST API base URL.
+ * Always locks outbound FastDePix calls (carrying FASTDEPIX_API_KEY) to the official FastDePix host
+ * so a misconfigured FASTDEPIX_API_URL (e.g. pointing to uplist.site) can never trigger 406 or leak credentials.
+ */
+export function resolveFastDePixBaseUrl(rawEnv?: string | null): string {
+  const raw = (rawEnv ?? "").trim();
+  if (!raw) return DEFAULT_FASTDEPIX_BASE_URL;
+
   let parsed: URL;
   try {
     parsed = new URL(raw);
   } catch {
-    throw new Error("FASTDEPIX_API_URL inválida.");
+    console.warn("FASTDEPIX_API_URL inválida; usando padrão oficial.", { host: "invalid" });
+    return DEFAULT_FASTDEPIX_BASE_URL;
   }
+
   if (parsed.protocol !== "https:" || parsed.username || parsed.password) {
-    throw new Error("FASTDEPIX_API_URL deve usar HTTPS.");
+    console.warn("FASTDEPIX_API_URL deve usar HTTPS sem credenciais; usando padrão oficial.");
+    return DEFAULT_FASTDEPIX_BASE_URL;
   }
-  return parsed.toString().replace(/\/+$/, "");
+
+  const host = parsed.hostname.toLowerCase();
+  if (!ALLOWED_FASTDEPIX_HOSTS.has(host)) {
+    console.warn("FASTDEPIX_API_URL aponta para host inesperado; usando padrão oficial fastdepix.space.", { host });
+    return DEFAULT_FASTDEPIX_BASE_URL;
+  }
+
+  const path = parsed.pathname.replace(/\/+$/, "");
+  if (!path || path === "/api" || path.endsWith(".php")) {
+    return `${parsed.origin}/api/v1`;
+  }
+  return `${parsed.origin}${path}`;
+}
+
+function getBaseUrl(): string {
+  return resolveFastDePixBaseUrl(process.env["FASTDEPIX_API_URL"]);
 }
 
 export function isFastDePixConfigured(): boolean {

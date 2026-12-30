@@ -18,6 +18,8 @@ export const readOwnerSettingsStatus = createServerFn({ method: "GET" }).middlew
   if (pricing.error) throw new Error("Não foi possível carregar a tabela de créditos.");
   const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
   const row = await supabaseAdmin.from("owner_integration_secrets").select("token_hint,updated_at").eq("provider", "gerencia-clientes").maybeSingle();
+  const { readNtfyPublicState } = await import("./ntfy.server");
+  const ntfyState = await readNtfyPublicState();
   return {
     creditPricing: creditPricingInput.parse(pricing.data),
     mercadoPagoToken: !!process.env["MERCADO_PAGO_ACCESS_TOKEN"],
@@ -26,7 +28,8 @@ export const readOwnerSettingsStatus = createServerFn({ method: "GET" }).middlew
     fastdepixWebhookSecret: !!process.env["FASTDEPIX_WEBHOOK_SECRET"],
     evolutionKey: !!(process.env["EVOLUTION_GLOBAL_KEY"] || process.env["EVOLUTION_API_KEY"]),
     evolutionInstance: process.env["EVOLUTION_INSTANCE"] || "Forgent",
-    ntfy: !!process.env["NTFY_TOPIC"],
+    ntfy: ntfyState.enabled,
+    ntfyState,
     gerencia: { hint: row.data?.token_hint ?? null, updatedAt: row.data?.updated_at ?? null, fallback: !!process.env["GERENCIA_CLIENTES_TOKEN"] },
   };
 });
@@ -83,9 +86,36 @@ export const removeGerenciaToken = createServerFn({ method: "POST" }).middleware
   return { ok: true };
 });
 
-export const testNtfy = createServerFn({ method: "POST" }).middleware([requireSupabaseAuth]).handler(async ({ context }) => {
-  await ownerOnly(context);
-  const { sendNtfy } = await import("./ntfy.server");
-  try { return { ok: await sendNtfy("Teste UpLIST", "Notificacoes de novos clientes funcionando.", "white_check_mark") }; }
-  catch { return { ok: false }; }
-});
+export const readNtfySettings = createServerFn({ method: "GET" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await ownerOnly(context);
+    const { readNtfyPublicState } = await import("./ntfy.server");
+    return readNtfyPublicState();
+  });
+
+export const saveNtfySettings = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((input: unknown) => input)
+  .handler(async ({ context, data }) => {
+    await ownerOnly(context);
+    const { saveNtfySettingsServer } = await import("./ntfy.server");
+    return saveNtfySettingsServer(data, context.userId);
+  });
+
+export const testNtfy = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    await ownerOnly(context);
+    const { sendNtfyNotification, readNtfyPublicState } = await import("./ntfy.server");
+    const result = await sendNtfyNotification({
+      title: "Teste UpLIST",
+      message: "Conexão ntfy ativa! As notificações de vendas e eventos do UpList estão chegando normalmente.",
+      priority: "default",
+      tags: "white_check_mark",
+      clickUrl: "https://uplist.site/owner/configuracoes",
+      bypassEnabledCheck: true,
+    });
+    const state = await readNtfyPublicState();
+    return { ok: result.ok, error: result.error, serverUrl: result.serverUrl, topic: result.topic, state };
+  });

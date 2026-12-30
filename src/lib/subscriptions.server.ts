@@ -410,7 +410,7 @@ export function evaluateSubscriptionAccess(
 
   const isLifetime = !trial && sub.status === "active" && (
     /\bvitalicio\b/i.test(planName.normalize("NFD").replace(/[\u0300-\u036f]/g, ""))
-    || (sub.expires_at ? new Date(sub.expires_at).getUTCFullYear() === 2099 : false)
+    || (sub.expires_at ? new Date(sub.expires_at).getUTCFullYear() >= 2099 : false)
   );
 
   let status: string = sub.status;
@@ -1133,6 +1133,20 @@ export async function settleVerifiedSubscriptionPayment(
     await triggerPaymentConfirmationWhatsApp(updatedOrder.user_id);
   } catch (err) {
     console.warn("Best-effort WhatsApp payment confirmation error:", err instanceof Error ? err.message : err);
+  }
+
+  // Best-effort push notification on ntfy (never fails or rolls back payment settlement).
+  try {
+    const { notifyPaymentApprovedNtfy } = await import("./ntfy.server");
+    await notifyPaymentApprovedNtfy({
+      userId: updatedOrder.user_id,
+      planName: updatedOrder.plan_name,
+      amountCents: updatedOrder.amount_cents,
+      newExpiryIso: extended.periodEnd,
+      orderId: updatedOrder.id,
+    });
+  } catch (err) {
+    console.warn("Best-effort ntfy payment confirmation error:", err instanceof Error ? err.message : err);
   }
 
   return { order: updatedOrder, settledNow: true };
